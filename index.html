@@ -153,6 +153,7 @@ html.dark .btn-primary{background:var(--blue)}
 .notice-error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c}
 .notice-info{background:var(--blue-soft);border:1px solid #bfdbfe;color:#0b3d82}
 .notice-ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}
+.diag-list{margin-top:8px;padding-top:8px;border-top:1px solid rgba(185,28,28,.2);padding-left:16px;font-family:"JetBrains Mono",monospace;font-size:11px}
 
 /* CREATE ACCOUNT FORM */
 .reg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
@@ -508,6 +509,14 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
           <option value="teacher">Teacher</option>
           <option value="student">Student</option>
           <option value="parent">Parent</option>
+          <option value="bursar">Bursar</option>
+          <option value="cleaner">Cleaner / Grounds</option>
+          <option value="cook">Cook</option>
+          <option value="driver">Driver / Transport</option>
+          <option value="nurse">Nurse</option>
+          <option value="secretary">Secretary</option>
+          <option value="lab-technician">Lab Technician</option>
+          <option value="security">Security</option>
         </select>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:14px">
@@ -555,6 +564,29 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
 
 const PENDING_KEY = "accessug_pending_school_registration";
 const PENDING_PW_KEY = "accessug_pending_school_password";
+
+const STAFF_ROLES = ["bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];
+const ALL_ROLES = ["school", "teacher", "student", "parent", ...STAFF_ROLES];
+const STAFF_ALIASES = {
+  "cleaner-grounds": "cleaner", "cleaner": "cleaner", "grounds": "cleaner", "grounds-keeper": "cleaner", "groundskeeper": "cleaner", "janitor": "cleaner", "housekeeper": "cleaner",
+  "driver-transport": "driver", "driver": "driver", "transport": "driver",
+  "lab-technician": "lab-technician", "laboratory-technician": "lab-technician", "lab": "lab-technician", "laboratory": "lab-technician",
+  "campus-security": "security", "security-guard": "security", "security": "security", "gatekeeper": "security", "watchman": "security", "askari": "security", "guard": "security", "warden": "security",
+  "bursar": "bursar", "accountant": "bursar", "accounts": "bursar", "finance": "bursar", "cashier": "bursar",
+  "cook": "cook", "kitchen": "cook", "chef": "cook", "caterer": "cook",
+  "nurse": "nurse", "school-nurse": "nurse", "matron": "nurse", "sickbay": "nurse", "health": "nurse",
+  "secretary": "secretary", "receptionist": "secretary", "front-desk": "secretary", "librarian": "secretary", "storekeeper": "secretary", "clerk": "secretary", "registrar": "secretary", "admin": "secretary", "administrator": "secretary", "office": "secretary", "staff": "secretary"
+};
+const STAFF_DASHBOARD_FILES = {
+  bursar: "bursar-dashboard.html",
+  cleaner: "cleaner-dashboard.html",
+  cook: "cook-dashboard.html",
+  driver: "driver-dashboard.html",
+  nurse: "nurse-dashboard.html",
+  secretary: "secretary-dashboard.html",
+  "lab-technician": "lab-technician-dashboard.html",
+  security: "security-dashboard.html"
+};
 
 const GUIDES = [
   {
@@ -742,8 +774,12 @@ renderDashCards("all");
 /* SIGN IN MODAL */
 function openSignIn(role="auto", emailPrefill){
   $("loginRole").value = role;
-  if(emailPrefill) $("loginIdentifier").value = emailPrefill;
-  else if(!$("loginIdentifier").value) $("loginIdentifier").value = localStorage.getItem("accessug_remembered_identifier") || "";
+  if(emailPrefill){
+    $("loginIdentifier").value = emailPrefill;
+    $("loginPassword").value = "";
+  } else if(!$("loginIdentifier").value){
+    $("loginIdentifier").value = localStorage.getItem("accessug_remembered_identifier") || localStorage.getItem("accessug_login_email") || "";
+  }
   $("loginErrorBox").classList.add("hidden");
   $("signInModal").classList.add("show");
   $("mobileDrawer").classList.remove("open");
@@ -816,68 +852,201 @@ function clearStalePortalStorage(){
     "accessug_school_name",
     "accessug_teacher_id",
     "accessug_teacher_email",
-    "accessug_teacher_school_id"
+    "accessug_teacher_school_id",
+    "accessug_staff_email",
+    "accessug_staff_id",
+    "accessug_staff_school_id"
   ].forEach(k=>sessionStorage.removeItem(k));
 }
 
-async function findSchoolRecord(mail, user){
-  const byEmail = await sb.from("schools").select("id,name,email,status").ilike("email", mail).limit(5);
-  if(!byEmail.error && Array.isArray(byEmail.data) && byEmail.data.length){
-    return byEmail.data.find(x=>!x.status || x.status.toLowerCase()==="active") || byEmail.data[0];
+function isColumnMissingError(msg){
+  return /column .* does not exist|could not find the .* column|pgrst204|42703/i.test(String(msg||""));
+}
+
+async function safeQuery(label, diag, run){
+  diag.checkedTables.push(label);
+  try{
+    const { data, error } = await run();
+    if(error){
+      const msg = error.message || "Query error";
+      if(!isColumnMissingError(msg)) diag.queryErrors.push(label + ": " + msg);
+      return [];
+    }
+    return Array.isArray(data) ? data : [];
+  }catch(err){
+    diag.queryErrors.push(label + ": " + (err?.message || String(err)));
+    return [];
   }
-  // Only trust user_metadata.school_id when auth metadata explicitly says role === 'school'.
-  // Teacher/student accounts also carry their school_id in user_metadata and must not match schools.
-  const metaRole = String(user?.app_metadata?.role || user?.user_metadata?.role || "").trim().toLowerCase();
-  const metaSchoolId = user?.user_metadata?.school_id;
-  if(metaRole === "school" && metaSchoolId != null){
-    const byMeta = await sb.from("schools").select("id,name,email,status").eq("id", metaSchoolId).limit(1);
-    if(!byMeta.error && byMeta.data?.length) return byMeta.data[0];
+}
+
+function extractCandidateUsername(mail, user, rawIdentifier){
+  const metaUsername = String(user?.user_metadata?.username || user?.app_metadata?.username || "").trim();
+  if(metaUsername) return metaUsername;
+  if(rawIdentifier && !rawIdentifier.includes("@")){
+    const trimmed = rawIdentifier.trim();
+    if(trimmed && !/^\+?\d[\d\s-]{6,}$/.test(trimmed)) return trimmed;
+  }
+  if(/@([a-z0-9-]+\.)?accessug\.edu$/i.test(mail)){
+    const localPart = (mail.split("@")[0] || "").trim();
+    if(localPart) return localPart;
   }
   return null;
 }
 
-async function resolveRoleAndProfile(preferredRole, mail, user){
-  const allRoles = ["school", "teacher", "student", "parent"];
-  const metaRoleRaw = String(user?.app_metadata?.role || user?.user_metadata?.role || "").trim().toLowerCase();
-  const metaRole = allRoles.includes(metaRoleRaw) ? metaRoleRaw : null;
-  const defaultOrder = metaRole
-    ? [metaRole, ...allRoles.filter(r => r !== metaRole)]
-    : ["teacher", "student", "parent", "school"];
+function extractCandidatePhone(user, rawIdentifier){
+  const metaPhone = String(user?.user_metadata?.phone || user?.user_metadata?.parent_phone || user?.phone || "").trim();
+  if(metaPhone) return metaPhone;
+  if(rawIdentifier && /^\+?\d[\d\s-]{6,}$/.test(rawIdentifier.trim())) return rawIdentifier.trim();
+  return null;
+}
+
+async function findSchoolRecord(mail, user, diag){
+  const localDiag = diag || { checkedTables: [], queryErrors: [] };
+  if(mail){
+    const byEmail = await safeQuery("schools.email", localDiag, ()=>sb.from("schools").select("id,name,email,status").ilike("email", mail).limit(5));
+    if(byEmail.length) return byEmail.find(x=>!x.status || String(x.status).toLowerCase()==="active") || byEmail[0];
+  }
+  if(user?.id){
+    const byUid = await safeQuery("schools.user_id", localDiag, ()=>sb.from("schools").select("id,name,email,status").eq("user_id", user.id).limit(5));
+    if(byUid.length) return byUid.find(x=>!x.status || String(x.status).toLowerCase()==="active") || byUid[0];
+  }
+  const metaRole = String(user?.app_metadata?.role || user?.user_metadata?.role || "").trim().toLowerCase();
+  const metaSchoolId = user?.user_metadata?.school_id;
+  if(metaRole === "school" && metaSchoolId != null){
+    const byMeta = await safeQuery("schools.meta_school_id", localDiag, ()=>sb.from("schools").select("id,name,email,status").eq("id", metaSchoolId).limit(1));
+    if(byMeta.length) return byMeta[0];
+  }
+  return null;
+}
+
+function tryResolveFromEdgePayload(fnData){
+  if(!fnData) return null;
+  const roleHint = String(fnData.role || "").trim().toLowerCase();
+  const profileObj = fnData.profile || fnData.teacher || fnData.student || fnData.staff || fnData.school;
+  if(!profileObj || profileObj.id == null) return null;
+  if(roleHint === "teacher") return { role: "teacher", t: profileObj };
+  if(roleHint === "student" || roleHint === "parent") return { role: roleHint, ch: profileObj };
+  if(roleHint === "school") return { role: "school", sch: profileObj };
+  if(STAFF_ROLES.includes(roleHint)) return { role: roleHint, staff: profileObj };
+  return null;
+}
+
+async function resolveRoleAndProfile(preferredRole, mail, user, options){
+  const candidateUsername = extractCandidateUsername(mail, user, options?.rawIdentifier);
+  const candidatePhone = extractCandidatePhone(user, options?.rawIdentifier);
+  const metaRoleRaw = String(options?.fnData?.role || user?.app_metadata?.role || user?.user_metadata?.role || "").trim().toLowerCase();
+  const metaStaffSubRole = String(user?.user_metadata?.staff_role || user?.app_metadata?.staff_role || "").trim().toLowerCase();
+  const metaRole = STAFF_ALIASES[metaStaffSubRole] || STAFF_ALIASES[metaRoleRaw] || (ALL_ROLES.includes(metaRoleRaw) ? metaRoleRaw : null);
+  const diag = {
+    checkedTables: [],
+    queryErrors: [],
+    metaRole: metaRoleRaw === "staff" ? (metaStaffSubRole ? "staff (" + metaStaffSubRole + ")" : "staff") : (metaRole || (metaRoleRaw || null)),
+    syntheticUsername: candidateUsername
+  };
+
+  const fromFn = tryResolveFromEdgePayload(options?.fnData);
+  if(fromFn && (preferredRole === "auto" || preferredRole === fromFn.role)){
+    return { resolved: fromFn, diag };
+  }
+
+  const defaultOrder = metaRoleRaw === "staff"
+    ? [...(metaRole ? [metaRole] : []), ...STAFF_ROLES.filter(r => r !== metaRole), "teacher", "student", "parent", "school"]
+    : metaRole
+    ? [metaRole, ...ALL_ROLES.filter(r => r !== metaRole)]
+    : ["teacher", "student", "parent", "school", ...STAFF_ROLES];
 
   const order = preferredRole === "auto"
     ? defaultOrder
     : [preferredRole, ...defaultOrder.filter(r => r !== preferredRole)];
 
+  let cachedStaffRows = null;
+  async function getStaffRows(){
+    if(cachedStaffRows !== null) return cachedStaffRows;
+    let rows = await safeQuery("staff.email", diag, ()=>sb.from("staff").select("*").ilike("email", mail).limit(20));
+    if(!rows.length && user?.id){
+      rows = await safeQuery("staff.user_id", diag, ()=>sb.from("staff").select("*").eq("user_id", user.id).limit(20));
+    }
+    if(!rows.length && user?.user_metadata?.staff_id != null){
+      rows = await safeQuery("staff.meta_id", diag, ()=>sb.from("staff").select("*").eq("id", user.user_metadata.staff_id).limit(5));
+    }
+    if(!rows.length && candidateUsername){
+      rows = await safeQuery("staff.username", diag, ()=>sb.from("staff").select("*").ilike("username", candidateUsername).limit(10));
+    }
+    cachedStaffRows = rows;
+    return rows;
+  }
+
   for(const role of order){
     if(role === "school"){
-      const sch = await findSchoolRecord(mail, user);
-      if(sch) return { role: "school", sch };
+      const sch = await findSchoolRecord(mail, user, diag);
+      if(sch) return { resolved: { role: "school", sch }, diag };
     }
     if(role === "teacher"){
-      let {data:rows, error} = await sb.from("teachers").select("id,status,school_id").ilike("email", mail).limit(20);
-      if((!rows || !rows.length) && user?.id){
-        const byUid = await sb.from("teachers").select("id,status,school_id").eq("user_id", user.id).limit(20);
-        if(!byUid.error && byUid.data?.length){ rows = byUid.data; error = null; }
+      let rows = await safeQuery("teachers.email", diag, ()=>sb.from("teachers").select("*").ilike("email", mail).limit(20));
+      if(!rows.length && user?.id){
+        rows = await safeQuery("teachers.user_id", diag, ()=>sb.from("teachers").select("*").eq("user_id", user.id).limit(20));
       }
-      if(!error && rows && rows.length){
-        const t = rows.find(x=>!x.status || x.status.toLowerCase()==="active") || rows[0];
-        return { role: "teacher", t };
+      if(!rows.length && user?.user_metadata?.teacher_id != null){
+        rows = await safeQuery("teachers.meta_id", diag, ()=>sb.from("teachers").select("*").eq("id", user.user_metadata.teacher_id).limit(5));
+      }
+      if(!rows.length && candidateUsername){
+        rows = await safeQuery("teachers.username", diag, ()=>sb.from("teachers").select("*").ilike("username", candidateUsername).limit(10));
+      }
+      if(rows.length){
+        const t = rows.find(x=>!x.status || String(x.status).toLowerCase()==="active") || rows[0];
+        return { resolved: { role: "teacher", t }, diag };
       }
     }
     if(role === "student"){
-      const {data:rows, error} = await sb.from("students").select("*").ilike("email", mail).limit(5);
-      if(!error && rows && rows.length){
-        return { role: "student", ch: rows[0] };
+      let rows = await safeQuery("students.email", diag, ()=>sb.from("students").select("*").ilike("email", mail).limit(5));
+      if(!rows.length && user?.id){
+        rows = await safeQuery("students.user_id", diag, ()=>sb.from("students").select("*").eq("user_id", user.id).limit(5));
+      }
+      if(!rows.length && user?.user_metadata?.student_id != null){
+        rows = await safeQuery("students.meta_id", diag, ()=>sb.from("students").select("*").eq("id", user.user_metadata.student_id).limit(5));
+      }
+      if(!rows.length && candidateUsername){
+        rows = await safeQuery("students.username", diag, ()=>sb.from("students").select("*").ilike("username", candidateUsername).limit(5));
+      }
+      if(rows.length){
+        const ch = rows.find(x=>!x.status || String(x.status).toLowerCase()==="active") || rows[0];
+        return { resolved: { role: "student", ch }, diag };
       }
     }
     if(role === "parent"){
-      const {data:rows, error} = await sb.from("students").select("*").ilike("parent_email", mail).limit(5);
-      if(!error && rows && rows.length){
-        return { role: "parent", ch: rows[0] };
+      let rows = await safeQuery("students.parent_email", diag, ()=>sb.from("students").select("*").ilike("parent_email", mail).limit(5));
+      if(!rows.length && user?.id){
+        rows = await safeQuery("students.parent_user_id", diag, ()=>sb.from("students").select("*").eq("parent_user_id", user.id).limit(5));
+      }
+      if(!rows.length && user?.id && metaRole === "parent"){
+        rows = await safeQuery("students.user_id_as_parent", diag, ()=>sb.from("students").select("*").eq("user_id", user.id).limit(5));
+      }
+      if(!rows.length && user?.user_metadata?.student_id != null && metaRole === "parent"){
+        rows = await safeQuery("students.meta_id_as_parent", diag, ()=>sb.from("students").select("*").eq("id", user.user_metadata.student_id).limit(5));
+      }
+      if(!rows.length && candidatePhone){
+        rows = await safeQuery("students.parent_phone", diag, ()=>sb.from("students").select("*").eq("parent_phone", candidatePhone).limit(5));
+      }
+      if(rows.length){
+        return { resolved: { role: "parent", ch: rows[0] }, diag };
+      }
+    }
+    if(STAFF_ROLES.includes(role)){
+      const rows = await getStaffRows();
+      if(rows.length){
+        const normalized = (x) => String(x.staff_role || x.role || x.department || "").trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+        const matched = rows.find(x => (STAFF_ALIASES[normalized(x)] || normalized(x)) === role && (!x.status || String(x.status).toLowerCase() === "active")) || rows.find(x => (STAFF_ALIASES[normalized(x)] || normalized(x)) === role);
+        if(matched) return { resolved: { role, staff: matched }, diag };
+        if(preferredRole === "auto" && role === STAFF_ROLES[STAFF_ROLES.length - 1]){
+          const fallbackRow = rows.find(x => !x.status || String(x.status).toLowerCase() === "active") || rows[0];
+          const tok = normalized(fallbackRow);
+          const resolvedRole = STAFF_ALIASES[tok] || STAFF_ALIASES[metaStaffSubRole] || "secretary";
+          return { resolved: { role: resolvedRole, staff: fallbackRow }, diag };
+        }
       }
     }
   }
-  return null;
+  return { resolved: null, diag };
 }
 
 async function completePendingSchoolIfAny(session, mail){
@@ -903,7 +1072,7 @@ async function completePendingSchoolIfAny(session, mail){
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const errBox=$("loginErrorBox"), btn=$("loginSubmitBtn");
-  errBox.classList.add("hidden"); btn.disabled=true; btn.textContent="Signing in...";
+  errBox.classList.add("hidden"); errBox.innerHTML=""; btn.disabled=true; btn.textContent="Signing in...";
   try{
     const rawId = $("loginIdentifier").value.trim();
     const pw = $("loginPassword").value;
@@ -917,6 +1086,7 @@ $("loginForm").addEventListener("submit",async e=>{
     let session = null;
     let user = null;
     let mail = "";
+    let fnData = null;
 
     if(rawId.includes("@")){
       const cleanEmail = rawId.toLowerCase();
@@ -930,9 +1100,9 @@ $("loginForm").addEventListener("submit",async e=>{
         if(/email not confirmed/i.test(authErrMsg)){
           throw new Error("This email address is not verified yet. Check your inbox for the verification code or register/verify again.");
         }
-        // Optional fallback for identifier-mapped accounts (e.g. parent/student alias)
         const r = await sb.functions.invoke("login-with-identifier", { body: { identifier: cleanEmail, password: pw } });
         if(!r.error && r.data?.session?.access_token){
+          fnData = r.data;
           const {data:sd, error:se} = await sb.auth.setSession({
             access_token: r.data.session.access_token,
             refresh_token: r.data.session.refresh_token
@@ -953,8 +1123,12 @@ $("loginForm").addEventListener("submit",async e=>{
       const r = await sb.functions.invoke("login-with-identifier", { body: { identifier: rawId, password: pw } });
       if(r.error || r.data?.error || !r.data?.session?.access_token){
         const msg = await extractFnError(r, "Invalid username, phone, or password.");
+        if(chosenRole === "school"){
+          throw new Error(msg + " Note: School accounts must sign in using their registered School Email address (for example: school@example.com), not school code.");
+        }
         throw new Error(msg);
       }
+      fnData = r.data;
       const {data:sd, error:se} = await sb.auth.setSession({
         access_token: r.data.session.access_token,
         refresh_token: r.data.session.refresh_token
@@ -965,7 +1139,7 @@ $("loginForm").addEventListener("submit",async e=>{
       mail = String(r.data.email || sd.user.email || "").trim().toLowerCase();
     }
 
-    let resolved = await resolveRoleAndProfile(chosenRole, mail, user);
+    let { resolved, diag } = await resolveRoleAndProfile(chosenRole, mail, user, { rawIdentifier: rawId, fnData });
     if(!resolved && session){
       const recoveredSchool = await completePendingSchoolIfAny(session, mail);
       if(recoveredSchool) resolved = { role: "school", sch: recoveredSchool };
@@ -973,7 +1147,18 @@ $("loginForm").addEventListener("submit",async e=>{
 
     if(!resolved){
       await sb.auth.signOut();
-      throw new Error("Your login credentials succeeded, but no active School, Teacher, Student, or Parent profile was found for " + mail + ". If this is a new school, complete school registration first.");
+      const hints = [];
+      if(diag.metaRole) hints.push('Auth metadata role: "' + diag.metaRole + '"');
+      if(diag.syntheticUsername) hints.push('Extracted username: "' + diag.syntheticUsername + '"');
+      if(diag.queryErrors.length) hints.push(...diag.queryErrors);
+
+      const err = new Error(
+        diag.metaRole
+          ? ("Your login credentials succeeded for " + mail + " (role: " + diag.metaRole + "), but no active profile row could be read. Ensure the row exists and is linked to your email, username, or user_id (" + user.id + "), and check Supabase RLS SELECT policies.")
+          : ("Your login credentials succeeded, but no active School, Teacher, Student, Parent, or Staff profile was found for " + mail + ". If this is a new school, complete school registration first — or ask your School Admin to add or link your profile.")
+      );
+      err.diagHints = hints;
+      throw err;
     }
 
     clearStalePortalStorage();
@@ -1007,6 +1192,18 @@ $("loginForm").addEventListener("submit",async e=>{
       return;
     }
 
+    if(STAFF_ROLES.includes(role)){
+      const st = resolved.staff;
+      localStorage.setItem("accessug_selected_role", role);
+      localStorage.setItem("accessug_login_email", mail);
+      sessionStorage.setItem("accessug_staff_email", mail);
+      sessionStorage.setItem("accessug_staff_id", String(st.id || user.id));
+      if(st.school_id != null) sessionStorage.setItem("accessug_staff_school_id", String(st.school_id));
+      await checkFirstLoginSetup();
+      location.replace("./" + STAFF_DASHBOARD_FILES[role]);
+      return;
+    }
+
     const sch = resolved.sch;
     localStorage.setItem("accessug_selected_role","school");
     localStorage.setItem("accessug_login_email",mail);
@@ -1015,7 +1212,11 @@ $("loginForm").addEventListener("submit",async e=>{
     await checkFirstLoginSetup();
     location.replace("./school-dashboard.html");
   }catch(err){
-    errBox.textContent = err.message || "Unable to sign in.";
+    const msgHtml = '<div><strong>' + esc(err.message || "Unable to sign in.") + '</strong></div>' +
+      (Array.isArray(err.diagHints) && err.diagHints.length
+        ? '<ul class="diag-list">' + err.diagHints.map(h => '<li>' + esc(h) + '</li>').join("") + '</ul>'
+        : '');
+    errBox.innerHTML = msgHtml;
     errBox.classList.remove("hidden");
     btn.disabled = false;
     btn.textContent = "Sign In to Portal →";
@@ -1025,7 +1226,7 @@ $("loginForm").addEventListener("submit",async e=>{
 (function handleLogoutOrPortalQuery(){
   const sp = new URLSearchParams(location.search);
   const portal = String(sp.get("portal") || "").trim().toLowerCase();
-  if(["school","teacher","student","parent"].includes(portal)){
+  if(ALL_ROLES.includes(portal)){
     clearStalePortalStorage();
     openSignIn(portal);
     if(history.replaceState) history.replaceState({}, document.title, location.pathname);
@@ -1093,8 +1294,46 @@ $("requireOtpChk")?.addEventListener("change",updateBillingSummary);
 updateBillingSummary();
 
 let lastSentEmail="";
+let lastAuthMode="otp";
 let pendingPassword="";
 let resendTimer=null;
+
+function savePendingPassword(pw){
+  pendingPassword = pw || "";
+  if(!pw){
+    sessionStorage.removeItem(PENDING_PW_KEY);
+    localStorage.removeItem(PENDING_PW_KEY);
+    return;
+  }
+  sessionStorage.setItem(PENDING_PW_KEY, pw);
+  try{
+    localStorage.setItem(PENDING_PW_KEY, JSON.stringify({ pw, exp: Date.now() + 30 * 60 * 1000 }));
+  }catch(_){}
+}
+
+function readPendingPassword(){
+  if(pendingPassword && pendingPassword.length >= 6) return pendingPassword;
+  const ss = sessionStorage.getItem(PENDING_PW_KEY);
+  if(ss && ss.length >= 6) return ss;
+  try{
+    const raw = localStorage.getItem(PENDING_PW_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed?.pw && parsed.pw.length >= 6 && (!parsed.exp || Date.now() < parsed.exp)){
+        return parsed.pw;
+      }
+      localStorage.removeItem(PENDING_PW_KEY);
+    }
+  }catch(_){}
+  const fieldPw = $("regPass")?.value || "";
+  return fieldPw.length >= 6 ? fieldPw : "";
+}
+
+function clearPendingPassword(){
+  pendingPassword = "";
+  sessionStorage.removeItem(PENDING_PW_KEY);
+  localStorage.removeItem(PENDING_PW_KEY);
+}
 
 function startResendCooldown(seconds=60){
   const btn = $("resendVerificationBtn");
@@ -1115,33 +1354,63 @@ function startResendCooldown(seconds=60){
   }, 1000);
 }
 
+function promptMissingPasswordToFinish(session, payload, mail){
+  showPage("overview", "welcome");
+  $("verifyBannerHost").innerHTML =
+    '<div class="status-banner" style="flex-direction:column;align-items:stretch;gap:12px">' +
+      '<div><strong>Email Verified — Confirm Your School Password to Finish</strong>' +
+      '<div style="font-size:13px;margin-top:4px">Enter the password for <strong>' + esc(mail) + '</strong> so your school login credentials are saved before signing in.</div></div>' +
+      '<form id="finishPasswordForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">' +
+        '<input id="finishPwInput" type="password" minlength="6" required placeholder="School password (min 6 chars)" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:9px">' +
+        '<button type="submit" class="btn-primary" id="finishPwBtn">Save Password &amp; Activate School →</button>' +
+      '</form>' +
+      '<div id="finishPwErr" class="notice-box notice-error hidden"></div>' +
+    '</div>';
+  $("finishPasswordForm").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const errEl = $("finishPwErr"), b = $("finishPwBtn");
+    const chosenPw = $("finishPwInput").value;
+    if(chosenPw.length < 6){
+      errEl.textContent = "Password must be at least 6 characters.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+    errEl.classList.add("hidden");
+    b.disabled = true; b.textContent = "Saving & activating...";
+    try{
+      savePendingPassword(chosenPw);
+      await finalizeSchoolAccount(session, payload, chosenPw);
+    }catch(err){
+      errEl.textContent = err.message || "Could not finish account setup.";
+      errEl.classList.remove("hidden");
+      b.disabled = false; b.textContent = "Save Password & Activate School →";
+    }
+  });
+}
+
 async function finalizeSchoolAccount(session, payload, password){
   const mail = String(session.user?.email || payload?.email || "").trim().toLowerCase();
   if(!mail) throw new Error("Verified email missing from session.");
 
-  // Set the school admin's chosen password on the verified auth user so password login works immediately
-  if(password && password.length >= 6){
-    const upd = await sb.auth.updateUser({
-      password,
-      data: { role: "school", school_name: payload?.school_name || "" }
-    });
-    if(upd.error && !/different from the old password/i.test(upd.error.message || "")){
-      throw new Error("Email verified, but password could not be saved: " + upd.error.message);
-    }
+  const activePass = (password && password.length >= 6) ? password : readPendingPassword();
+  if(!activePass || activePass.length < 6){
+    promptMissingPasswordToFinish(session, payload, mail);
+    return;
   }
 
-  let schoolRecord = await findSchoolRecord(mail, session.user);
+  let activeSession = session;
+  let schoolRecord = await findSchoolRecord(mail, activeSession.user);
   if(!schoolRecord){
     if(!payload) throw new Error("School registration details were not found in this browser. Please submit the registration form again while signed in.");
     const fin = await sb.functions.invoke("complete-school-trial", {
-      headers: { Authorization: "Bearer " + session.access_token },
+      headers: { Authorization: "Bearer " + activeSession.access_token },
       body: { ...payload, email: mail }
     });
     if(fin.error || !fin.data?.ok){
       const msg = await extractFnError(fin, "Could not create the school account.");
       throw new Error(msg);
     }
-    schoolRecord = await findSchoolRecord(mail, session.user) || {
+    schoolRecord = await findSchoolRecord(mail, activeSession.user) || {
       id: fin.data.school_id,
       name: payload.school_name,
       email: mail,
@@ -1153,14 +1422,36 @@ async function finalizeSchoolAccount(session, payload, password){
     throw new Error("Verification succeeded, but the school record could not be confirmed in the database.");
   }
 
+  // Save/sync chosen password AFTER complete-school-trial so Edge Function updates cannot overwrite it
+  const refreshed = await sb.auth.getSession();
+  if(refreshed.data?.session) activeSession = refreshed.data.session;
+  const upd = await sb.auth.updateUser({
+    password: activePass,
+    data: { role: "school", school_name: schoolRecord.name || payload?.school_name || "", school_id: schoolRecord.id }
+  });
+  if(upd.error && !/different from the old password/i.test(upd.error.message || "")){
+    throw new Error("School created, but password could not be saved: " + upd.error.message);
+  }
+
   localStorage.removeItem(PENDING_KEY);
-  sessionStorage.removeItem(PENDING_PW_KEY);
+  clearPendingPassword();
   localStorage.setItem("accessug_selected_role", "school");
   localStorage.setItem("accessug_login_email", mail);
+  localStorage.setItem("accessug_remembered_identifier", mail);
   localStorage.setItem("accessug_school_id", String(schoolRecord.id));
   localStorage.setItem("accessug_school_name", schoolRecord.name || payload?.school_name || "");
 
-  // Sign out cleanly so the user can immediately sign in on the portal login modal
+  await sb.auth.signOut();
+
+  // Verify the saved email + password actually signs in cleanly before telling user they can login
+  const credCheck = await sb.auth.signInWithPassword({ email: mail, password: activePass });
+  if(credCheck.error || !credCheck.data?.session){
+    const reason = credCheck.error?.message || "Password login verification failed.";
+    throw new Error(
+      "School (" + (schoolRecord.name || mail) + ") is verified, but Supabase rejected password login (" + reason +
+      "). Check Supabase Auth 'Secure password change' / Edge Function 'complete-school-trial', or use 'Forgot password?' with " + mail + "."
+    );
+  }
   await sb.auth.signOut();
 
   if(history.replaceState) history.replaceState({}, document.title, location.pathname);
@@ -1209,13 +1500,13 @@ $("schoolRegForm").addEventListener("submit",async e=>{
 
   btn.disabled=true; btn.textContent="Creating school account...";
   localStorage.setItem(PENDING_KEY, JSON.stringify(payload));
-  pendingPassword = pass;
-  sessionStorage.setItem(PENDING_PW_KEY, pass);
+  savePendingPassword(pass);
 
   const redir = getVerifyRedirectUrl();
   const forceOtp = Boolean($("requireOtpChk")?.checked);
   try{
     if(forceOtp){
+      lastAuthMode = "otp";
       const otpRes = await sb.auth.signInWithOtp({
         email,
         options: {
@@ -1237,6 +1528,7 @@ $("schoolRegForm").addEventListener("submit",async e=>{
       return;
     }
 
+    lastAuthMode = "signup";
     const signup = await sb.auth.signUp({
       email,
       password: pass,
@@ -1254,17 +1546,29 @@ $("schoolRegForm").addEventListener("submit",async e=>{
 
     if(alreadyExists){
       const signin = await sb.auth.signInWithPassword({ email, password: pass });
-      if(signin.error || !signin.data?.session || !signin.data?.user){
-        if(/email not confirmed/i.test(signin.error?.message || "")){
+      if(!signin.error && signin.data?.session && signin.data?.user){
+        authSession = signin.data.session;
+        authUser = signin.data.user;
+      } else {
+        // Recover unconfirmed or passwordless earlier OTP registration by sending a verification code
+        lastAuthMode = "otp";
+        const recoveryOtp = await sb.auth.signInWithOtp({
+          email,
+          options: { shouldCreateUser: false, emailRedirectTo: redir }
+        });
+        if(!recoveryOtp.error){
           lastSentEmail = email;
           $("schoolRegForm").classList.add("hidden");
           $("verificationSentScreen").classList.remove("hidden");
+          $("otpCodeInput").value = "";
+          $("resendMsg").classList.add("hidden");
+          $("verificationSentCopy").textContent =
+            "An earlier registration attempt exists for " + email + ". Enter the verification code sent to your inbox to confirm ownership, set your chosen password, and activate your school.";
+          startResendCooldown(60);
           return;
         }
         throw new Error("This email already has an account from an earlier attempt. Enter the original password for this email, or use Forgot password on Sign In to reset it.");
       }
-      authSession = signin.data.session;
-      authUser = signin.data.user;
     } else if(signup.error){
       throw signup.error;
     } else if(authUser && !authSession){
@@ -1309,7 +1613,8 @@ $("otpVerifyForm").addEventListener("submit", async e=>{
   try{
     let verifiedData = null;
     let lastErr = null;
-    for(const otpType of ["email", "magiclink", "signup"]){
+    const order = lastAuthMode === "signup" ? ["signup", "email", "magiclink"] : ["email", "magiclink", "signup"];
+    for(const otpType of order){
       const vr = await sb.auth.verifyOtp({ email, token, type: otpType });
       if(!vr.error && vr.data?.session){
         verifiedData = vr.data;
@@ -1323,7 +1628,7 @@ $("otpVerifyForm").addEventListener("submit", async e=>{
 
     let payload = null;
     try{ const raw = localStorage.getItem(PENDING_KEY); if(raw) payload = JSON.parse(raw); }catch(_){}
-    const pw = pendingPassword || sessionStorage.getItem(PENDING_PW_KEY) || $("regPass").value;
+    const pw = readPendingPassword();
     await finalizeSchoolAccount(verifiedData.session, payload, pw);
   }catch(err){
     m.className="notice-box notice-error"; m.classList.remove("hidden");
@@ -1339,10 +1644,22 @@ $("resendVerificationBtn").addEventListener("click",async()=>{
   if(!email) return;
   const m=$("resendMsg"); m.className="notice-box notice-info"; m.classList.remove("hidden"); m.textContent="Sending fresh verification code...";
   try{
-    const {error}=await sb.auth.signInWithOtp({
-      email,
-      options:{ shouldCreateUser:true, emailRedirectTo:getVerifyRedirectUrl() }
-    });
+    let error = null;
+    if(lastAuthMode === "signup"){
+      const res = await sb.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: getVerifyRedirectUrl() }
+      });
+      error = res.error;
+    }
+    if(lastAuthMode !== "signup" || error){
+      const otpRes = await sb.auth.signInWithOtp({
+        email,
+        options:{ shouldCreateUser:true, emailRedirectTo:getVerifyRedirectUrl() }
+      });
+      error = otpRes.error;
+    }
     if(error) throw error;
     m.className="notice-box notice-ok";
     m.textContent="New verification code and link sent to "+email;
@@ -1353,7 +1670,10 @@ $("resendVerificationBtn").addEventListener("click",async()=>{
   }
 });
 
-$("regResetBtn").addEventListener("click",()=>$("schoolRegForm").reset());
+$("regResetBtn").addEventListener("click",()=>{
+  $("schoolRegForm").reset();
+  clearPendingPassword();
+});
 
 /* HANDLE VERIFICATION EMAIL LINK REDIRECT */
 (async function handleVerifyCallback(){
@@ -1368,10 +1688,12 @@ $("regResetBtn").addEventListener("click",()=>$("schoolRegForm").reset());
   $("verifyBannerHost").innerHTML='<div class="status-banner"><strong>Verifying your school email and completing account setup...</strong></div>';
   try{
     if(sp.get("code")){
-      await sb.auth.exchangeCodeForSession(sp.get("code"));
+      const ex = await sb.auth.exchangeCodeForSession(sp.get("code"));
+      if(ex.error) throw ex.error;
     } else if(sp.has("token_hash")){
       const t = sp.get("type") || "email";
-      await sb.auth.verifyOtp({ token_hash: sp.get("token_hash"), type: t });
+      const vo = await sb.auth.verifyOtp({ token_hash: sp.get("token_hash"), type: t });
+      if(vo.error) throw vo.error;
     }
     let ses=(await sb.auth.getSession()).data?.session;
     if(!ses){await new Promise(r=>setTimeout(r,650)); ses=(await sb.auth.getSession()).data?.session;}
@@ -1379,7 +1701,7 @@ $("regResetBtn").addEventListener("click",()=>$("schoolRegForm").reset());
 
     let pending=null;
     try{const raw=localStorage.getItem(PENDING_KEY); if(raw) pending=JSON.parse(raw);}catch(_){}
-    const pw = pendingPassword || sessionStorage.getItem(PENDING_PW_KEY) || "";
+    const pw = readPendingPassword();
     await finalizeSchoolAccount(ses, pending, pw);
   }catch(err){
     $("verifyBannerHost").innerHTML='<div class="status-banner error"><strong>Verification could not be completed:</strong> '+esc(err.message||err)+'</div>';
