@@ -1074,26 +1074,9 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       <p style="font-size:12px;color:var(--muted)">Enter your ACCESS UG credentials to open your dashboard.</p>
     </div>
     <form id="loginForm">
-      <div class="field"><label for="loginIdentifier">Username / Email / Phone</label><input id="loginIdentifier" required placeholder="Username, email, or parent phone" autocomplete="username"></div>
+      <div class="field"><label for="loginIdentifier">Email</label><input id="loginIdentifier" required placeholder="Your email (or username / parent phone)" autocomplete="username"></div>
       <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" required placeholder="Enter your password" autocomplete="current-password"></div>
-      <div class="field">
-        <label for="loginRole">Portal Role</label>
-        <select id="loginRole">
-          <option value="auto">Auto-detect Role (Recommended)</option>
-          <option value="school">School</option>
-          <option value="teacher">Teacher</option>
-          <option value="student">Student</option>
-          <option value="parent">Parent</option>
-          <option value="bursar">Bursar</option>
-          <option value="cleaner">Cleaner / Grounds</option>
-          <option value="cook">Cook</option>
-          <option value="driver">Driver / Transport</option>
-          <option value="nurse">Nurse</option>
-          <option value="secretary">Secretary</option>
-          <option value="lab-technician">Lab Technician</option>
-          <option value="security">Security</option>
-        </select>
-      </div>
+      <input type="hidden" id="loginRole" value="auto">
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:14px">
         <label style="display:flex;align-items:center;gap:6px;color:var(--muted)"><input type="checkbox" id="rememberChk" checked> Remember me</label>
         <button type="button" id="toggleForgotBtn" style="background:none;border:0;color:var(--blue);font-weight:700;font-size:12px">Forgot password?</button>
