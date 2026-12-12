@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>ACCESS UG — School Control Portal</title>
+<title>School Knit — School Control Portal</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
@@ -667,7 +667,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 }
 .lci-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* PREMIUM ACCESS UG SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
+/* PREMIUM School Knit SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
 .lci-pass-wrap{max-width:410px;margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
 .lci-pass-card{
   border-radius:22px;overflow:hidden;background:#ffffff;color:#0f172a;
@@ -986,9 +986,9 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="app">
 <aside class="sidebar" id="sidebar">
 <div class="brand">
-<div class="logo" id="brandLogoMark">AU</div>
+<div class="logo" id="brandLogoMark" style="overflow:hidden;position:relative"><img src="./favicon.svg" alt="School Knit logo" style="display:block;width:100%;height:132%;object-fit:cover;object-position:top center"></div>
 <div>
-<h1 id="brandTitleText">ACCESS UG</h1>
+<h1 id="brandTitleText">School Knit</h1>
 <small id="brandSubText">School Control Portal</small>
 </div>
 </div>
@@ -1575,7 +1575,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="card">
 <div class="card-head"><h3>Portal Identity</h3></div>
 <div class="grid-2" style="margin-bottom:12px">
-<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="ACCESS UG"/></div>
+<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="School Knit"/></div>
 <div class="field"><label for="uiBrandLogo">Logo Initials</label><input id="uiBrandLogo" maxlength="4" value="AU"/></div>
 </div>
 <div class="field" style="margin-bottom:12px"><label for="uiBrandSub">Subtitle</label><input id="uiBrandSub" value="School Control Portal"/></div>
@@ -1892,7 +1892,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     <!-- PROCA APP WHITELISTING -->
     <section class="page" id="proca-apps">
       <div class="pagecard">
-        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (ACCESS UG, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
+        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (School Knit, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
         <div id="procaAppsBody"></div>
       </div>
     </section>
@@ -2284,7 +2284,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "ACCESS UG User";
+      const finalName = name || email || "School Knit User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -2410,12 +2410,12 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "ACCESS UG Admin",
+        name: p.full_name || "School Knit Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "ACCESS UG Platform Administration",
+        subtitle: "School Knit Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -2653,7 +2653,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "ACCESS UG User";
+          const nm = p.full_name || p.username || p.email || "School Knit User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -2673,7 +2673,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "ACCESS UG User",
+        name: (profile && (profile.full_name || profile.name)) || "School Knit User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -2774,7 +2774,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "ACCESS UG User"}`;
+      const notifTitle = `Message from ${senderName || "School Knit User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -3003,7 +3003,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "ACCESS UG User";
+        const senderLabel = senderNames.get(dm.sender_id) || "School Knit User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -3236,7 +3236,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
 </script>
 <script data-embedded-from="school-dashboard-core.js">
-/* ACCESS UG — School Control Center Core */
+/* School Knit — School Control Center Core */
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -3496,7 +3496,7 @@ const UI_DEFAULTS = {
   sidebar: "#061a38",
   font: '"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   radius: "14px",
-  brandName: "ACCESS UG",
+  brandName: "School Knit",
   brandLogo: "AU",
   brandSub: "School Control Portal",
   welcomeSub: "Manage teachers, students, attendance, behaviour, terms, report cards, fees and lab devices."
@@ -3512,7 +3512,7 @@ function applyAppearance(cfg) {
   document.documentElement.style.setProperty("--radius", c.radius);
   if (c.mode === "light") document.documentElement.style.setProperty("--accent", c.primary);
 
-  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "ACCESS UG";
+  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "School Knit";
   if ($("brandLogoMark")) $("brandLogoMark").textContent = c.brandLogo || "AU";
   if ($("brandSubText")) $("brandSubText").textContent = c.brandSub || "School Portal";
   if ($("uiPrimaryColor")) $("uiPrimaryColor").value = c.primary;
@@ -4548,7 +4548,7 @@ window.addEventListener("DOMContentLoaded", initialLoad);
 
 </script>
 <script data-embedded-from="school-dashboard-modules.js">
-/* ACCESS UG — School Control Center Modules */
+/* School Knit — School Control Center Modules */
 /* Depends on globals & helpers from school-dashboard-core.js */
 
 /* =========================
@@ -5422,7 +5422,7 @@ function getRcBrandMeta() {
 }
 
 function defaultCustomTemplates() {
-  const sName = school?.name || "ACCESS UG School";
+  const sName = school?.name || "School Knitool";
   const specs = [
     { id: "tpl_royal_crest", name: "01. Royal Navy Crest", accent: "#0b3d82", style: "crest", motto: "Excellence Through Discipline & Knowledge", sign_off: "Head Teacher / Principal" },
     { id: "tpl_emerald_honors", name: "02. Emerald Academic Honors", accent: "#0f766e", style: "split", motto: "Knowledge, Integrity & Service", sign_off: "Principal & Director of Studies" },
@@ -5621,7 +5621,7 @@ function buildReportCardHtml(st, tpl, term, sc) {
 
   const avgPct = subs.length ? (totalScore / (subs.length * Math.max(1, sc.maxAssessment)) * 100).toFixed(1) : "0.0";
   const overallGrade = scoreToGrade(Number(avgPct), 100);
-  const sName = school?.name || tpl.header_title || "ACCESS UG School";
+  const sName = school?.name || tpl.header_title || "School Knitool";
   const headDisplay = meta.headName || tpl.sign_off || "Head Teacher / Principal";
   const mottoDisplay = meta.motto || tpl.motto || "Excellence Through Discipline & Knowledge";
   const stuName = st ? nameOf(st) : "Sample Learner";
@@ -6786,7 +6786,7 @@ async function openChat(uid) {
       schoolDirectory.unshift(found);
     }
   }
-  activeChat = found || { id: uid, full_name: "ACCESS UG User", role: "member" };
+  activeChat = found || { id: uid, full_name: "School Knit User", role: "member" };
   if (!activeChat?.id) return;
   if ($("chatHeader")) $("chatHeader").textContent = `${activeChat.full_name || activeChat.email} (${activeChat.roleLabel || activeChat.role || "user"})`;
   if ($("chatMessages")) $("chatMessages").innerHTML = '<div class="empty">Loading conversation…</div>';
@@ -7571,7 +7571,7 @@ function getProcaSchoolId() {
   return String(schoolId || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || "default");
 }
 function getProcaSchoolName() {
-  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "ACCESS UG School";
+  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "School Knitool";
 }
 /* =========================
    PROCA CONTROL CENTER
@@ -7658,7 +7658,7 @@ const procaState = {
     { id: "d3", domain: "discord.com", category: "Chatting", enabled: true }
   ])),
   branding: JSON.parse(localStorage.getItem("proca_branding_cache") || JSON.stringify({
-    school_display_name: "ACCESS UG Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
+    school_display_name: "School Knit Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
     welcome_banner: "Sign in with your school Microsoft 365 account.", accent_color: "#0648ef"
   })),
   telemetry: JSON.parse(localStorage.getItem("proca_telemetry_cache") || JSON.stringify(PROCA_SEED_TELEMETRY)),
@@ -8725,7 +8725,7 @@ function renderLiveCheckIn() {
   const stage1 = $("lciStage1Panel");
   const stage2 = $("lciStage2Panel");
   const host = $("lciStageHost");
-  const sName = school?.name || "ACCESS UG School";
+  const sName = school?.name || "School Knitool";
   if (stage1 && stage2) {
     const showRoles = lciState.stage !== "directory" && !lciState.selected;
     stage1.classList.toggle("hidden", !showRoles);
@@ -8747,7 +8747,7 @@ function renderLiveCheckIn() {
         <div class="lci-pass-card">
           <div class="lci-pass-top">
             <div class="lci-pass-brand">
-              <div class="lci-pass-brand-title">ACCESS UG</div>
+              <div class="lci-pass-brand-title">School Knit</div>
               <div class="lci-pass-brand-school">${esc(sName)}</div>
             </div>
             <div class="lci-pass-verified-tag ${lciState.confirmedAt ? "confirmed" : ""}">
@@ -9505,7 +9505,7 @@ initSchoolReportCards();
       role: r,
       isGuest: r === "guest" || r === "index" || r.endsWith("-login") || !localStorage.getItem("accessug_login_email"),
       schoolId: localStorage.getItem("accessug_school_id") || sessionStorage.getItem("accessug_staff_school_id") || null,
-      schoolName: localStorage.getItem("accessug_school_name") || "ACCESS UG SCH",
+      schoolName: localStorage.getItem("accessug_school_name") || "School Knit",
       userEmail: localStorage.getItem("accessug_login_email") || sessionStorage.getItem("accessug_staff_email") || "",
       currentPage: location.pathname.split("/").pop() || (r + ".html")
     };
@@ -9561,7 +9561,7 @@ initSchoolReportCards();
   function localAnswerFallback(q){
     var s = (q || "").toLowerCase();
     if (s.indexOf("create") !== -1 || s.indexOf("account") !== -1 || s.indexOf("register") !== -1){
-      return "How to create an ACCESS UG SCH account:\n1. Schools: Open index.html -> Register School -> enter details & verify email.\n2. Students, Teachers, Parents & Office Staff: School/Admin registers your record first, then you sign in with your Student ID / Email and set your password.";
+      return "How to create an School Knit account:\n1. Schools: Open index.html -> Register School -> enter details & verify email.\n2. Students, Teachers, Parents & Office Staff: School/Admin registers your record first, then you sign in with your Student ID / Email and set your password.";
     }
     if (s.indexOf("add student") !== -1 || s.indexOf("enroll") !== -1){
       return "How to add a student:\n1. Open Students & Pay Codes in School or Admin Dashboard.\n2. Click + Add Student, fill name, class & parent phone, and save.\n3. A Student Number & SchoolPay/PegPay code are auto-created automatically.";
@@ -9658,7 +9658,7 @@ initSchoolReportCards();
   document.getElementById("acgClearBtn").addEventListener("click", function(){
     history.length = 0;
     msgsWrap.innerHTML = "";
-    appendMsg("bot", "Started a fresh conversation. Ask anything about ACCESS UG SCH.");
+    appendMsg("bot", "Started a fresh conversation. Ask anything about School Knit.");
   });
   document.getElementById("acgForm").addEventListener("submit", function(ev){
     ev.preventDefault();
