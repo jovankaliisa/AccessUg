@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>window.__accessugAuthHash=(location.hash||"")+(location.search||"");</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#061a3b">
@@ -1117,6 +1118,264 @@ $("adminLoginForm").addEventListener("submit", async e => {
     btn.textContent = "Sign In to Admin Dashboard →";
   }
 });
+</script>
+<script data-embedded-from="accessug-extras.js">
+/* ACCESS UG — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
+(function () {
+  "use strict";
+  if (window.__accessugExtras) return; window.__accessugExtras = true;
+  var $ = function (id) { return document.getElementById(id); };
+  var E = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
+  function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
+  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }   // read a page-level let/const/function by name
+
+  /* ================= 1) PASSWORD RESET FORM ================= */
+  function initRecovery() {
+    var client = g("sb"); if (!client || !client.auth) return;
+    var raw = window.__accessugAuthHash || "";
+    var isRecovery = /type=recovery/.test(raw);
+    var linkError = /error_code=otp_expired|error=access_denied|error_description=/.test(raw);
+    css(".agr-ov{position:fixed;inset:0;z-index:2147483100;background:rgba(15,23,42,.62);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif}" +
+      ".agr-card{background:#fff;color:#0f172a;border-radius:18px;max-width:420px;width:100%;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.35)}" +
+      ".agr-card h2{margin:0 0 6px;font-size:22px}.agr-card p{margin:0 0 16px;color:#475569;font-size:14px;line-height:1.5}" +
+      ".agr-f{position:relative;margin-bottom:12px}.agr-f input{width:100%;box-sizing:border-box;padding:13px 70px 13px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:15px}" +
+      ".agr-f input:focus{outline:none;border-color:#1457a6;box-shadow:0 0 0 3px rgba(20,87,166,.15)}.agr-f button{position:absolute;right:8px;top:8px;border:0;background:#eef3f9;border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;color:#1457a6}" +
+      ".agr-btn{width:100%;padding:13px;border:0;border-radius:12px;background:#1457a6;color:#fff;font-weight:700;font-size:15px;cursor:pointer}.agr-btn:disabled{opacity:.6}" +
+      ".agr-msg{margin-top:12px;font-size:14px;border-radius:10px;padding:10px 12px;display:none}.agr-msg.show{display:block}.agr-msg.err{background:#fee2e2;color:#991b1b}.agr-msg.ok{background:#dcfce7;color:#166534}" +
+      ".agr-bar{height:6px;border-radius:6px;background:#e2e8f0;margin:-4px 0 12px;overflow:hidden}.agr-bar i{display:block;height:100%;width:0;background:#dc2626;transition:.2s}");
+    function open(expired) {
+      if ($("agrOverlay")) return;
+      var ov = document.createElement("div"); ov.className = "agr-ov"; ov.id = "agrOverlay";
+      ov.innerHTML = expired
+        ? '<div class="agr-card"><h2>Reset link expired</h2><p>This password reset link has expired or was already used. Reset links work once. Please request a new one.</p><button class="agr-btn" id="agrClose">Request a new link</button></div>'
+        : '<div class="agr-card"><h2>Set a new password</h2><p>Choose a strong password you will remember. Use at least 8 characters with letters and numbers.</p>' +
+          '<div class="agr-f"><input id="agrP1" type="password" autocomplete="new-password" placeholder="New password"><button type="button" data-t="agrP1">Show</button></div><div class="agr-bar"><i id="agrBar"></i></div>' +
+          '<div class="agr-f"><input id="agrP2" type="password" autocomplete="new-password" placeholder="Confirm new password"><button type="button" data-t="agrP2">Show</button></div>' +
+          '<button class="agr-btn" id="agrSave">Update password</button><div class="agr-msg" id="agrMsg"></div></div>';
+      document.body.appendChild(ov);
+      var msg = function (t, k) { var m = $("agrMsg"); if (!m) return; m.className = "agr-msg show " + k; m.textContent = t; };
+      ov.addEventListener("click", function (e) {
+        var t = e.target.getAttribute && e.target.getAttribute("data-t");
+        if (t) { var i = $(t); i.type = i.type === "password" ? "text" : "password"; e.target.textContent = i.type === "password" ? "Show" : "Hide"; }
+        if (e.target.id === "agrClose") { ov.remove(); var f = $("forgotBtn") || $("forgotPasswordBtn") || document.querySelector("[data-forgot],#forgotLink,.forgot-link"); if (f) f.click(); }
+      });
+      var p1 = $("agrP1"); if (p1) p1.addEventListener("input", function () {
+        var v = p1.value, s = (v.length >= 8) + (/[A-Z]/.test(v)) + (/[0-9]/.test(v)) + (/[^A-Za-z0-9]/.test(v)) + (v.length >= 12);
+        var b = $("agrBar"); b.style.width = (s * 20) + "%"; b.style.background = s <= 2 ? "#dc2626" : s <= 3 ? "#f59e0b" : "#16a34a";
+      });
+      var save = $("agrSave"); if (save) save.addEventListener("click", function () {
+        var a = $("agrP1").value, b = $("agrP2").value;
+        if (a.length < 8) return msg("Password must be at least 8 characters.", "err");
+        if (!/[A-Za-z]/.test(a) || !/[0-9]/.test(a)) return msg("Use both letters and numbers.", "err");
+        if (a !== b) return msg("The two passwords do not match.", "err");
+        save.disabled = true; save.textContent = "Updating…";
+        client.auth.getSession().then(function (s) {
+          if (!s.data || !s.data.session) throw new Error("This reset link has expired. Please request a new one.");
+          return client.auth.updateUser({ password: a });
+        }).then(function (r) {
+          if (r.error) throw r.error;
+          msg("Password updated ✓ Please sign in with your new password.", "ok");
+          try { if (window.AccessOffline) AccessOffline.forgetDevice(); } catch (e) {}
+          return client.auth.signOut().catch(function () {});
+        }).then(function () {
+          try { history.replaceState(null, "", location.pathname); } catch (e) {}
+          setTimeout(function () { ov.remove(); var pw = $("loginPassword") || $("adminPassword"); if (pw) { pw.value = ""; pw.focus(); } }, 2200);
+        }).catch(function (e) { msg(e.message || "Could not update password.", "err"); save.disabled = false; save.textContent = "Update password"; });
+      });
+    }
+    if (isRecovery) open(false); else if (linkError && /otp_expired|expired/.test(raw)) open(true);
+    try { client.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") open(false); }); } catch (e) {}
+  }
+
+  /* ================= 2) BEHAVIOUR GRAPH: continuous weeks, latest on the right ================= */
+  function initBehaviourChart() {
+    if (typeof g("renderBehaviour") !== "function" || typeof g("weekKey") !== "function") return;
+    var orig = g("renderBehaviour");
+    var plugin = { id: "agTrack", beforeDatasetsDraw: function (chart) {
+      if (!/ehaviourChart/.test(chart.canvas.id)) return;
+      var x = chart.scales.x, a = chart.chartArea, ctx = chart.ctx, n = chart.data.labels.length; if (!x || n < 1) return;
+      var w = (a.right - a.left) / n * 0.62; ctx.save();
+      for (var i = 0; i < n; i++) { var cx = x.getPixelForTick(i); ctx.fillStyle = "rgba(148,163,184,.13)"; ctx.beginPath(); (ctx.roundRect || ctx.rect).call(ctx, cx - w / 2, a.top, w, a.bottom - a.top, 8); ctx.fill(); }
+      ctx.restore();
+    } };
+    try { if (window.Chart && !window.__agTrackReg) { Chart.register(plugin); window.__agTrackReg = true; } } catch (e) {}
+    function toEnd(sc) { if (!sc) return; var go = function () { sc.scrollLeft = sc.scrollWidth; }; go(); requestAnimationFrame(go); setTimeout(go, 150);
+      if (window.IntersectionObserver && !sc.__agIO) { sc.__agIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { go(); } }); sc.__agIO.observe(sc); } }
+    function fix() {
+      var pts = { A: 15, B: 5, C: 2, D: -2, E: -5 }, weekly = {}, rows = g("behaviour") || [], wk = g("weekKey");
+      rows.forEach(function (r) {
+        var gr = String(r.grade || "").trim().toUpperCase(), d = String(r.behaviour_date || r.recorded_date || r.created_at || r.recorded_at || r.date || "").slice(0, 10), k = wk(d); if (!k) return;
+        var v = isFinite(Number(r.points)) && r.points !== null && r.points !== "" ? Number(r.points) : (pts[gr] || 0);
+        var o = weekly[k] || (weekly[k] = { pos: 0, neg: 0, pe: 0, ne: 0, n: 0 }); o.n++; if (v > 0) { o.pos += v; o.pe++; } else if (v < 0) { o.neg += v; o.ne++; }
+      });
+      var keys = Object.keys(weekly).sort(); if (!keys.length) return;
+      var thisWeek = wk(new Date().toISOString().slice(0, 10)), last = thisWeek > keys[keys.length - 1] ? thisWeek : keys[keys.length - 1];
+      var weeks = [], cur = keys[0], guard = 0; while (cur <= last && guard++ < 260) { weeks.push(cur); var d = new Date(cur + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 7); cur = d.toISOString().slice(0, 10); }
+      var fmt = function (dt) { return dt.toLocaleDateString(undefined, { day: "2-digit", month: "short", timeZone: "UTC" }); };
+      var labels = weeks.map(function (k, i) { var s = new Date(k + "T00:00:00Z"), e = new Date(s); e.setUTCDate(e.getUTCDate() + 6); return k === thisWeek ? ["This week", fmt(s) + "–" + fmt(e)] : ["Week " + (i + 1), fmt(s) + "–" + fmt(e)]; });
+      var pos = weeks.map(function (k) { return (weekly[k] || {}).pos || 0; }), neg = weeks.map(function (k) { return (weekly[k] || {}).neg || 0; });
+      var charts = g("charts") || {};
+      ["behaviour", "homeBehaviour"].forEach(function (key) {
+        var ch = charts[key]; if (!ch || !ch.data || ch.data.datasets.length < 2) return;
+        ch.data.labels = labels; ch.data.datasets[0].data = pos; ch.data.datasets[1].data = neg;
+        ch.options.scales.x.title.text = "Weeks — latest on the right, scroll left for earlier weeks";
+        var tt = ch.options.plugins.tooltip.callbacks;
+        tt.title = function (items) { var i = items[0].dataIndex, w = weekly[weeks[i]]; return (Array.isArray(labels[i]) ? labels[i].join(" · ") : labels[i]) + (w ? " · " + w.n + " event(s)" : ""); };
+        tt.label = function (item) { var w = weekly[weeks[item.dataIndex]]; if (!w) return " No behaviour recorded this week"; return item.datasetIndex === 0 ? " Positive: +" + w.pos + " (" + w.pe + " event(s))" : " Negative: " + w.neg + " (" + w.ne + " event(s))"; };
+        var W = Math.max(760, weeks.length * 110); ch.canvas.style.width = W + "px"; try { ch.resize(W, 310); } catch (e) {} ch.update("none");
+        toEnd(ch.canvas.closest(".behaviour-chart-scroll") || ch.canvas.parentElement);
+      });
+    }
+    window.renderBehaviour = function () { var r = orig.apply(this, arguments); try { fix(); } catch (e) { console.warn("behaviour chart", e); } return r; };
+    window.__agBehaviourFix = fix;
+  }
+
+  /* ================= 3) ATTENDANCE GRID (teacher) ================= */
+  function initAttendance() {
+    var lb = $("loadAttendance"), sbtn = $("saveAttendance"); if (!lb || !sbtn || typeof g("getStudents") !== "function") return;
+    css(".ag-wrap{border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(15,23,42,.06)}" +
+      ".ag-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:linear-gradient(180deg,#f8fafc,#eef3f9);border-bottom:1px solid #e2e8f0}" +
+      ".ag-chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#fff;border:1px solid #e2e8f0;margin-right:6px}.ag-chip b{font-variant-numeric:tabular-nums}" +
+      ".ag-chip.p{color:#15803d}.ag-chip.a{color:#b91c1c}.ag-chip.x{color:#b45309}.ag-chip.u{color:#475569}" +
+      ".ag-act{display:flex;gap:8px;flex-wrap:wrap}.ag-act input{padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;min-width:150px}" +
+      ".ag-act button{padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;font-size:13px}.ag-act button.main{background:#15966b;border-color:#15966b;color:#fff}" +
+      ".ag-scroll{max-height:68vh;overflow:auto}.ag-t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}.ag-t th{position:sticky;top:0;background:#f1f5f9;z-index:2;text-align:left;padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#475569;border-bottom:1px solid #e2e8f0}" +
+      ".ag-t td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}.ag-t tr:hover td{background:#fafcff}.ag-t tr.sp td{background:#f0fdf4}.ag-t tr.sa td{background:#fef2f2}.ag-t tr.sx td{background:#fffbeb}" +
+      ".ag-who{display:flex;align-items:center;gap:10px}.ag-av{width:36px;height:36px;border-radius:50%;background:#dbe7f6;color:#1457a6;display:grid;place-items:center;font-weight:700;font-size:13px;overflow:hidden;flex:none}.ag-av img{width:100%;height:100%;object-fit:cover}" +
+      ".ag-box{width:34px;height:34px;border-radius:9px;border:2px solid #cbd5e1;background:#fff;cursor:pointer;display:grid;place-items:center;font-size:17px;font-weight:800;color:transparent;transition:.12s}" +
+      ".ag-box:hover{border-color:#94a3b8}.ag-box.on.p{background:#16a34a;border-color:#16a34a;color:#fff}.ag-box.on.a{background:#dc2626;border-color:#dc2626;color:#fff}.ag-box.on.x{background:#f59e0b;border-color:#f59e0b;color:#fff}" +
+      ".ag-note{width:100%;min-width:120px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px}.ag-c{text-align:center}.ag-sub{color:#64748b;font-size:12px}");
+    var rows = [];
+    function clone(btn, fn) { var n = btn.cloneNode(true); btn.parentNode.replaceChild(n, btn); n.addEventListener("click", fn); return n; }
+    clone(lb, loadGrid); clone(sbtn, saveGrid);
+    function nm(s) { try { return g("studentName")(s); } catch (e) { return (s.first_name || "") + " " + (s.last_name || ""); } }
+    function ini(s) { return ((s.first_name || nm(s) || "?")[0] + ((s.last_name || "")[0] || "")).toUpperCase(); }
+    function counts() { var c = { p: 0, a: 0, x: 0, u: 0 }; rows.forEach(function (r) { if (r.status === "present") c.p++; else if (r.status === "absent") c.a++; else if (r.status === "authorized_absence") c.x++; else c.u++; }); return c; }
+    function paintCounts() { var c = counts(); ["p", "a", "x", "u"].forEach(function (k) { var e = $("agC" + k); if (e) e.textContent = c[k]; }); }
+    function paintRow(i) {
+      var tr = document.querySelector('tr[data-r="' + i + '"]'); if (!tr) return; var s = rows[i].status;
+      tr.className = s === "present" ? "sp" : s === "absent" ? "sa" : s === "authorized_absence" ? "sx" : "";
+      tr.querySelectorAll(".ag-box").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-s") === s); b.setAttribute("aria-pressed", b.getAttribute("data-s") === s ? "true" : "false"); });
+    }
+    function render() {
+      var box = $("attendanceTable"); box.className = "";
+      box.innerHTML = '<div class="ag-wrap"><div class="ag-bar"><div><span class="ag-chip p">✓ Present <b id="agCp">0</b></span><span class="ag-chip a">✕ Absent <b id="agCa">0</b></span><span class="ag-chip x">A Authorized <b id="agCx">0</b></span><span class="ag-chip u">Not marked <b id="agCu">0</b></span></div>' +
+        '<div class="ag-act"><input id="agQ" placeholder="Search student…"><button class="main" id="agAll" type="button">✓ Mark all present</button><button id="agClr" type="button">Clear all</button></div></div>' +
+        '<div class="ag-scroll"><table class="ag-t"><thead><tr><th>#</th><th>Student</th><th class="ag-c">Present</th><th class="ag-c">Absent</th><th class="ag-c">Authorized</th><th>Note</th></tr></thead><tbody>' +
+        rows.map(function (r, i) {
+          var s = r.student, photo = s.profile_photo_url ? '<img src="' + E(s.profile_photo_url) + '" alt="" loading="lazy">' : E(ini(s));
+          return '<tr data-r="' + i + '" data-n="' + E((nm(s) + " " + (s.student_number || "")).toLowerCase()) + '"><td>' + (i + 1) + '</td><td><div class="ag-who"><div class="ag-av">' + photo + '</div><div><strong>' + E(nm(s)) + '</strong><div class="ag-sub">' + E(s.student_number || "") + '</div></div></div></td>' +
+            [["present", "p", "✓", "Present"], ["absent", "a", "✕", "Absent"], ["authorized_absence", "x", "A", "Authorized absence"]].map(function (t) { return '<td class="ag-c"><button type="button" class="ag-box ' + t[1] + '" data-i="' + i + '" data-s="' + t[0] + '" title="' + t[3] + '" aria-pressed="false">' + t[2] + '</button></td>'; }).join("") +
+            '<td><input class="ag-note" data-note="' + i + '" placeholder="Optional note" value="' + E(r.note) + '"></td></tr>';
+        }).join("") + '</tbody></table></div></div>';
+      rows.forEach(function (_, i) { paintRow(i); }); paintCounts();
+      box.onclick = function (e) {
+        var b = e.target.closest && e.target.closest(".ag-box"); if (b) { var i = +b.getAttribute("data-i"), s = b.getAttribute("data-s"); rows[i].status = rows[i].status === s ? null : s; paintRow(i); paintCounts(); return; }
+        if (e.target.id === "agAll") { rows.forEach(function (r, i) { r.status = "present"; paintRow(i); }); paintCounts(); }
+        if (e.target.id === "agClr") { rows.forEach(function (r, i) { r.status = null; paintRow(i); }); paintCounts(); }
+      };
+      box.oninput = function (e) { if (e.target.id === "agQ") { var q = e.target.value.toLowerCase(); box.querySelectorAll("tbody tr").forEach(function (tr) { tr.style.display = tr.getAttribute("data-n").indexOf(q) >= 0 ? "" : "none"; }); } else if (e.target.hasAttribute("data-note")) rows[+e.target.getAttribute("data-note")].note = e.target.value; };
+    }
+    async function loadGrid() {
+      var notice = g("notice"), val = g("val"), errM = g("errorMessage"), db = g("supabaseClient"), sid = g("teacherSchoolId");
+      try { g("clearNotice")("attendanceNotice"); g("clearSaveState")("attendanceSaveState"); } catch (e) {}
+      try {
+        var classId = val("attendanceClass"), date = val("attendanceDate"); if (!classId || !date) throw new Error("Select a class and date first.");
+        var students = await g("getStudents")(classId);
+        if (!students.length) { rows = []; $("attendanceTable").innerHTML = '<div class="empty">No students registered in this class.</div>'; $("saveAttendance").style.display = "none"; return; }
+        var old = await db.from("student_attendance").select("id,student_id,status,notes").eq("school_id", sid).eq("class_id", classId).eq("attendance_date", date); if (old.error) throw old.error;
+        var map = new Map((old.data || []).map(function (x) { return [x.student_id, x]; }));
+        rows = students.map(function (s) { var o = map.get(s.id); return { student: s, status: o ? o.status : null, note: o ? (o.notes || "") : "", id: o ? o.id : null }; });
+        try { attendanceRows = rows; } catch (e) {}
+        render(); $("saveAttendance").style.display = "inline-flex";
+        notice("attendanceNotice", students.length + " student" + (students.length === 1 ? "" : "s") + " loaded for " + date + ". Tick Present or Absent for each learner, or use Mark all present.", "info");
+      } catch (e) { notice("attendanceNotice", "Could not load attendance: " + errM(e), "err"); $("saveAttendance").style.display = "none"; }
+    }
+    async function saveGrid() {
+      var notice = g("notice"), val = g("val"), errM = g("errorMessage"), db = g("supabaseClient"), sid = g("teacherSchoolId"), t = g("teacher");
+      if (g("isModulePaused")("attendance_paused")) return notice("attendanceNotice", "Student attendance submissions are currently paused by school administration.", "err");
+      if (!t || !t.id) return notice("attendanceNotice", "Admin Preview mode has no teacher ID yet. Select a registered teacher first to save attendance.", "err");
+      var classId = val("attendanceClass"), date = val("attendanceDate"); if (!classId || !date || !rows.length) return notice("attendanceNotice", "Load students first.", "err");
+      var marked = rows.filter(function (r) { return r.status; }), left = rows.length - marked.length;
+      if (!marked.length) return notice("attendanceNotice", "Nobody is marked yet. Tick Present or Absent first.", "err");
+      if (left && !confirm(left + " learner(s) are not marked and will be left out. Save the other " + marked.length + " now?")) return;
+      g("setButton")("saveAttendance", "Saving attendance…", true);
+      try {
+        var cur = await db.from("student_attendance").select("id,student_id").eq("school_id", sid).eq("class_id", classId).eq("attendance_date", date); if (cur.error) throw cur.error;
+        var ids = new Map((cur.data || []).map(function (x) { return [x.student_id, x.id]; })), inserts = [], updates = [];
+        marked.forEach(function (r) { var p = { student_id: r.student.id, class_id: classId, school_id: sid, attendance_date: date, status: r.status, recorded_by: t.id, notes: String(r.note || "").trim() || null }; var id = ids.get(r.student.id); if (id) updates.push([id, p]); else inserts.push(p); });
+        if (inserts.length) { var ri = await db.from("student_attendance").insert(inserts); if (ri.error) throw ri.error; }
+        for (var k = 0; k < updates.length; k++) { var ru = await db.from("student_attendance").update(updates[k][1]).eq("id", updates[k][0]); if (ru.error) throw ru.error; }
+        var offline = window.AccessOffline && AccessOffline.isOffline && AccessOffline.isOffline();
+        g("saveState")("attendanceSaveState", (offline ? "✓ Saved on this device — will sync automatically when internet returns. " : "✓ ") + marked.length + " attendance record" + (marked.length === 1 ? "" : "s") + (offline ? "." : " saved and confirmed."), "ok");
+        notice("attendanceNotice", "Attendance saved for " + date + (left ? " (" + left + " not marked)." : "."), "ok");
+        g("setButton")("saveAttendance", "Attendance Saved ✓", false); g("toast")("Attendance saved.");
+      } catch (e) { g("saveState")("attendanceSaveState", "✕ NOT CONFIRMED: " + errM(e), "err"); notice("attendanceNotice", "Attendance was NOT saved: " + errM(e), "err"); g("setButton")("saveAttendance", "Save Attendance", false); }
+    }
+  }
+
+  /* ================= 4) REPORT CARD FILES: teacher upload + student view ================= */
+  var BUCKET = "student-report-cards";
+  function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function initReportUpload() {
+    var anchor = $("reportNotice"); if (!anchor || !$("reportStudent") || typeof g("getStudents") !== "function") return;
+    css(".agu{margin:14px 0;padding:18px;border:1px solid #e2e8f0;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#fff);box-shadow:0 6px 24px rgba(15,23,42,.06)}.agu h3{margin:0 0 4px}.agu .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}" +
+      ".agu label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:5px}.agu select,.agu input[type=text],.agu input[type=file]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff}" +
+      ".agu button{margin-top:14px;padding:11px 18px;border:0;border-radius:10px;background:#1457a6;color:#fff;font-weight:700;cursor:pointer}.agu button:disabled{opacity:.6}.agu .m{margin-top:10px;font-size:14px}.agu .m.err{color:#b91c1c}.agu .m.ok{color:#166534}");
+    anchor.insertAdjacentHTML("afterend", '<div class="agu"><h3>Upload a student report card</h3><div class="ag-sub" style="color:#64748b;font-size:13px">Upload the school’s own report card (PDF or photo, up to 10 MB). The learner and parent will see it under Results.</div>' +
+      '<div class="grid"><div><label>Class</label><select id="aguClass"></select></div><div><label>Student</label><select id="aguStudent"></select></div><div><label>Term</label><select id="aguTerm"></select></div><div><label>Title</label><input type="text" id="aguTitle" placeholder="e.g. End of Term 1 Report Card"></div><div><label>File</label><input type="file" id="aguFile" accept="application/pdf,image/jpeg,image/png,image/webp"></div></div>' +
+      '<button type="button" id="aguBtn">Upload report card</button><div class="m" id="aguMsg"></div></div>');
+    var db = function () { return g("supabaseClient"); }, msg = function (t, k) { var m = $("aguMsg"); m.className = "m " + (k || ""); m.textContent = t; };
+    (async function fill() {
+      try {
+        var cls = $("attendanceClass") || $("behaviourClass"); if (cls) $("aguClass").innerHTML = cls.innerHTML; else $("aguClass").innerHTML = "<option value=''>Load classes first</option>";
+        var tr = await db().from("academic_terms").select("id,academic_year,term_number,name").eq("school_id", g("teacherSchoolId")).order("academic_year", { ascending: false }).order("term_number", { ascending: false });
+        $("aguTerm").innerHTML = (tr.data || []).map(function (t) { return '<option value="' + E(t.id) + '">' + E(t.academic_year) + " · " + E(t.name || "Term " + t.term_number) + "</option>"; }).join("");
+        loadStudents();
+      } catch (e) {}
+    })();
+    async function loadStudents() { var c = $("aguClass").value; if (!c) { $("aguStudent").innerHTML = ""; return; } try { var st = await g("getStudents")(c); $("aguStudent").innerHTML = st.map(function (s) { var n; try { n = g("studentName")(s); } catch (e) { n = (s.first_name || "") + " " + (s.last_name || ""); } return '<option value="' + E(s.id) + '">' + E(n.trim()) + "</option>"; }).join(""); } catch (e) {} }
+    $("aguClass").addEventListener("change", loadStudents); $("aguClass").addEventListener("focus", function () { var cls = $("attendanceClass"); if (cls && cls.options.length > $("aguClass").options.length) { $("aguClass").innerHTML = cls.innerHTML; loadStudents(); } });
+    $("aguBtn").addEventListener("click", async function () {
+      var f = $("aguFile").files[0], sid = $("aguStudent").value, term = $("aguTerm").value, title = $("aguTitle").value.trim();
+      if (!sid) return msg("Choose a class and student first.", "err"); if (!f) return msg("Choose the report card file.", "err"); if (f.size > 10485760) return msg("File is larger than 10 MB.", "err");
+      if (!title) title = f.name.replace(/\.[^.]+$/, "");
+      if (window.AccessOffline && AccessOffline.isOffline()) return msg("File uploads need internet. Connect and try again.", "err");
+      var b = $("aguBtn"); b.disabled = true; b.textContent = "Uploading…";
+      try {
+        var school = g("teacherSchoolId"), safe = f.name.replace(/[^A-Za-z0-9._-]+/g, "_"), path = school + "/" + sid + "/" + Date.now() + "-" + safe;
+        var up = await db().storage.from(BUCKET).upload(path, f, { contentType: f.type || "application/octet-stream", upsert: false }); if (up.error) throw up.error;
+        var ins = await db().from("student_report_files").insert({ school_id: school, student_id: sid, class_id: $("aguClass").value || null, term_id: term || null, title: title, file_path: path, file_name: f.name, mime_type: f.type, file_size: f.size }); if (ins.error) { await db().storage.from(BUCKET).remove([path]); throw ins.error; }
+        msg("✓ Report card uploaded. The learner and parent can now open it under Results.", "ok"); $("aguFile").value = ""; $("aguTitle").value = "";
+      } catch (e) { msg("Upload failed: " + (e.message || e), "err"); } finally { b.disabled = false; b.textContent = "Upload report card"; }
+    });
+  }
+  function initStudentReportCards() {
+    var list = $("resultReportList"); if (!list || typeof g("loadStudentResults") !== "function") return;
+    css(".agrc{margin:0 0 18px}.agrc h3{margin:0 0 10px}.agrc-card{display:flex;gap:16px;align-items:center;padding:16px;border-radius:16px;border:1px solid #dbe5f1;background:linear-gradient(135deg,#ffffff,#f3f8ff);box-shadow:0 8px 28px rgba(20,87,166,.10);margin-bottom:12px}" +
+      ".agrc-ph{width:72px;height:88px;border-radius:10px;object-fit:cover;background:#dbe7f6;color:#1457a6;display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;overflow:hidden;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}.agrc-ph img{width:100%;height:100%;object-fit:cover}" +
+      ".agrc-b{flex:1;min-width:0}.agrc-b strong{display:block;font-size:16px}.agrc-b span{color:#64748b;font-size:13px}.agrc-btn{padding:10px 16px;border:0;border-radius:10px;background:#1457a6;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}");
+    var sec = document.createElement("div"); sec.className = "agrc"; sec.id = "agUploadedCards"; list.parentNode.insertBefore(sec, list);
+    async function show() {
+      var stu = g("student"), db = g("supabaseClient"); if (!stu || !stu.id) return;
+      var term = $("resultsTerm") && $("resultsTerm").value, q = db.from("student_report_files").select("*").eq("student_id", stu.id).order("created_at", { ascending: false });
+      var r = await q; if (r.error || !r.data || !r.data.length) { sec.innerHTML = ""; return; }
+      var data = r.data.filter(function (x) { return !term || !x.term_id || x.term_id === term; }); if (!data.length) { sec.innerHTML = ""; return; }
+      var name = ((stu.first_name || "") + " " + (stu.last_name || "")).trim(), photo = stu.profile_photo_url ? '<img src="' + E(stu.profile_photo_url) + '" alt="">' : E(((stu.first_name || "?")[0] + (stu.last_name || " ")[0]).toUpperCase());
+      sec.innerHTML = "<h3>School report cards</h3>" + data.map(function (x) { return '<div class="agrc-card"><div class="agrc-ph">' + photo + '</div><div class="agrc-b"><strong>' + E(x.title) + "</strong><span>" + E(name) + " · uploaded " + E(String(x.created_at).slice(0, 10)) + (x.file_size ? " · " + fmtSize(x.file_size) : "") + '</span></div><button class="agrc-btn" data-p="' + E(x.file_path) + '">View / Download</button></div>'; }).join("");
+      sec.onclick = async function (e) { var b = e.target.closest("button[data-p]"); if (!b) return; if (window.AccessOffline && AccessOffline.isOffline()) { alert("Opening a report card needs internet."); return; }
+        var s = await db.storage.from(BUCKET).createSignedUrl(b.getAttribute("data-p"), 3600); if (s.error) { alert("Could not open the file: " + s.error.message); return; } window.open(s.data.signedUrl, "_blank", "noopener"); };
+    }
+    var orig = g("loadStudentResults");
+    window.loadStudentResults = async function () { var r = await orig.apply(this, arguments); try { await show(); } catch (e) { console.warn(e); } return r; };
+    var sel = $("resultsTerm"); if (sel) sel.addEventListener("change", function () { show().catch(function () {}); });
+    setTimeout(function () { show().catch(function () {}); }, 3500);
+  }
+
+  ready(function () { [initRecovery, initBehaviourChart, initAttendance, initReportUpload, initStudentReportCards].forEach(function (f) { try { f(); } catch (e) { console.warn("[extras]", f.name, e); } }); });
+})();
+
 </script>
 </body>
 </html>
