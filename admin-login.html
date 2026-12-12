@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./accessug-offline.js"></script>
+<script>AccessOffline.initBanner({ context: "login" });</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
 :root{
@@ -276,7 +278,8 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  global: { fetch: AccessOffline.fetch }
 });
 
 function $(id){ return document.getElementById(id); }
@@ -395,6 +398,8 @@ $("setupForm").addEventListener("submit", async e => {
       throw new Error(msg);
     }
     $("setupModal").classList.remove("show");
+    window.__accessugAdminNewId = u;
+    window.__accessugAdminNewPw = p;
     if(setupResolve){ setupResolve(true); setupResolve = null; }
   }catch(err){
     st.className = "notice-box notice-error";
@@ -416,6 +421,7 @@ async function verifyAdminAccess(user, mail){
 
   // Check profiles table by auth user id or email
   const byId = await sb.from("profiles").select("*").eq("id", user.id).limit(1);
+  if(byId.error && AccessOffline.isNetworkError(byId.error)) throw byId.error;
   if(!byId.error && byId.data?.length){
     const p = byId.data[0];
     const pr = String(p.role || p.user_role || p.account_type || "").trim().toLowerCase();
@@ -425,6 +431,7 @@ async function verifyAdminAccess(user, mail){
   }
 
   const byMail = await sb.from("profiles").select("*").ilike("email", mail).limit(3);
+  if(byMail.error && AccessOffline.isNetworkError(byMail.error)) throw byMail.error;
   if(!byMail.error && byMail.data?.length){
     const p = byMail.data.find(x => ADMIN_ROLES.has(String(x.role || x.user_role || "").trim().toLowerCase()) || x.is_admin === true);
     if(p){
@@ -447,6 +454,12 @@ $("adminLoginForm").addEventListener("submit", async e => {
     const pw = $("adminPassword").value;
     if(!rawId) throw new Error("Enter your admin email or username.");
     if(!pw) throw new Error("Enter your password.");
+
+    if(AccessOffline.isOffline()){
+      const offline = await AccessOffline.offlineLogin(rawId, pw, "admin");
+      location.replace(offline.redirect);
+      return;
+    }
 
     if($("rememberAdminChk").checked) localStorage.setItem(ADMIN_REMEMBER_KEY, rawId);
     else localStorage.removeItem(ADMIN_REMEMBER_KEY);
@@ -513,11 +526,30 @@ $("adminLoginForm").addEventListener("submit", async e => {
     localStorage.setItem("accessug_full_name", String(adminProfile.name || mail));
 
     await checkFirstLoginSetup();
+    await AccessOffline.rememberLogin(
+      [rawId, window.__accessugAdminNewId],
+      window.__accessugAdminNewPw || pw,
+      mail,
+      user
+    );
 
     showStatus("Administrator verified. Opening Admin Dashboard...", "ok");
     const nextUrl = new URLSearchParams(location.search).get("next") || "./admin-dashboard.html";
     location.replace(nextUrl);
   }catch(err){
+    if(AccessOffline.isNetworkError(err) || AccessOffline.isOffline()){
+      try{
+        const offline = await AccessOffline.offlineLogin(
+          $("adminIdentifier").value.trim(),
+          $("adminPassword").value,
+          "admin"
+        );
+        location.replace(offline.redirect);
+        return;
+      }catch(offlineError){
+        err = offlineError;
+      }
+    }
     showStatus(err.message || "Unable to sign in.", "error");
     btn.disabled = false;
     btn.textContent = "Sign In to Admin Dashboard →";

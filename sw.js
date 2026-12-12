@@ -1,7 +1,18 @@
 /* ACCESS UG service worker — keeps the app shell + CDN libraries available offline */
-const VERSION = "accessug-v1";
+const VERSION = "accessug-v2";
 const SHELL = "shell-" + VERSION, CDN = "cdn-" + VERSION;
-const PRECACHE = ["./", "./index.html", "./school-dashboard.html", "./admin-login.html"];
+const PRECACHE = [
+  "./",
+  "./index.html",
+  "./school-dashboard.html",
+  "./admin-login.html",
+  "./admin-dashboard.html",
+  "./student-dashboard.html",
+  "./teacher-dashboard.html",
+  "./accessug-offline.js",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+  "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"
+];
 const CDN_HOSTS = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (e) => {
@@ -17,13 +28,14 @@ async function navigate(req, url) {
   const cache = await caches.open(SHELL);
   try {
     const res = await Promise.race([fetch(req), timeout(4000)]);
-    if (res.ok) { cache.put(url.pathname, res.clone()).catch(() => {}); return res; }
+    if (res.ok) { cache.put(req, res.clone()).catch(() => {}); return res; }
     if (url.pathname.endsWith("/index-portal.html")) throw new Error("missing");   // old redirect target → fall back to index.html
     return res;
   } catch (_) {
-    const hit = (await cache.match(url.pathname, { ignoreSearch: true })) ||
-      (url.pathname.endsWith("/index-portal.html") ? await cache.match("./index.html", { ignoreSearch: true }) : null) ||
-      (await cache.match("./index.html", { ignoreSearch: true }));
+    const indexUrl = new URL("./index.html", self.registration.scope);
+    const hit = (await cache.match(req, { ignoreSearch: true })) ||
+      (url.pathname.endsWith("/index-portal.html") ? await cache.match(indexUrl, { ignoreSearch: true }) : null) ||
+      (await cache.match(indexUrl, { ignoreSearch: true }));
     return hit || new Response("You are offline and this page has not been saved on this device yet.", { status: 503, headers: { "Content-Type": "text/plain" } });
   }
 }

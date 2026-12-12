@@ -9,6 +9,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./accessug-offline.js"></script>
 <script data-embedded-from="accessug-messaging.js">
 (function (global) {
   "use strict";
@@ -3917,12 +3918,17 @@ function loadActiveSupabasePreset() {
 let activeSupabaseConfig = loadActiveSupabasePreset();
 let SUPABASE_URL = activeSupabaseConfig.url;
 let SUPABASE_PUBLISHABLE_KEY = activeSupabaseConfig.key;
+function createAdminSupabaseClient(url, key) {
+  const options = { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } };
+  if (url === SUPABASE_PRESETS.accessug.url) options.global = { fetch: AccessOffline.fetch };
+  const client = window.supabase.createClient(url, key, options);
+  return url === SUPABASE_PRESETS.accessug.url ? AccessOffline.wrapClient(client) : client;
+}
 let supabaseClient = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    })
+  ? createAdminSupabaseClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
   : null;
 window.supabaseClient = supabaseClient;
+AccessOffline.initBanner({ context: "dashboard" });
 
 function switchSupabaseProject(presetName, customUrl, customKey) {
   let cfg;
@@ -3937,9 +3943,7 @@ function switchSupabaseProject(presetName, customUrl, customKey) {
   SUPABASE_URL = cfg.url;
   SUPABASE_PUBLISHABLE_KEY = cfg.key;
   localStorage.setItem("accessug_supabase_config", JSON.stringify(cfg));
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-  });
+  supabaseClient = createAdminSupabaseClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   window.supabaseClient = supabaseClient;
   void verifySupabaseConnection();
 }
@@ -4319,7 +4323,7 @@ $("resetAppearanceBtn")?.addEventListener("click", () => {
 /* =========================
    AUTH & NOTIFICATIONS
 ========================= */
-const ALLOWED_ADMIN_ROLES = new Set(["administrator", "platform_admin", "school_admin", "admin"]);
+const ALLOWED_ADMIN_ROLES = new Set(["administrator", "platform_admin", "school_admin", "admin", "super_admin", "superadmin", "system_admin"]);
 
 function showAuthGate(errorMsg = "") {
   // Authentication belongs to the main ACCESS UG index.html login page.
