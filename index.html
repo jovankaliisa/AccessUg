@@ -23,11 +23,15 @@
   var SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
   var SUPABASE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
   var DB_NAME = "accessug_sync_v2";
-  var OFFLINE_READY_ROLES = ["school"];          // add "teacher","student",... as their dashboards get this layer
+  var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin"];          // add "teacher","student",... as their dashboards get this layer
   var OFFLINE_MAX_DAYS = 30;                     // offline sign-in expires this long after the last online sign-in
   var PBKDF2_ITER = 210000;
   var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
-  var QUEUEABLE_FUNCTIONS = { "school-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); } };
+  var QUEUEABLE_FUNCTIONS = {
+    "school-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
+    "admin-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
+    "admin-register-school-account": function (b) { return !!(b && b.school_id && b.email); }
+  };
   var IDEMPOTENT_TABLES = { schools: 1, students: 1, classes: 1, school_settings: 1, office_updates: 1, office_messages: 1 };
   var FETCH_TIMEOUT = 12000, LONG_TIMEOUT = 60000;
 
@@ -86,9 +90,18 @@
     if (state.hbTimer) { clearInterval(state.hbTimer); state.hbTimer = null; }
     var was = state.forced || state.wasOffline;
     state.forced = false; state.wasOffline = false;
+    if (was) { state.syncingNow = !!rawClient; emit("accessug:online"); }
     renderBanner();
-    if (was) emit("accessug:online");
-    flush().then(function () { if (was) emit("accessug:reconnected"); });
+    flush().then(function (res) {
+      state.syncingNow = false;
+      if (was && rawClient) {
+        state.doneText = (res && res.synced) ? "Back online — all your changes have been synced." : "Back online — everything is up to date.";
+        state.doneUntil = Date.now() + 7000;
+        setTimeout(renderBanner, 7100);
+      }
+      renderBanner();
+      if (was) emit("accessug:reconnected");
+    });
   }
   function ping() {
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 6000);
@@ -424,7 +437,8 @@
       state.flushing = false; state.lastSync = Date.now();
       return outAll().then(function (left) {
         var pending = left.filter(function (i) { return i.status !== "failed"; }).length;
-        renderBanner({ justSynced: synced > 0 && pending === 0 });
+        if (synced > 0 && pending === 0 && !state.syncingNow) { state.doneText = "All your changes have been synced."; state.doneUntil = Date.now() + 6000; setTimeout(renderBanner, 6100); }
+        renderBanner();
         if (synced) emit("accessug:synced", { synced: synced, failed: failed });
         return { synced: synced, failed: failed, pending: pending };
       });
@@ -483,7 +497,7 @@
         localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
         localStorage.setItem("accessug_offline_active", "1");
         sessionStorage.setItem("accessug_offline_session", "1");
-        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html" }[rec.role] || "index.html") };
+        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html" }[rec.role] || "index.html") };
       });
     });
   }
@@ -507,25 +521,30 @@
     bannerEl = document.createElement("div"); bannerEl.className = "aoff"; bannerEl.setAttribute("role", "status"); bannerEl.setAttribute("aria-live", "polite");
     document.body.appendChild(bannerEl); return bannerEl;
   }
+  var lastKind = null, dismissed = false;
   function renderBanner(o) {
     if (!bannerCtx) return; o = o || {};
     outAll().then(function (items) {
       var pend = items.filter(function (i) { return i.status !== "failed"; }).length, bad = items.filter(function (i) { return i.status === "failed"; }).length;
-      var el = ensureBanner(), cls, html, btn = "";
-      clearTimeout(hideT);
+      var el = ensureBanner(), kind, cls, html, btn = "";
       if (isOffline()) {
-        cls = "off";
+        kind = "off"; cls = "off";
         html = bannerCtx === "login"
-          ? "You're offline. You can sign in on a device you've used before; anything you do will sync when internet returns."
-          : "You're in offline mode. Your changes are saved on this device and will sync automatically when internet returns." + (pend ? " (" + pend + " waiting)" : "");
-      } else if (state.needsLogin && pend) { cls = "err"; html = pend + " change(s) are waiting. Your session expired — sign in again with internet to sync them."; }
-      else if (o.syncing || (state.flushing && pend)) { cls = "sync"; html = "Back online — syncing " + (o.left || pend) + " change(s)…"; }
-      else if (bad) { cls = "err"; html = bad + " change(s) couldn't sync."; btn = "<button data-a='view'>Review</button>"; }
-      else if (o.justSynced) { cls = "ok"; html = "All changes synced."; hideT = setTimeout(function () { el.classList.remove("show"); }, 4000); }
-      else if (pend) { cls = "sync"; html = pend + " change(s) waiting to sync."; btn = "<button data-a='sync'>Sync now</button>"; }
-      else { el.classList.remove("show"); return; }
-      el.className = "aoff show " + cls; el.innerHTML = '<span class="dot"></span><span>' + html + "</span>" + btn;
-      var b = el.querySelector("button"); if (b) b.onclick = function () { if (b.dataset.a === "sync") flush(); else reviewFailed(); };
+          ? "<b>You're offline.</b> You can sign in on a device you've used before. Anything you do will sync automatically when internet returns."
+          : "<b>You're in offline mode.</b> Your changes are saved on this device and will sync automatically when internet returns." + (pend ? " (" + pend + " waiting)" : "");
+      } else if (state.needsLogin && pend) { kind = "login"; cls = "err"; html = "<b>" + pend + " change(s) are waiting.</b> Your session expired — sign in again with internet and they will sync automatically."; }
+      else if (state.flushing || state.syncingNow || o.syncing) { kind = "sync"; cls = "sync"; html = "<b>Back online — syncing now…</b> " + (o.left || pend ? "Sending " + (o.left || pend) + " change(s)." : "Checking for anything waiting."); }
+      else if (bad) { kind = "bad"; cls = "err"; html = "<b>" + bad + " change(s) couldn't sync.</b>"; btn = "<button data-a='view'>Review</button>"; }
+      else if (state.doneText && Date.now() < (state.doneUntil || 0)) { kind = "ok"; cls = "ok"; html = "<b>" + state.doneText + "</b>"; }
+      else if (pend && !rawClient) { kind = "wait"; cls = "sync"; html = "<b>" + pend + " change(s) saved on this device.</b> They will sync automatically when you open your dashboard."; }
+      else if (pend) { kind = "sync"; cls = "sync"; html = "<b>Back online — syncing now…</b> Sending " + pend + " change(s)."; flush(); }
+      else { lastKind = null; el.classList.remove("show"); return; }
+      if (kind !== lastKind) { dismissed = false; lastKind = kind; }
+      if (dismissed) { el.classList.remove("show"); return; }
+      el.className = "aoff show " + cls;
+      el.innerHTML = '<span class="dot"></span><span style="flex:1">' + html + "</span>" + btn + "<button data-a='ok'>OK</button>";
+      var bs = el.querySelectorAll("button");
+      for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { if (this.dataset.a === "ok") { dismissed = true; el.classList.remove("show"); } else reviewFailed(); };
     });
   }
   function reviewFailed() {
@@ -550,7 +569,7 @@
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     window.addEventListener("online", function () { renderBanner(); });
     window.addEventListener("offline", function () { renderBanner(); });
-    if (sessionStorage.getItem("accessug_offline_session") === "1" || bannerCtx === "dashboard") setTimeout(function () { if (navigator.onLine !== false) ping(); }, 1500);
+    setTimeout(function () { if (navigator.onLine !== false) { outAll().then(function (a) { if (rawClient && a.some(function (i) { return i.status !== "failed"; })) { state.syncingNow = true; renderBanner(); flush().then(function () { state.syncingNow = false; renderBanner(); emit("accessug:reconnected"); }); } else if (sessionStorage.getItem("accessug_offline_session") === "1") ping(); }); } }, 1200);
   }
 
   /* ---------- service worker ---------- */
