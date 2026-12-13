@@ -5,14 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#061a3b">
-<title>Admin Sign In — ACCESS UG SCH</title>
-<meta name="description" content="System Administrator sign in portal for ACCESS UG SCH.">
+<title>Admin Sign In — School Kit</title>
+<meta name="description" content="System Administrator sign in portal for School Kit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* ACCESS UG — Offline layer v2
+/* School Kit — offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -43,7 +43,7 @@
   function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : "m-" + Date.now() + "-" + Math.random().toString(36).slice(2)); }
   function emit(name, detail) { try { window.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) {} }
   function isOffline() { return state.forced || navigator.onLine === false; }
-  var NET_RE = /failed to fetch|networkerror|network request failed|load failed|fetch failed|aborterror|timeout|offline mode|err_internet|retryablefetch/i;
+  var NET_RE = /no internet connection|failed to fetch|networkerror|network request failed|load failed|fetch failed|aborterror|timeout|offline mode|err_internet|retryablefetch/i;
   function isNetworkError(e) { if (!e) return false; if (e.status === 0) return true; return NET_RE.test(String(e.message || e.details || e.name || e)); }
   function uid() { return localStorage.getItem("accessug_offline_uid") || ""; }
 
@@ -82,50 +82,63 @@
   function credsAll() { return tx("creds", "readonly", function (s) { return s.getAll(); }); }
   function credPut(k, v) { return tx("creds", "readwrite", function (s) { s.put(v, k); }); }
 
-  /* ---------- reachability ---------- */
+  /* ---------- reachability (tolerant of slow networks; never flips on a slow request) ---------- */
+  function epStart() { if (!localStorage.getItem("ag_off_ep")) localStorage.setItem("ag_off_ep", String(Date.now())); }
+  function epEnd() { try { localStorage.removeItem("ag_off_ep"); sessionStorage.removeItem("ag_off_ack"); } catch (e) {} }
   function markOffline() {
-    if (!state.forced) { state.forced = true; emit("accessug:offline"); renderBanner(); }
-    if (!state.hbTimer) state.hbTimer = setInterval(ping, 10000);
+    if (!state.forced) { state.forced = true; state.offAt = Date.now(); epStart(); emit("accessug:offline"); renderBanner(); }
+    if (!state.hbTimer) state.hbTimer = setInterval(ping, 8000);
   }
   function markOnline() {
     if (state.hbTimer) { clearInterval(state.hbTimer); state.hbTimer = null; }
-    var was = state.forced || state.wasOffline;
-    state.forced = false; state.wasOffline = false;
-    if (was) { state.syncingNow = !!rawClient; emit("accessug:online"); }
+    var was = state.forced, longGap = was && (Date.now() - (state.offAt || 0) > 5000);
+    state.forced = false; state.wasOffline = false; state.lastDown = 0; epEnd();
     renderBanner();
-    flush().then(function (res) {
-      state.syncingNow = false;
-      if (was && rawClient) {
-        state.doneText = (res && res.synced) ? "Back online — all your changes have been synced." : "Back online — everything is up to date.";
-        state.doneUntil = Date.now() + 7000;
-        setTimeout(renderBanner, 7100);
-      }
-      renderBanner();
-      if (was) emit("accessug:reconnected");
-    });
+    if (was) emit("accessug:online");
+    setTimeout(function () { flush().then(function () { if (longGap) emit("accessug:reconnected"); }); }, 1500);
+  }
+  /* "up" = answered, "slow" = timed out (network exists but is slow), "down" = real network failure */
+  function probe() {
+    var c = new AbortController(), timedOut = false, t = setTimeout(function () { timedOut = true; c.abort(); }, 15000);
+    return fetch(SUPABASE_URL + "/auth/v1/health", { headers: { apikey: SUPABASE_KEY }, cache: "no-store", signal: c.signal })
+      .then(function () { clearTimeout(t); return "up"; }, function () { clearTimeout(t); return timedOut ? "slow" : "down"; });
   }
   function ping() {
-    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 6000);
-    return fetch(SUPABASE_URL + "/auth/v1/health", { headers: { apikey: SUPABASE_KEY }, cache: "no-store", signal: c.signal })
-      .then(function () { clearTimeout(t); if (navigator.onLine !== false) markOnline(); return true; })
-      .catch(function () { clearTimeout(t); return false; });
+    if (navigator.onLine === false) return Promise.resolve(false);
+    return probe().then(function (r) {
+      if (r === "down" && Date.now() - (state.lastOk || 0) > 20000) { state.lastDown = Date.now(); return false; }
+      if (state.forced || state.wasOffline) markOnline();
+      return true;
+    });
+  }
+  function suspectOffline() {
+    if (navigator.onLine === false) { markOffline(); return; }
+    if (state.suspecting || state.forced) return;
+    state.suspecting = true;
+    probe().then(function (r) {
+      state.suspecting = false;
+      if (r === "down" && Date.now() - (state.lastOk || 0) > 20000) { state.lastDown = Date.now(); markOffline(); }
+    });
   }
   window.addEventListener("online", function () { state.wasOffline = true; ping(); });
-  window.addEventListener("offline", function () { state.wasOffline = true; markOffline(); });
+  window.addEventListener("offline", function () { markOffline(); });
 
-  /* custom fetch handed to supabase-js: bounded timeout + instant fail while offline */
+  /* custom fetch handed to supabase-js */
   function netFetch(input, init) {
     init = init || {};
-    if (isOffline()) return Promise.reject(new TypeError("Failed to fetch (offline mode)"));
+    if (navigator.onLine === false) return Promise.reject(new TypeError("No internet connection"));
+    if (state.forced && state.lastDown && Date.now() - state.lastDown < 8000) return Promise.reject(new TypeError("No internet connection"));
     var url = typeof input === "string" ? input : (input && input.url) || "";
-    var ms = /\/storage\/v1\/|\/functions\/v1\//.test(url) ? LONG_TIMEOUT : FETCH_TIMEOUT;
-    var ctrl = new AbortController(), timedOut = false;
+    var ms = state.forced ? 8000 : (/\/storage\/v1\/|\/functions\/v1\//.test(url) ? 90000 : 45000);
+    var callerSig = init.signal, ctrl = new AbortController(), timedOut = false;
     var t = setTimeout(function () { timedOut = true; ctrl.abort(); }, ms);
-    if (init.signal) { if (init.signal.aborted) ctrl.abort(); else init.signal.addEventListener("abort", function () { ctrl.abort(); }); }
+    if (callerSig) { if (callerSig.aborted) ctrl.abort(); else callerSig.addEventListener("abort", function () { ctrl.abort(); }); }
     init = Object.assign({}, init, { signal: ctrl.signal });
-    return fetch(input, init).then(function (r) { clearTimeout(t); return r; }, function (e) {
+    return fetch(input, init).then(function (r) {
+      clearTimeout(t); state.lastOk = Date.now(); if (state.forced) markOnline(); return r;
+    }, function (e) {
       clearTimeout(t);
-      if (timedOut || (e && e.name !== "AbortError")) markOffline();
+      if (!timedOut && !(callerSig && callerSig.aborted) && e && e.name !== "AbortError") suspectOffline();   // slow ≠ offline
       throw e;
     });
   }
@@ -270,10 +283,10 @@
   function runRead(table, ops, real) {
     if (isOffline()) return offlineRead(table, ops);
     return Promise.resolve(real).then(function (res) {
-      if (res && res.error && isNetworkError(res.error)) { markOffline(); return offlineRead(table, ops); }
+      if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return offlineRead(table, ops); }
       if (res && !res.error) cacheRead(table, ops, res);
       return res;
-    }, function (e) { if (isNetworkError(e)) { markOffline(); return offlineRead(table, ops); } throw e; });
+    }, function (e) { if (isNetworkError(e)) { suspectOffline(); return offlineRead(table, ops); } throw e; });
   }
   function runWrite(table, ops, real) {
     var kind = ops[0][0], payload = ops[0][1][0], opts = ops[0][1][1] || {};
@@ -282,9 +295,9 @@
     var single = ops.some(function (o) { return o[0] === "single" || o[0] === "maybeSingle"; });
     if (!isOffline()) {
       return Promise.resolve(real).then(function (res) {
-        if (res && res.error && isNetworkError(res.error)) { markOffline(); return queue(); }
+        if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return queue(); }
         return res;
-      }, function (e) { if (isNetworkError(e)) { markOffline(); return queue(); } throw e; });
+      }, function (e) { if (isNetworkError(e)) { suspectOffline(); return queue(); } throw e; });
     }
     return queue();
     function queue() {
@@ -302,7 +315,7 @@
       } else if (kind === "update" && IDEMPOTENT_TABLES[table]) { /* update is naturally idempotent */ }
       var item = { client_mutation_id: mid, table: table, kind: kind, payload: prepared, opts: opts, filters: filters, queued_at: new Date().toISOString(), uid: uid(), attempts: 0, status: "pending", error: null };
       return outAdd(item).then(function () {
-        emit("accessug:queued", { table: table, kind: kind }); renderBanner();
+        emit("accessug:queued", { table: table, kind: kind }); renderBanner(); if (!isOffline()) setTimeout(flush, 1500);
         var rows = Array.isArray(prepared) ? prepared : (kind === "insert" || kind === "upsert" ? [prepared] : []);
         var data = !wantsRows ? null : (single ? (rows[0] || null) : rows);
         return { data: data, error: null, count: null, status: 201, statusText: "Queued", offline: true, queued: true };
@@ -359,7 +372,7 @@
           var mk = function () { return Promise.resolve(client.rpc(fn, args, o)); };
           if (isOffline()) return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : { data: null, error: { message: "Offline: '" + fn + "' needs internet" }, offline: true }; });
           return mk().then(function (res) {
-            if (res && res.error && isNetworkError(res.error)) { markOffline(); return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : res; }); }
+            if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : res; }); }
             if (res && !res.error && /^(get|school_find|fetch|list)/.test(fn)) kvPut(key, { data: res.data, at: Date.now() }).catch(function () {});
             return res;
           });
@@ -375,7 +388,7 @@
     var mid = uuid();
     var item = { client_mutation_id: mid, table: "fn:" + name, kind: "invoke", fn: name, payload: body, filters: [], queued_at: new Date().toISOString(), uid: uid(), attempts: 0, status: "pending", error: null };
     return outAdd(item).then(function () {
-      emit("accessug:queued", { fn: name }); renderBanner();
+      emit("accessug:queued", { fn: name }); renderBanner(); if (!isOffline()) setTimeout(flush, 1500);
       return { data: { queued: true, record_id: "pending-" + mid }, error: null, queued: true, offline: true };
     });
   }
@@ -405,6 +418,7 @@
   function flush() {
     if (state.flushing || isOffline() || !rawClient) return Promise.resolve({ skipped: true });
     state.flushing = true; var synced = 0, failed = 0;
+    state.flushSlow = false; clearTimeout(state.fsT); state.fsT = setTimeout(function () { state.flushSlow = true; renderBanner(); }, 5000);
     var run = function () {
       return outAll().then(function (items) {
         items = items.filter(function (i) { return i.status !== "failed" && (!i.uid || i.uid === uid()); });
@@ -412,18 +426,17 @@
         items.forEach(function (m, idx) {
           chain = chain.then(function () {
             if (stop) return;
-            renderBanner({ syncing: true, left: items.length - idx });
             return buildReal(m).then(function (res) {
               var err = res && res.error;
               if (!err) { return finish(m, res, items.slice(idx + 1)); }
-              if (isNetworkError(err)) { markOffline(); stop = true; return; }
+              if (isNetworkError(err)) { suspectOffline(); stop = true; return; }
               if (err.code === "23505" && /client_mutation_id/.test(err.message + (err.details || ""))) return finish(m, null, []);   // already applied earlier
               if (res.status === 401 || /jwt|expired|PGRST30/i.test(err.message || "") || err.code === "PGRST301") {
                 return rawClient.auth.refreshSession().then(function (r) { if (r.error || !r.data.session) { state.needsLogin = true; } stop = true; if (!state.needsLogin) setTimeout(flush, 800); });
               }
               m.attempts++; m.status = "failed"; m.error = (err.message || "Rejected by server") + (err.hint ? " — " + err.hint : ""); failed++;
               return outPut(m);
-            }, function (e) { if (isNetworkError(e)) { markOffline(); stop = true; } else { m.attempts++; m.status = "failed"; m.error = String(e.message || e); failed++; return outPut(m); } });
+            }, function (e) { if (isNetworkError(e)) { suspectOffline(); stop = true; } else { m.attempts++; m.status = "failed"; m.error = String(e.message || e); failed++; return outPut(m); } });
           });
         });
         return chain;
@@ -435,10 +448,10 @@
       return p;
     }
     return run().catch(function (e) { console.warn("[AccessOffline] sync error", e); }).then(function () {
-      state.flushing = false; state.lastSync = Date.now();
+      state.flushing = false; state.flushSlow = false; clearTimeout(state.fsT); state.lastSync = Date.now();
       return outAll().then(function (left) {
         var pending = left.filter(function (i) { return i.status !== "failed"; }).length;
-        if (synced > 0 && pending === 0 && !state.syncingNow) { state.doneText = "All your changes have been synced."; state.doneUntil = Date.now() + 6000; setTimeout(renderBanner, 6100); }
+        if (synced > 0 && pending === 0) { state.doneText = "✓ " + synced + " change" + (synced > 1 ? "s" : "") + " synced"; state.doneUntil = Date.now() + 3500; setTimeout(renderBanner, 3600); }
         renderBanner();
         if (synced) emit("accessug:synced", { synced: synced, failed: failed });
         return { synced: synced, failed: failed, pending: pending };
@@ -513,7 +526,7 @@
   function ensureBanner() {
     if (bannerEl) return bannerEl;
     var st = document.createElement("style");
-    st.textContent = ".aoff{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;max-width:min(94vw,640px);display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font:600 13px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);color:#fff}" +
+    st.textContent = ".aoff{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:2147483000;width:max-content;max-width:min(calc(100vw - 24px),520px);display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font:600 13px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);color:#fff}" +
       ".aoff.show{display:flex}.aoff.off{background:#b45309}.aoff.sync{background:#1457a6}.aoff.ok{background:#15966b}.aoff.err{background:#b91c1c}" +
       ".aoff button{all:unset;cursor:pointer;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.2);font-weight:700;white-space:nowrap}.aoff .dot{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}" +
       ".aoff-m{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}.aoff-m div.b{background:#fff;color:#0f172a;border-radius:14px;max-width:560px;width:100%;max-height:80vh;overflow:auto;padding:18px;font:14px/1.45 Inter,system-ui,sans-serif}" +
@@ -522,35 +535,41 @@
     bannerEl = document.createElement("div"); bannerEl.className = "aoff"; bannerEl.setAttribute("role", "status"); bannerEl.setAttribute("aria-live", "polite");
     document.body.appendChild(bannerEl); return bannerEl;
   }
-  var lastKind = null, dismissed = false;
-  function renderBanner(o) {
-    if (!bannerCtx) return; o = o || {};
-    outAll().then(function (items) {
+  var offTimer = null;
+  function episode() { return localStorage.getItem("ag_off_ep") || "0"; }
+  function renderBanner() {
+    if (!bannerCtx) return;
+    outAll().then(function (all) {
+      var items = all.filter(function (i) { return !i.uid || i.uid === uid(); });
       var pend = items.filter(function (i) { return i.status !== "failed"; }).length, bad = items.filter(function (i) { return i.status === "failed"; }).length;
-      var el = ensureBanner(), kind, cls, html, btn = "";
+      var el = ensureBanner(), cls = "", html = "", btn = "", ack = null;
+      var hide = function () { el.classList.remove("show"); };
       if (isOffline()) {
-        kind = "off"; cls = "off";
-        html = bannerCtx === "login"
-          ? "<b>You're offline.</b> You can sign in on a device you've used before. Anything you do will sync automatically when internet returns."
-          : "<b>You're in offline mode.</b> Your changes are saved on this device and will sync automatically when internet returns." + (pend ? " (" + pend + " waiting)" : "");
-      } else if (state.needsLogin && pend) { kind = "login"; cls = "err"; html = "<b>" + pend + " change(s) are waiting.</b> Your session expired — sign in again with internet and they will sync automatically."; }
-      else if (state.flushing || state.syncingNow || o.syncing) { kind = "sync"; cls = "sync"; html = "<b>Back online — syncing now…</b> " + (o.left || pend ? "Sending " + (o.left || pend) + " change(s)." : "Checking for anything waiting."); }
-      else if (bad) { kind = "bad"; cls = "err"; html = "<b>" + bad + " change(s) couldn't sync.</b>"; btn = "<button data-a='view'>Review</button>"; }
-      else if (state.doneText && Date.now() < (state.doneUntil || 0)) { kind = "ok"; cls = "ok"; html = "<b>" + state.doneText + "</b>"; }
-      else if (pend && !rawClient) { kind = "wait"; cls = "sync"; html = "<b>" + pend + " change(s) saved on this device.</b> They will sync automatically when you open your dashboard."; }
-      else if (pend) { kind = "sync"; cls = "sync"; html = "<b>Back online — syncing now…</b> Sending " + pend + " change(s)."; flush(); }
-      else { lastKind = null; el.classList.remove("show"); return; }
-      if (kind !== lastKind) { dismissed = false; lastKind = kind; }
-      if (dismissed) { el.classList.remove("show"); return; }
+        epStart(); if (!state.offSeen) state.offSeen = Date.now();
+        if (sessionStorage.getItem("ag_off_ack") === episode()) return hide();                       // already acknowledged this offline period
+        var wait = 3000 - (Date.now() - state.offSeen);
+        if (wait > 0) { clearTimeout(offTimer); offTimer = setTimeout(renderBanner, wait + 50); return hide(); }   // ignore short blips
+        cls = "off";
+        html = bannerCtx === "login" ? "<b>You're offline.</b> You can sign in on a device you've used before." : "<b>You're offline.</b> Your changes are saved on this device and will sync automatically.";
+        ack = function () { sessionStorage.setItem("ag_off_ack", episode()); };
+      } else {
+        state.offSeen = 0;
+        if (bannerCtx === "login") return hide();
+        if (state.needsLogin && pend) { if (sessionStorage.getItem("ag_login_ack")) return hide(); cls = "err"; html = "<b>" + pend + " change(s) are waiting.</b> Please sign in again so they can sync."; ack = function () { sessionStorage.setItem("ag_login_ack", "1"); }; }
+        else if (state.flushing && state.flushSlow) { cls = "sync"; html = "<b>Syncing your changes…</b>"; }
+        else if (state.doneText && Date.now() < (state.doneUntil || 0)) { cls = "ok"; html = "<b>" + state.doneText + "</b>"; }
+        else if (bad && sessionStorage.getItem("ag_bad_ack") !== String(bad)) { cls = "err"; html = "<b>" + bad + " change(s) couldn't sync.</b>"; btn = "<button data-a='view'>Review</button>"; ack = function () { sessionStorage.setItem("ag_bad_ack", String(bad)); }; }
+        else return hide();
+      }
       el.className = "aoff show " + cls;
-      el.innerHTML = '<span class="dot"></span><span style="flex:1">' + html + "</span>" + btn + "<button data-a='ok'>OK</button>";
+      el.innerHTML = '<span class="dot"></span><span style="flex:1">' + html + "</span>" + btn + (ack ? "<button data-a='ok'>OK</button>" : "");
       var bs = el.querySelectorAll("button");
-      for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { if (this.dataset.a === "ok") { dismissed = true; el.classList.remove("show"); } else reviewFailed(); };
+      for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { if (this.dataset.a === "ok") { if (ack) ack(); hide(); } else reviewFailed(); };
     });
   }
   function reviewFailed() {
     outAll().then(function (items) {
-      var bad = items.filter(function (i) { return i.status === "failed"; });
+      var bad = items.filter(function (i) { return i.status === "failed" && (!i.uid || i.uid === uid()); });
       var m = document.createElement("div"); m.className = "aoff-m";
       m.innerHTML = '<div class="b"><strong>Changes that could not sync</strong><ul>' + bad.map(function (i) {
         return "<li><b>" + (i.kind === "invoke" ? "register " + ((i.payload && i.payload.type) || "user") : i.kind + " on " + i.table) + "</b> — " + String(i.error || "").replace(/</g, "&lt;") + '<br><button data-r="' + i.seq + '">Retry</button><button data-d="' + i.seq + '">Discard</button></li>';
@@ -566,11 +585,12 @@
   }
   function initBanner(o) {
     bannerCtx = (o && o.context) || "dashboard";
+    if (navigator.onLine !== false && !state.forced) epEnd();
     var go = function () { ensureBanner(); renderBanner(); };
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     window.addEventListener("online", function () { renderBanner(); });
     window.addEventListener("offline", function () { renderBanner(); });
-    setTimeout(function () { if (navigator.onLine !== false) { outAll().then(function (a) { if (rawClient && a.some(function (i) { return i.status !== "failed"; })) { state.syncingNow = true; renderBanner(); flush().then(function () { state.syncingNow = false; renderBanner(); emit("accessug:reconnected"); }); } else if (sessionStorage.getItem("accessug_offline_session") === "1") ping(); }); } }, 1200);
+    setTimeout(function () { if (navigator.onLine !== false && rawClient) flush(); }, 10000);
   }
 
   /* ---------- service worker ---------- */
@@ -721,7 +741,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand-wrap">
-      <a href="./index.html" class="brand-wordmark">ACCESS UG SCH</a>
+      <a href="./index.html" class="brand-wordmark">School Kit</a>
       <span class="admin-chip">ADMIN PORTAL</span>
     </div>
     <div class="top-actions">
@@ -742,21 +762,21 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
             <svg viewBox="0 0 24 24"><path d="M4 9.5 12 5l8 4.5-8 4.5-8-4.5Z"/><path d="M7 12.2V17l5 2.7 5-2.7v-4.8"/><path d="M20 10v5"/></svg>
           </div>
           <div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">ACCESS UG SCH</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">School Kit</div>
             <div style="font-size:12px;color:#bae6fd">System Administration Console</div>
           </div>
         </div>
         <div class="hero-rule"></div>
         <h1>Central Platform &amp; School Governance.</h1>
         <p class="hero-desc">
-          Sign in with your authorized ACCESS UG system administrator credentials to manage registered schools, academic subjects, term subscriptions, and platform operations.
+          Sign in with your authorized School Kit system administrator credentials to manage registered schools, academic subjects, term subscriptions, and platform operations.
         </p>
       </div>
 
       <div class="hero-pillars">
         <div class="pillar">
           <strong>Role-Verified</strong>
-          <span>Only verified administrator accounts in ACCESS UG are granted entry.</span>
+          <span>Only verified administrator accounts in School Kit are granted entry.</span>
         </div>
         <div class="pillar">
           <strong>School Registry</strong>
@@ -773,7 +793,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
       <div class="login-head">
         <span class="login-badge">Restricted · System Administrator</span>
         <h2 id="adminLoginTitle">Admin Sign In</h2>
-        <p>Enter your ACCESS UG administrator email or username and password.</p>
+        <p>Enter your School Kit administrator email or username and password.</p>
       </div>
 
       <form id="adminLoginForm">
@@ -819,7 +839,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
 
 <footer>
   <div class="footer-inner">
-    <div><strong>ACCESS UG SCH</strong> · System Administration · Designed and developed by Jovan Kaliisa</div>
+    <div><strong>School Kit</strong> · System Administration · Designed and developed by Jovan Kaliisa</div>
     <div class="font-mono" style="font-size:11px">Supabase Verified Auth</div>
   </div>
 </footer>
@@ -1094,7 +1114,7 @@ $("adminLoginForm").addEventListener("submit", async e => {
     const adminProfile = await verifyAdminAccess(user, mail);
     if(!adminProfile){
       await sb.auth.signOut();
-      throw new Error("Access denied: " + mail + " does not have ACCESS UG administrator privileges.");
+      throw new Error("Access denied: " + mail + " does not have School Kit administrator privileges.");
     }
 
     localStorage.setItem("accessug_selected_role", "admin");
@@ -1120,7 +1140,7 @@ $("adminLoginForm").addEventListener("submit", async e => {
 });
 </script>
 <script data-embedded-from="accessug-extras.js">
-/* ACCESS UG — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
+/* School Kit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
 (function () {
   "use strict";
   if (window.__accessugExtras) return; window.__accessugExtras = true;
@@ -1239,7 +1259,7 @@ $("adminLoginForm").addEventListener("submit", async e => {
       ".ag-chip{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#fff;border:1px solid #e2e8f0;margin-right:6px}.ag-chip b{font-variant-numeric:tabular-nums}" +
       ".ag-chip.p{color:#15803d}.ag-chip.a{color:#b91c1c}.ag-chip.x{color:#b45309}.ag-chip.u{color:#475569}" +
       ".ag-act{display:flex;gap:8px;flex-wrap:wrap}.ag-act input{padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;min-width:150px}" +
-      ".ag-act button{padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;font-size:13px}.ag-act button.main{background:#15966b;border-color:#15966b;color:#fff}" +
+      ".ag-act button{padding:9px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;font-weight:700;cursor:pointer;font-size:13px}.ag-act button.ag-go{background:#15966b;border-color:#15966b;color:#fff}" +
       ".ag-scroll{max-height:68vh;overflow:auto}.ag-t{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}.ag-t th{position:sticky;top:0;background:#f1f5f9;z-index:2;text-align:left;padding:10px 12px;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#475569;border-bottom:1px solid #e2e8f0}" +
       ".ag-t td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}.ag-t tr:hover td{background:#fafcff}.ag-t tr.sp td{background:#f0fdf4}.ag-t tr.sa td{background:#fef2f2}.ag-t tr.sx td{background:#fffbeb}" +
       ".ag-who{display:flex;align-items:center;gap:10px}.ag-av{width:36px;height:36px;border-radius:50%;background:#dbe7f6;color:#1457a6;display:grid;place-items:center;font-weight:700;font-size:13px;overflow:hidden;flex:none}.ag-av img{width:100%;height:100%;object-fit:cover}" +
@@ -1261,7 +1281,7 @@ $("adminLoginForm").addEventListener("submit", async e => {
     function render() {
       var box = $("attendanceTable"); box.className = "";
       box.innerHTML = '<div class="ag-wrap"><div class="ag-bar"><div><span class="ag-chip p">✓ Present <b id="agCp">0</b></span><span class="ag-chip a">✕ Absent <b id="agCa">0</b></span><span class="ag-chip x">A Authorized <b id="agCx">0</b></span><span class="ag-chip u">Not marked <b id="agCu">0</b></span></div>' +
-        '<div class="ag-act"><input id="agQ" placeholder="Search student…"><button class="main" id="agAll" type="button">✓ Mark all present</button><button id="agClr" type="button">Clear all</button></div></div>' +
+        '<div class="ag-act"><input id="agQ" placeholder="Search student…"><button class="ag-go" id="agAll" type="button">✓ Mark all present</button><button id="agClr" type="button">Clear all</button></div></div>' +
         '<div class="ag-scroll"><table class="ag-t"><thead><tr><th>#</th><th>Student</th><th class="ag-c">Present</th><th class="ag-c">Absent</th><th class="ag-c">Authorized</th><th>Note</th></tr></thead><tbody>' +
         rows.map(function (r, i) {
           var s = r.student, photo = s.profile_photo_url ? '<img src="' + E(s.profile_photo_url) + '" alt="" loading="lazy">' : E(ini(s));

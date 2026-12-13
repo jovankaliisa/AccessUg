@@ -1,5 +1,5 @@
 /* ACCESS UG service worker — keeps the app shell + CDN libraries available offline */
-const VERSION = "accessug-v2";
+const VERSION = "accessug-v3";
 const SHELL = "shell-" + VERSION, CDN = "cdn-" + VERSION;
 const PRECACHE = ["./", "./index.html", "./school-dashboard.html", "./admin-login.html", "./admin-dashboard.html", "./teacher-dashboard.html", "./student-dashboard.html"];
 const CDN_HOSTS = ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "fonts.googleapis.com", "fonts.gstatic.com"];

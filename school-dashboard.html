@@ -4,12 +4,607 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>ACCESS UG — School Control Portal</title>
+<title>School Kit — School Control Portal</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script data-embedded-from="accessug-offline.js">
+/* School Kit — offline layer v2
+ * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
+ * 4) Automatic background sync  5) Offline / syncing banner
+ * Load AFTER supabase-js and BEFORE the page's own scripts.
+ */
+(function () {
+  "use strict";
+  if (window.AccessOffline) return;
+
+  var SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
+  var DB_NAME = "accessug_sync_v2";
+  var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin"];          // add "teacher","student",... as their dashboards get this layer
+  var OFFLINE_MAX_DAYS = 30;                     // offline sign-in expires this long after the last online sign-in
+  var PBKDF2_ITER = 210000;
+  var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
+  var QUEUEABLE_FUNCTIONS = {
+    "school-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
+    "admin-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
+    "admin-register-school-account": function (b) { return !!(b && b.school_id && b.email); }
+  };
+  var IDEMPOTENT_TABLES = { schools: 1, students: 1, classes: 1, school_settings: 1, office_updates: 1, office_messages: 1 };
+  var FETCH_TIMEOUT = 12000, LONG_TIMEOUT = 60000;
+
+  var state = { forced: false, hbTimer: null, flushing: false, listeners: {}, lastSync: null, needsLogin: false };
+  var rawClient = null;
+
+  /* ---------- tiny utils ---------- */
+  function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : "m-" + Date.now() + "-" + Math.random().toString(36).slice(2)); }
+  function emit(name, detail) { try { window.dispatchEvent(new CustomEvent(name, { detail: detail })); } catch (e) {} }
+  function isOffline() { return state.forced || navigator.onLine === false; }
+  var NET_RE = /no internet connection|failed to fetch|networkerror|network request failed|load failed|fetch failed|aborterror|timeout|offline mode|err_internet|retryablefetch/i;
+  function isNetworkError(e) { if (!e) return false; if (e.status === 0) return true; return NET_RE.test(String(e.message || e.details || e.name || e)); }
+  function uid() { return localStorage.getItem("accessug_offline_uid") || ""; }
+
+  /* ---------- IndexedDB ---------- */
+  var dbp;
+  function openDB() {
+    return dbp || (dbp = new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
+        if (!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox", { keyPath: "seq", autoIncrement: true });
+        if (!db.objectStoreNames.contains("creds")) db.createObjectStore("creds");
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    }));
+  }
+  function tx(store, mode, fn) {
+    return openDB().then(function (db) {
+      return new Promise(function (res, rej) {
+        var t = db.transaction(store, mode), s = t.objectStore(store), out;
+        try { out = fn(s); } catch (e) { rej(e); return; }
+        t.oncomplete = function () { res(out && "result" in out ? out.result : out); };
+        t.onerror = t.onabort = function () { rej(t.error); };
+      });
+    });
+  }
+  function kvGet(k) { return tx("kv", "readonly", function (s) { return s.get(k); }); }
+  function kvPut(k, v) { return tx("kv", "readwrite", function (s) { s.put(v, k); }); }
+  function kvDel(k) { return tx("kv", "readwrite", function (s) { s.delete(k); }); }
+  function outAll() { return tx("outbox", "readonly", function (s) { return s.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return x.seq - y.seq; }); }); }
+  function outAdd(item) { return tx("outbox", "readwrite", function (s) { s.add(item); }); }
+  function outPut(item) { return tx("outbox", "readwrite", function (s) { s.put(item); }); }
+  function outDel(seq) { return tx("outbox", "readwrite", function (s) { s.delete(seq); }); }
+  function credsAll() { return tx("creds", "readonly", function (s) { return s.getAll(); }); }
+  function credPut(k, v) { return tx("creds", "readwrite", function (s) { s.put(v, k); }); }
+
+  /* ---------- reachability (tolerant of slow networks; never flips on a slow request) ---------- */
+  function epStart() { if (!localStorage.getItem("ag_off_ep")) localStorage.setItem("ag_off_ep", String(Date.now())); }
+  function epEnd() { try { localStorage.removeItem("ag_off_ep"); sessionStorage.removeItem("ag_off_ack"); } catch (e) {} }
+  function markOffline() {
+    if (!state.forced) { state.forced = true; state.offAt = Date.now(); epStart(); emit("accessug:offline"); renderBanner(); }
+    if (!state.hbTimer) state.hbTimer = setInterval(ping, 8000);
+  }
+  function markOnline() {
+    if (state.hbTimer) { clearInterval(state.hbTimer); state.hbTimer = null; }
+    var was = state.forced, longGap = was && (Date.now() - (state.offAt || 0) > 5000);
+    state.forced = false; state.wasOffline = false; state.lastDown = 0; epEnd();
+    renderBanner();
+    if (was) emit("accessug:online");
+    setTimeout(function () { flush().then(function () { if (longGap) emit("accessug:reconnected"); }); }, 1500);
+  }
+  /* "up" = answered, "slow" = timed out (network exists but is slow), "down" = real network failure */
+  function probe() {
+    var c = new AbortController(), timedOut = false, t = setTimeout(function () { timedOut = true; c.abort(); }, 15000);
+    return fetch(SUPABASE_URL + "/auth/v1/health", { headers: { apikey: SUPABASE_KEY }, cache: "no-store", signal: c.signal })
+      .then(function () { clearTimeout(t); return "up"; }, function () { clearTimeout(t); return timedOut ? "slow" : "down"; });
+  }
+  function ping() {
+    if (navigator.onLine === false) return Promise.resolve(false);
+    return probe().then(function (r) {
+      if (r === "down" && Date.now() - (state.lastOk || 0) > 20000) { state.lastDown = Date.now(); return false; }
+      if (state.forced || state.wasOffline) markOnline();
+      return true;
+    });
+  }
+  function suspectOffline() {
+    if (navigator.onLine === false) { markOffline(); return; }
+    if (state.suspecting || state.forced) return;
+    state.suspecting = true;
+    probe().then(function (r) {
+      state.suspecting = false;
+      if (r === "down" && Date.now() - (state.lastOk || 0) > 20000) { state.lastDown = Date.now(); markOffline(); }
+    });
+  }
+  window.addEventListener("online", function () { state.wasOffline = true; ping(); });
+  window.addEventListener("offline", function () { markOffline(); });
+
+  /* custom fetch handed to supabase-js */
+  function netFetch(input, init) {
+    init = init || {};
+    if (navigator.onLine === false) return Promise.reject(new TypeError("No internet connection"));
+    if (state.forced && state.lastDown && Date.now() - state.lastDown < 8000) return Promise.reject(new TypeError("No internet connection"));
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var ms = state.forced ? 8000 : (/\/storage\/v1\/|\/functions\/v1\//.test(url) ? 90000 : 45000);
+    var callerSig = init.signal, ctrl = new AbortController(), timedOut = false;
+    var t = setTimeout(function () { timedOut = true; ctrl.abort(); }, ms);
+    if (callerSig) { if (callerSig.aborted) ctrl.abort(); else callerSig.addEventListener("abort", function () { ctrl.abort(); }); }
+    init = Object.assign({}, init, { signal: ctrl.signal });
+    return fetch(input, init).then(function (r) {
+      clearTimeout(t); state.lastOk = Date.now(); if (state.forced) markOnline(); return r;
+    }, function (e) {
+      clearTimeout(t);
+      if (!timedOut && !(callerSig && callerSig.aborted) && e && e.name !== "AbortError") suspectOffline();   // slow ≠ offline
+      throw e;
+    });
+  }
+
+  /* ---------- read cache + query evaluation ---------- */
+  function keyFor(table, ops) { return "q:" + uid() + ":" + table + ":" + JSON.stringify(ops); }
+  function getCol(row, col) {
+    if (col.indexOf("->") < 0) return row[col];
+    return col.split(/->>?/).reduce(function (o, k) { return o == null ? o : o[k]; }, row);
+  }
+  function likeToRe(p, ci) { return new RegExp("^" + String(p).replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/%/g, ".*").replace(/_/g, ".") + "$", ci ? "i" : ""); }
+  function cmp(a, b) { if (a == null && b == null) return 0; if (a == null) return -1; if (b == null) return 1; return a < b ? -1 : a > b ? 1 : 0; }
+  function parseIn(v) { return String(v).replace(/^\(|\)$/g, "").split(",").map(function (x) { return x.replace(/^"|"$/g, ""); }); }
+  function matchOne(row, op, col, val) {
+    var v = getCol(row, col), s = v == null ? v : String(v);
+    switch (op) {
+      case "eq": return s === String(val) || v === val;
+      case "neq": return !(s === String(val) || v === val);
+      case "gt": return cmp(v, val) > 0; case "gte": return cmp(v, val) >= 0;
+      case "lt": return cmp(v, val) < 0; case "lte": return cmp(v, val) <= 0;
+      case "like": return s != null && likeToRe(val, false).test(s);
+      case "ilike": return s != null && likeToRe(val, true).test(s);
+      case "is": return val === null || val === "null" ? v == null : String(v) === String(val);
+      case "in": return (Array.isArray(val) ? val.map(String) : parseIn(val)).indexOf(s) >= 0;
+      default: return true; // contains/overlaps/textSearch/or → be permissive offline
+    }
+  }
+  function rowMatches(row, filters) {
+    for (var i = 0; i < filters.length; i++) {
+      var f = filters[i], m = f[0], a = f[1];
+      if (["eq","neq","gt","gte","lt","lte","like","ilike","is","in"].indexOf(m) >= 0) { if (!matchOne(row, m, a[0], a[1])) return false; }
+      else if (m === "not") { if (matchOne(row, a[1], a[0], a[2])) return false; }
+      else if (m === "match") { for (var k in a[0]) if (!matchOne(row, "eq", k, a[0][k])) return false; }
+      else if (m === "filter") { if (!matchOne(row, a[1], a[0], a[2])) return false; }
+    }
+    return true;
+  }
+  function applyShape(rows, ops) {
+    var out = rows.filter(function (r) { return rowMatches(r, ops); });
+    ops.forEach(function (o) {
+      if (o[0] === "order") { var col = o[1][0], asc = !(o[1][1] && o[1][1].ascending === false); out.sort(function (a, b) { return asc ? cmp(a[col], b[col]) : cmp(b[col], a[col]); }); }
+    });
+    ops.forEach(function (o) {
+      if (o[0] === "limit") out = out.slice(0, o[1][0]);
+      if (o[0] === "range") out = out.slice(o[1][0], o[1][1] + 1);
+    });
+    return out;
+  }
+  /* overlay still-unsynced local writes on top of cached rows */
+  function overlay(rows, table, filters, pending) {
+    var out = rows.slice();
+    pending.forEach(function (m) {
+      if (m.kind === "invoke") {
+        var b = m.payload || {};
+        if ((table === "students" && b.type === "student") || (table === "teachers" && b.type === "teacher")) {
+          var row = Object.assign({ id: "pending-" + m.client_mutation_id, school_id: b.school_id, status: "Active", _pending: true }, table === "students"
+            ? { first_name: b.first_name, last_name: b.last_name, student_number: b.student_number, class_id: b.class_id, class_level: b.class_level, gender: b.gender, parent_name: b.parent_name, parent_phone: b.parent_phone }
+            : { first_name: b.first_name, last_name: b.last_name, employee_number: b.employee_number, subject: b.subject, phone: b.phone, email: b.email });
+          if (rowMatches(row, filters)) out.push(row);
+        }
+        return;
+      }
+      if (m.table !== table) return;
+      if (m.kind === "insert" || m.kind === "upsert") {
+        (Array.isArray(m.payload) ? m.payload : [m.payload]).forEach(function (p) {
+          var i = p.id != null ? out.findIndex(function (r) { return String(r.id) === String(p.id); }) : -1;
+          if (i >= 0) out[i] = Object.assign({}, out[i], p); else if (rowMatches(p, filters)) out.push(Object.assign({ _pending: true }, p));
+        });
+      } else if (m.kind === "update") {
+        out = out.map(function (r) { return rowMatches(r, m.filters) ? Object.assign({}, r, m.payload, { _pending: true }) : r; });
+      } else if (m.kind === "delete") {
+        out = out.filter(function (r) { return !rowMatches(r, m.filters); });
+      }
+    });
+    return out;
+  }
+  function shapeResult(rows, ops) {
+    var last = ops.map(function (o) { return o[0]; });
+    var head = false, count = null, sel = ops.filter(function (o) { return o[0] === "select"; })[0];
+    if (sel && sel[1][1] && sel[1][1].count) { count = rows.length; head = !!sel[1][1].head; }
+    if (last.indexOf("maybeSingle") >= 0) return { data: rows[0] || null, error: null, count: count, status: 200, offline: true };
+    if (last.indexOf("single") >= 0) return rows.length ? { data: rows[0], error: null, count: count, status: 200, offline: true }
+      : { data: null, error: { code: "PGRST116", message: "No cached row found while offline" }, count: count, status: 406, offline: true };
+    return { data: head ? null : rows, error: null, count: count, status: 200, offline: true };
+  }
+  function offlineRead(table, ops) {
+    var key = keyFor(table, ops);
+    return Promise.all([kvGet(key), outAll()]).then(function (a) {
+      var hit = a[0], pending = a[1];
+      var filters = ops.filter(function (o) { return o[0] !== "select"; });
+      var rows;
+      if (hit && hit.rows) rows = hit.rows;
+      else return kvGet("t:" + uid() + ":" + table).then(function (tbl) {
+        var base = tbl ? Object.keys(tbl).map(function (k) { return tbl[k]; }) : [];
+        return finish(applyShape(base, ops));
+      });
+      return finish(rows);
+      function finish(r) {
+        var shaped = overlay(r, table, filters, pending);
+        shaped = shaped.length !== r.length || pending.some(function (m) { return m.table === table; }) ? applyShape(shaped, ops) : shaped;
+        return shapeResult(shaped, ops);
+      }
+    });
+  }
+  function cacheRead(table, ops, res) {
+    if (!uid()) return;
+    var rows = Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []);
+    kvPut(keyFor(table, ops), { rows: rows, at: Date.now() }).catch(function () {});
+    var tk = "t:" + uid() + ":" + table;
+    kvGet(tk).then(function (tbl) {
+      tbl = tbl || {}; rows.forEach(function (r) { if (r && r.id != null) tbl[String(r.id)] = r; });
+      return kvPut(tk, tbl);
+    }).catch(function () {});
+  }
+
+  /* ---------- supabase wrapper ---------- */
+  var WRITE = { insert: 1, update: 1, upsert: 1, delete: 1 };
+  function recorder(table, real, ops, raw) {
+    var promise = null;
+    function run() {
+      if (promise) return promise;
+      var first = ops[0] ? ops[0][0] : "select";
+      promise = WRITE[first] ? runWrite(table, ops, real) : runRead(table, ops, real);
+      return promise;
+    }
+    return new Proxy(real, {
+      get: function (t, p) {
+        if (p === "then") return function (a, b) { return run().then(a, b); };
+        if (p === "catch") return function (b) { return run().catch(b); };
+        if (p === "finally") return function (f) { return run().finally(f); };
+        var v = real[p];
+        if (typeof v !== "function") return v;
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          var next = v.apply(real, args);
+          var nops = ops.concat([[String(p), args]]);
+          return recorder(table, next || real, nops, raw);
+        };
+      }
+    });
+  }
+  function runRead(table, ops, real) {
+    if (isOffline()) return offlineRead(table, ops);
+    return Promise.resolve(real).then(function (res) {
+      if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return offlineRead(table, ops); }
+      if (res && !res.error) cacheRead(table, ops, res);
+      return res;
+    }, function (e) { if (isNetworkError(e)) { suspectOffline(); return offlineRead(table, ops); } throw e; });
+  }
+  function runWrite(table, ops, real) {
+    var kind = ops[0][0], payload = ops[0][1][0], opts = ops[0][1][1] || {};
+    var filters = ops.slice(1).filter(function (o) { return ["select","single","maybeSingle","order","limit"].indexOf(o[0]) < 0; });
+    var wantsRows = ops.some(function (o) { return o[0] === "select"; });
+    var single = ops.some(function (o) { return o[0] === "single" || o[0] === "maybeSingle"; });
+    if (!isOffline()) {
+      return Promise.resolve(real).then(function (res) {
+        if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return queue(); }
+        return res;
+      }, function (e) { if (isNetworkError(e)) { suspectOffline(); return queue(); } throw e; });
+    }
+    return queue();
+    function queue() {
+      var mid = uuid();
+      var prepared = payload;
+      if (kind === "insert" || kind === "upsert") {
+        var list = Array.isArray(payload) ? payload : [payload];
+        list = list.map(function (p) {
+          p = Object.assign({}, p);
+          if (p.id == null && UUID_ID_TABLES.indexOf(table) >= 0) p.id = uuid();
+          if (IDEMPOTENT_TABLES[table] && p.client_mutation_id == null) p.client_mutation_id = Array.isArray(payload) ? uuid() : mid;
+          return p;
+        });
+        prepared = Array.isArray(payload) ? list : list[0];
+      } else if (kind === "update" && IDEMPOTENT_TABLES[table]) { /* update is naturally idempotent */ }
+      var item = { client_mutation_id: mid, table: table, kind: kind, payload: prepared, opts: opts, filters: filters, queued_at: new Date().toISOString(), uid: uid(), attempts: 0, status: "pending", error: null };
+      return outAdd(item).then(function () {
+        emit("accessug:queued", { table: table, kind: kind }); renderBanner(); if (!isOffline()) setTimeout(flush, 1500);
+        var rows = Array.isArray(prepared) ? prepared : (kind === "insert" || kind === "upsert" ? [prepared] : []);
+        var data = !wantsRows ? null : (single ? (rows[0] || null) : rows);
+        return { data: data, error: null, count: null, status: 201, statusText: "Queued", offline: true, queued: true };
+      });
+    }
+  }
+
+  function wrapClient(client) {
+    rawClient = client;
+    var auth = client.auth;
+    var offlineAuth = new Proxy(auth, {
+      get: function (t, p) {
+        if (p === "getSession") return function () {
+          return auth.getSession().then(function (r) {
+            if (r && r.data && r.data.session) { touchUser(r.data.session.user); return r; }
+            return synthetic(r);
+          }, function (e) { return synthetic(null, e); });
+        };
+        if (p === "getUser") return function (jwt) {
+          return auth.getUser(jwt).then(function (r) {
+            if (r && r.data && r.data.user) return r;
+            if (isOffline() || (r && r.error && isNetworkError(r.error))) return syntheticUser(r);
+            return r;
+          }, function (e) { return syntheticUser(null, e); });
+        };
+        if (p === "onAuthStateChange") return function (cb) {
+          return auth.onAuthStateChange(function (ev, s) { if (ev === "SIGNED_OUT" && (isOffline() || sessionStorage.getItem("accessug_offline_session") === "1") && !state.userSignOut) return; cb(ev, s); });
+        };
+        if (p === "signOut") return function (o) {
+          state.userSignOut = true;
+          localStorage.removeItem("accessug_offline_active"); sessionStorage.removeItem("accessug_offline_session");
+          return (isOffline() ? auth.signOut({ scope: "local" }) : auth.signOut(o)).catch(function () { return auth.signOut({ scope: "local" }); });
+        };
+        var v = auth[p]; return typeof v === "function" ? v.bind(auth) : v;
+      }
+    });
+    function snapshotUser() { try { return JSON.parse(localStorage.getItem("accessug_offline_user") || "null"); } catch (e) { return null; } }
+    function active() { return localStorage.getItem("accessug_offline_active") === "1" && snapshotUser(); }
+    function synthetic(r, err) {
+      if ((isOffline() || (r && r.error && isNetworkError(r.error)) || err) && active()) {
+        var u = snapshotUser();
+        return { data: { session: { access_token: "offline", refresh_token: "offline", expires_in: 3600, token_type: "bearer", user: u, offline: true } }, error: null };
+      }
+      return r || { data: { session: null }, error: null };
+    }
+    function syntheticUser(r) { if (active()) return { data: { user: snapshotUser() }, error: null }; return r || { data: { user: null }, error: null }; }
+    function touchUser(u) { if (u && u.id) { localStorage.setItem("accessug_offline_uid", u.id); localStorage.setItem("accessug_offline_user", JSON.stringify({ id: u.id, email: u.email, user_metadata: u.user_metadata || {}, app_metadata: u.app_metadata || {}, aud: "authenticated" })); } }
+    return new Proxy(client, {
+      get: function (t, p) {
+        if (p === "auth") return offlineAuth;
+        if (p === "from") return function (table) { return recorder(table, client.from(table), [], client); };
+        if (p === "rpc") return function (fn, args, o) {
+          var key = "r:" + uid() + ":" + fn + ":" + JSON.stringify(args || {});
+          var mk = function () { return Promise.resolve(client.rpc(fn, args, o)); };
+          if (isOffline()) return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : { data: null, error: { message: "Offline: '" + fn + "' needs internet" }, offline: true }; });
+          return mk().then(function (res) {
+            if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : res; }); }
+            if (res && !res.error && /^(get|school_find|fetch|list)/.test(fn)) kvPut(key, { data: res.data, at: Date.now() }).catch(function () {});
+            return res;
+          });
+        };
+        var v = client[p]; return typeof v === "function" ? v.bind(client) : v;
+      }
+    });
+  }
+
+  /* ---------- outbox sync ---------- */
+  function canQueueFn(name, body) { var f = QUEUEABLE_FUNCTIONS[name]; return !!(f && f(body)); }
+  function queueInvoke(name, body) {
+    var mid = uuid();
+    var item = { client_mutation_id: mid, table: "fn:" + name, kind: "invoke", fn: name, payload: body, filters: [], queued_at: new Date().toISOString(), uid: uid(), attempts: 0, status: "pending", error: null };
+    return outAdd(item).then(function () {
+      emit("accessug:queued", { fn: name }); renderBanner(); if (!isOffline()) setTimeout(flush, 1500);
+      return { data: { queued: true, record_id: "pending-" + mid }, error: null, queued: true, offline: true };
+    });
+  }
+  function runInvoke(m) {
+    return rawClient.functions.invoke(m.fn, { body: m.payload }).then(function (r) {
+      if (r.error) {
+        var e = { message: r.error.message || "Function failed", status: r.error.name === "FunctionsFetchError" ? 0 : ((r.error.context && r.error.context.status) || 500) };
+        if (r.error.context && r.error.context.json) return r.error.context.json().then(function (j) { e.message = (j && (j.error || j.message)) || e.message; return { error: e, status: e.status }; }, function () { return { error: e, status: e.status }; });
+        return { error: e, status: e.status };
+      }
+      if (r.data && r.data.error) return { error: { message: String(r.data.error) , status: 400 } };
+      return { data: r.data, error: null };
+    });
+  }
+  function buildReal(m) {
+    if (m.kind === "invoke") return runInvoke(m);
+    var q = rawClient.from(m.table);
+    var payload = m.payload;
+    if (m.kind === "insert") q = q.insert(payload, m.opts);
+    else if (m.kind === "upsert") q = q.upsert(payload, m.opts);
+    else if (m.kind === "update") q = q.update(payload, m.opts);
+    else q = q.delete(m.opts);
+    (m.filters || []).forEach(function (f) { q = q[f[0]].apply(q, f[1]); });
+    if (m.kind === "insert" || m.kind === "upsert") q = q.select();
+    return q;
+  }
+  function flush() {
+    if (state.flushing || isOffline() || !rawClient) return Promise.resolve({ skipped: true });
+    state.flushing = true; var synced = 0, failed = 0;
+    state.flushSlow = false; clearTimeout(state.fsT); state.fsT = setTimeout(function () { state.flushSlow = true; renderBanner(); }, 5000);
+    var run = function () {
+      return outAll().then(function (items) {
+        items = items.filter(function (i) { return i.status !== "failed" && (!i.uid || i.uid === uid()); });
+        var chain = Promise.resolve(), stop = false;
+        items.forEach(function (m, idx) {
+          chain = chain.then(function () {
+            if (stop) return;
+            return buildReal(m).then(function (res) {
+              var err = res && res.error;
+              if (!err) { return finish(m, res, items.slice(idx + 1)); }
+              if (isNetworkError(err)) { suspectOffline(); stop = true; return; }
+              if (err.code === "23505" && /client_mutation_id/.test(err.message + (err.details || ""))) return finish(m, null, []);   // already applied earlier
+              if (res.status === 401 || /jwt|expired|PGRST30/i.test(err.message || "") || err.code === "PGRST301") {
+                return rawClient.auth.refreshSession().then(function (r) { if (r.error || !r.data.session) { state.needsLogin = true; } stop = true; if (!state.needsLogin) setTimeout(flush, 800); });
+              }
+              m.attempts++; m.status = "failed"; m.error = (err.message || "Rejected by server") + (err.hint ? " — " + err.hint : ""); failed++;
+              return outPut(m);
+            }, function (e) { if (isNetworkError(e)) { suspectOffline(); stop = true; } else { m.attempts++; m.status = "failed"; m.error = String(e.message || e); failed++; return outPut(m); } });
+          });
+        });
+        return chain;
+      });
+    };
+    function finish(m, res, rest) {
+      synced++;
+      var p = outDel(m.seq);
+      return p;
+    }
+    return run().catch(function (e) { console.warn("[AccessOffline] sync error", e); }).then(function () {
+      state.flushing = false; state.flushSlow = false; clearTimeout(state.fsT); state.lastSync = Date.now();
+      return outAll().then(function (left) {
+        var pending = left.filter(function (i) { return i.status !== "failed"; }).length;
+        if (synced > 0 && pending === 0) { state.doneText = "✓ " + synced + " change" + (synced > 1 ? "s" : "") + " synced"; state.doneUntil = Date.now() + 3500; setTimeout(renderBanner, 3600); }
+        renderBanner();
+        if (synced) emit("accessug:synced", { synced: synced, failed: failed });
+        return { synced: synced, failed: failed, pending: pending };
+      });
+    });
+  }
+  setInterval(function () { if (!isOffline()) outAll().then(function (a) { if (a.some(function (i) { return i.status !== "failed"; })) flush(); }); }, 30000);
+
+  /* ---------- offline credentials ---------- */
+  var enc = new TextEncoder();
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function unb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function derive(pw, salt, iter) {
+    return crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits"]).then(function (k) {
+      return crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: iter }, k, 256);
+    });
+  }
+  function snap(store, prefix) { var o = {}; for (var i = 0; i < store.length; i++) { var k = store.key(i); if (k.indexOf("accessug_") === 0 && k.indexOf("accessug_offline_") !== 0 && k !== "accessug_landing_theme") o[k] = store.getItem(k); } return o; }
+  function rememberLogin(identifier, password, mail, user) {
+    if (!crypto.subtle || !user) return Promise.resolve(false);
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    return derive(password, salt, PBKDF2_ITER).then(function (bits) {
+      var ls = snap(localStorage), ss = snap(sessionStorage);
+      var role = ls.accessug_selected_role || "";
+      var rec = {
+        uid: user.id, ids: [].concat(identifier, mail || "").map(function (x) { return String(x || "").trim().toLowerCase(); }).filter(Boolean),
+        salt: b64(salt), hash: b64(bits), iter: PBKDF2_ITER, role: role, savedAt: Date.now(),
+        user: { id: user.id, email: user.email, user_metadata: user.user_metadata || {}, app_metadata: user.app_metadata || {}, aud: "authenticated" },
+        ls: ls, ss: ss
+      };
+      localStorage.setItem("accessug_offline_uid", user.id);
+      localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
+      localStorage.setItem("accessug_offline_active", "1");
+      return credPut(user.id, rec).then(function () { return true; });
+    }).catch(function (e) { console.warn("[AccessOffline] could not remember login", e); return false; });
+  }
+  function lockInfo() { try { return JSON.parse(localStorage.getItem("accessug_offline_lock") || "{}"); } catch (e) { return {}; } }
+  function offlineLogin(identifier, password) {
+    var id = String(identifier).trim().toLowerCase(), lk = lockInfo();
+    if (lk.until && Date.now() < lk.until) return Promise.reject(new Error("Too many wrong attempts. Try again in " + Math.ceil((lk.until - Date.now()) / 1000) + " seconds."));
+    return credsAll().then(function (all) {
+      var rec = all.filter(function (r) { return r.ids.indexOf(id) >= 0; })[0];
+      if (!rec) throw new Error("No internet, and this device hasn't signed in with that account before. Connect to the internet once to sign in; after that offline sign-in will work on this device.");
+      if ((Date.now() - rec.savedAt) > OFFLINE_MAX_DAYS * 864e5) throw new Error("Offline sign-in has expired (" + OFFLINE_MAX_DAYS + " days). Please sign in once with internet.");
+      if (OFFLINE_READY_ROLES.indexOf(rec.role) < 0) throw new Error("Offline mode isn't available for the " + (rec.role || "selected") + " portal yet. Please sign in with internet.");
+      return derive(password, unb64(rec.salt), rec.iter).then(function (bits) {
+        var a = new Uint8Array(bits), b = unb64(rec.hash), d = a.length ^ b.length;
+        for (var i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+        if (d !== 0) {
+          var n = (lk.n || 0) + 1; localStorage.setItem("accessug_offline_lock", JSON.stringify(n >= 5 ? { n: 0, until: Date.now() + 60000 } : { n: n }));
+          throw new Error("Incorrect password.");
+        }
+        localStorage.removeItem("accessug_offline_lock");
+        Object.keys(rec.ls).forEach(function (k) { localStorage.setItem(k, rec.ls[k]); });
+        Object.keys(rec.ss).forEach(function (k) { sessionStorage.setItem(k, rec.ss[k]); });
+        localStorage.setItem("accessug_offline_uid", rec.uid);
+        localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
+        localStorage.setItem("accessug_offline_active", "1");
+        sessionStorage.setItem("accessug_offline_session", "1");
+        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html" }[rec.role] || "index.html") };
+      });
+    });
+  }
+  function forgetDevice() {
+    return Promise.all([tx("creds", "readwrite", function (s) { s.clear(); }), tx("kv", "readwrite", function (s) { s.clear(); })]).then(function () {
+      ["accessug_offline_uid", "accessug_offline_user", "accessug_offline_active", "accessug_offline_lock"].forEach(function (k) { localStorage.removeItem(k); });
+    });
+  }
+
+  /* ---------- banner ---------- */
+  var bannerCtx = null, bannerEl = null, hideT = null;
+  function ensureBanner() {
+    if (bannerEl) return bannerEl;
+    var st = document.createElement("style");
+    st.textContent = ".aoff{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:2147483000;width:max-content;max-width:min(calc(100vw - 24px),520px);display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font:600 13px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.28);color:#fff}" +
+      ".aoff.show{display:flex}.aoff.off{background:#b45309}.aoff.sync{background:#1457a6}.aoff.ok{background:#15966b}.aoff.err{background:#b91c1c}" +
+      ".aoff button{all:unset;cursor:pointer;padding:5px 10px;border-radius:8px;background:rgba(255,255,255,.2);font-weight:700;white-space:nowrap}.aoff .dot{width:9px;height:9px;border-radius:50%;background:#fff;flex:none}" +
+      ".aoff-m{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px}.aoff-m div.b{background:#fff;color:#0f172a;border-radius:14px;max-width:560px;width:100%;max-height:80vh;overflow:auto;padding:18px;font:14px/1.45 Inter,system-ui,sans-serif}" +
+      ".aoff-m li{margin:8px 0;padding:8px;border:1px solid #e2e8f0;border-radius:8px;list-style:none}.aoff-m ul{padding:0}.aoff-m button{margin:6px 6px 0 0;padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;font-weight:600}";
+    document.head.appendChild(st);
+    bannerEl = document.createElement("div"); bannerEl.className = "aoff"; bannerEl.setAttribute("role", "status"); bannerEl.setAttribute("aria-live", "polite");
+    document.body.appendChild(bannerEl); return bannerEl;
+  }
+  var offTimer = null;
+  function episode() { return localStorage.getItem("ag_off_ep") || "0"; }
+  function renderBanner() {
+    if (!bannerCtx) return;
+    outAll().then(function (all) {
+      var items = all.filter(function (i) { return !i.uid || i.uid === uid(); });
+      var pend = items.filter(function (i) { return i.status !== "failed"; }).length, bad = items.filter(function (i) { return i.status === "failed"; }).length;
+      var el = ensureBanner(), cls = "", html = "", btn = "", ack = null;
+      var hide = function () { el.classList.remove("show"); };
+      if (isOffline()) {
+        epStart(); if (!state.offSeen) state.offSeen = Date.now();
+        if (sessionStorage.getItem("ag_off_ack") === episode()) return hide();                       // already acknowledged this offline period
+        var wait = 3000 - (Date.now() - state.offSeen);
+        if (wait > 0) { clearTimeout(offTimer); offTimer = setTimeout(renderBanner, wait + 50); return hide(); }   // ignore short blips
+        cls = "off";
+        html = bannerCtx === "login" ? "<b>You're offline.</b> You can sign in on a device you've used before." : "<b>You're offline.</b> Your changes are saved on this device and will sync automatically.";
+        ack = function () { sessionStorage.setItem("ag_off_ack", episode()); };
+      } else {
+        state.offSeen = 0;
+        if (bannerCtx === "login") return hide();
+        if (state.needsLogin && pend) { if (sessionStorage.getItem("ag_login_ack")) return hide(); cls = "err"; html = "<b>" + pend + " change(s) are waiting.</b> Please sign in again so they can sync."; ack = function () { sessionStorage.setItem("ag_login_ack", "1"); }; }
+        else if (state.flushing && state.flushSlow) { cls = "sync"; html = "<b>Syncing your changes…</b>"; }
+        else if (state.doneText && Date.now() < (state.doneUntil || 0)) { cls = "ok"; html = "<b>" + state.doneText + "</b>"; }
+        else if (bad && sessionStorage.getItem("ag_bad_ack") !== String(bad)) { cls = "err"; html = "<b>" + bad + " change(s) couldn't sync.</b>"; btn = "<button data-a='view'>Review</button>"; ack = function () { sessionStorage.setItem("ag_bad_ack", String(bad)); }; }
+        else return hide();
+      }
+      el.className = "aoff show " + cls;
+      el.innerHTML = '<span class="dot"></span><span style="flex:1">' + html + "</span>" + btn + (ack ? "<button data-a='ok'>OK</button>" : "");
+      var bs = el.querySelectorAll("button");
+      for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { if (this.dataset.a === "ok") { if (ack) ack(); hide(); } else reviewFailed(); };
+    });
+  }
+  function reviewFailed() {
+    outAll().then(function (items) {
+      var bad = items.filter(function (i) { return i.status === "failed" && (!i.uid || i.uid === uid()); });
+      var m = document.createElement("div"); m.className = "aoff-m";
+      m.innerHTML = '<div class="b"><strong>Changes that could not sync</strong><ul>' + bad.map(function (i) {
+        return "<li><b>" + (i.kind === "invoke" ? "register " + ((i.payload && i.payload.type) || "user") : i.kind + " on " + i.table) + "</b> — " + String(i.error || "").replace(/</g, "&lt;") + '<br><button data-r="' + i.seq + '">Retry</button><button data-d="' + i.seq + '">Discard</button></li>';
+      }).join("") + '</ul><button data-x="1">Close</button></div>';
+      m.onclick = function (e) {
+        var t = e.target, seq = t.dataset && (t.dataset.r || t.dataset.d);
+        if (t.dataset.x || t === m) { m.remove(); return; }
+        if (t.dataset.d) outDel(Number(seq)).then(function () { m.remove(); renderBanner(); });
+        if (t.dataset.r) outAll().then(function (a) { var it = a.filter(function (x) { return x.seq == seq; })[0]; if (it) { it.status = "pending"; it.error = null; return outPut(it); } }).then(function () { m.remove(); flush(); });
+      };
+      document.body.appendChild(m);
+    });
+  }
+  function initBanner(o) {
+    bannerCtx = (o && o.context) || "dashboard";
+    if (navigator.onLine !== false && !state.forced) epEnd();
+    var go = function () { ensureBanner(); renderBanner(); };
+    if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
+    window.addEventListener("online", function () { renderBanner(); });
+    window.addEventListener("offline", function () { renderBanner(); });
+    setTimeout(function () { if (navigator.onLine !== false && rawClient) flush(); }, 10000);
+  }
+
+  /* ---------- service worker ---------- */
+  function registerSW() { if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("./sw.js").catch(function (e) { console.warn("[AccessOffline] SW not registered", e); }); }
+
+  window.AccessOffline = {
+    fetch: netFetch, wrapClient: wrapClient, isOffline: isOffline, isNetworkError: isNetworkError,
+    rememberLogin: rememberLogin, offlineLogin: offlineLogin, forgetDevice: forgetDevice,
+    initBanner: initBanner, flush: flush, ping: ping, registerSW: registerSW,
+    queue: outAll, readyRoles: OFFLINE_READY_ROLES, canQueueFn: canQueueFn, queueInvoke: queueInvoke
+  };
+  registerSW();
+})();
+
+</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -667,7 +1262,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 }
 .lci-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* PREMIUM ACCESS UG SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
+/* PREMIUM School Kit SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
 .lci-pass-wrap{max-width:410px;margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
 .lci-pass-card{
   border-radius:22px;overflow:hidden;background:#ffffff;color:#0f172a;
@@ -980,7 +1575,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
   .user-dir-actions .btn{flex:1 1 calc(50% - 4px);min-height:36px;justify-content:center}
 }
 
-</style><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</style><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -988,7 +1583,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="brand">
 <div class="logo" id="brandLogoMark">AU</div>
 <div>
-<h1 id="brandTitleText">ACCESS UG</h1>
+<h1 id="brandTitleText">School Kit</h1>
 <small id="brandSubText">School Control Portal</small>
 </div>
 </div>
@@ -1575,7 +2170,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="card">
 <div class="card-head"><h3>Portal Identity</h3></div>
 <div class="grid-2" style="margin-bottom:12px">
-<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="ACCESS UG"/></div>
+<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="School Kit"/></div>
 <div class="field"><label for="uiBrandLogo">Logo Initials</label><input id="uiBrandLogo" maxlength="4" value="AU"/></div>
 </div>
 <div class="field" style="margin-bottom:12px"><label for="uiBrandSub">Subtitle</label><input id="uiBrandSub" value="School Control Portal"/></div>
@@ -1892,7 +2487,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     <!-- PROCA APP WHITELISTING -->
     <section class="page" id="proca-apps">
       <div class="pagecard">
-        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (ACCESS UG, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
+        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (School Kit, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
         <div id="procaAppsBody"></div>
       </div>
     </section>
@@ -2284,7 +2879,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "ACCESS UG User";
+      const finalName = name || email || "School Kit User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -2410,12 +3005,12 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "ACCESS UG Admin",
+        name: p.full_name || "School Kit Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "ACCESS UG Platform Administration",
+        subtitle: "School Kit Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -2653,7 +3248,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "ACCESS UG User";
+          const nm = p.full_name || p.username || p.email || "School Kit User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -2673,7 +3268,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "ACCESS UG User",
+        name: (profile && (profile.full_name || profile.name)) || "School Kit User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -2774,7 +3369,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "ACCESS UG User"}`;
+      const notifTitle = `Message from ${senderName || "School Kit User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -3003,7 +3598,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "ACCESS UG User";
+        const senderLabel = senderNames.get(dm.sender_id) || "School Kit User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -3236,13 +3831,122 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
 </script>
 <script data-embedded-from="school-dashboard-core.js">
-/* ACCESS UG — School Control Center Core */
+/* School Kit — School Control Center Core */
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  global: { fetch: AccessOffline.fetch }
+}));
 window.supabaseClient = supabaseClient;
+AccessOffline.initBanner({ context: "dashboard" });
+
+/* School Kit — Offline-first RPC bridge (migration applied to Supabase) */
+(function installAccessUGOfflineBridge(){
+  if (window.AccessUGOffline) return;
+  const DB_NAME = "accessug_offline_v1";
+  const DB_VERSION = 1;
+  const QUEUE = "mutations";
+  const CACHE = "snapshots";
+  let dbPromise;
+  const openDB = () => dbPromise || (dbPromise = new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VERSION);
+    req.onupgradeneeded=()=>{
+      const db=req.result;
+      if(!db.objectStoreNames.contains(QUEUE)) db.createObjectStore(QUEUE,{keyPath:"client_mutation_id"});
+      if(!db.objectStoreNames.contains(CACHE)) db.createObjectStore(CACHE,{keyPath:"key"});
+    };
+    req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+  }));
+  async function store(storeName, mode, operation){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(storeName,mode), os=tx.objectStore(storeName);
+      let result;
+      try { result=operation(os); } catch(e){ reject(e); return; }
+      tx.oncomplete=()=>resolve(result); tx.onerror=()=>reject(tx.error); tx.onabort=()=>reject(tx.error);
+    });
+  }
+  async function all(storeName){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const req=db.transaction(storeName,"readonly").objectStore(storeName).getAll();
+      req.onsuccess=()=>resolve(req.result||[]); req.onerror=()=>reject(req.error);
+    });
+  }
+  const uuid=()=>crypto.randomUUID ? crypto.randomUUID() : "mut-"+Date.now()+"-"+Math.random().toString(36).slice(2);
+  function currentClient(){
+    const client=window.supabaseClient || window.accessUgSupabaseClient || window.supabase;
+    if(!client || !client.rpc) throw new Error("Supabase client is not initialized.");
+    return client;
+  }
+  async function enqueue(action_type,payload,options={}){
+    if(!["upsert_school_settings","add_student","log_office_update","send_office_message","register_school"].includes(action_type))
+      throw new Error("Unsupported offline mutation type: "+action_type);
+    const item={client_mutation_id:options.client_mutation_id||uuid(),action_type,payload:payload||{},client_timestamp:new Date().toISOString(),queued_at:new Date().toISOString()};
+    await store(QUEUE,"readwrite",os=>os.put(item));
+    if(navigator.onLine) void syncNow();
+    return item.client_mutation_id;
+  }
+  async function syncNow(){
+    if(!navigator.onLine) return {offline:true,queued:(await all(QUEUE)).length};
+    const pending=await all(QUEUE);
+    if(!pending.length) return {synced_ids:[],already_synced_ids:[],errors:[],server_time:new Date().toISOString()};
+    const client=currentClient();
+    const batch=pending.slice(0,100).map(({client_mutation_id,action_type,payload,client_timestamp})=>({client_mutation_id,action_type,payload,client_timestamp}));
+    const {data,error}=await client.rpc("sync_offline_batch",{p_mutations:batch});
+    if(error) throw error;
+    const synced=new Set([...(data?.synced_ids||[]),...(data?.already_synced_ids||[])]);
+    if(synced.size) await store(QUEUE,"readwrite",os=>synced.forEach(id=>os.delete(id)));
+    window.dispatchEvent(new CustomEvent("accessug:sync-complete",{detail:data}));
+    return data;
+  }
+  async function refreshDelta(since=null){
+    if(!navigator.onLine) return {offline:true,snapshot:await getSnapshot()};
+    const client=currentClient();
+    const {data,error}=await client.rpc("fetch_delta_snapshot",{p_since:since});
+    if(error) throw error;
+    await store(CACHE,"readwrite",os=>os.put({key:"delta",data,stored_at:new Date().toISOString()}));
+    window.dispatchEvent(new CustomEvent("accessug:delta-updated",{detail:data}));
+    return data;
+  }
+  async function getSnapshot(){
+    const db=await openDB();
+    return new Promise((resolve,reject)=>{
+      const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("delta");
+      req.onsuccess=()=>resolve(req.result?.data||null); req.onerror=()=>reject(req.error);
+    });
+  }
+  async function cacheOwnProfile(){
+    try{
+      const client=currentClient(), {data:{user},error:authError}=await client.auth.getUser();
+      if(authError||!user) return;
+      const {data,error}=await client.from("profiles").select("id,role,school_id,full_name,username,email").eq("id",user.id).maybeSingle();
+      if(error||!data) return;
+      await store(CACHE,"readwrite",os=>os.put({key:"own_profile",data,stored_at:new Date().toISOString()}));
+      window.dispatchEvent(new CustomEvent("accessug:profile-cached",{detail:data}));
+    }catch(err){ console.warn("[School Kit offline] profile cache unavailable",err?.message||err); }
+  }
+  async function initialize(){
+    try{
+      const client=currentClient();
+      client.auth.onAuthStateChange((event,session)=>{
+        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Kit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));}},0);
+      });
+      if(navigator.onLine && (await client.auth.getSession()).data?.session){
+        await cacheOwnProfile();
+        await syncNow().catch(e=>console.warn("[School Kit sync]",e.message));
+        await refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));
+      }
+    }catch(err){ console.warn("[School Kit offline] init deferred",err?.message||err); }
+  }
+  window.AccessUGOffline={enqueue,syncNow,refreshDelta,getSnapshot,getQueue:()=>all(QUEUE),getCachedProfile:async()=>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("own_profile");req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}};
+  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Kit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));});
+  window.addEventListener("offline",()=>window.dispatchEvent(new CustomEvent("accessug:offline")));
+  void initialize();
+})();
+
+
 window.SUPABASE_URL = SUPABASE_URL;
 window.SUPABASE_PUBLISHABLE_KEY = SUPABASE_PUBLISHABLE_KEY;
 
@@ -3430,6 +4134,7 @@ async function provisionAuthAccount({ email, password, fullName, role, username 
   }
 }
 async function invokeSchoolEdge(name, body) {
+  if (AccessOffline.isOffline() && AccessOffline.canQueueFn(name, body)) return AccessOffline.queueInvoke(name, body);
   try {
     let auth = await supabaseClient.auth.getSession();
     let ses = auth.data?.session;
@@ -3439,7 +4144,7 @@ async function invokeSchoolEdge(name, body) {
     }
     const token = ses?.access_token;
     if (token) {
-      const resp = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+      const resp = await AccessOffline.fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -3454,6 +4159,7 @@ async function invokeSchoolEdge(name, body) {
       return { data, error: new Error(data?.error || `Edge service returned ${resp.status}`) };
     }
   } catch (err) {
+    if (AccessOffline.isNetworkError(err) && AccessOffline.canQueueFn(name, body)) return AccessOffline.queueInvoke(name, body);
     return { data: null, error: err };
   }
   return await supabaseClient.functions.invoke(name, { body });
@@ -3496,7 +4202,7 @@ const UI_DEFAULTS = {
   sidebar: "#061a38",
   font: '"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   radius: "14px",
-  brandName: "ACCESS UG",
+  brandName: "School Kit",
   brandLogo: "AU",
   brandSub: "School Control Portal",
   welcomeSub: "Manage teachers, students, attendance, behaviour, terms, report cards, fees and lab devices."
@@ -3512,7 +4218,7 @@ function applyAppearance(cfg) {
   document.documentElement.style.setProperty("--radius", c.radius);
   if (c.mode === "light") document.documentElement.style.setProperty("--accent", c.primary);
 
-  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "ACCESS UG";
+  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "School Kit";
   if ($("brandLogoMark")) $("brandLogoMark").textContent = c.brandLogo || "AU";
   if ($("brandSubText")) $("brandSubText").textContent = c.brandSub || "School Portal";
   if ($("uiPrimaryColor")) $("uiPrimaryColor").value = c.primary;
@@ -4279,6 +4985,12 @@ $("teacherForm")?.addEventListener("submit", async (e) => {
 
     let teacherId = null, finalEmail = email, finalPw = password, authNote = "";
     const edgeRes = await invokeSchoolEdge("school-register-user", payload);
+    if (edgeRes.queued) {
+      showMessage("teacherMessage", `✓ ${first} ${last} saved on this device (offline). Their login will be created automatically when internet returns, and the login details will then be available in the Teachers list.`, "ok");
+      try { $("teacherForm")?.reset(); } catch {}
+      await loadTeachers(); renderTeachers();
+      return;
+    }
     if (!edgeRes.error && !edgeRes.data?.error && (edgeRes.data?.record_id || edgeRes.data?.record?.id)) {
       teacherId = edgeRes.data.record_id || edgeRes.data.record?.id;
       finalEmail = edgeRes.data.teacher_email || email;
@@ -4361,6 +5073,12 @@ $("studentForm")?.addEventListener("submit", async (e) => {
 
     let sid = null, sEmail = studentEmail, sPw = studentPassword, pEmail = parentEmail, pPw = parentPassword, note = "";
     const edgeRes = await invokeSchoolEdge("school-register-user", body);
+    if (edgeRes.queued) {
+      showMessage("studentMessage", `✓ ${first} ${last} saved on this device (offline).\nStudent and parent logins will be created automatically when internet returns.\nStudent login email: ${studentEmail} | Parent login email: ${parentEmail}\nStudent password: ${studentPassword} | Parent password: ${parentPassword}\nWrite these down now — they are not shown again after syncing.`, "ok");
+      try { $("studentForm")?.reset(); } catch {}
+      await loadStudents(); renderStudents();
+      return;
+    }
     if (!edgeRes.error && !edgeRes.data?.error && (edgeRes.data?.record_id || edgeRes.data?.record?.id)) {
       sid = edgeRes.data.record_id || edgeRes.data.record?.id;
       sEmail = edgeRes.data.student_email || studentEmail;
@@ -4546,9 +5264,20 @@ supabaseClient.auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") { ["acces
 
 window.addEventListener("DOMContentLoaded", initialLoad);
 
+/* Offline → online: after queued changes are pushed, pull fresh data and redraw */
+window.addEventListener("accessug:reconnected", async () => {
+  try {
+    const run = async (f) => { try { if (typeof f === "function") await f(); } catch (e) { console.warn(e); } };
+    await Promise.all([loadSchool, loadTeachers, loadStudents, loadClasses, loadSchoolSubjectsCatalog, loadTeacherAttendance, loadStudentAttendance, loadBehaviour, loadReports, loadNotifications].map(run));
+    [renderTeachers, renderStudents, renderTeacherAttendance, renderStudentAttendance, window.renderReports, window.renderInbox].forEach((f) => { try { if (typeof f === "function") f(); } catch {} });
+    try { loadDashboardCharts(); } catch {}
+    toast("Back online — data refreshed.");
+  } catch (e) { console.warn("refresh after reconnect", e); }
+});
+
 </script>
 <script data-embedded-from="school-dashboard-modules.js">
-/* ACCESS UG — School Control Center Modules */
+/* School Kit — School Control Center Modules */
 /* Depends on globals & helpers from school-dashboard-core.js */
 
 /* =========================
@@ -5422,7 +6151,7 @@ function getRcBrandMeta() {
 }
 
 function defaultCustomTemplates() {
-  const sName = school?.name || "ACCESS UG School";
+  const sName = school?.name || "School Kit School";
   const specs = [
     { id: "tpl_royal_crest", name: "01. Royal Navy Crest", accent: "#0b3d82", style: "crest", motto: "Excellence Through Discipline & Knowledge", sign_off: "Head Teacher / Principal" },
     { id: "tpl_emerald_honors", name: "02. Emerald Academic Honors", accent: "#0f766e", style: "split", motto: "Knowledge, Integrity & Service", sign_off: "Principal & Director of Studies" },
@@ -5621,7 +6350,7 @@ function buildReportCardHtml(st, tpl, term, sc) {
 
   const avgPct = subs.length ? (totalScore / (subs.length * Math.max(1, sc.maxAssessment)) * 100).toFixed(1) : "0.0";
   const overallGrade = scoreToGrade(Number(avgPct), 100);
-  const sName = school?.name || tpl.header_title || "ACCESS UG School";
+  const sName = school?.name || tpl.header_title || "School Kit School";
   const headDisplay = meta.headName || tpl.sign_off || "Head Teacher / Principal";
   const mottoDisplay = meta.motto || tpl.motto || "Excellence Through Discipline & Knowledge";
   const stuName = st ? nameOf(st) : "Sample Learner";
@@ -6786,7 +7515,7 @@ async function openChat(uid) {
       schoolDirectory.unshift(found);
     }
   }
-  activeChat = found || { id: uid, full_name: "ACCESS UG User", role: "member" };
+  activeChat = found || { id: uid, full_name: "School Kit User", role: "member" };
   if (!activeChat?.id) return;
   if ($("chatHeader")) $("chatHeader").textContent = `${activeChat.full_name || activeChat.email} (${activeChat.roleLabel || activeChat.role || "user"})`;
   if ($("chatMessages")) $("chatMessages").innerHTML = '<div class="empty">Loading conversation…</div>';
@@ -7571,7 +8300,7 @@ function getProcaSchoolId() {
   return String(schoolId || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || "default");
 }
 function getProcaSchoolName() {
-  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "ACCESS UG School";
+  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "School Kit School";
 }
 /* =========================
    PROCA CONTROL CENTER
@@ -7658,7 +8387,7 @@ const procaState = {
     { id: "d3", domain: "discord.com", category: "Chatting", enabled: true }
   ])),
   branding: JSON.parse(localStorage.getItem("proca_branding_cache") || JSON.stringify({
-    school_display_name: "ACCESS UG Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
+    school_display_name: "School Kit Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
     welcome_banner: "Sign in with your school Microsoft 365 account.", accent_color: "#0648ef"
   })),
   telemetry: JSON.parse(localStorage.getItem("proca_telemetry_cache") || JSON.stringify(PROCA_SEED_TELEMETRY)),
@@ -8725,7 +9454,7 @@ function renderLiveCheckIn() {
   const stage1 = $("lciStage1Panel");
   const stage2 = $("lciStage2Panel");
   const host = $("lciStageHost");
-  const sName = school?.name || "ACCESS UG School";
+  const sName = school?.name || "School Kit School";
   if (stage1 && stage2) {
     const showRoles = lciState.stage !== "directory" && !lciState.selected;
     stage1.classList.toggle("hidden", !showRoles);
@@ -8747,7 +9476,7 @@ function renderLiveCheckIn() {
         <div class="lci-pass-card">
           <div class="lci-pass-top">
             <div class="lci-pass-brand">
-              <div class="lci-pass-brand-title">ACCESS UG</div>
+              <div class="lci-pass-brand-title">School Kit</div>
               <div class="lci-pass-brand-school">${esc(sName)}</div>
             </div>
             <div class="lci-pass-verified-tag ${lciState.confirmedAt ? "confirmed" : ""}">
@@ -9469,202 +10198,5 @@ initSchoolReportCards();
 
 </script>
 <div class="rc-batch-print-area" id="rcBatchPrintArea"></div>
-
-<!-- ACCESS AI ASSISTANT WIDGET -->
-<script>
-(function(){
-  if (window.__ACCESSUG_MULTI_AI_V2__) return;
-  window.__ACCESSUG_MULTI_AI_V2__ = true;
-  window.__ACCESSUG_AGENT_MOUNTED__ = true;
-  document.querySelectorAll(".acg-launcher, .acg-panel").forEach(function(el){ try{ el.remove(); }catch(_){} });
-
-  var DEFAULT_ORIGIN = "https://ais-dev-pxkjf2fontq7cdqb2dgjly-754039259334.europe-west1.run.app";
-  var DEFAULT_ROLE = "school";
-
-  function resolveApiOrigin(){
-    if (typeof window.ACCESSUG_AGENT_API_URL === "string" && window.ACCESSUG_AGENT_API_URL.trim()){
-      return window.ACCESSUG_AGENT_API_URL.replace(/\/+$/, "");
-    }
-    if (location.protocol === "http:" || location.protocol === "https:"){
-      if (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".run.app")){
-        return location.origin;
-      }
-    }
-    return DEFAULT_ORIGIN;
-  }
-
-  function detectRole(){
-    var saved = (localStorage.getItem("accessug_selected_role") || "").trim().toLowerCase();
-    if (saved) return saved;
-    return DEFAULT_ROLE || "guest";
-  }
-
-  function gatherContext(){
-    var r = detectRole();
-    return {
-      role: r,
-      isGuest: r === "guest" || r === "index" || r.endsWith("-login") || !localStorage.getItem("accessug_login_email"),
-      schoolId: localStorage.getItem("accessug_school_id") || sessionStorage.getItem("accessug_staff_school_id") || null,
-      schoolName: localStorage.getItem("accessug_school_name") || "ACCESS UG SCH",
-      userEmail: localStorage.getItem("accessug_login_email") || sessionStorage.getItem("accessug_staff_email") || "",
-      currentPage: location.pathname.split("/").pop() || (r + ".html")
-    };
-  }
-
-  var style = document.createElement("style");
-  style.textContent = ".acg-launcher{position:fixed;right:20px;bottom:20px;z-index:9998;display:inline-flex;align-items:center;gap:9px;background:#061a3b;color:#fff;border:1px solid rgba(18,199,245,.45);border-radius:12px;padding:11px 16px;font:700 13px/1 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 16px 36px rgba(6,26,59,.32);cursor:pointer;transition:transform .16s ease,background .16s ease}.acg-launcher:hover{background:#1769d2;transform:translateY(-2px)}.acg-panel{position:fixed;right:16px;bottom:16px;z-index:9999;width:min(440px,calc(100vw - 24px));height:min(640px,calc(100vh - 28px));background:#fff;color:#12264b;border:1px solid #d8e2ef;border-radius:18px;box-shadow:0 24px 60px rgba(8,28,62,.28);display:none;flex-direction:column;overflow:hidden;font-family:'DM Sans',system-ui,sans-serif}.acg-panel.open{display:flex}.theme-dark .acg-panel,.dark .acg-panel{background:#0c162d;color:#f1f5f9;border-color:#1e293b}.acg-head{padding:12px 16px;background:linear-gradient(135deg,#041433,#0b3d82);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}.acg-prompts{padding:8px 12px;border-bottom:1px solid #d8e2ef;display:flex;gap:6px;overflow-x:auto;background:#f8fafd;flex-shrink:0}.theme-dark .acg-prompts,.dark .acg-prompts{background:#081226;border-color:#1e293b}.acg-qbtn{background:#fff;border:1px solid #d8e2ef;color:#12264b;border-radius:8px;padding:6px 10px;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0}.theme-dark .acg-qbtn,.dark .acg-qbtn{background:#111f3d;border-color:#26354f;color:#e2e8f0}.acg-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}.acg-msg{max-width:90%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word}.acg-msg.user{align-self:flex-end;background:#061a3b;color:#fff}.acg-msg.bot{align-self:flex-start;background:#f4f7fc;border:1px solid #dce4f0;color:#12264b}.theme-dark .acg-msg.bot,.dark .acg-msg.bot{background:#111f3d;border-color:#26354f;color:#e2e8f0}.acg-foot{padding:10px 12px;border-top:1px solid #d8e2ef;display:flex;gap:8px;align-items:center}.theme-dark .acg-foot,.dark .acg-foot{border-color:#1e293b}.acg-input{flex:1;padding:9px 11px;border:1px solid #d8e2ef;border-radius:9px;font-size:13px;background:#fff;color:#12264b}.theme-dark .acg-input,.dark .acg-input{background:#081226;border-color:#334155;color:#f1f5f9}.acg-send{background:#1769d2;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}.acg-send:disabled{opacity:.6}";
-  document.head.appendChild(style);
-
-  var launcher = document.createElement("button");
-  launcher.type = "button";
-  launcher.className = "acg-launcher";
-  launcher.textContent = "Ask ACCESS AI";
-
-  var panel = document.createElement("aside");
-  panel.className = "acg-panel";
-  panel.innerHTML = '<div class="acg-head"><div><div style="font:700 14.5px Plus Jakarta Sans,sans-serif">ACCESS AI System Assistant</div><div id="acgSubTitle" style="font-size:11px;color:#bae6fd;margin-top:2px">Pre & Post Login · Multi-Turn Ready</div></div><div style="display:flex;gap:6px"><button type="button" id="acgClearBtn" style="background:rgba(255,255,255,.12);border:0;color:#fff;padding:4px 8px;border-radius:7px;font-size:11px;cursor:pointer">New Chat</button><button type="button" id="acgCloseBtn" style="background:rgba(255,255,255,.16);border:0;color:#fff;width:28px;height:28px;border-radius:7px;cursor:pointer;font-weight:700">✕</button></div></div><div class="acg-prompts" id="acgPrompts"></div><div class="acg-msgs" id="acgMsgs"></div><form class="acg-foot" id="acgForm"><input class="acg-input" id="acgInput" placeholder="Ask 1st, 2nd, 3rd follow-up question..." /><button class="acg-send" id="acgSend" type="submit">Send</button></form>';
-  document.body.appendChild(launcher);
-  document.body.appendChild(panel);
-
-  var msgsWrap = document.getElementById("acgMsgs");
-  var inputEl = document.getElementById("acgInput");
-  var sendBtn = document.getElementById("acgSend");
-  var promptsBar = document.getElementById("acgPrompts");
-  var history = [];
-  var busy = false;
-
-  var quickPrompts = [
-    "How do I create an account?",
-    "How do I add a student?",
-    "How do payment codes work?",
-    "Help with this portal"
-  ];
-
-  quickPrompts.forEach(function(q){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "acg-qbtn";
-    b.textContent = q;
-    b.addEventListener("click", function(){ sendMessage(q); });
-    promptsBar.appendChild(b);
-  });
-
-  function appendMsg(role, text){
-    var d = document.createElement("div");
-    d.className = "acg-msg " + (role === "user" ? "user" : "bot");
-    d.textContent = text;
-    msgsWrap.appendChild(d);
-    msgsWrap.scrollTop = msgsWrap.scrollHeight;
-    return d;
-  }
-
-  function localAnswerFallback(q){
-    var s = (q || "").toLowerCase();
-    if (s.indexOf("create") !== -1 || s.indexOf("account") !== -1 || s.indexOf("register") !== -1){
-      return "How to create an ACCESS UG SCH account:\n1. Schools: Open index.html -> Register School -> enter details & verify email.\n2. Students, Teachers, Parents & Office Staff: School/Admin registers your record first, then you sign in with your Student ID / Email and set your password.";
-    }
-    if (s.indexOf("add student") !== -1 || s.indexOf("enroll") !== -1){
-      return "How to add a student:\n1. Open Students & Pay Codes in School or Admin Dashboard.\n2. Click + Add Student, fill name, class & parent phone, and save.\n3. A Student Number & SchoolPay/PegPay code are auto-created automatically.";
-    }
-    if (s.indexOf("payment") !== -1 || s.indexOf("code") !== -1 || s.indexOf("fee") !== -1){
-      return "Payment Codes & Fees:\n1. Every enrolled student gets a unique SchoolPay/PegPay payment code.\n2. Parents and students can copy the code from their dashboard, and the Bursar verifies receipts directly.";
-    }
-    return "ACCESS AI Guide (" + DEFAULT_ROLE.toUpperCase() + "): Ask any follow-up question about account signup, adding students, payment codes, fees, attendance, or using this dashboard.";
-  }
-
-  async function sendMessage(text){
-    var clean = String(text || "").trim();
-    if (!clean || busy) return;
-    busy = true;
-    sendBtn.disabled = true;
-    inputEl.value = "";
-    appendMsg("user", clean);
-    history.push({ role: "user", text: clean });
-    var bubble = appendMsg("bot", "Thinking...");
-
-    if (typeof navigator !== "undefined" && !navigator.onLine){
-      var offReply = localAnswerFallback(clean);
-      bubble.textContent = offReply;
-      history.push({ role: "model", text: offReply });
-      busy = false;
-      sendBtn.disabled = false;
-      inputEl.focus();
-      return;
-    }
-
-    try {
-      var resp = await fetch(resolveApiOrigin() + "/api/agent/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
-        body: JSON.stringify({ messages: history.slice(-16), context: gatherContext(), stream: true })
-      });
-      if (!resp.ok) throw new Error("Server returned " + resp.status);
-      var ctype = resp.headers.get("content-type") || "";
-      var finalReply = "";
-      if (ctype.indexOf("text/event-stream") !== -1 && resp.body){
-        var reader = resp.body.getReader();
-        var dec = new TextDecoder();
-        var buf = "";
-        while (true){
-          var step = await reader.read();
-          if (step.done) break;
-          buf += dec.decode(step.value, { stream: true });
-          var frames = buf.split("\n\n");
-          buf = frames.pop() || "";
-          for (var i = 0; i < frames.length; i++){
-            var line = frames[i].split("\n").find(function(l){ return l.indexOf("data: ") === 0; });
-            if (!line) continue;
-            var evt = JSON.parse(line.slice(6));
-            if (evt.type === "delta" && evt.text){
-              finalReply += evt.text;
-              bubble.textContent = finalReply;
-              msgsWrap.scrollTop = msgsWrap.scrollHeight;
-            } else if (evt.type === "error"){
-              throw new Error(evt.error || "Stream error");
-            }
-          }
-        }
-      } else {
-        var data = await resp.json();
-        finalReply = data.reply || "";
-        bubble.textContent = finalReply || localAnswerFallback(clean);
-      }
-      if (!finalReply && !bubble.textContent) finalReply = localAnswerFallback(clean);
-      history.push({ role: "model", text: finalReply || bubble.textContent });
-    } catch (err) {
-      var fb = localAnswerFallback(clean);
-      bubble.textContent = fb;
-      history.push({ role: "model", text: fb });
-    } finally {
-      busy = false;
-      sendBtn.disabled = false;
-      inputEl.focus();
-    }
-  }
-
-  launcher.addEventListener("click", function(){
-    panel.classList.add("open");
-    launcher.style.display = "none";
-    document.getElementById("acgSubTitle").textContent = detectRole().toUpperCase() + " Portal · Pre & Post Login Ready";
-    if (!msgsWrap.children.length){
-      appendMsg("bot", "Hello! I am ACCESS AI. Ask me how to create an account, add a student, check fees, or use any feature in this portal.");
-    }
-    inputEl.focus();
-  });
-  document.getElementById("acgCloseBtn").addEventListener("click", function(){
-    panel.classList.remove("open");
-    launcher.style.display = "inline-flex";
-  });
-  document.getElementById("acgClearBtn").addEventListener("click", function(){
-    history.length = 0;
-    msgsWrap.innerHTML = "";
-    appendMsg("bot", "Started a fresh conversation. Ask anything about ACCESS UG SCH.");
-  });
-  document.getElementById("acgForm").addEventListener("submit", function(ev){
-    ev.preventDefault();
-    sendMessage(inputEl.value);
-  });
-})();
-</script>
 </body>
 </html>
