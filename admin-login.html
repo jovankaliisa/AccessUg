@@ -5,14 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#061a3b">
-<title>Admin Sign In — School Kit</title>
-<meta name="description" content="System Administrator sign in portal for School Kit.">
+<title>Admin Sign In — School Knit</title>
+<meta name="description" content="System Administrator sign in portal for School Knit.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Kit — offline layer v2
+/* School Knit — offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -741,7 +741,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand-wrap">
-      <a href="./index.html" class="brand-wordmark">School Kit</a>
+      <a href="./index.html" class="brand-wordmark">School Knit</a>
       <span class="admin-chip">ADMIN PORTAL</span>
     </div>
     <div class="top-actions">
@@ -762,21 +762,21 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
             <svg viewBox="0 0 24 24"><path d="M4 9.5 12 5l8 4.5-8 4.5-8-4.5Z"/><path d="M7 12.2V17l5 2.7 5-2.7v-4.8"/><path d="M20 10v5"/></svg>
           </div>
           <div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">School Kit</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">School Knit</div>
             <div style="font-size:12px;color:#bae6fd">System Administration Console</div>
           </div>
         </div>
         <div class="hero-rule"></div>
         <h1>Central Platform &amp; School Governance.</h1>
         <p class="hero-desc">
-          Sign in with your authorized School Kit system administrator credentials to manage registered schools, academic subjects, term subscriptions, and platform operations.
+          Sign in with your authorized School Knit system administrator credentials to manage registered schools, academic subjects, term subscriptions, and platform operations.
         </p>
       </div>
 
       <div class="hero-pillars">
         <div class="pillar">
           <strong>Role-Verified</strong>
-          <span>Only verified administrator accounts in School Kit are granted entry.</span>
+          <span>Only verified administrator accounts in School Knit are granted entry.</span>
         </div>
         <div class="pillar">
           <strong>School Registry</strong>
@@ -793,7 +793,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
       <div class="login-head">
         <span class="login-badge">Restricted · System Administrator</span>
         <h2 id="adminLoginTitle">Admin Sign In</h2>
-        <p>Enter your School Kit administrator email or username and password.</p>
+        <p>Enter your School Knit administrator email or username and password.</p>
       </div>
 
       <form id="adminLoginForm">
@@ -839,7 +839,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
 
 <footer>
   <div class="footer-inner">
-    <div><strong>School Kit</strong> · System Administration · Designed and developed by Jovan Kaliisa</div>
+    <div><strong>School Knit</strong> · System Administration · Designed and developed by Jovan Kaliisa</div>
     <div class="font-mono" style="font-size:11px">Supabase Verified Auth</div>
   </div>
 </footer>
@@ -1114,7 +1114,7 @@ $("adminLoginForm").addEventListener("submit", async e => {
     const adminProfile = await verifyAdminAccess(user, mail);
     if(!adminProfile){
       await sb.auth.signOut();
-      throw new Error("Access denied: " + mail + " does not have School Kit administrator privileges.");
+      throw new Error("Access denied: " + mail + " does not have School Knit administrator privileges.");
     }
 
     localStorage.setItem("accessug_selected_role", "admin");
@@ -1140,7 +1140,7 @@ $("adminLoginForm").addEventListener("submit", async e => {
 });
 </script>
 <script data-embedded-from="accessug-extras.js">
-/* School Kit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
+/* School Knit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
 (function () {
   "use strict";
   if (window.__accessugExtras) return; window.__accessugExtras = true;

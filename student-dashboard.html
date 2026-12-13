@@ -5,7 +5,7 @@
 <script>window.__accessugAuthHash=(location.hash||"")+(location.search||"");</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>School Kit — Student &amp; Parent Portal</title>
+<title>School Knit — Student &amp; Parent Portal</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Kit — offline layer v2
+/* School Knit — offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -1237,7 +1237,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 }
 
 </style><style data-embedded-from="student-dashboard.css">
-/* School Kit — Student & Parent Portal Extensions (extends ./school-dashboard.css) */
+/* School Knit — Student & Parent Portal Extensions (extends ./school-dashboard.css) */
 .student-welcome-hero{
   background:linear-gradient(135deg,var(--navy),var(--navy2) 68%,var(--blue2))!important;
   color:#fff!important;
@@ -1416,7 +1416,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="brand">
 <div class="logo" id="brandLogoMark">AU</div>
 <div>
-<h1 id="brandTitleText">School Kit</h1>
+<h1 id="brandTitleText">School Knit</h1>
 <small id="brandSubText">Student Portal</small>
 </div>
 </div>
@@ -1497,7 +1497,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="hero student-welcome-hero">
 <div>
 <h1 id="welcome">Welcome, Student</h1>
-<p id="welcomeSub">Your School Kit academic overview, attendance, behaviour, fees, and report cards.</p>
+<p id="welcomeSub">Your School Knit academic overview, attendance, behaviour, fees, and report cards.</p>
 </div>
 <div class="hero-actions">
 <button class="btn secondary" id="dashSyncBtn" type="button">
@@ -1726,7 +1726,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 </section>
 <!-- OFFICIAL REPORT CARDS -->
 <section class="page" id="results">
-<div class="hero"><div><h1>Official Report Cards</h1><p>Inspect and print your official School Kit assessment and end-of-term school reports.</p></div></div>
+<div class="hero"><div><h1>Official Report Cards</h1><p>Inspect and print your official School Knit assessment and end-of-term school reports.</p></div></div>
 <div class="notice" id="resultsNotice"></div>
 <div class="card" style="margin-bottom:18px">
 <div class="card-head">
@@ -2147,7 +2147,7 @@ tbody tr:hover td{background:var(--accent-soft)}
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "School Kit User";
+      const finalName = name || email || "School Knit User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -2273,12 +2273,12 @@ tbody tr:hover td{background:var(--accent-soft)}
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "School Kit Admin",
+        name: p.full_name || "School Knit Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "School Kit Platform Administration",
+        subtitle: "School Knit Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -2516,7 +2516,7 @@ tbody tr:hover td{background:var(--accent-soft)}
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "School Kit User";
+          const nm = p.full_name || p.username || p.email || "School Knit User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -2536,7 +2536,7 @@ tbody tr:hover td{background:var(--accent-soft)}
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "School Kit User",
+        name: (profile && (profile.full_name || profile.name)) || "School Knit User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -2637,7 +2637,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "School Kit User"}`;
+      const notifTitle = `Message from ${senderName || "School Knit User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -2866,7 +2866,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "School Kit User";
+        const senderLabel = senderNames.get(dm.sender_id) || "School Knit User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -3099,7 +3099,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 
 </script>
 <script data-embedded-from="student-dashboard.js">
-/* School Kit — Student & Parent Portal Engine */
+/* School Knit — Student & Parent Portal Engine */
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 
@@ -3110,7 +3110,7 @@ const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUP
 AccessOffline.initBanner({ context: "dashboard" });
 window.supabaseClient = supabaseClient;
 
-/* School Kit — Offline-first RPC bridge (migration applied to Supabase) */
+/* School Knit — Offline-first RPC bridge (migration applied to Supabase) */
 (function installAccessUGOfflineBridge(){
   if (window.AccessUGOffline) return;
   const DB_NAME = "accessug_offline_v1";
@@ -3194,23 +3194,23 @@ window.supabaseClient = supabaseClient;
       if(error||!data) return;
       await store(CACHE,"readwrite",os=>os.put({key:"own_profile",data,stored_at:new Date().toISOString()}));
       window.dispatchEvent(new CustomEvent("accessug:profile-cached",{detail:data}));
-    }catch(err){ console.warn("[School Kit offline] profile cache unavailable",err?.message||err); }
+    }catch(err){ console.warn("[School Knit offline] profile cache unavailable",err?.message||err); }
   }
   async function initialize(){
     try{
       const client=currentClient();
       client.auth.onAuthStateChange((event,session)=>{
-        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Kit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));}},0);
+        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));}},0);
       });
       if(navigator.onLine && (await client.auth.getSession()).data?.session){
         await cacheOwnProfile();
-        await syncNow().catch(e=>console.warn("[School Kit sync]",e.message));
-        await refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));
+        await syncNow().catch(e=>console.warn("[School Knit sync]",e.message));
+        await refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));
       }
-    }catch(err){ console.warn("[School Kit offline] init deferred",err?.message||err); }
+    }catch(err){ console.warn("[School Knit offline] init deferred",err?.message||err); }
   }
   window.AccessUGOffline={enqueue,syncNow,refreshDelta,getSnapshot,getQueue:()=>all(QUEUE),getCachedProfile:async()=>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("own_profile");req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}};
-  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Kit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));});
+  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));});
   window.addEventListener("offline",()=>window.dispatchEvent(new CustomEvent("accessug:offline")));
   void initialize();
 })();
@@ -3277,7 +3277,7 @@ function toast(text) {
   setTimeout(() => e.classList.remove("show"), 3200);
 }
 function fail(msg) {
-  console.error("[School Kit Student]", msg);
+  console.error("[School Knit Student]", msg);
   if ($("errorText")) $("errorText").textContent = msg;
   if ($("errorModal")) $("errorModal").classList.add("show");
 }
@@ -3954,7 +3954,7 @@ function renderStudentResultReport(r) {
   return `<article class="result-report official-school-report" data-report-id="${esc(r.id)}">
     <div class="report-print-actions"><button class="btn small secondary" type="button" data-print-report="${esc(r.id)}">Print / Save PDF</button></div>
     <div class="school-report-header">
-      <div class="school-report-name">${esc(d.school_name || school?.name || "School Kit")}</div>
+      <div class="school-report-name">${esc(d.school_name || school?.name || "School Knit")}</div>
       ${d.school_address ? `<div>${esc(d.school_address)}</div>` : ""}
       ${d.school_phone ? `<div>Tel: ${esc(d.school_phone)}</div>` : ""}
       <div class="school-motto">SMART SCHOOLS · CONNECTED COMMUNITIES</div>
@@ -3997,7 +3997,7 @@ function renderStudentResultReport(r) {
     <div class="report-footer">
       <div><strong>Overall grade:</strong> ${esc(overallGrade)} &nbsp; <strong>Descriptor:</strong> ${esc(performance)}</div>
       <div><strong>Term:</strong> ${esc(d.term_name || "—")} &nbsp; <strong>Academic year:</strong> ${esc(d.academic_year || "—")}</div>
-      <div class="muted">Generated automatically by School Kit from official school records.</div>
+      <div class="muted">Generated automatically by School Knit from official school records.</div>
     </div>
   </article>`;
 }
@@ -4413,8 +4413,8 @@ async function replyFromNotificationSender(senderId) {
         target = {
           id: pr.data.id,
           user_id: pr.data.id,
-          name: pr.data.full_name || pr.data.username || pr.data.email || "School Kit User",
-          full_name: pr.data.full_name || pr.data.username || pr.data.email || "School Kit User",
+          name: pr.data.full_name || pr.data.username || pr.data.email || "School Knit User",
+          full_name: pr.data.full_name || pr.data.username || pr.data.email || "School Knit User",
           role: pr.data.role || "user",
           roleLabel: window.ACCESSUG_MSG.formatRoleLabel(pr.data.role),
           email: pr.data.email || "",
@@ -4443,7 +4443,7 @@ function renderInbox() {
     $("inboxList").innerHTML = rows.length
       ? rows.map((r) => `<div class="inbox-item ${r.is_read ? "" : "unread"}" data-notif-id="${esc(r.id)}">
           <div style="display:flex;justify-content:space-between;gap:12px;align-items:center">
-            <strong>${esc(r.title || "School Kit Notification")}</strong>
+            <strong>${esc(r.title || "School Knit Notification")}</strong>
             <span class="muted font-mono">${esc((r.created_at || "").slice(0, 16).replace("T", " "))}</span>
           </div>
           <div style="margin-top:6px;font-size:13.5px;line-height:1.5">${esc(r.message || r.body || "")}</div>
@@ -4617,7 +4617,7 @@ async function loadSchoolDirectory() {
       schoolDirectory = unified.map((u) => ({
         ...u,
         user_id: u.id,
-        name: u.full_name || u.name || u.email || "School Kit User"
+        name: u.full_name || u.name || u.email || "School Knit User"
       }));
       return schoolDirectory;
     } catch {}
@@ -4858,7 +4858,7 @@ $("submitReport")?.addEventListener("click", async () => {
   const payload = { school_id: studentSchoolId, reported_by: student.id, student_id: student.id, report_type: type, subject: subjectText || null, description, status: "open" };
   const { error } = await supabaseClient.from("reports").insert(payload);
   if (error) return notice("reportNotice", "The report was not submitted: " + error.message, "err");
-  notice("reportNotice", "Report submitted successfully to School Kit.", "ok");
+  notice("reportNotice", "Report submitted successfully to School Knit.", "ok");
   $("reportSubject").value = ""; $("reportDescription").value = "";
   toast("Report submitted.");
   await loadReports();
@@ -5218,7 +5218,7 @@ init();
 
 </script>
 <script data-embedded-from="accessug-extras.js">
-/* School Kit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
+/* School Knit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
 (function () {
   "use strict";
   if (window.__accessugExtras) return; window.__accessugExtras = true;

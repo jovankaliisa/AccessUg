@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>School Kit — School Control Portal</title>
+<title>School Knit — School Control Portal</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Kit — offline layer v2
+/* School Knit — offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -1262,7 +1262,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 }
 .lci-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* PREMIUM School Kit SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
+/* PREMIUM School Knit SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
 .lci-pass-wrap{max-width:410px;margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
 .lci-pass-card{
   border-radius:22px;overflow:hidden;background:#ffffff;color:#0f172a;
@@ -1583,7 +1583,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="brand">
 <div class="logo" id="brandLogoMark">AU</div>
 <div>
-<h1 id="brandTitleText">School Kit</h1>
+<h1 id="brandTitleText">School Knit</h1>
 <small id="brandSubText">School Control Portal</small>
 </div>
 </div>
@@ -2170,7 +2170,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="card">
 <div class="card-head"><h3>Portal Identity</h3></div>
 <div class="grid-2" style="margin-bottom:12px">
-<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="School Kit"/></div>
+<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="School Knit"/></div>
 <div class="field"><label for="uiBrandLogo">Logo Initials</label><input id="uiBrandLogo" maxlength="4" value="AU"/></div>
 </div>
 <div class="field" style="margin-bottom:12px"><label for="uiBrandSub">Subtitle</label><input id="uiBrandSub" value="School Control Portal"/></div>
@@ -2487,7 +2487,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     <!-- PROCA APP WHITELISTING -->
     <section class="page" id="proca-apps">
       <div class="pagecard">
-        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (School Kit, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
+        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (School Knit, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
         <div id="procaAppsBody"></div>
       </div>
     </section>
@@ -2879,7 +2879,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "School Kit User";
+      const finalName = name || email || "School Knit User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -3005,12 +3005,12 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "School Kit Admin",
+        name: p.full_name || "School Knit Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "School Kit Platform Administration",
+        subtitle: "School Knit Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -3248,7 +3248,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "School Kit User";
+          const nm = p.full_name || p.username || p.email || "School Knit User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -3268,7 +3268,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "School Kit User",
+        name: (profile && (profile.full_name || profile.name)) || "School Knit User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -3369,7 +3369,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "School Kit User"}`;
+      const notifTitle = `Message from ${senderName || "School Knit User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -3598,7 +3598,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "School Kit User";
+        const senderLabel = senderNames.get(dm.sender_id) || "School Knit User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -3831,7 +3831,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
 </script>
 <script data-embedded-from="school-dashboard-core.js">
-/* School Kit — School Control Center Core */
+/* School Knit — School Control Center Core */
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -3841,7 +3841,7 @@ const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUP
 window.supabaseClient = supabaseClient;
 AccessOffline.initBanner({ context: "dashboard" });
 
-/* School Kit — Offline-first RPC bridge (migration applied to Supabase) */
+/* School Knit — Offline-first RPC bridge (migration applied to Supabase) */
 (function installAccessUGOfflineBridge(){
   if (window.AccessUGOffline) return;
   const DB_NAME = "accessug_offline_v1";
@@ -3925,23 +3925,23 @@ AccessOffline.initBanner({ context: "dashboard" });
       if(error||!data) return;
       await store(CACHE,"readwrite",os=>os.put({key:"own_profile",data,stored_at:new Date().toISOString()}));
       window.dispatchEvent(new CustomEvent("accessug:profile-cached",{detail:data}));
-    }catch(err){ console.warn("[School Kit offline] profile cache unavailable",err?.message||err); }
+    }catch(err){ console.warn("[School Knit offline] profile cache unavailable",err?.message||err); }
   }
   async function initialize(){
     try{
       const client=currentClient();
       client.auth.onAuthStateChange((event,session)=>{
-        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Kit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));}},0);
+        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));}},0);
       });
       if(navigator.onLine && (await client.auth.getSession()).data?.session){
         await cacheOwnProfile();
-        await syncNow().catch(e=>console.warn("[School Kit sync]",e.message));
-        await refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));
+        await syncNow().catch(e=>console.warn("[School Knit sync]",e.message));
+        await refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));
       }
-    }catch(err){ console.warn("[School Kit offline] init deferred",err?.message||err); }
+    }catch(err){ console.warn("[School Knit offline] init deferred",err?.message||err); }
   }
   window.AccessUGOffline={enqueue,syncNow,refreshDelta,getSnapshot,getQueue:()=>all(QUEUE),getCachedProfile:async()=>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("own_profile");req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}};
-  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Kit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Kit delta]",e.message));});
+  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));});
   window.addEventListener("offline",()=>window.dispatchEvent(new CustomEvent("accessug:offline")));
   void initialize();
 })();
@@ -4202,7 +4202,7 @@ const UI_DEFAULTS = {
   sidebar: "#061a38",
   font: '"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   radius: "14px",
-  brandName: "School Kit",
+  brandName: "School Knit",
   brandLogo: "AU",
   brandSub: "School Control Portal",
   welcomeSub: "Manage teachers, students, attendance, behaviour, terms, report cards, fees and lab devices."
@@ -4218,7 +4218,7 @@ function applyAppearance(cfg) {
   document.documentElement.style.setProperty("--radius", c.radius);
   if (c.mode === "light") document.documentElement.style.setProperty("--accent", c.primary);
 
-  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "School Kit";
+  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "School Knit";
   if ($("brandLogoMark")) $("brandLogoMark").textContent = c.brandLogo || "AU";
   if ($("brandSubText")) $("brandSubText").textContent = c.brandSub || "School Portal";
   if ($("uiPrimaryColor")) $("uiPrimaryColor").value = c.primary;
@@ -5277,7 +5277,7 @@ window.addEventListener("accessug:reconnected", async () => {
 
 </script>
 <script data-embedded-from="school-dashboard-modules.js">
-/* School Kit — School Control Center Modules */
+/* School Knit — School Control Center Modules */
 /* Depends on globals & helpers from school-dashboard-core.js */
 
 /* =========================
@@ -6151,7 +6151,7 @@ function getRcBrandMeta() {
 }
 
 function defaultCustomTemplates() {
-  const sName = school?.name || "School Kit School";
+  const sName = school?.name || "School Knit School";
   const specs = [
     { id: "tpl_royal_crest", name: "01. Royal Navy Crest", accent: "#0b3d82", style: "crest", motto: "Excellence Through Discipline & Knowledge", sign_off: "Head Teacher / Principal" },
     { id: "tpl_emerald_honors", name: "02. Emerald Academic Honors", accent: "#0f766e", style: "split", motto: "Knowledge, Integrity & Service", sign_off: "Principal & Director of Studies" },
@@ -6350,7 +6350,7 @@ function buildReportCardHtml(st, tpl, term, sc) {
 
   const avgPct = subs.length ? (totalScore / (subs.length * Math.max(1, sc.maxAssessment)) * 100).toFixed(1) : "0.0";
   const overallGrade = scoreToGrade(Number(avgPct), 100);
-  const sName = school?.name || tpl.header_title || "School Kit School";
+  const sName = school?.name || tpl.header_title || "School Knit School";
   const headDisplay = meta.headName || tpl.sign_off || "Head Teacher / Principal";
   const mottoDisplay = meta.motto || tpl.motto || "Excellence Through Discipline & Knowledge";
   const stuName = st ? nameOf(st) : "Sample Learner";
@@ -7515,7 +7515,7 @@ async function openChat(uid) {
       schoolDirectory.unshift(found);
     }
   }
-  activeChat = found || { id: uid, full_name: "School Kit User", role: "member" };
+  activeChat = found || { id: uid, full_name: "School Knit User", role: "member" };
   if (!activeChat?.id) return;
   if ($("chatHeader")) $("chatHeader").textContent = `${activeChat.full_name || activeChat.email} (${activeChat.roleLabel || activeChat.role || "user"})`;
   if ($("chatMessages")) $("chatMessages").innerHTML = '<div class="empty">Loading conversation…</div>';
@@ -8300,7 +8300,7 @@ function getProcaSchoolId() {
   return String(schoolId || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || "default");
 }
 function getProcaSchoolName() {
-  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "School Kit School";
+  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "School Knit School";
 }
 /* =========================
    PROCA CONTROL CENTER
@@ -8387,7 +8387,7 @@ const procaState = {
     { id: "d3", domain: "discord.com", category: "Chatting", enabled: true }
   ])),
   branding: JSON.parse(localStorage.getItem("proca_branding_cache") || JSON.stringify({
-    school_display_name: "School Kit Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
+    school_display_name: "School Knit Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
     welcome_banner: "Sign in with your school Microsoft 365 account.", accent_color: "#0648ef"
   })),
   telemetry: JSON.parse(localStorage.getItem("proca_telemetry_cache") || JSON.stringify(PROCA_SEED_TELEMETRY)),
@@ -9454,7 +9454,7 @@ function renderLiveCheckIn() {
   const stage1 = $("lciStage1Panel");
   const stage2 = $("lciStage2Panel");
   const host = $("lciStageHost");
-  const sName = school?.name || "School Kit School";
+  const sName = school?.name || "School Knit School";
   if (stage1 && stage2) {
     const showRoles = lciState.stage !== "directory" && !lciState.selected;
     stage1.classList.toggle("hidden", !showRoles);
@@ -9476,7 +9476,7 @@ function renderLiveCheckIn() {
         <div class="lci-pass-card">
           <div class="lci-pass-top">
             <div class="lci-pass-brand">
-              <div class="lci-pass-brand-title">School Kit</div>
+              <div class="lci-pass-brand-title">School Knit</div>
               <div class="lci-pass-brand-school">${esc(sName)}</div>
             </div>
             <div class="lci-pass-verified-tag ${lciState.confirmedAt ? "confirmed" : ""}">

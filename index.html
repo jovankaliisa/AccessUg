@@ -5,14 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#061a3b">
-<title>School Kit | Smart School Management Platform</title>
+<title>School Knit | Smart School Management Platform</title>
 <meta name="description" content="Smart school management platform uniting School Administration, Teachers, Students, and Parents in one secure workspace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Kit — offline layer v2
+/* School Knit — offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -792,7 +792,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 
 <header class="topbar">
   <div class="topbar-inner">
-    <a href="#welcome" class="brand-wordmark" id="navBrandBtn">School Kit</a>
+    <a href="#welcome" class="brand-wordmark" id="navBrandBtn">School Knit</a>
     <nav class="nav-links" aria-label="Main navigation">
       <button type="button" class="nav-link active" data-go-overview="welcome">Welcome</button>
       <button type="button" class="nav-link" data-go-overview="dashboards">Dashboards</button>
@@ -829,13 +829,13 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
                 <svg viewBox="0 0 24 24"><path d="M4 9.5 12 5l8 4.5-8 4.5-8-4.5Z"/><path d="M7 12.2V17l5 2.7 5-2.7v-4.8"/><path d="M20 10v5"/></svg>
               </div>
               <div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">School Kit</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">School Knit</div>
                 <div style="font-size:12px;color:#bae6fd">Access. Choose. Succeed.</div>
               </div>
             </div>
             <div class="hero-rule"></div>
             <h1>Smart School Management, Built for Every Role.</h1>
-            <p class="hero-desc">Welcome to School Kit — the connected workspace where school leaders, teachers, students, and parents stay aligned on attendance, academics, fees, timetables, and real-time school messaging.</p>
+            <p class="hero-desc">Welcome to School Knit — the connected workspace where school leaders, teachers, students, and parents stay aligned on attendance, academics, fees, timetables, and real-time school messaging.</p>
             <div class="hero-actions">
               <button type="button" class="btn-hero-white" id="heroSignInBtn">Sign In to Portal →</button>
               <button type="button" class="btn-hero-blue" id="heroCreateBtn">Create School Account</button>
@@ -935,7 +935,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
     </div>
 
     <div class="hero" style="padding:32px;border-radius:20px">
-      <h1 style="font-size:clamp(24px,3vw,36px);margin-bottom:10px">Register Your School on School Kit</h1>
+      <h1 style="font-size:clamp(24px,3vw,36px);margin-bottom:10px">Register Your School on School Knit</h1>
       <p class="hero-desc" style="max-width:760px">Set up your institution’s academic classes, subjects, and school login in one step. A 6-digit verification code and confirmation link will be sent directly to your school email.</p>
     </div>
 
@@ -1075,7 +1075,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 
 <footer>
   <div class="footer-inner">
-    <div><strong>School Kit</strong> · Access. Choose. Succeed. · Designed and developed by Jovan Kaliisa</div>
+    <div><strong>School Knit</strong> · Access. Choose. Succeed. · Designed and developed by Jovan Kaliisa</div>
     <div class="footer-actions">
       <button type="button" class="nav-link" data-go-overview="welcome" style="font-size:12px">Welcome</button>
       <button type="button" class="nav-link" data-go-overview="dashboards" style="font-size:12px">Dashboards</button>
@@ -1092,7 +1092,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
     <button type="button" class="modal-close" id="closeSignInBtn" aria-label="Close">✕</button>
     <div style="text-align:center;margin-bottom:20px">
       <h2 id="signInModalTitle" style="font-size:22px;margin-bottom:4px">Portal Sign In</h2>
-      <p style="font-size:12px;color:var(--muted)">Enter your School Kit credentials to open your dashboard.</p>
+      <p style="font-size:12px;color:var(--muted)">Enter your School Knit credentials to open your dashboard.</p>
     </div>
     <form id="loginForm">
       <div class="field"><label for="loginIdentifier">Email</label><input id="loginIdentifier" required placeholder="Your email (or username / parent phone)" autocomplete="username"></div>
@@ -1122,7 +1122,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 <!-- FIRST-LOGIN ACCOUNT SETUP MODAL -->
 <div class="modal-backdrop" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
   <div class="modal-box">
-    <h3 id="setupModalTitle" style="font-size:20px;margin-bottom:6px">Secure Your School Kit Account</h3>
+    <h3 id="setupModalTitle" style="font-size:20px;margin-bottom:6px">Secure Your School Knit Account</h3>
     <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Create your personal username and password before continuing to your dashboard.</p>
     <form id="setupForm">
       <div class="field"><label for="setupUsername">New Username</label><input id="setupUsername" required maxlength="40" placeholder="3-40 letters, numbers, . _ -"></div>
@@ -2313,7 +2313,7 @@ $("regResetBtn").addEventListener("click",()=>{
 })();
 </script>
 <script data-embedded-from="accessug-extras.js">
-/* School Kit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
+/* School Knit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
 (function () {
   "use strict";
   if (window.__accessugExtras) return; window.__accessugExtras = true;
