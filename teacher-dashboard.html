@@ -1591,7 +1591,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="overview-schedule-list" id="dashTodaySchedule"><div class="empty">Loading today's lessons…</div></div>
 <div class="dash-calendar-mini" id="dashUpcomingCalendar"></div>
 </div>
-<div class="card">
+<div class="card" id="dashInboxCard" hidden style="display:none!important">
 <div class="card-head">
 <div><h3>Recent Inbox &amp; Direct Replies</h3><div class="muted">Latest notifications, broadcasts &amp; direct messages</div></div>
 <button class="btn small secondary" data-go="inbox" type="button">Open Full Inbox</button>
@@ -5892,5 +5892,11 @@ init();
 })();
 
 </script>
+<script id="agLogoOnly">(function(){var K="ag_school_logo",url="",busy=false,$=function(i){return document.getElementById(i)};
+var css=document.createElement("style");css.textContent=".logo.ag-has-logo{background:#fff!important;padding:3px;overflow:hidden}.logo.ag-has-logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}";document.head.appendChild(css);
+function paint(){var el=$("brandLogoMark");if(!el||!url||busy||el.querySelector("img[data-ag]"))return;busy=true;var i=document.createElement("img");i.setAttribute("data-ag","");i.alt="Logo";i.src=url;el.textContent="";el.appendChild(i);el.classList.add("ag-has-logo");busy=false}
+try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.url)url=c.url}catch(e){}
+var el=$("brandLogoMark");if(el&&window.MutationObserver)new MutationObserver(function(){if(url&&!el.querySelector("img[data-ag]"))paint()}).observe(el,{childList:true,characterData:true,subtree:true});paint();
+var n=0,t=setInterval(function(){if(++n>80)return clearInterval(t);try{var sc=typeof school!=="undefined"?school:null;if(!sc||!sc.id)return;clearInterval(t);if(sc.logo_url){url=sc.logo_url;try{localStorage.setItem(K,JSON.stringify({sid:sc.id,url:url}))}catch(e){}paint()}}catch(e){}},900)})();</script>
 </body>
 </html>
