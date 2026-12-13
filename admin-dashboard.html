@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Knit — offline layer v2
+/* School Knit — Offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -43,7 +43,15 @@
   function isOffline() { return state.forced || navigator.onLine === false; }
   var NET_RE = /no internet connection|failed to fetch|networkerror|network request failed|load failed|fetch failed|aborterror|timeout|offline mode|err_internet|retryablefetch/i;
   function isNetworkError(e) { if (!e) return false; if (e.status === 0) return true; return NET_RE.test(String(e.message || e.details || e.name || e)); }
-  function uid() { return localStorage.getItem("accessug_offline_uid") || ""; }
+  function sessionUid() {
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i);
+      if (/^sb-.+-auth-token$/.test(k)) { var o = JSON.parse(localStorage.getItem(k) || "null"); var u = o && (o.user || (o.currentSession && o.currentSession.user)); if (u && u.id) return u.id; } } } catch (e) {}
+    return "";
+  }
+  function uid() {
+    if (sessionStorage.getItem("accessug_offline_session") === "1") return localStorage.getItem("accessug_offline_uid") || "";   // signed in offline: that account
+    return sessionUid() || localStorage.getItem("accessug_offline_uid") || "";
+  }
 
   /* ---------- IndexedDB ---------- */
   var dbp;
@@ -225,7 +233,7 @@
   function offlineRead(table, ops) {
     var key = keyFor(table, ops);
     return Promise.all([kvGet(key), outAll()]).then(function (a) {
-      var hit = a[0], pending = a[1];
+      var hit = a[0], pending = a[1].filter(function (i) { return !i.uid || i.uid === uid(); });
       var filters = ops.filter(function (o) { return o[0] !== "select"; });
       var rows;
       if (hit && hit.rows) rows = hit.rows;
@@ -470,6 +478,7 @@
   function snap(store, prefix) { var o = {}; for (var i = 0; i < store.length; i++) { var k = store.key(i); if (k.indexOf("accessug_") === 0 && k.indexOf("accessug_offline_") !== 0 && k !== "accessug_landing_theme") o[k] = store.getItem(k); } return o; }
   function rememberLogin(identifier, password, mail, user) {
     if (!crypto.subtle || !user) return Promise.resolve(false);
+    sessionStorage.removeItem("accessug_offline_session");   // a real online sign-in replaces any offline session
     var salt = crypto.getRandomValues(new Uint8Array(16));
     return derive(password, salt, PBKDF2_ITER).then(function (bits) {
       var ls = snap(localStorage), ss = snap(sessionStorage);
@@ -485,6 +494,13 @@
       localStorage.setItem("accessug_offline_active", "1");
       return credPut(user.id, rec).then(function () { return true; });
     }).catch(function (e) { console.warn("[AccessOffline] could not remember login", e); return false; });
+  }
+  function refreshSnapshot() {
+    var id = uid(); if (!id || isOffline() || sessionStorage.getItem("accessug_offline_session") === "1") return Promise.resolve();
+    return tx("creds", "readonly", function (s) { return s.get(id); }).then(function (rec) {
+      if (!rec) return; var ls = snap(localStorage), ss = snap(sessionStorage); if (!ls.accessug_selected_role) return;
+      rec.ls = ls; rec.ss = ss; rec.role = ls.accessug_selected_role; return credPut(id, rec);
+    }).catch(function () {});
   }
   function lockInfo() { try { return JSON.parse(localStorage.getItem("accessug_offline_lock") || "{}"); } catch (e) { return {}; } }
   function offlineLogin(identifier, password) {
@@ -503,6 +519,10 @@
           throw new Error("Incorrect password.");
         }
         localStorage.removeItem("accessug_offline_lock");
+        [localStorage, sessionStorage].forEach(function (st) {
+          var del = []; for (var i = 0; i < st.length; i++) { var k = st.key(i); if (k.indexOf("accessug_") === 0 && k.indexOf("accessug_offline_") !== 0 && k !== "accessug_landing_theme") del.push(k); }
+          del.forEach(function (k) { st.removeItem(k); });
+        });
         Object.keys(rec.ls).forEach(function (k) { localStorage.setItem(k, rec.ls[k]); });
         Object.keys(rec.ss).forEach(function (k) { sessionStorage.setItem(k, rec.ss[k]); });
         localStorage.setItem("accessug_offline_uid", rec.uid);
@@ -589,6 +609,9 @@
     window.addEventListener("online", function () { renderBanner(); });
     window.addEventListener("offline", function () { renderBanner(); });
     setTimeout(function () { if (navigator.onLine !== false && rawClient) flush(); }, 10000);
+    setTimeout(refreshSnapshot, 8000);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") refreshSnapshot(); });
+    window.addEventListener("pagehide", refreshSnapshot);
   }
 
   /* ---------- service worker ---------- */
@@ -598,7 +621,7 @@
     fetch: netFetch, wrapClient: wrapClient, isOffline: isOffline, isNetworkError: isNetworkError,
     rememberLogin: rememberLogin, offlineLogin: offlineLogin, forgetDevice: forgetDevice,
     initBanner: initBanner, flush: flush, ping: ping, registerSW: registerSW,
-    queue: outAll, readyRoles: OFFLINE_READY_ROLES, canQueueFn: canQueueFn, queueInvoke: queueInvoke
+    refreshSnapshot: refreshSnapshot, queue: outAll, readyRoles: OFFLINE_READY_ROLES, canQueueFn: canQueueFn, queueInvoke: queueInvoke
   };
   registerSW();
 })();
