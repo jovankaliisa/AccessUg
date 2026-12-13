@@ -5241,7 +5241,7 @@ init();
 
 </script>
 <script data-embedded-from="accessug-extras.js">
-/* School Knit — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
+/* ACCESS UG — Extras v1: password-reset form, behaviour-graph weeks, attendance grid, report-card uploads */
 (function () {
   "use strict";
   if (window.__accessugExtras) return; window.__accessugExtras = true;
@@ -5309,47 +5309,60 @@ init();
     try { client.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") open(false); }); } catch (e) {}
   }
 
-  /* ================= 2) BEHAVIOUR GRAPH: continuous weeks, latest on the right ================= */
+  /* ================= 2) BEHAVIOUR TREND (Go4Schools style): 10-week window, gaps visible, latest on the right ================= */
+  function localISO(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function initBehaviourChart() {
     if (typeof g("renderBehaviour") !== "function" || typeof g("weekKey") !== "function") return;
     var orig = g("renderBehaviour");
+    css(".behaviour-chart-scroll canvas{min-width:0 !important}.agb-sum{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:2px 0 8px;font-size:13px}" +
+      ".agb-sum>div{display:flex;flex-direction:column;gap:2px}.agb-sum span{font-size:11px;color:var(--muted,#64748b);text-transform:uppercase;letter-spacing:.04em}.agb-sum b{font-variant-numeric:tabular-nums}.agb-sum .p{color:#15803d}.agb-sum .n{color:#b91c1c}" +
+      ".agb-tg{flex-direction:row !important;gap:0 !important}.agb-tg button{padding:7px 12px;border:1.5px solid #15966b;background:#fff;color:#15966b;font-weight:700;font-size:12px;cursor:pointer}.agb-tg button:first-child{border-radius:8px 0 0 8px}.agb-tg button:last-child{border-radius:0 8px 8px 0;border-left:0}.agb-tg button.on{background:#15966b;color:#fff}");
     var plugin = { id: "agTrack", beforeDatasetsDraw: function (chart) {
       if (!/ehaviourChart/.test(chart.canvas.id)) return;
       var x = chart.scales.x, a = chart.chartArea, ctx = chart.ctx, n = chart.data.labels.length; if (!x || n < 1) return;
-      var w = (a.right - a.left) / n * 0.62; ctx.save();
-      for (var i = 0; i < n; i++) { var cx = x.getPixelForTick(i); ctx.fillStyle = "rgba(148,163,184,.13)"; ctx.beginPath(); (ctx.roundRect || ctx.rect).call(ctx, cx - w / 2, a.top, w, a.bottom - a.top, 8); ctx.fill(); }
+      var w = (a.right - a.left) / n * 0.72; ctx.save();
+      for (var i = 0; i < n; i++) { var cx = x.getPixelForTick(i); ctx.fillStyle = i === n - 1 ? "rgba(20,87,166,.10)" : "rgba(148,163,184,.10)"; ctx.beginPath(); (ctx.roundRect || ctx.rect).call(ctx, cx - w / 2, a.top, w, a.bottom - a.top, 6); ctx.fill(); }
       ctx.restore();
     } };
     try { if (window.Chart && !window.__agTrackReg) { Chart.register(plugin); window.__agTrackReg = true; } } catch (e) {}
     function toEnd(sc) { if (!sc) return; var go = function () { sc.scrollLeft = sc.scrollWidth; }; go(); requestAnimationFrame(go); setTimeout(go, 150);
-      if (window.IntersectionObserver && !sc.__agIO) { sc.__agIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { go(); } }); sc.__agIO.observe(sc); } }
+      if (window.IntersectionObserver && !sc.__agIO) { sc.__agIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting) go(); }); sc.__agIO.observe(sc); } }
     function fix() {
-      var pts = { A: 15, B: 5, C: 2, D: -2, E: -5 }, weekly = {}, rows = g("behaviour") || [], wk = g("weekKey");
+      var pts = { A: 15, B: 5, C: 2, D: -2, E: -5 }, weekly = {}, rows = g("behaviour") || [], wk = g("weekKey"), mode = window.__agBMode || "points";
+      var today = localISO(), tp = 0, tn = 0, wp = 0, wn = 0, totP = 0, totN = 0, thisWeek = wk(today);
       rows.forEach(function (r) {
         var gr = String(r.grade || "").trim().toUpperCase(), d = String(r.behaviour_date || r.recorded_date || r.created_at || r.recorded_at || r.date || "").slice(0, 10), k = wk(d); if (!k) return;
         var v = isFinite(Number(r.points)) && r.points !== null && r.points !== "" ? Number(r.points) : (pts[gr] || 0);
-        var o = weekly[k] || (weekly[k] = { pos: 0, neg: 0, pe: 0, ne: 0, n: 0 }); o.n++; if (v > 0) { o.pos += v; o.pe++; } else if (v < 0) { o.neg += v; o.ne++; }
+        var o = weekly[k] || (weekly[k] = { pos: 0, neg: 0, pe: 0, ne: 0, n: 0 }); o.n++; if (v > 0) { o.pos += v; o.pe++; totP += v; } else if (v < 0) { o.neg += v; o.ne++; totN += v; }
+        if (d === today) { if (v > 0) tp += v; else tn += v; } if (k === thisWeek) { if (v > 0) wp += v; else wn += v; }
       });
       var keys = Object.keys(weekly).sort(); if (!keys.length) return;
-      var thisWeek = wk(new Date().toISOString().slice(0, 10)), last = thisWeek > keys[keys.length - 1] ? thisWeek : keys[keys.length - 1];
-      var weeks = [], cur = keys[0], guard = 0; while (cur <= last && guard++ < 260) { weeks.push(cur); var d = new Date(cur + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 7); cur = d.toISOString().slice(0, 10); }
-      var fmt = function (dt) { return dt.toLocaleDateString(undefined, { day: "2-digit", month: "short", timeZone: "UTC" }); };
-      var labels = weeks.map(function (k, i) { var s = new Date(k + "T00:00:00Z"), e = new Date(s); e.setUTCDate(e.getUTCDate() + 6); return k === thisWeek ? ["This week", fmt(s) + "–" + fmt(e)] : ["Week " + (i + 1), fmt(s) + "–" + fmt(e)]; });
-      var pos = weeks.map(function (k) { return (weekly[k] || {}).pos || 0; }), neg = weeks.map(function (k) { return (weekly[k] || {}).neg || 0; });
-      var charts = g("charts") || {};
+      var MIN = 10, start = keys[0], d0 = new Date(thisWeek + "T00:00:00Z"); d0.setUTCDate(d0.getUTCDate() - (MIN - 1) * 7); var minStart = d0.toISOString().slice(0, 10); if (minStart < start) start = minStart;
+      var last = thisWeek > keys[keys.length - 1] ? thisWeek : keys[keys.length - 1], weeks = [], cur = start, guard = 0;
+      while (cur <= last && guard++ < 260) { weeks.push(cur); var d = new Date(cur + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + 7); cur = d.toISOString().slice(0, 10); }
+      var fmt = function (k) { return new Date(k + "T00:00:00Z").toLocaleDateString(undefined, { day: "2-digit", month: "short", timeZone: "UTC" }); };
+      var labels = weeks.map(function (k) { return k === thisWeek ? "Now" : fmt(k); });
+      var pos = weeks.map(function (k) { var w = weekly[k]; return w ? (mode === "events" ? w.pe : w.pos) : 0; }), neg = weeks.map(function (k) { var w = weekly[k]; return w ? (mode === "events" ? -w.ne : w.neg) : 0; });
+      var charts = g("charts") || {}, unit = mode === "events" ? " event(s)" : " pts";
       ["behaviour", "homeBehaviour"].forEach(function (key) {
         var ch = charts[key]; if (!ch || !ch.data || ch.data.datasets.length < 2) return;
         ch.data.labels = labels; ch.data.datasets[0].data = pos; ch.data.datasets[1].data = neg;
-        ch.options.scales.x.title.text = "Weeks — latest on the right, scroll left for earlier weeks";
+        ch.data.datasets.forEach(function (ds) { ds.barPercentage = 0.7; ds.categoryPercentage = 0.88; ds.borderRadius = 4; ds.borderSkipped = false; });
+        var xs = ch.options.scales.x; xs.title = { display: false }; xs.grid = Object.assign({}, xs.grid, { display: false }); xs.ticks = Object.assign({}, xs.ticks, { maxRotation: 0, autoSkip: false, font: { size: 10 } });
         var tt = ch.options.plugins.tooltip.callbacks;
-        tt.title = function (items) { var i = items[0].dataIndex, w = weekly[weeks[i]]; return (Array.isArray(labels[i]) ? labels[i].join(" · ") : labels[i]) + (w ? " · " + w.n + " event(s)" : ""); };
-        tt.label = function (item) { var w = weekly[weeks[item.dataIndex]]; if (!w) return " No behaviour recorded this week"; return item.datasetIndex === 0 ? " Positive: +" + w.pos + " (" + w.pe + " event(s))" : " Negative: " + w.neg + " (" + w.ne + " event(s))"; };
-        var W = Math.max(760, weeks.length * 110); ch.canvas.style.width = W + "px"; try { ch.resize(W, 310); } catch (e) {} ch.update("none");
-        toEnd(ch.canvas.closest(".behaviour-chart-scroll") || ch.canvas.parentElement);
+        tt.title = function (items) { var i = items[0].dataIndex, w = weekly[weeks[i]]; return (weeks[i] === thisWeek ? "This week · " : "Week of ") + fmt(weeks[i]) + (w ? " · " + w.n + " record(s)" : ""); };
+        tt.label = function (item) { var w = weekly[weeks[item.dataIndex]]; if (!w) return " No behaviour recorded this week"; return item.datasetIndex === 0 ? " Positive: +" + (mode === "events" ? w.pe : w.pos) + unit : " Negative: " + (mode === "events" ? w.ne : w.neg) + unit; };
+        var sc = ch.canvas.closest(".behaviour-chart-scroll") || ch.canvas.parentElement, cw = (sc && sc.clientWidth) || 340, slot = Math.max(34, Math.floor(cw / MIN)), W = Math.max(cw - 4, weeks.length * slot);
+        ch.canvas.style.width = W + "px"; try { ch.resize(W, 280); } catch (e) {} ch.update("none");
+        if (sc) { var old = sc.parentNode.querySelector('.agb-sum[data-k="' + key + '"]'); if (old) old.remove();
+          var s = document.createElement("div"); s.className = "agb-sum"; s.setAttribute("data-k", key);
+          var f = function (p, n) { return '<b class="p">+' + p + '</b> <b class="n">' + n + "</b>"; };
+          s.innerHTML = "<div><span>Today</span>" + f(tp, tn) + "</div><div><span>This week</span>" + f(wp, wn) + "</div><div><span>Total</span>" + f(totP, totN) + '</div><div class="agb-tg"><button type="button" data-m="points" class="' + (mode === "points" ? "on" : "") + '">Points</button><button type="button" data-m="events" class="' + (mode === "events" ? "on" : "") + '">Events</button></div>';
+          s.addEventListener("click", function (e) { var m = e.target.getAttribute && e.target.getAttribute("data-m"); if (m) { window.__agBMode = m; fix(); } });
+          sc.parentNode.insertBefore(s, sc); toEnd(sc); }
       });
     }
     window.renderBehaviour = function () { var r = orig.apply(this, arguments); try { fix(); } catch (e) { console.warn("behaviour chart", e); } return r; };
-    window.__agBehaviourFix = fix;
   }
 
   /* ================= 3) ATTENDANCE GRID (teacher) ================= */
@@ -5494,7 +5507,115 @@ init();
     setTimeout(function () { show().catch(function () {}); }, 3500);
   }
 
-  ready(function () { [initRecovery, initBehaviourChart, initAttendance, initReportUpload, initStudentReportCards].forEach(function (f) { try { f(); } catch (e) { console.warn("[extras]", f.name, e); } }); });
+
+  /* ================= 5) STUDENT OVERVIEW: fees card fix, weekend timetable, current grades, messages on top ================= */
+  function initStudentOverview() {
+    if (!$("homeTodayTimetable") || !$("homeInbox")) return;
+    css(".kpi-card{overflow:hidden}.kpi-head>div:first-child{min-width:0;flex:1 1 auto}.kpi-head .value{font-size:clamp(16px,4.7vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi-icon{flex:none}" +
+      ".ag-inbox-top{margin-bottom:16px}.ag-inbox-top .inbox-list{max-height:230px;overflow:auto}" +
+      ".ag-row-now{border-left:4px solid #1457a6;background:rgba(20,87,166,.07);border-radius:10px;padding-left:10px}.ag-now{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#1457a6;color:#fff;font-size:10px;font-weight:800;vertical-align:middle}" +
+      ".ag-wk{padding:10px 12px;border-radius:10px;background:rgba(100,116,139,.10);font-size:13px;margin-bottom:8px}.ag-gr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(148,163,184,.25)}.ag-gr:last-child{border-bottom:0}" +
+      ".ag-gr strong{display:block;font-size:14px}.ag-gr small{display:block;color:var(--muted,#64748b);font-size:12px;margin-top:2px}.ag-gr-r{display:flex;align-items:center;gap:8px;flex:none}.ag-pct{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px}" +
+      ".ag-grade{min-width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:15px}.ag-grade.prov{background:#fff !important;border:2px dashed currentColor}.g-A{background:#15803d;color:#15803d}.g-B{background:#2563eb;color:#2563eb}.g-C{background:#0d9488;color:#0d9488}.g-D{background:#d97706;color:#d97706}.g-E{background:#dc2626;color:#dc2626}.ag-grade:not(.prov){color:#fff !important}");
+    var inbox = $("homeInbox").closest(".card"), kpi = document.querySelector(".kpi-grid");
+    if (inbox && kpi && kpi.parentNode) { inbox.classList.add("ag-inbox-top"); kpi.parentNode.insertBefore(inbox, kpi); }
+    var bc = $("homeBehaviourChart"); if (bc) { var card = bc.closest(".card"); if (card) card.style.gridColumn = "1 / -1"; }
+
+    /* timetable: weekend aware + highlight current lesson */
+    var ORIG_SCHEDULE = g("renderStudentHomeOverviewSchedule");
+    window.renderStudentHomeOverviewSchedule = function () {
+      var ttEl = $("homeTodayTimetable"), st = g("student"), slots = g("timetableSlots") || [], esc = g("esc") || E, names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      if (!ttEl) return typeof ORIG_SCHEDULE === "function" ? ORIG_SCHEDULE() : undefined;
+      var myClassId = String((st && st.class_id) || ""), myClass = String((st && (st._resolvedClassName || st.class_level)) || "").trim().toLowerCase();
+      function forDay(day) {
+        return slots.filter(function (s) {
+          var sc = String(s.class_name || s.class_level || "").trim().toLowerCase();
+          if (!((myClassId && String(s.class_id || "") === myClassId) || (myClass && sc && sc === myClass))) return false;
+          var dl = typeof s.day_of_week === "number" ? (names[s.day_of_week] || "Monday") : (s.day_name || s.day || s.day_of_week || "Monday");
+          return String(dl).toLowerCase() === day.toLowerCase();
+        }).sort(function (a, b) { return String(a.start_time || a.period || "").localeCompare(String(b.start_time || b.period || "")); });
+      }
+      var now = new Date(), dow = now.getDay(), today = names[dow], list = forDay(today), weekend = dow === 0 || (dow === 6 && !list.length);
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      function mins(t) { var m = /^(\d{1,2}):(\d{2})/.exec(String(t || "")); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+      function row(s, live) { var a = mins(s.start_time), b = mins(s.end_time), isNow = live && a !== null && b !== null && nowMin >= a && nowMin < b;
+        return '<div class="schedule-row' + (isNow ? " ag-row-now" : "") + '"><div><strong>' + esc(s.subject_name || "Lesson") + (isNow ? '<span class="ag-now">NOW</span>' : "") + "</strong><small>" + esc(s.teacher_name || "Class Lesson") + (s.room ? " · Room " + esc(s.room) : "") + '</small></div><span class="schedule-time">' + esc(s.start_time || s.period || "") + (s.end_time ? "–" + esc(s.end_time) : "") + "</span></div>"; }
+      var h3 = ttEl.closest(".card") && ttEl.closest(".card").querySelector("h3");
+      if (weekend) {
+        var nextDay = dow === 0 ? "Monday" : "Monday", nx = forDay(nextDay);
+        if (h3) h3.textContent = "Next School Day";
+        ttEl.innerHTML = '<div class="ag-wk">🌿 No lessons today — it’s the weekend. Here is ' + nextDay + '’s timetable.</div>' + (nx.length ? nx.slice(0, 5).map(function (s) { return row(s, false); }).join("") : '<div class="empty">No lessons published for ' + nextDay + " yet.</div>");
+      } else {
+        if (h3) h3.textContent = "Today's Class Schedule & Dates";
+        ttEl.innerHTML = list.length ? list.slice(0, 6).map(function (s) { return row(s, true); }).join("") : '<div class="empty">No timetable lessons published for ' + today + " yet.</div>";
+      }
+      var calEl = $("homeUpcomingCalendar");
+      if (calEl) { var ts = localISO(), up = (g("officialCalendarEvents") || []).filter(function (e) { return String(e.event_date || e.date || "") >= ts && e.visible_to_all !== false; }).sort(function (a, b) { return String(a.event_date || a.date || "").localeCompare(String(b.event_date || b.date || "")); }).slice(0, 3);
+        calEl.innerHTML = '<div class="dash-alloc-title" style="margin-bottom:8px">Upcoming School Dates</div>' + (up.length ? up.map(function (ev) { return '<div class="mini-cal-row"><div style="min-width:0"><strong>' + esc(ev.title) + "</strong><small>" + esc(ev.category || "Official Day") + '</small></div><span class="badge neutral font-mono">' + esc(String(ev.event_date || ev.date || "").slice(0, 10)) + "</span></div>"; }).join("") : '<div class="muted" style="font-size:12px">No upcoming school events published.</div>'); }
+    };
+
+    /* current grades card */
+    var gh = $("homeRecentMarks") && $("homeRecentMarks").closest(".card"); if (gh) { var t = gh.querySelector("h3"), sub = gh.querySelector(".muted"); if (t) t.textContent = "Current Grades"; if (sub) sub.textContent = "Assessment, end-of-term and final grade for each subject"; }
+    async function renderGrades() {
+      var box = $("homeRecentMarks"); if (!box) return; var A = g("assessments") || [], R = g("endResults") || []; if (!A.length && !R.length) return;
+      var all = A.concat(R).filter(function (x) { return x.term_id; }).sort(function (a, b) { return String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")); });
+      var term = all.length ? all[0].term_id : null, byS = {};
+      A.filter(function (x) { return !term || x.term_id === term; }).forEach(function (x) { var o = byS[x.subject_id] || (byS[x.subject_id] = { am: 0, ax: 0 }); o.am += Number(x.mark) || 0; o.ax += Number(x.max_mark || 20) || 20; });
+      R.filter(function (x) { return !term || x.term_id === term; }).forEach(function (x) { var o = byS[x.subject_id] || (byS[x.subject_id] = { am: 0, ax: 0 }); o.r = x; });
+      var ids = Object.keys(byS).filter(Boolean); if (!ids.length) return;
+      var nm = new Map(); try { var sr = await g("supabaseClient").from("subjects").select("id,name").in("id", ids); (sr.data || []).forEach(function (s) { nm.set(s.id, s.name); }); } catch (e) {}
+      var gf = g("gradeFromPercent") || function (p) { return p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "E"; };
+      var html = ids.map(function (id) { var o = byS[id], r = o.r, apct = o.ax ? o.am / o.ax * 100 : null, name = nm.get(id) || "Subject", line, pct, prov = false;
+        if (r && r.final_mark != null && r.final_mark !== "") { pct = Number(r.final_mark) / (Number(r.max_mark) || 100) * 100; line = (r.assessment_mark != null ? "Assessment " + Number(r.assessment_mark).toFixed(0) + "/20 · " : (o.ax ? "Assessment " + o.am.toFixed(0) + "/" + o.ax + " · " : "")) + (r.end_term_mark != null ? "End of term " + Number(r.end_term_mark).toFixed(0) + "/80" : "End of term recorded"); }
+        else { pct = apct; prov = true; line = (o.ax ? "Assessment " + o.am.toFixed(0) + "/" + o.ax : "Assessment") + " · End of term not recorded yet"; }
+        var gr = gf(pct); return '<div class="ag-gr"><div><strong>' + E(name) + "</strong><small>" + E(line) + '</small></div><div class="ag-gr-r"><span class="ag-pct">' + (pct == null ? "—" : Math.round(pct) + "%") + '</span><span class="ag-grade g-' + E(gr) + (prov ? " prov" : "") + '" title="' + (prov ? "Provisional (assessment only)" : "Final grade") + '">' + E(gr) + "</span></div></div>"; }).join("");
+      box.innerHTML = html;
+    }
+    ["loadAssessments", "loadEndTerm"].forEach(function (n) { var f = g(n); if (typeof f !== "function") return; window[n] = async function () { var r = await f.apply(this, arguments); try { await renderGrades(); } catch (e) { console.warn(e); } return r; }; });
+    try { var sf = g("renderStudentHomeOverviewSchedule"); if (typeof sf === "function") sf(); } catch (e) {}
+  }
+
+  /* ================= 6) BROADCAST POPUP after login (all dashboards) ================= */
+  function initBroadcastPopup() {
+    var db = g("supabaseClient"); if (!db || !db.auth || !db.from || $("agBcOverlay")) return;
+    css(".agbc{position:fixed;inset:0;z-index:2147483050;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif}.agbc-c{background:#fff;color:#0f172a;border-radius:18px;max-width:460px;width:100%;max-height:82vh;overflow:auto;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}" +
+      ".agbc-c h2{margin:0 0 4px;font-size:20px}.agbc-i{padding:12px;border-radius:12px;background:#f1f5f9;margin:10px 0}.agbc-i.u{background:#fef2f2;border-left:4px solid #dc2626}.agbc-i b{display:block;margin-bottom:3px}.agbc-i small{color:#64748b}.agbc-i div{font-size:14px;line-height:1.45;white-space:pre-wrap}" +
+      ".agbc-b{width:100%;margin-top:6px;padding:13px;border:0;border-radius:12px;background:#1457a6;color:#fff;font-weight:800;font-size:15px;cursor:pointer}");
+    setTimeout(async function () {
+      try {
+        if (window.AccessOffline && AccessOffline.isOffline()) return;
+        var s = await db.auth.getSession(), u = s.data && s.data.session && s.data.session.user; if (!u || (s.data.session.offline)) return;
+        var flag = "ag_bc_" + u.id; if (sessionStorage.getItem(flag)) return;
+        var since = new Date(Date.now() - 21 * 864e5).toISOString();
+        var r = await db.from("notifications").select("id,title,message,body,type,created_at").eq("recipient_user_id", u.id).eq("is_read", false).in("type", ["announcement", "urgent"]).gte("created_at", since).order("created_at", { ascending: false }).limit(8);
+        if (r.error || !r.data || !r.data.length) { sessionStorage.setItem(flag, "1"); return; }
+        r.data.sort(function (a, b) { return (b.type === "urgent") - (a.type === "urgent"); });
+        var ov = document.createElement("div"); ov.className = "agbc"; ov.id = "agBcOverlay";
+        ov.innerHTML = '<div class="agbc-c" role="dialog" aria-modal="true"><h2>📢 ' + (r.data.length > 1 ? "School announcements" : "School announcement") + '</h2><small style="color:#64748b">Please read, then tap OK to mark as seen.</small>' +
+          r.data.map(function (n) { return '<div class="agbc-i' + (n.type === "urgent" ? " u" : "") + '"><b>' + (n.type === "urgent" ? "URGENT · " : "") + E(n.title || "Announcement") + "</b><div>" + E(n.message || n.body || "") + "</div><small>" + E(String(n.created_at).slice(0, 10)) + "</small></div>"; }).join("") + '<button class="agbc-b" id="agBcOk">OK, I have seen this</button></div>';
+        document.body.appendChild(ov);
+        $("agBcOk").onclick = async function () { var ids = r.data.map(function (n) { return n.id; }); ov.remove(); sessionStorage.setItem(flag, "1");
+          try { await db.from("notifications").update({ is_read: true }).in("id", ids).eq("recipient_user_id", u.id); var re = g("loadNotifications") || g("loadInbox"); if (typeof re === "function") re(); } catch (e) {} };
+      } catch (e) { console.warn("broadcast popup", e); }
+    }, 3500);
+  }
+
+  /* ================= 7) ANDROID APP card (PROCA section of school + admin dashboards) ================= */
+  function initAndroidCard() {
+    var host = $("procaAgentBody"); if (!host || $("agAndroid")) return;
+    css(".agand{margin:0 0 16px;padding:18px;border:1px solid #dbe5f1;border-radius:16px;background:linear-gradient(135deg,#f3f8ff,#fff);display:flex;gap:14px;align-items:center;flex-wrap:wrap}.agand .ic{width:48px;height:48px;border-radius:12px;background:#3ddc84;display:grid;place-items:center;font-size:24px;flex:none}.agand .tx{flex:1;min-width:200px}.agand h4{margin:0 0 3px;font-size:16px}.agand p{margin:0;font-size:13px;color:#475569;line-height:1.45}" +
+      ".agand a{display:inline-block;padding:10px 16px;border-radius:10px;background:#1457a6;color:#fff;font-weight:700;text-decoration:none;font-size:14px}.agand a.sec{background:#fff;color:#1457a6;border:1.5px solid #1457a6;margin-left:6px}");
+    var c = document.createElement("div"); c.className = "agand"; c.id = "agAndroid";
+    c.innerHTML = '<div class="ic">🤖</div><div class="tx"><h4>PROCA Android management app</h4><p id="agAndStatus">Checking for the latest APK…</p></div><div id="agAndBtns"></div>';
+    host.parentNode.insertBefore(c, host);
+    fetch("https://api.github.com/repos/jovankaliisa/PROCA/releases/latest", { headers: { Accept: "application/vnd.github+json" } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (rel) {
+      var apk = rel && (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+      if (apk) { $("agAndStatus").textContent = "Version " + (rel.tag_name || "") + " · " + (apk.size / 1048576).toFixed(1) + " MB. Install it on each school Android tablet or phone, then enrol the device with your school enrolment token."; $("agAndBtns").innerHTML = '<a href="' + E(apk.browser_download_url) + '" rel="noopener">⬇ Download APK</a><a class="sec" href="https://github.com/jovankaliisa/PROCA" target="_blank" rel="noopener">Source</a>'; }
+      else { $("agAndStatus").textContent = "The APK has not been published yet. Build it with the “Build Proca MDM APK” GitHub action, then attach the file to a Release in the PROCA repository — this button will then offer the download automatically."; $("agAndBtns").innerHTML = '<a href="https://github.com/jovankaliisa/PROCA/actions" target="_blank" rel="noopener">Open builds</a><a class="sec" href="https://github.com/jovankaliisa/PROCA/releases" target="_blank" rel="noopener">Releases</a>'; }
+    }).catch(function () { $("agAndStatus").textContent = "Connect to the internet to check for the latest Android app."; });
+  }
+
+  ready(function () { [initRecovery, initBehaviourChart, initAttendance, initReportUpload, initStudentReportCards, initStudentOverview, initBroadcastPopup, initAndroidCard].forEach(function (f) { try { f(); } catch (e) { console.warn("[extras]", f.name, e); } }); });
 })();
 
 </script>
