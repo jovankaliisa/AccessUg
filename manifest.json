@@ -1,0 +1,19 @@
+{
+  "name": "School Knit | AccessUg by Jovan Kaliisa",
+  "short_name": "School Knit",
+  "description": "Smart School Management Platform for Ugandan Schools by Jovan Kaliisa",
+  "start_url": "/AccessUg/",
+  "scope": "/AccessUg/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b132b",
+  "theme_color": "#0b132b",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
