@@ -4153,7 +4153,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="field"><label>Last Name *</label><input id="teacherLastName" required=""/></div>
 <div class="field"><label>Username *</label><input autocomplete="off" id="teacherUsername" required=""/><div class="muted" id="teacherUsernameSuggestions" style="margin-top:4px"></div></div>
 <div class="field"><label>School *</label><select id="teacherSchool" required=""><option value="">Select school</option></select></div>
-<div class="field"><label>Authenticated Login Email *</label><input autocomplete="off" id="teacherEmail" placeholder="teacher@school.ug" required="" type="email"/></div>
+<div class="field"><label>Authenticated Login Email *</label><input autocomplete="off" id="teacherEmail" placeholder="name@accessug.com" required="" type="email" pattern="[^\s@]+@[aA][cC][cC][eE][sS][sS][uU][gG]\.[cC][oO][mM]" title="Email must end with @accessug.com"/></div>
 <div class="field"><label>Login Password *</label>
 <div class="pw-input-row">
 <input autocomplete="new-password" id="teacherPassword" minlength="6" placeholder="Min 6 characters" required="" type="password"/>
@@ -4189,7 +4189,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="field"><label>Student Number</label><input id="studentNumber" placeholder="Auto if blank"/></div>
 <div class="field"><label>School *</label><select id="studentSchool" required=""><option value="">Select a school</option></select></div>
 <div class="field"><label>Class / Stream *</label><select disabled="" id="studentClass" required=""><option value="">Select school first</option></select></div>
-<div class="field"><label>Student Login Email *</label><input autocomplete="off" id="studentEmail" placeholder="student@school.ug" required="" type="email"/></div>
+<div class="field"><label>Student Login Email *</label><input autocomplete="off" id="studentEmail" placeholder="name@accessug.com" required="" type="email" pattern="[^\s@]+@[aA][cC][cC][eE][sS][sS][uU][gG]\.[cC][oO][mM]" title="Email must end with @accessug.com"/></div>
 <div class="field"><label>Student Login Password *</label>
 <div class="pw-input-row">
 <input autocomplete="new-password" id="studentPassword" minlength="6" placeholder="Min 6 characters" required="" type="password"/>
@@ -4221,7 +4221,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="field"><label>Parent / Guardian Full Name *</label><input id="studentParentName" required=""/></div>
 <div class="field"><label>Parent Username *</label><input autocomplete="off" id="studentParentUsername" required=""/><div class="muted" id="studentParentUsernameSuggestions" style="margin-top:4px"></div></div>
 <div class="field"><label>Parent Phone *</label><input id="studentParentPhone" required="" type="tel"/></div>
-<div class="field"><label>Parent Email *</label><input id="studentParentEmail" required="" type="email"/></div>
+<div class="field"><label>Parent Email *</label><input id="studentParentEmail" required="" type="email" pattern="[^\s@]+@[aA][cC][cC][eE][sS][sS][uU][gG]\.[cC][oO][mM]" title="Email must end with @accessug.com" placeholder="name@accessug.com"/></div>
 <div class="field"><label>Parent Password *</label>
 <div class="pw-input-row">
 <input autocomplete="new-password" id="studentParentPassword" minlength="6" required="" type="password"/>
@@ -4340,7 +4340,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="field"><label>Department / Shift</label><input id="staffDepartment" placeholder="e.g. Kitchen · Morning Shift"/></div>
 <div class="field"><label>Staff / ID Number</label><input id="staffCode" placeholder="Auto if blank"/></div>
 <div class="field"><label>Phone Number *</label><input id="staffPhone" placeholder="+256..." required="" type="tel"/></div>
-<div class="field"><label>Authenticated Login Email *</label><input autocomplete="off" id="staffEmail" placeholder="staff@school.ug" required="" type="email"/></div>
+<div class="field"><label>Authenticated Login Email *</label><input autocomplete="off" id="staffEmail" placeholder="name@accessug.com" required="" type="email" pattern="[^\s@]+@[aA][cC][cC][eE][sS][sS][uU][gG]\.[cC][oO][mM]" title="Email must end with @accessug.com"/></div>
 <div class="field"><label>Status</label><select id="staffStatus"><option value="Active">Active</option><option value="On Leave">On Leave</option><option value="Suspended">Suspended</option></select></div>
 <div class="field" style="grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)">
 <label style="display:flex;align-items:center;gap:9px;margin:0;cursor:pointer">
@@ -5625,7 +5625,7 @@ window.assignMissingPaymentCode = async (studentId) => {
 function getSchoolDomainSlug(schoolId) {
   const sch = schoolsCache.find((s) => String(s.id) === String(schoolId));
   const raw = (sch?.code || sch?.name || "accessug").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 14);
-  return (raw || "school") + ".accessug.edu";
+  return "accessug.com";
 }
 
 function wireAutoEmailField(inputIds, schoolSelectId, emailInputId) {
@@ -11735,6 +11735,16 @@ window.addEventListener("accessug:reconnected", async () => {
 .ag-gate-box h2{margin:0 0 6px;font-size:20px}.ag-lp{width:110px;height:110px;margin:14px auto;border:2px dashed var(--line,#cbd5e1);border-radius:16px;display:grid;place-items:center;overflow:hidden;background:var(--surface-2,#f8fafd);color:var(--muted,#64748b);font-size:12px}
 .ag-lp img{width:100%;height:100%;object-fit:contain}
 @media(max-width:560px){.ag-card{padding:14px}.ag-row>div{flex:1 1 100%}.ag-row select,.ag-row input{width:100%}.ag-tile{padding:12px}}
+
+#teacherAttendanceTable,#studentAttendanceTable{padding:0!important;text-align:left!important;background:none!important;border:0!important;display:block}
+@media(max-width:640px){
+ table.ag-stack thead{display:none}
+ table.ag-stack,table.ag-stack tbody,table.ag-stack tr,table.ag-stack td{display:block;width:100%;min-width:0}
+ table.ag-stack tr{border:1px solid var(--line,#d8e2ef);border-radius:12px;margin:0 0 10px;padding:8px 12px;background:var(--surface,#fff)}
+ table.ag-stack td{border:0!important;padding:5px 0!important;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:right}
+ table.ag-stack td::before{content:attr(data-label);font-size:11px;font-weight:800;color:var(--muted,#475569);text-transform:uppercase;letter-spacing:.04em;text-align:left;flex:none}
+ .attendance-scroll{border:0!important;background:none!important;overflow:visible!important}
+}
 </style>
 <script id="agExtrasJs">
 (function () {
@@ -11749,7 +11759,7 @@ window.addEventListener("accessug:reconnected", async () => {
   var S = { schools: [], sid: null };
 
   /* ---------- small helpers ---------- */
-  function msg(id, text, kind) { var el = $(id); if (!el) return; el.className = "ag-msg show " + (kind || "info"); el.innerHTML = text; }
+  function msg(id, text, kind) { var el = $(id); if (!el) return; el.className = "notice show " + (kind || "info"); el.innerHTML = text; }
   function bar(id, pct) { var b = $(id); if (!b) return; b.style.display = pct == null ? "none" : "block"; b.firstChild.style.width = (pct || 0) + "%"; }
   async function fetchAll(build) { var out = [], size = 1000; for (var from = 0; from < 60000; from += size) { var r = await build(from, from + size - 1); if (r.error) throw r.error; out = out.concat(r.data || []); if ((r.data || []).length < size) break; } return out; }
   var fullName = function (s) { return ([s.first_name, s.last_name].filter(Boolean).join(" ") || s.full_name || s.name || "").trim(); };
@@ -11826,7 +11836,7 @@ window.addEventListener("accessug:reconnected", async () => {
       try { await sb().auth.updateUser({ data: { brand_logo_url: url.length > 4000 ? "" : url } }); } catch (e) {}
     } else {
       var id = forSchoolId || sid0(), r = await sb().from("schools").update({ logo_url: url }).eq("id", id);
-      if (r.error) note = "Saved on this device only (" + r.error.message + "). Run ag-migration.sql so teachers and students also see the logo.";
+      if (r.error) note = "Logo could not be saved for your users: " + r.error.message;
       else { var sc = curSchool(); if (sc && String(sc.id) === String(id)) sc.logo_url = url; }
     }
     setLogo(url); return note;
@@ -11834,7 +11844,7 @@ window.addEventListener("accessug:reconnected", async () => {
   var LU = 0;
   function logoUi(box, onDone) {
     var k = ++LU, id = function (n) { return "ag" + n + k; };
-    box.innerHTML = '<div class="ag-lp" id="' + id("Prev") + '">Preview</div><input type="file" id="' + id("File") + '" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="max-width:100%"><div class="ag-msg" id="' + id("Msg") + '"></div><div style="margin-top:12px"><button class="ag-btn" id="' + id("Save") + '" disabled>Save logo</button></div>';
+    box.innerHTML = '<div class="ag-lp" id="' + id("Prev") + '">Preview</div><input type="file" id="' + id("File") + '" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="max-width:100%"><div class="notice" id="' + id("Msg") + '"></div><div style="margin-top:12px"><button class="ag-btn" id="' + id("Save") + '" disabled>Save logo</button></div>';
     var f = null; $(id("File")).onchange = function (e) { f = e.target.files[0]; if (f) { $(id("Prev")).innerHTML = '<img src="' + URL.createObjectURL(f) + '">'; $(id("Save")).disabled = false; } };
     $(id("Save")).onclick = async function () {
       if (!f) return; this.disabled = true; msg(id("Msg"), "Uploading…", "info");
@@ -11870,9 +11880,25 @@ window.addEventListener("accessug:reconnected", async () => {
   function addPage(id, html) { var host = document.querySelector(".content"); if (!host || $(id)) return; var d = document.createElement("div"); d.className = "page"; d.id = id; d.innerHTML = html; host.appendChild(d); }
   try { titles["student-photos"] = "Student Profiles & Photos"; titles["excel-center"] = "Excel Center"; titles["school-brand"] = "School Logo & Brand"; } catch (e) {}
 
-  addPage("school-brand", '<div class="ag-card"><h3>' + (IS_ADMIN ? "Admin Logo" : "School Logo") + '</h3><div class="ag-muted">Shown at the top of the menu for all your users and on report cards. Upload a square PNG/JPG for best results.</div><div class="ag-lp" id="agBrandPrev" style="margin-left:0">No logo</div><div id="agBrandBody"></div></div>');
-  addPage("student-photos", '<div class="ag-card"><h3>Student Profiles &amp; Report Card Photos</h3><div class="ag-muted">Upload a <b>ZIP file (or several images)</b> where each photo file is named after the student — e.g. <code>Mukasa John.jpg</code> or the student number <code>S1-023.png</code>. Photos are matched automatically and appear on report cards. Download the name list to see the exact file names.</div><div class="ag-row">' + schoolPicker("agPhotoInit()") + '<div><label>Photos (.zip or images)</label><input type="file" id="agPhotoFiles" accept=".zip,image/*" multiple></div><button class="ag-btn" id="agPhotoGo">Upload &amp; match</button><button class="ag-btn sec" id="agNameList">Download name list (Excel)</button></div><div class="ag-bar" id="agPhotoBar"><i></i></div><div class="ag-msg" id="agPhotoMsg"></div></div><div class="ag-card"><div class="ag-row" style="margin-top:0"><div><label>Class</label><select id="agPhotoClass"></select></div><div><label>Search</label><input type="search" id="agPhotoQ" placeholder="Name or number"></div><div class="ag-muted" id="agPhotoCount"></div></div><div class="ag-grid" id="agPhotoGrid"></div><div style="text-align:center;margin-top:12px"><button class="ag-btn sec" id="agPhotoMore" style="display:none">Show more</button></div></div>');
-  addPage("excel-center", '<div class="ag-card"><h3>Excel Center</h3><div class="ag-muted">Export marks, broadsheets with class positions and student lists to Excel — or fill marks in a spreadsheet and import them.</div><div class="ag-row">' + schoolPicker("agXlInit()") + '<div><label>Term</label><select id="agXlTerm"></select></div><div><label>Class</label><select id="agXlClass"></select></div></div><div class="ag-tiles"><button class="ag-tile" data-x="broad"><b>📊 Class Broadsheet</b><small>Marks per subject, total, average, grade and position for the selected class.</small></button><button class="ag-tile" data-x="school"><b>🏫 Whole-School Marks</b><small>One workbook: a sheet per class, school summary and subject analysis.</small></button><button class="ag-tile" data-x="list"><b>👥 Student List</b><small>Names, numbers, classes and contacts for the selected class (or all).</small></button></div><div class="ag-msg" id="agXlMsg"></div><div class="ag-bar" id="agXlBar"><i></i></div></div><div class="ag-card"><h3>Import marks from Excel</h3><div class="ag-muted">1) Pick class and subject, download the template. 2) Enter Assessment (/20) and End-of-term (/80) marks. 3) Upload it here, check the preview, then import.</div><div class="ag-row"><div><label>Subject</label><select id="agXlSubj"></select></div><button class="ag-btn sec" id="agXlTpl">Download template</button><div><label>Filled template</label><input type="file" id="agXlUp" accept=".xlsx,.xls,.csv"></div></div><div class="ag-msg" id="agImpMsg"></div><div id="agImpPrev"></div><div style="margin-top:10px"><button class="ag-btn" id="agImpGo" style="display:none">Import these marks</button></div></div>');
+  var CARD = IS_ADMIN ? "pagecard" : "card";
+  function hero(t, p) { return IS_ADMIN ? "" : '<div class="hero"><div><h1>' + t + "</h1><p>" + p + "</p></div></div>"; }
+  function card(t, sub, inner, extra) {
+    var head = IS_ADMIN ? '<div class="title"><h3>' + t + "</h3>" + (extra || "") + '</div><div class="muted" style="margin:-6px 0 12px">' + sub + "</div>"
+      : '<div class="card-head"><div><h3>' + t + '</h3><div class="muted">' + sub + "</div></div>" + (extra || "") + "</div>";
+    return '<div class="' + CARD + '" style="margin-bottom:18px">' + head + inner + "</div>";
+  }
+  addPage("school-brand", hero("School Logo", "Shown at the top of the menu for all your users and on report cards.") +
+    card(IS_ADMIN ? "Admin Logo" : "School Logo", "Upload a square PNG or JPG for best results.", '<div class="ag-lp" id="agBrandPrev" style="margin-left:0">No logo</div><div id="agBrandBody"></div>'));
+  addPage("student-photos", hero("Student Profiles & Report Card Photos", "Upload student photos in bulk (ZIP) or one by one. They appear on report cards.") +
+    card("1. Bulk upload photos", "Upload a ZIP file (or several images). Name each photo after the student, e.g. <b>Mukasa John.jpg</b>, or use the student number, e.g. <b>S1-023.png</b>. Download the name list to see exact file names.",
+      '<div class="toolbar">' + schoolPicker("agPhotoInit()") + '<div class="field"><label>Photos (.zip or images)</label><input type="file" id="agPhotoFiles" accept=".zip,image/*" multiple></div><button class="btn" id="agPhotoGo" type="button">Upload &amp; match</button><button class="btn secondary" id="agNameList" type="button">Download name list (Excel)</button></div><div class="ag-bar" id="agPhotoBar"><i></i></div><div class="notice" id="agPhotoMsg"></div>') +
+    card("2. Students", "Tap a student to add or change a photo.",
+      '<div class="toolbar"><div class="field"><label>Class</label><select id="agPhotoClass"></select></div><div class="field"><label>Search</label><input type="search" id="agPhotoQ" placeholder="Name or number"></div></div><div class="muted" id="agPhotoCount"></div><div class="ag-grid" id="agPhotoGrid"></div><div style="text-align:center;margin-top:12px"><button class="btn secondary" id="agPhotoMore" type="button" style="display:none">Show more</button></div>'));
+  addPage("excel-center", hero("Excel Center", "Export marks, broadsheets and student lists to Excel, or import marks from a spreadsheet.") +
+    card("1. Export to Excel", "Pick a term and class, then choose what to export.",
+      '<div class="toolbar">' + schoolPicker("agXlInit()") + '<div class="field"><label>Term</label><select id="agXlTerm"></select></div><div class="field"><label>Class</label><select id="agXlClass"></select></div></div><div class="ag-tiles"><button class="ag-tile" type="button" data-x="broad"><b>📊 Class Broadsheet</b><small>Marks per subject, total, average, grade and position for the selected class.</small></button><button class="ag-tile" type="button" data-x="school"><b>🏫 Whole-School Marks</b><small>One workbook: a sheet per class, school summary and subject analysis.</small></button><button class="ag-tile" type="button" data-x="list"><b>👥 Student List</b><small>Names, numbers, classes and contacts for the selected class (or all).</small></button></div><div class="notice" id="agXlMsg"></div><div class="ag-bar" id="agXlBar"><i></i></div>') +
+    card("2. Import marks from Excel", "Download a template for a class and subject, enter Assessment (/20) and End-of-term (/80) marks, then upload it here.",
+      '<div class="toolbar"><div class="field"><label>Subject</label><select id="agXlSubj"></select></div><button class="btn secondary" id="agXlTpl" type="button">Download template</button><div class="field"><label>Filled template</label><input type="file" id="agXlUp" accept=".xlsx,.xls,.csv"></div></div><div class="notice" id="agImpMsg"></div><div id="agImpPrev"></div><div style="margin-top:10px"><button class="btn" id="agImpGo" type="button" style="display:none">Import these marks</button></div>'));
   logoUi($("agBrandBody"), function () { say("Logo updated"); });
   var pv = $("agBrandPrev"); if (pv && AGLOGO) pv.innerHTML = '<img src="' + E(AGLOGO) + '">';
 
@@ -11898,7 +11924,7 @@ window.addEventListener("accessug:reconnected", async () => {
   }
   async function savePhoto(stu, blob) {
     var url = await putPublic((await uid()) + "/student-photos/" + stu.id + ".jpg", blob, "image/jpeg");
-    var r = await sb().from("students").update({ profile_photo_url: url }).eq("id", stu.id);
+    var r = await sb().rpc("school_set_student_photo", { p_student_id: stu.id, p_url: url });
     if (r.error) throw r.error; stu.profile_photo_url = url;
     try { [typeof students !== "undefined" ? students : [], typeof studentsCache !== "undefined" ? studentsCache : []].forEach(function (arr) { arr.forEach(function (x) { if (String(x.id) === String(stu.id)) x.profile_photo_url = url; }); }); } catch (e) {}
   }
@@ -12056,10 +12082,84 @@ window.addEventListener("accessug:reconnected", async () => {
     this.disabled = false;
   };
 
+
+  /* =================== 4. REPORT CARD: colour, review, approve/cancel (school) =================== */
+  var RCS = {}, PEND = {};
+  window.agTermAccent = function (term) { var t = term && term.id; if (!t) return ""; if (PEND[t]) return PEND[t]; var s = RCS[t]; return (s && s.accent_color) || ""; };
+  async function rcsLoad() { var sid = sid0(); if (!sid) return; var r = await sb().from("report_card_settings").select("*").eq("school_id", sid); RCS = {}; (r.data || []).forEach(function (x) { RCS[x.term_id] = x; }); }
+  var SW = ["#0b3d82", "#0f766e", "#7c3aed", "#b91c1c", "#c2410c", "#0f172a", "#be185d", "#15803d"];
+  function rcState() {
+    var t = $("rcTermSelect") && $("rcTermSelect").value, s = RCS[t], st = (s && s.status) || "draft", b = $("agRcBadge");
+    if ($("agRcTerm") && $("agRcTerm").value !== t) $("agRcTerm").value = t;
+    if (b) { b.textContent = st === "approved" ? "Approved · visible to students" : st === "cancelled" ? "Cancelled · hidden" : "Not reviewed · hidden"; b.style.cssText = "padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:" + (st === "approved" ? "rgba(15,159,110,.14);color:#0b7a55" : st === "cancelled" ? "rgba(220,38,38,.12);color:#b42318" : "rgba(180,83,9,.14);color:#b45309"); }
+    if ($("agRcColor")) { $("agRcColor").value = (PEND[t] || (s && s.accent_color) || "#0b3d82"); $("agRcUse").value = (PEND[t] || (s && s.accent_color)) ? "1" : (s ? "0" : "1"); }
+  }
+  async function rcSave(status) {
+    var t = $("rcTermSelect").value; if (!t) return msg("agRcMsg", "Choose a term first.", "err");
+    var use = $("agRcUse").value === "1", row = { school_id: sid0(), term_id: t, accent_color: use ? $("agRcColor").value : null, status: status || (RCS[t] && RCS[t].status) || "draft", updated_at: new Date().toISOString() };
+    if (status) { row.reviewed_at = new Date().toISOString(); row.reviewed_by = await uid(); }
+    var r = await sb().from("report_card_settings").upsert(row, { onConflict: "school_id,term_id" }).select().single();
+    if (r.error) return msg("agRcMsg", E(r.error.message), "err");
+    RCS[t] = r.data; delete PEND[t]; rcState(); try { renderReportCardPreview(); } catch (e) {}
+    msg("agRcMsg", status === "approved" ? "Approved. Students and parents can now see this term's report cards." : status === "cancelled" ? "Cancelled. This term's report cards are hidden from students and parents." : "Colour saved for this term.", "ok");
+  }
+  function rcInit() {
+    if (IS_ADMIN || !$("rcTermSelect") || $("agRcCard")) return;
+    var anchor = $("rcTermSelect").closest(".card"); if (!anchor) return;
+    var d = document.createElement("div"); d.className = "card"; d.id = "agRcCard"; d.style.marginBottom = "18px";
+    d.innerHTML = '<div class="card-head"><div><h3>Term Review, Colour &amp; Approval</h3><div class="muted">Preview the report cards, pick this term\'s colour, then approve them for students and parents — or cancel to keep them hidden.</div></div><span id="agRcBadge"></span></div>' +
+      '<div class="toolbar"><div class="field"><label>Term</label><select id="agRcTerm"></select></div><div class="field"><label>Colour for this term</label><input type="color" id="agRcColor" value="#0b3d82" style="height:42px;padding:3px"></div><div class="field"><label>Use this colour?</label><select id="agRcUse"><option value="1">Yes — use this colour</option><option value="0">No — school / template colour</option></select></div></div>' +
+      '<div id="agRcSw" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px">' + SW.map(function (c) { return '<button type="button" data-c="' + c + '" title="' + c + '" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:' + c + ';cursor:pointer"></button>'; }).join("") + "</div>" +
+      '<div class="toolbar"><button class="btn secondary" type="button" id="agRcPrev">👁 Preview report card</button><button class="btn secondary" type="button" id="agRcReview">📋 Review student data</button><button class="btn secondary" type="button" id="agRcSaveC">Save colour</button><button class="btn" type="button" id="agRcApprove">✔ Approve &amp; publish</button><button class="btn secondary" type="button" id="agRcCancel" style="color:#b42318">✖ Cancel (hide)</button></div><div class="notice" id="agRcMsg"></div>';
+    anchor.parentNode.insertBefore(d, anchor);
+    var fill = function () { $("agRcTerm").innerHTML = $("rcTermSelect").innerHTML; rcState(); };
+    fill(); new MutationObserver(fill).observe($("rcTermSelect"), { childList: true });
+    $("rcTermSelect").addEventListener("change", rcState);
+    $("agRcTerm").onchange = function () { $("rcTermSelect").value = this.value; $("rcTermSelect").dispatchEvent(new Event("change")); };
+    var live = function (v) { var t = $("rcTermSelect").value; if ($("agRcUse").value === "1") PEND[t] = v; else delete PEND[t]; try { renderReportCardPreview(); } catch (e) {} };
+    $("agRcColor").oninput = function () { $("agRcUse").value = "1"; live(this.value); };
+    $("agRcUse").onchange = function () { live($("agRcColor").value); };
+    $("agRcSw").onclick = function (e) { var b = e.target.closest("[data-c]"); if (!b) return; $("agRcColor").value = b.dataset.c; $("agRcUse").value = "1"; live(b.dataset.c); };
+    $("agRcPrev").onclick = function () { try { renderReportCardPreview(); } catch (e) {} var s = $("rcPreviewSheet"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    $("agRcSaveC").onclick = function () { rcSave(null); };
+    $("agRcApprove").onclick = function () { if (confirm("Approve this term's report cards? Students and parents will be able to see them.")) rcSave("approved"); };
+    $("agRcCancel").onclick = function () { if (confirm("Cancel this term's report cards? They will be hidden from students and parents.")) rcSave("cancelled"); };
+    $("agRcReview").onclick = rcReview;
+  }
+  async function rcReview() {
+    var t = $("rcTermSelect").value, stid = $("rcStudentSelect") && $("rcStudentSelect").value; if (!t || !stid) return msg("agRcMsg", "Choose a term and a student in section 4 first.", "err");
+    msg("agRcMsg", "Loading the generated report…", "info");
+    var r = await sb().from("student_result_reports").select("report_type,report_data,subject_count").eq("student_id", stid).eq("term_id", t);
+    var cnt = await sb().from("student_result_reports").select("id", { count: "exact", head: true }).eq("school_id", sid0()).eq("term_id", t);
+    var stu = (typeof students !== "undefined" ? students : []).find(function (x) { return String(x.id) === String(stid); }) || {};
+    var accent = window.agTermAccent({ id: t }) || "#0b3d82", photo = stu.profile_photo_url || "";
+    var body = (r.data || []).map(function (x) { var d = x.report_data || {}, eot = x.report_type !== "assessment"; return '<h4 style="margin:14px 0 6px">' + E(x.report_type === "assessment" ? "Assessment report" : "End-of-term report") + ' · average ' + E(d.average_percentage != null ? Number(d.average_percentage).toFixed(1) : "—") + '</h4><div class="table-wrap"><table><thead><tr><th>Subject</th><th>' + (eot ? "Assessment /20</th><th>End term /80</th><th>Total" : "Mark") + '</th></tr></thead><tbody>' + (d.subjects || []).map(function (s) { return "<tr><td>" + E(s.subject) + "</td>" + (eot ? "<td>" + E(s.assessment_mark == null ? "—" : s.assessment_mark) + "</td><td>" + E(s.end_term_mark == null ? "—" : s.end_term_mark) + "</td><td><b>" + E(s.final_mark == null ? "—" : s.final_mark) + "</b></td>" : "<td>" + E(s.mark == null ? "—" : s.mark) + " / " + E(s.max_mark || 20) + "</td>") + "</tr>"; }).join("") + "</tbody></table></div>"; }).join("") || '<div class="empty">No report has been generated for this student in this term yet (required subject marks are incomplete).</div>';
+    var ov = document.createElement("div"); ov.className = "ag-gate"; ov.style.zIndex = 9998;
+    ov.innerHTML = '<div class="ag-gate-box" style="max-width:640px;text-align:left;max-height:90vh;overflow:auto"><div style="display:flex;gap:14px;align-items:center;border-bottom:4px solid ' + E(accent) + ';padding-bottom:12px"><div class="ag-ph" style="margin:0;flex:none">' + (photo ? '<img src="' + E(photo) + '">' : E((fullName(stu)[0] || "?"))) + '</div><div><h2 style="margin:0;color:' + E(accent) + '">' + E(fullName(stu) || "Student") + '</h2><div class="muted">' + E(stu.class_level || "") + " · " + (cnt.count || 0) + ' reports generated this term</div>' + (photo ? "" : '<div style="color:#b45309;font-size:12px;margin-top:4px">No photo uploaded yet — add one in Student Profiles &amp; Photos.</div>') + "</div></div>" + body + '<div style="margin-top:14px;text-align:right"><button class="btn" type="button" id="agRvClose">Close</button></div></div>';
+    document.body.appendChild(ov); $("agRvClose").onclick = function () { ov.remove(); }; msg("agRcMsg", "", "info"); $("agRcMsg").classList.remove("show");
+  }
+
+  /* ---- attendance tables: fit phones (stacked cards) ---- */
+  function labelTables() {
+    ["teacherAttendanceTable", "studentAttendanceTable"].forEach(function (id) {
+      var h = $(id); if (!h) return;
+      h.querySelectorAll("table").forEach(function (t) { var hs = [].map.call(t.querySelectorAll("thead th"), function (x) { return x.textContent.trim(); }); t.classList.add("ag-stack"); t.querySelectorAll("tbody tr").forEach(function (tr) { [].forEach.call(tr.children, function (td, i) { if (!td.dataset.label) td.dataset.label = hs[i] || ""; }); }); });
+    });
+  }
+  ["teacherAttendanceTable", "studentAttendanceTable"].forEach(function (id) { var h = $(id); if (h && window.MutationObserver) new MutationObserver(labelTables).observe(h, { childList: true, subtree: true }); });
+
+  /* ---- user emails must be @accessug.com ---- */
+  var EMAIL_IDS = ["teacherEmail", "studentEmail", "studentParentEmail", "staffEmail"], EMAIL_RE = /^[^\s@]+@accessug\.com$/i;
+  EMAIL_IDS.forEach(function (id) { var i = $(id); if (i) { i.setAttribute("pattern", "[^\\s@]+@[aA][cC][cC][eE][sS][sS][uU][gG]\\.[cC][oO][mM]"); i.setAttribute("title", "Email must end with @accessug.com"); i.placeholder = "name@accessug.com"; } });
+  document.addEventListener("submit", function (e) {
+    var bad = EMAIL_IDS.map($).find(function (i) { return i && i.value.trim() && !EMAIL_RE.test(i.value.trim()); });
+    if (bad) { e.preventDefault(); e.stopImmediatePropagation(); bad.focus(); say("Login emails must end with @accessug.com"); }
+  }, true);
+
   /* ---------- route hooks ---------- */
   function hook(name) {
     var o = window[name]; if (typeof o !== "function") return;
-    window[name] = function (p) { var r = o.apply(this, arguments); try { if (p === "student-photos") window.agPhotoInit(); if (p === "excel-center") window.agXlInit(); } catch (e) {} return r; };
+    window[name] = function (p) { var r = o.apply(this, arguments); try { if (p === "student-photos") window.agPhotoInit(); if (p === "excel-center") window.agXlInit(); if (p === "report-cards" && !IS_ADMIN) rcsLoad().then(function () { rcInit(); rcState(); try { renderReportCardPreview(); } catch (e) {} }); if (p === "attendance") setTimeout(labelTables, 600); } catch (e) {} return r; };
   }
   hook(IS_ADMIN ? "show" : "showPage");
 })();

@@ -3780,14 +3780,14 @@ window.resetMyStudentPw = async (studentId, email) => {
       body: { student_id: studentId, email, school_id: teacherSchoolId, new_password: np }
     });
     if (!edge.error && edge.data?.ok) {
-      if (el) { el.className = "notice show ok"; el.textContent = "Student temporary password set for " + email + ": " + (edge.data.password || np); }
+      if (el) { el.className = "notice show ok"; el.textContent = "Temporary password set for " + email + " (email unchanged): " + (edge.data.password || np) + ". The student will be asked to choose a new password at next sign-in."; }
       return;
     }
-  } catch {}
-  const r = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: new URL("./reset-password.html", location.href).href });
-  if (el) {
-    el.className = "notice show " + (r.error ? "err" : "ok");
-    el.textContent = r.error ? r.error.message : "Password reset link sent to " + email + " (opens Create New Password page).";
+    let why = edge.data?.error || "";
+    if (!why && edge.error) { try { const j = await edge.error.context?.json?.(); why = j?.error || ""; } catch {} why = why || edge.error.message; }
+    if (el) { el.className = "notice show err"; el.textContent = "Could not reset the password: " + (why || "service unavailable") + "."; }
+  } catch (e) {
+    if (el) { el.className = "notice show err"; el.textContent = "Could not reset the password: " + (e?.message || e) + "."; }
   }
 };
 async function getStudents(classId) {

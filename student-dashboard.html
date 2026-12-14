@@ -1484,6 +1484,12 @@ tbody tr:hover td{background:var(--accent-soft)}
   body .fees-summary-stat.balance{border:2px solid var(--amber)}
   body .paycode-value{font-size:clamp(20px,7vw,28px);overflow-wrap:anywhere;word-break:break-all}
 }
+
+.official-school-report .school-report-name,.official-school-report .report-title,.official-school-report .report-section-label,.official-school-report .report-summary-row strong{color:var(--rc-accent,#0b2347)}
+.official-school-report .school-report-header{border-bottom:3px solid var(--rc-accent,#b9c5d3)}
+.official-school-report .report-title{border-color:var(--rc-accent,#68788c)}
+.official-school-report .report-section-label{border-left:4px solid var(--rc-accent,#cbd6e3)}
+.official-school-report th{background:color-mix(in srgb,var(--rc-accent,#0b2347) 9%,#fff)!important}
 </style><script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
@@ -1613,6 +1619,13 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="kpi-icon kpi-blue"><svg viewbox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></div>
 </div>
 <div class="sub" id="homeUnreadSub">Broadcasts &amp; messages</div>
+</div>
+<div class="card stat kpi-card" id="homeLessonTile" data-go="timetable" role="button" tabindex="0">
+<div class="kpi-head">
+<div><div class="label">Current Lesson</div><div class="value" id="homeLessonName" style="font-size:20px;line-height:1.2">—</div></div>
+<div class="kpi-icon kpi-green"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+</div>
+<div class="sub" id="homeLessonSub">Checking timetable…</div>
 </div>
 </div>
 <div class="quick-ops-grid">
@@ -3596,7 +3609,7 @@ async function renderIdentity() {
   });
 
   let classText = student?.class_level || student?.class || "—";
-  let schoolText = student?.school || school?.name || (studentSchoolId ? String(studentSchoolId) : "—");
+  let schoolText = student?.school || school?.name || "My School";
 
   if (student?.class_id) {
     try {
@@ -4185,6 +4198,10 @@ async function loadStudentResults() {
 
     const run = async () => {
       const termId = sel?.value || terms[0].id;
+      let rcs = null;
+      try { const q = await supabaseClient.from("report_card_settings").select("status,accent_color").eq("school_id", studentSchoolId).eq("term_id", termId).maybeSingle(); rcs = q.data || null; } catch {}
+      const rcApproved = !!rcs && rcs.status === "approved";
+      document.documentElement.style.setProperty("--rc-accent", (rcApproved && rcs.accent_color) || "#0b2347");
       const [ar, er, rr, br] = await withSectionTimeout(Promise.all([
         supabaseClient.from("assessments").select("subject_id").eq("student_id", student.id).eq("term_id", termId),
         supabaseClient.from("end_term_results").select("subject_id").eq("student_id", student.id).eq("term_id", termId),
@@ -4225,7 +4242,7 @@ async function loadStudentResults() {
       if ($("resultReportList")) {
         $("resultReportList").innerHTML = reportsWithBehaviour.length
           ? reportsWithBehaviour.map(renderStudentResultReport).join("")
-          : '<div class="card"><div class="empty">No official report has been published for this term yet. It appears automatically when required subject marks are completed.</div></div>';
+          : `<div class="card"><div class="empty">${rcApproved ? "No official report has been published for this term yet. It appears automatically when required subject marks are completed." : "Report cards for this term are being reviewed by your school. They will appear here once approved."}</div></div>`;
         $("resultReportList").querySelectorAll("[data-print-report]").forEach((btn) => {
           btn.addEventListener("click", () => openPrintReportModal(btn.dataset.printReport));
         });
@@ -5736,5 +5753,17 @@ function paint(){var el=$("brandLogoMark");if(!el||!url||busy||el.querySelector(
 try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.url)url=c.url}catch(e){}
 var el=$("brandLogoMark");if(el&&window.MutationObserver)new MutationObserver(function(){if(url&&!el.querySelector("img[data-ag]"))paint()}).observe(el,{childList:true,characterData:true,subtree:true});paint();
 var n=0,t=setInterval(function(){if(++n>80)return clearInterval(t);try{var sc=typeof school!=="undefined"?school:null;if(!sc||!sc.id)return;clearInterval(t);if(sc.logo_url){url=sc.logo_url;try{localStorage.setItem(K,JSON.stringify({sid:sc.id,url:url}))}catch(e){}paint()}}catch(e){}},900)})();</script>
+<script id="agLesson">(function(){var $=function(i){return document.getElementById(i)},slots=null,loadedAt=0,D=["sun","mon","tue","wed","thu","fri","sat"];
+function mins(t){var m=String(t||"").match(/(\d{1,2})[:.](\d{2})/);if(!m)return null;var h=+m[1];if(/pm/i.test(t)&&h<12)h+=12;if(/am/i.test(t)&&h===12)h=0;return h*60+ +m[2]}
+function fmt(t){var m=mins(t);if(m==null)return t||"";return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+async function load(){try{var cid=(typeof student!=="undefined"&&student)?student.class_id:null;if(!cid){slots=[];return}var r=await supabaseClient.from("timetable_slots").select("subject_name,day_of_week,start_time,end_time,room").eq("class_id",cid);slots=r.data||[];loadedAt=Date.now()}catch(e){slots=[]}}
+function paint(){var n=$("homeLessonName"),s=$("homeLessonSub");if(!n||!s||!slots)return;var now=new Date(),cur=now.getHours()*60+now.getMinutes(),day=D[now.getDay()];
+var today=slots.filter(function(x){return String(x.day_of_week||"").toLowerCase().slice(0,3)===day}).map(function(x){return{x:x,a:mins(x.start_time),b:mins(x.end_time)}}).filter(function(o){return o.a!=null&&o.b!=null}).sort(function(p,q){return p.a-q.a});
+var c=today.find(function(o){return cur>=o.a&&cur<o.b}),nx=today.find(function(o){return o.a>cur});
+if(c){n.textContent=c.x.subject_name||"Lesson";s.textContent=fmt(c.x.start_time)+" – "+fmt(c.x.end_time)+(c.x.room?" · "+c.x.room:"")+" · now"}
+else if(nx){n.textContent="Next: "+(nx.x.subject_name||"Lesson");s.textContent="Starts at "+fmt(nx.x.start_time)+(nx.x.room?" · "+nx.x.room:"")}
+else if(today.length){n.textContent="Done for today";s.textContent="All "+today.length+" lessons finished"}
+else{n.textContent=slots.length?"No lessons today":"No timetable yet";s.textContent=slots.length?"Enjoy your day":"Your class timetable has not been published"}}
+var tries=0,t=setInterval(async function(){if(++tries>60)return clearInterval(t);if(typeof student==="undefined"||!student||!student.id)return;clearInterval(t);await load();paint();setInterval(async function(){if(Date.now()-loadedAt>600000)await load();paint()},60000)},1000)})();</script>
 </body>
 </html>
