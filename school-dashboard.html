@@ -4102,7 +4102,7 @@ function wireAutoEmailField(inputIds, emailInputId) {
     if (!emailEl || emailEl.dataset.userEdited === "true") return;
     const parts = inputIds.map((id) => String($(id)?.value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean);
     if (!parts.length) return;
-    emailEl.value = `${parts.join(".")}@${getSchoolDomainSlug()}`;
+    emailEl.value = `${parts.join("")}@${getSchoolDomainSlug()}`;
   };
   $(emailInputId)?.addEventListener("input", () => {
     const el = $(emailInputId);
@@ -4595,8 +4595,8 @@ function renderTeachers() {
       <td class="font-mono">${esc(t.email || t.username || "—")}</td>
       <td class="font-mono">${esc(t.employee_number || t.employee_no || "—")}</td>
       <td>${a ? statusBadge(a.status) : '<span class="badge neutral">Not recorded</span>'}</td>
-      <td><span class="badge active">${esc(t.status || "Active")}</span></td>
-      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewTeacher('${esc(t.id)}')">View</button><button class="btn small danger" type="button" onclick="deactivateTeacher('${esc(t.id)}')">Remove</button></div></td>
+      <td><span class="badge ${/pause|block|inactive/i.test(String(t.status || "")) ? "absent" : "active"}">${esc(t.status || "Active")}</span></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewTeacher('${esc(t.id)}')">View</button><button class="btn small secondary" type="button" onclick="agManage('teacher','${esc(t.id)}')">Manage</button><button class="btn small danger" type="button" onclick="deactivateTeacher('${esc(t.id)}')">Remove</button></div></td>
     </tr>`;
   }).join("")}</tbody></table></div>` : '<div class="empty">No teachers match your search.</div>';
 }
@@ -4617,7 +4617,7 @@ function renderStudents() {
       <td>${esc(s.class_level || "—")}</td>
       <td>${a ? statusBadge(a.status) : '<span class="badge neutral">Not recorded</span>'}</td>
       <td><strong>${pts}</strong></td>
-      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewStudent('${esc(s.id)}')">View</button><button class="btn small danger" type="button" onclick="deactivateStudent('${esc(s.id)}')">Remove</button></div></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewStudent('${esc(s.id)}')">View</button><button class="btn small secondary" type="button" onclick="agManage('student','${esc(s.id)}')">Manage</button><button class="btn small danger" type="button" onclick="deactivateStudent('${esc(s.id)}')">Remove</button></div></td>
     </tr>`;
   }).join("")}</tbody></table></div>` : '<div class="empty">No students match your search.</div>';
 }
@@ -11048,6 +11048,68 @@ initSchoolReportCards();
     if (bad) { e.preventDefault(); e.stopImmediatePropagation(); bad.focus(); say("Login emails must end with @accessug.com"); }
   }, true);
 
+
+  /* =================== 5. MANAGE STUDENT / TEACHER: pause, block, reactivate, remove, subjects =================== */
+  async function callManage(body) {
+    var r = await sb().functions.invoke("manage-school-account", { body: body });
+    if (r.error) { var why = ""; try { var j = await r.error.context.json(); why = j.error || ""; } catch (e) {} throw new Error(why || r.error.message); }
+    if (r.data && r.data.error) throw new Error(r.data.error);
+    return r.data;
+  }
+  async function refreshLists(type) {
+    try {
+      if (type === "teacher") { if (typeof loadTeachers === "function") await loadTeachers(); if (typeof renderTeachers === "function") renderTeachers(); }
+      else { if (typeof loadStudents === "function") await loadStudents(); if (typeof renderStudents === "function") renderStudents(); }
+    } catch (e) {}
+  }
+  window.deactivateStudent = async function (id) { if (!confirm("Remove this student? They will no longer be able to sign in. You can reactivate them from Manage.")) return; try { await callManage({ action: "remove", type: "student", id: id }); say("Student removed"); refreshLists("student"); } catch (e) { say(e.message || e); } };
+  window.deactivateTeacher = async function (id) { if (!confirm("Remove this teacher? They will no longer be able to sign in. You can reactivate them from Manage.")) return; try { await callManage({ action: "remove", type: "teacher", id: id }); say("Teacher removed"); refreshLists("teacher"); } catch (e) { say(e.message || e); } };
+
+  window.agManage = async function (type, id) {
+    var tbl = type === "teacher" ? "teachers" : "students", q = await sb().from(tbl).select("*").eq("id", id).maybeSingle();
+    if (!q.data) return say("Record not found");
+    var rec = q.data, st = String(rec.status || "active").toLowerCase(), nm = fullName(rec) || "this person";
+    var ov = document.createElement("div"); ov.className = "ag-gate"; ov.style.zIndex = 9997;
+    var badge = '<span style="padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:' + (st === "active" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(220,38,38,.12);color:#b42318") + '">' + E(st) + "</span>";
+    ov.innerHTML = '<div class="ag-gate-box" style="max-width:600px;text-align:left;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">' + E(nm) + '</h2><div class="muted">' + (type === "teacher" ? "Teacher" : "Student") + " " + badge + '</div></div><button class="btn secondary" type="button" id="agMgX">Close</button></div>' +
+      '<h4 style="margin:16px 0 6px">Account access</h4><div class="muted" style="margin-bottom:8px">Pausing or blocking locks the login immediately for new sign-ins. You can reactivate at any time.</div><div class="toolbar" style="margin-bottom:6px">' +
+      (st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Pause account</button>' : "") + (st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block</button>' : "") +
+      (st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") + (st !== "inactive" ? '<button class="btn secondary" type="button" data-a="remove" style="color:#b42318">🗑 Remove from school</button>' : "") +
+      '</div><div class="notice" id="agMgMsg"></div><div id="agMgTeach"></div></div>';
+    document.body.appendChild(ov);
+    var close = function () { ov.remove(); }; ov.querySelector("#agMgX").onclick = close;
+    ov.querySelector(".toolbar").onclick = async function (e) {
+      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a, label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
+      if (!confirm(label + " " + nm + "?")) return; b.disabled = true; msg("agMgMsg", "Working…", "info");
+      try { var r = await callManage({ action: a, type: type, id: id }); say(label + " done"); await refreshLists(type); close(); if (r.note) say(r.note); if (a !== "remove") window.agManage(type, id); }
+      catch (err) { msg("agMgMsg", E(err.message || err), "err"); b.disabled = false; }
+    };
+    if (type !== "teacher") return;
+    var host = ov.querySelector("#agMgTeach"); host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted">Loading…</div>';
+    var sid = rec.school_id, res = await Promise.all([
+      sb().from("classes").select("*").eq("school_id", sid), sb().from("subjects").select("id,name").order("name"),
+      sb().from("school_subjects").select("class_id,subject_id,active").eq("school_id", sid), sb().from("teacher_class_assignments").select("class_id,subject_id").eq("teacher_id", id)]);
+    var classes = res[0].data || [], subs = res[1].data || [], ss = (res[2].data || []).filter(function (x) { return x.active !== false; }), rows = (res[3].data || []).map(function (x) { return { class_id: x.class_id, subject_id: x.subject_id }; });
+    var subjFor = function (cid) { var ids = ss.filter(function (x) { return String(x.class_id) === String(cid); }).map(function (x) { return String(x.subject_id); }); return ids.length ? subs.filter(function (s) { return ids.indexOf(String(s.id)) >= 0; }) : subs; };
+    var draw = function () {
+      host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted" style="margin-bottom:8px">Change what ' + E(nm) + ' teaches. Removing a row takes the subject away from this teacher.</div>' +
+        rows.map(function (r, i) {
+          return '<div class="toolbar" style="margin-bottom:8px;align-items:center"><div class="field"><select data-i="' + i + '" data-k="class_id"><option value="">Class…</option>' + classes.map(function (c) { return '<option value="' + E(c.id) + '"' + (String(c.id) === String(r.class_id) ? " selected" : "") + ">" + E(clsName(c)) + "</option>"; }).join("") + '</select></div><div class="field"><select data-i="' + i + '" data-k="subject_id"><option value="">Subject…</option>' + subjFor(r.class_id).map(function (s) { return '<option value="' + E(s.id) + '"' + (String(s.id) === String(r.subject_id) ? " selected" : "") + ">" + E(s.name) + "</option>"; }).join("") + '</select></div><button class="btn secondary" type="button" data-del="' + i + '" style="flex:none">✕</button></div>';
+        }).join("") + (rows.length ? "" : '<div class="muted" style="margin-bottom:8px">No classes assigned yet.</div>') +
+        '<div class="toolbar"><button class="btn secondary" type="button" id="agMgAdd">+ Add class &amp; subject</button><button class="btn" type="button" id="agMgSave">Save changes</button></div>';
+      host.querySelector("#agMgAdd").onclick = function () { rows.push({ class_id: "", subject_id: "" }); draw(); };
+      host.querySelectorAll("select").forEach(function (s) { s.onchange = function () { rows[+s.dataset.i][s.dataset.k] = s.value; if (s.dataset.k === "class_id") rows[+s.dataset.i].subject_id = ""; draw(); }; });
+      host.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { rows.splice(+b.dataset.del, 1); draw(); }; });
+      host.querySelector("#agMgSave").onclick = async function () {
+        var pairs = rows.filter(function (r) { return r.class_id && r.subject_id; });
+        if (!pairs.length && !confirm("Remove ALL classes and subjects from " + nm + "?")) return; this.disabled = true; msg("agMgMsg", "Saving…", "info");
+        try { var r = await callManage({ action: "assign", type: "teacher", id: id, pairs: pairs }); msg("agMgMsg", "Saved: " + r.added + " added, " + r.removed + " removed.", "ok"); await refreshLists("teacher"); }
+        catch (err) { msg("agMgMsg", E(err.message || err), "err"); } this.disabled = false;
+      };
+    };
+    draw();
+  };
+
   /* ---------- route hooks ---------- */
   function hook(name) {
     var o = window[name]; if (typeof o !== "function") return;
@@ -11057,5 +11119,42 @@ initSchoolReportCards();
 })();
 </script>
 
+<style id="agOverviewCss">
+.ag-winfo{margin-top:12px;font-size:14px;line-height:1.55;opacity:.96}
+.ag-winfo p{margin:1px 0;overflow-wrap:anywhere}
+.ag-prof-tile{cursor:pointer}
+.ag-prof-row{display:flex;align-items:center;gap:12px;min-width:0}
+.ag-prof-av{flex:none;width:54px;height:54px;border-radius:14px;overflow:hidden;background:#dbeafe;color:#0b3d82;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ag-prof-av img{width:100%;height:100%;object-fit:cover;display:block}
+.ag-prof-row .lbl{font-size:12.5px;font-weight:700;color:var(--muted,#475569)}
+.ag-prof-row .nm{font-size:16px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:780px){.ag-prof-tile{padding:12px}.ag-prof-av{width:48px;height:48px}.ag-prof-row .nm{font-size:15px}}
+</style>
+<script id="agOverviewJs">(function(){var $=function(i){return document.getElementById(i)};
+function g(n){try{return(0,eval)(n)}catch(e){return null}}
+var KIND=document.querySelector(".student-welcome-hero")?"student":document.querySelector(".teacher-welcome-hero")?"teacher":$("schoolSub")?"school":$("welcomeHeading")?"admin":"";if(!KIND)return;
+var hero=KIND==="admin"?document.querySelector(".adm-hero"):KIND==="school"?($("welcome")||{}).closest&&$("welcome").closest(".hero"):document.querySelector(".student-welcome-hero,.teacher-welcome-hero");
+var grid=KIND==="admin"?document.querySelector(".adm-kpi-grid"):hero&&hero.parentNode.querySelector(".kpi-grid");if(!hero||!grid)return;
+var info=document.createElement("div");info.className="ag-winfo";info.id="agWInfo";var box=hero.firstElementChild;box.appendChild(info);
+var tile=document.createElement("div");tile.className=(KIND==="admin"?"adm-kpi-card":"card stat kpi-card")+" ag-prof-tile";tile.setAttribute("role","button");tile.tabIndex=0;
+tile.innerHTML='<div class="ag-prof-row"><div class="ag-prof-av" id="agProfAv">?</div><div style="min-width:0"><div class="lbl" id="agProfLbl">Profile</div><div class="nm" id="agProfNm">—</div></div></div>';
+grid.insertBefore(tile,grid.firstChild);
+tile.onclick=function(){var b=$("profileCardClick")||document.querySelector('[data-page="profile"],[data-go="profile"]');if(b)b.click()};
+if(KIND==="student"){var att=grid.querySelector('.kpi-card[data-go="attendance"]');if(att)att.style.display="none";var pc=$("profileCardClick");if(pc)pc.style.display="none"}
+var uEmail="",uName="";
+if(KIND==="admin"&&window.supabaseClient){window.supabaseClient.auth.getUser().then(function(r){var u=r.data&&r.data.user;if(u){uEmail=u.email||"";uName=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||""}}).catch(function(){})}
+function txt(id,re){var e=$(id);return e?e.textContent.replace(re||/^[^:]*:\s*/,"").trim():""}
+function ini(n){return(String(n).trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()}
+function sync(){var lines=[],name="",lbl="",av="";
+try{
+if(KIND==="student"){name=txt("studentName",/^$/);lbl="Student Profile";var em=txt("studentEmail");lines=["Class: "+(txt("studentClass")||"—"),"School: "+(txt("studentSchool")||"—"),"Student email: "+(em||"—").toLowerCase(),"Payment Code: "+(txt("studentPayCodeLine")||"—")];var pa=$("profileAvatar");av=pa?pa.innerHTML:""}
+else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number);if(t.subject||t.Class)lines.push("Teaches: "+[t.subject,t.Class].filter(Boolean).join(" · "))}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
+else if(KIND==="school"){var s=g("school");name=s&&s.name||"";lbl="School Profile";if(s){lines=["School: "+s.name];if(s.email)lines.push("Login email: "+String(s.email).toLowerCase());if(s.head_teacher)lines.push("Head teacher: "+s.head_teacher);if(s.district)lines.push("District: "+s.district);if(s.code)lines.push("School code: "+s.code)}var lg=document.querySelector("#brandLogoMark img");av=lg?'<img src="'+lg.src+'" alt="">':""}
+else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: School Knit"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
+}catch(e){}
+info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join("");
+var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
+$("agProfLbl").textContent=lbl;$("agProfNm").textContent=name||"—"}
+sync();setInterval(sync,2000)})();</script>
 </body>
 </html>

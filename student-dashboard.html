@@ -5753,17 +5753,58 @@ function paint(){var el=$("brandLogoMark");if(!el||!url||busy||el.querySelector(
 try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.url)url=c.url}catch(e){}
 var el=$("brandLogoMark");if(el&&window.MutationObserver)new MutationObserver(function(){if(url&&!el.querySelector("img[data-ag]"))paint()}).observe(el,{childList:true,characterData:true,subtree:true});paint();
 var n=0,t=setInterval(function(){if(++n>80)return clearInterval(t);try{var sc=typeof school!=="undefined"?school:null;if(!sc||!sc.id)return;clearInterval(t);if(sc.logo_url){url=sc.logo_url;try{localStorage.setItem(K,JSON.stringify({sid:sc.id,url:url}))}catch(e){}paint()}}catch(e){}},900)})();</script>
-<script id="agLesson">(function(){var $=function(i){return document.getElementById(i)},slots=null,loadedAt=0,D=["sun","mon","tue","wed","thu","fri","sat"];
+<script id="agLesson">(function(){var $=function(i){return document.getElementById(i)},D=["sun","mon","tue","wed","thu","fri","sat"];
 function mins(t){var m=String(t||"").match(/(\d{1,2})[:.](\d{2})/);if(!m)return null;var h=+m[1];if(/pm/i.test(t)&&h<12)h+=12;if(/am/i.test(t)&&h===12)h=0;return h*60+ +m[2]}
-function fmt(t){var m=mins(t);if(m==null)return t||"";return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
-async function load(){try{var cid=(typeof student!=="undefined"&&student)?student.class_id:null;if(!cid){slots=[];return}var r=await supabaseClient.from("timetable_slots").select("subject_name,day_of_week,start_time,end_time,room").eq("class_id",cid);slots=r.data||[];loadedAt=Date.now()}catch(e){slots=[]}}
-function paint(){var n=$("homeLessonName"),s=$("homeLessonSub");if(!n||!s||!slots)return;var now=new Date(),cur=now.getHours()*60+now.getMinutes(),day=D[now.getDay()];
-var today=slots.filter(function(x){return String(x.day_of_week||"").toLowerCase().slice(0,3)===day}).map(function(x){return{x:x,a:mins(x.start_time),b:mins(x.end_time)}}).filter(function(o){return o.a!=null&&o.b!=null}).sort(function(p,q){return p.a-q.a});
-var c=today.find(function(o){return cur>=o.a&&cur<o.b}),nx=today.find(function(o){return o.a>cur});
-if(c){n.textContent=c.x.subject_name||"Lesson";s.textContent=fmt(c.x.start_time)+" – "+fmt(c.x.end_time)+(c.x.room?" · "+c.x.room:"")+" · now"}
-else if(nx){n.textContent="Next: "+(nx.x.subject_name||"Lesson");s.textContent="Starts at "+fmt(nx.x.start_time)+(nx.x.room?" · "+nx.x.room:"")}
-else if(today.length){n.textContent="Done for today";s.textContent="All "+today.length+" lessons finished"}
-else{n.textContent=slots.length?"No lessons today":"No timetable yet";s.textContent=slots.length?"Enjoy your day":"Your class timetable has not been published"}}
-var tries=0,t=setInterval(async function(){if(++tries>60)return clearInterval(t);if(typeof student==="undefined"||!student||!student.id)return;clearInterval(t);await load();paint();setInterval(async function(){if(Date.now()-loadedAt>600000)await load();paint()},60000)},1000)})();</script>
+function fmt(m){return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function mine(){var all=(typeof timetableSlots!=="undefined"&&timetableSlots)||[],id=String(student.class_id||""),nm=String(student._resolvedClassName||student.class_level||"").trim().toLowerCase();return all.filter(function(s){if(id&&String(s.class_id||"")===id)return true;var c=String(s.class_name||s.class_level||"").trim().toLowerCase();return !!nm&&!!c&&c===nm})}
+function day(s){if(typeof s.day_of_week==="number")return D[s.day_of_week];return String(s.day_name||s.day||s.day_of_week||"").trim().toLowerCase().slice(0,3)}
+function span(s){var a=s.start_time,b=s.end_time;if(!a&&typeof STUDENT_TT_PERIODS!=="undefined"){var p=STUDENT_TT_PERIODS.find(function(x){return !x.isBreak&&x.id===String(s.period||"").toUpperCase()});if(p){var t=p.label.split(/\s*[–-]\s*/);a=t[0];b=t[1]}}return{a:mins(a),b:mins(b)}}
+function paint(){var n=$("homeLessonName"),sub=$("homeLessonSub");if(!n||!sub||typeof student==="undefined"||!student)return;var all=mine();
+if(!all.length){n.textContent="No timetable yet";sub.textContent="Your class timetable has not been published";return}
+var now=new Date(),cur=now.getHours()*60+now.getMinutes(),dn=D[now.getDay()];
+var today=all.filter(function(s){return day(s)===dn}).map(function(s){var t=span(s);return{s:s,a:t.a,b:t.b}}).filter(function(o){return o.a!=null&&o.b!=null}).sort(function(p,q){return p.a-q.a});
+var c=today.find(function(o){return cur>=o.a&&cur<o.b}),nx=today.find(function(o){return o.a>cur}),room=function(o){return o.s.room?" · Room "+String(o.s.room).replace(/^room\s+/i,""):""};
+if(c){n.textContent=c.s.subject_name||"Lesson";sub.textContent=fmt(c.a)+" – "+fmt(c.b)+room(c)+" · now"}
+else if(nx){n.textContent="Next: "+(nx.s.subject_name||"Lesson");sub.textContent="Starts at "+fmt(nx.a)+room(nx)}
+else if(today.length){n.textContent="Done for today";sub.textContent="All "+today.length+" lessons finished"}
+else{n.textContent="No lessons today";sub.textContent="Enjoy your day"}}
+var tries=0,t=setInterval(async function(){try{if(typeof timetableSlots!=="undefined"&&!timetableSlots.length&&tries===6&&typeof studentSchoolId!=="undefined"&&studentSchoolId){var r=await supabaseClient.from("timetable_slots").select("*").eq("school_id",studentSchoolId);if(r.data&&r.data.length)timetableSlots=r.data}}catch(e){}paint();if(++tries>40)clearInterval(t)},1500);setInterval(paint,30000)})();</script>
+<style id="agOverviewCss">
+.ag-winfo{margin-top:12px;font-size:14px;line-height:1.55;opacity:.96}
+.ag-winfo p{margin:1px 0;overflow-wrap:anywhere}
+.ag-prof-tile{cursor:pointer}
+.ag-prof-row{display:flex;align-items:center;gap:12px;min-width:0}
+.ag-prof-av{flex:none;width:54px;height:54px;border-radius:14px;overflow:hidden;background:#dbeafe;color:#0b3d82;display:grid;place-items:center;font-weight:800;font-size:18px}
+.ag-prof-av img{width:100%;height:100%;object-fit:cover;display:block}
+.ag-prof-row .lbl{font-size:12.5px;font-weight:700;color:var(--muted,#475569)}
+.ag-prof-row .nm{font-size:16px;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:780px){.ag-prof-tile{padding:12px}.ag-prof-av{width:48px;height:48px}.ag-prof-row .nm{font-size:15px}}
+</style>
+<script id="agOverviewJs">(function(){var $=function(i){return document.getElementById(i)};
+function g(n){try{return(0,eval)(n)}catch(e){return null}}
+var KIND=document.querySelector(".student-welcome-hero")?"student":document.querySelector(".teacher-welcome-hero")?"teacher":$("schoolSub")?"school":$("welcomeHeading")?"admin":"";if(!KIND)return;
+var hero=KIND==="admin"?document.querySelector(".adm-hero"):KIND==="school"?($("welcome")||{}).closest&&$("welcome").closest(".hero"):document.querySelector(".student-welcome-hero,.teacher-welcome-hero");
+var grid=KIND==="admin"?document.querySelector(".adm-kpi-grid"):hero&&hero.parentNode.querySelector(".kpi-grid");if(!hero||!grid)return;
+var info=document.createElement("div");info.className="ag-winfo";info.id="agWInfo";var box=hero.firstElementChild;box.appendChild(info);
+var tile=document.createElement("div");tile.className=(KIND==="admin"?"adm-kpi-card":"card stat kpi-card")+" ag-prof-tile";tile.setAttribute("role","button");tile.tabIndex=0;
+tile.innerHTML='<div class="ag-prof-row"><div class="ag-prof-av" id="agProfAv">?</div><div style="min-width:0"><div class="lbl" id="agProfLbl">Profile</div><div class="nm" id="agProfNm">—</div></div></div>';
+grid.insertBefore(tile,grid.firstChild);
+tile.onclick=function(){var b=$("profileCardClick")||document.querySelector('[data-page="profile"],[data-go="profile"]');if(b)b.click()};
+if(KIND==="student"){var att=grid.querySelector('.kpi-card[data-go="attendance"]');if(att)att.style.display="none";var pc=$("profileCardClick");if(pc)pc.style.display="none"}
+var uEmail="",uName="";
+if(KIND==="admin"&&window.supabaseClient){window.supabaseClient.auth.getUser().then(function(r){var u=r.data&&r.data.user;if(u){uEmail=u.email||"";uName=(u.user_metadata&&(u.user_metadata.full_name||u.user_metadata.name))||""}}).catch(function(){})}
+function txt(id,re){var e=$(id);return e?e.textContent.replace(re||/^[^:]*:\s*/,"").trim():""}
+function ini(n){return(String(n).trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()}
+function sync(){var lines=[],name="",lbl="",av="";
+try{
+if(KIND==="student"){name=txt("studentName",/^$/);lbl="Student Profile";var em=txt("studentEmail");lines=["Class: "+(txt("studentClass")||"—"),"School: "+(txt("studentSchool")||"—"),"Student email: "+(em||"—").toLowerCase(),"Payment Code: "+(txt("studentPayCodeLine")||"—")];var pa=$("profileAvatar");av=pa?pa.innerHTML:""}
+else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number);if(t.subject||t.Class)lines.push("Teaches: "+[t.subject,t.Class].filter(Boolean).join(" · "))}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
+else if(KIND==="school"){var s=g("school");name=s&&s.name||"";lbl="School Profile";if(s){lines=["School: "+s.name];if(s.email)lines.push("Login email: "+String(s.email).toLowerCase());if(s.head_teacher)lines.push("Head teacher: "+s.head_teacher);if(s.district)lines.push("District: "+s.district);if(s.code)lines.push("School code: "+s.code)}var lg=document.querySelector("#brandLogoMark img");av=lg?'<img src="'+lg.src+'" alt="">':""}
+else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: School Knit"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
+}catch(e){}
+info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join("");
+var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
+$("agProfLbl").textContent=lbl;$("agProfNm").textContent=name||"—"}
+sync();setInterval(sync,2000)})();</script>
 </body>
 </html>
