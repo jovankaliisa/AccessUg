@@ -1278,6 +1278,36 @@ tbody tr:hover td{background:var(--accent-soft)}
 .profile-info h2{margin:0 0 5px;font-size:20px;font-weight:800}
 .profile-info p{margin:3px 0;color:var(--muted);font-size:13px}
 
+/* Assigned student directory — responsive cards with profile photos */
+.teacher-student-list{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+.teacher-student-card{
+  display:flex;align-items:center;gap:14px;min-width:0;
+  padding:13px 14px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface);box-shadow:0 3px 12px rgba(6,26,56,.045);
+  transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.teacher-student-card:hover{border-color:rgba(23,105,210,.38);box-shadow:0 8px 20px rgba(6,26,56,.08);transform:translateY(-1px)}
+.teacher-student-avatar{
+  width:54px;height:54px;flex:0 0 54px;border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);
+  border:1px solid var(--line);font-size:16px;font-weight:800;
+}
+.teacher-student-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.teacher-student-details{flex:1;min-width:0;display:grid;gap:4px}
+.teacher-student-name{display:block;color:var(--text);font-size:14px;font-weight:800;line-height:1.35;white-space:normal;overflow-wrap:normal;word-break:normal}
+.teacher-student-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.teacher-student-meta span{display:inline-flex;align-items:center;padding:3px 8px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted);font-size:11px;font-weight:650;line-height:1.35}
+.teacher-student-email{color:var(--muted);font-size:12px;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
+.teacher-student-action{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end}
+.teacher-student-action .btn{white-space:nowrap}
+@media(max-width:520px){
+  .teacher-student-card{align-items:flex-start;gap:10px;padding:12px}
+  .teacher-student-avatar{width:46px;height:46px;flex-basis:46px}
+  .teacher-student-name{font-size:13.5px}
+  .teacher-student-action{align-self:center}
+  .teacher-student-action .btn{padding:7px 9px;font-size:10.5px}
+}
+
 /* Teaching assignments grid */
 .teaching-count{
   font-size:11px;font-weight:800;color:var(--accent);
@@ -1429,7 +1459,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <button data-page="inbox" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge" id="inboxMenuBadge" style="display:none">0</span></button>
 <button data-page="messages" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages &amp; Broadcasts</button>
 <div class="nav-group-label">Teaching &amp; Classroom</div>
-<button data-page="teaching" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>My Students <span class="nav-badge" id="navClassCount">0</span></button>
+<button data-page="teaching" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>My Teaching <span class="nav-badge" id="navClassCount">0</span></button>
 <button data-page="attendance" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Attendance</button>
 <button data-page="behaviour" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z"></path></svg></span>Behaviour &amp; Scale</button>
 <button data-page="assessments" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Assessments</button>
@@ -1536,13 +1566,6 @@ tbody tr:hover td{background:var(--accent-soft)}
 </div>
 <div class="sub">School alerts &amp; direct replies</div>
 </div>
-<div class="card stat kpi-card" id="teacherLessonTile" data-go="timetable" role="button" tabindex="0">
-<div class="kpi-head">
-<div style="min-width:0"><div class="label" id="teacherLessonTileLabel">Current lesson</div><div class="value" id="teacherLessonTileName" style="font-size:20px;line-height:1.2;overflow-wrap:anywhere">—</div></div>
-<div class="kpi-icon kpi-green"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
-</div>
-<div class="sub" id="teacherLessonTileSub">Checking timetable…</div>
-</div>
 </div>
 <div class="quick-ops-grid">
 <button class="quick-op-tile" data-go="attendance" type="button"><span class="qo-ico qo-blue"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span><div><strong>Mark Attendance</strong><small>Class roll &amp; QR clock-in</small></div></button>
@@ -1553,6 +1576,28 @@ tbody tr:hover td{background:var(--accent-soft)}
 <button class="quick-op-tile" data-go="timetable" type="button"><span class="qo-ico qo-blue"><svg viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span><div><strong>Timetable &amp; Dates</strong><small>Weekly periods &amp; events</small></div></button>
 </div>
 <div class="grid two" style="margin-top:18px">
+<div class="card">
+<div class="card-head">
+<div><h3>Teacher Identity &amp; Class Allocations</h3><div class="muted">Verified teaching profile &amp; assigned subjects</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn small secondary" data-go="teaching" type="button">All Allocations</button>
+<button class="btn small secondary" data-go="profile" type="button">Edit Profile</button>
+</div>
+</div>
+<div class="profile-card-wrap">
+<div class="profile-avatar" id="profileAvatar">T</div>
+<div class="profile-info">
+<h2 id="teacherName">Loading…</h2>
+<p id="teacherSchool">Loading school…</p>
+<p class="font-mono" id="teacherEmployee">Employee number: —</p>
+<p id="teacherPhone">Phone: —</p>
+</div>
+</div>
+<div class="dash-alloc-preview">
+<div class="dash-alloc-title">Active Class &amp; Subject Scope</div>
+<div class="overview-chip-row" id="dashClassAllocPreview"><span class="muted">Loading your assigned classes…</span></div>
+</div>
+</div>
 <div class="card">
 <div class="card-head">
 <div><h3>Teacher Attendance (90 Days)</h3><div class="muted">Your school sign-in distribution</div></div>
@@ -1566,6 +1611,8 @@ tbody tr:hover td{background:var(--accent-soft)}
 </div>
 </div>
 </div>
+</div>
+<div class="grid two" style="margin-top:18px">
 <div class="card">
 <div class="card-head">
 <div><h3>Today's Teaching Schedule &amp; Dates</h3><div class="muted">Upcoming lessons and official school calendar</div></div>
@@ -1574,8 +1621,6 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="overview-schedule-list" id="dashTodaySchedule"><div class="empty">Loading today's lessons…</div></div>
 <div class="dash-calendar-mini" id="dashUpcomingCalendar"></div>
 </div>
-</div>
-<div class="grid two" style="margin-top:18px">
 <div class="card" id="dashInboxCard" hidden style="display:none!important">
 <div class="card-head">
 <div><h3>Recent Inbox &amp; Direct Replies</h3><div class="muted">Latest notifications, broadcasts &amp; direct messages</div></div>
@@ -1696,16 +1741,21 @@ tbody tr:hover td{background:var(--accent-soft)}
 </section>
 <!-- MY TEACHING -->
 <section class="page" id="teaching">
-<div class="card" id="teacherStudentsResetCard">
-<div class="card-head"><div><h3>My Students</h3><div class="muted">Learners in your classes</div></div><span class="teaching-count" id="myStuCount"></span></div>
-<input id="teacherStuResetSearch" type="search" placeholder="Search by name or student number" style="width:100%">
-<div class="ms-filters" id="myStuFilters"></div>
-<div class="notice" id="teacherStuResetNotice"></div>
-<div id="teacherStuResetList"><div class="empty">Loading your students…</div></div>
+<div class="hero"><div><h1>My Teaching Allocations</h1><p>Classes, streams, and subjects assigned to your account.</p></div></div>
+<div class="card">
+<div class="card-head">
+<div><h3>Assigned Classes &amp; Subjects</h3><div class="muted">Live Supabase allocations for this academic cycle</div></div>
+<span class="teaching-count" id="teachingSummary">Loading…</span>
 </div>
-<div class="card" style="margin-top:18px">
-<div class="card-head"><div><h3>My classes and subjects</h3><div class="muted">What you teach in each class</div></div><span class="teaching-count" id="teachingSummary">Loading…</span></div>
-<div class="ms-classes" id="assignedClasses"><div class="teaching-empty">Loading your assignments…</div></div>
+<div class="teaching-grid" id="assignedClasses"><div class="teaching-empty">Loading your assignments…</div></div>
+</div>
+<div class="card" style="margin-top:18px" id="teacherStudentsResetCard">
+  <div class="card-head">
+    <div><h3>Assigned Students — Account &amp; Password Reset</h3><div class="muted">Help learners in your classes regain portal access safely</div></div>
+    <input id="teacherStuResetSearch" placeholder="Search student name or ID…" style="max-width:260px">
+  </div>
+  <div class="notice" id="teacherStuResetNotice"></div>
+  <div id="teacherStuResetList"><div class="empty">Loading your assigned students…</div></div>
 </div>
 </section>
 <!-- ATTENDANCE -->
@@ -3405,7 +3455,7 @@ const pageTitles = {
   dashboard: "Teacher Dashboard",
   inbox: "Teacher Inbox",
   messages: "Messages & Student Broadcasts",
-  teaching: "My Students",
+  teaching: "My Teaching Allocations",
   attendance: "Attendance Management",
   behaviour: "Behaviour & Conduct Ledger",
   assessments: "Continuous Assessments",
@@ -3695,10 +3745,20 @@ function renderIdentity() {
       if (summaryEl) summaryEl.textContent = "0 classes";
     } else {
       assignedEl.innerHTML = classes.map((c) => {
-        const subs = subjects.filter((s) => assignedSubjectIds(c.id).includes(String(s.id))).map(itemLabel).sort((a, b) => String(a).localeCompare(String(b)));
-        const n = teacherStudentsCache.filter((s) => s._matchedClassIds?.includes(String(c.id))).length;
-        return `<div class="ms-class"><div class="ms-class-head"><strong>${esc(className(c))}</strong><span>${n} student${n === 1 ? "" : "s"}, ${subs.length} subject${subs.length === 1 ? "" : "s"}</span></div>
-          ${subs.length ? `<ul>${subs.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : '<p class="muted">No subjects assigned</p>'}</div>`;
+        const subs = subjects.filter((s) => assignedSubjectIds(c.id).includes(String(s.id))).map(itemLabel);
+        const shown = subs.slice(0, 8);
+        const more = Math.max(0, subs.length - shown.length);
+        const stuCount = teacherStudentsCache.filter((s) => s._matchedClassIds?.includes(String(c.id))).length;
+        return `<div class="teaching-item">
+          <div class="teaching-item-top">
+            <span class="teaching-class">${esc(className(c))}</span>
+            <span class="teaching-subject-count">${subs.length} subject${subs.length === 1 ? "" : "s"} · ${stuCount} learners</span>
+          </div>
+          <div class="teaching-subjects">
+            ${shown.length ? shown.map((s) => `<span class="teaching-chip">${esc(s)}</span>`).join("") : '<span class="teaching-more">No subjects assigned</span>'}
+            ${more ? `<span class="teaching-more">+${more} more</span>` : ""}
+          </div>
+        </div>`;
       }).join("");
       if (summaryEl) summaryEl.textContent = `${classes.length} class${classes.length === 1 ? "" : "es"}`;
     }
@@ -3725,26 +3785,42 @@ function renderIdentity() {
   }
 }
 
-let myStuClass = "";
 function renderTeacherStudentResets() {
   const host = $("teacherStuResetList");
   if (!host) return;
   const q = ($("teacherStuResetSearch")?.value || "").trim().toLowerCase();
-  const all = teacherStudentsCache || [];
-  const bar = $("myStuFilters");
-  if (bar) {
-    bar.innerHTML = [{ id: "", n: "All classes" }, ...classes.map((c) => ({ id: String(c.id), n: className(c) }))]
-      .map((c) => `<button type="button" data-cls="${esc(c.id)}" aria-pressed="${c.id === myStuClass}">${esc(c.n)}</button>`).join("");
-    bar.onclick = (ev) => { const b = ev.target.closest("[data-cls]"); if (b) { myStuClass = b.dataset.cls; renderTeacherStudentResets(); } };
-  }
-  const found = all.filter((s) => (!myStuClass || s._matchedClassIds?.includes(myStuClass)) && (!q || [studentName(s), s.student_number, s.email].some((v) => String(v || "").toLowerCase().includes(q))));
-  if ($("myStuCount")) $("myStuCount").textContent = `${found.length} student${found.length === 1 ? "" : "s"}`;
-  const cls = (s) => classes.filter((c) => s._matchedClassIds?.includes(String(c.id))).map(className).join(", ") || s.class_level || "No class";
-  host.innerHTML = found.length ? `<div class="ms-list">${found.slice(0, 60).map((s) => `<div class="ms-stu">
-      <div class="ms-av">${s.profile_photo_url ? `<img src="${esc(s.profile_photo_url)}" alt="">` : esc(initials(studentName(s)))}</div>
-      <div class="ms-info"><strong>${esc(studentName(s))}</strong><span>${esc(cls(s))}${s.student_number ? ", No. " + esc(s.student_number) : ""}</span><small>${esc(s.email || "No login email")}</small></div>
-      ${s.email ? `<button class="btn small secondary" type="button" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset password</button>` : ""}
-    </div>`).join("")}</div>${found.length > 60 ? '<p class="muted">Showing 60. Search to find others.</p>' : ""}` : '<div class="empty">No matching students.</div>';
+  const rows = (teacherStudentsCache || []).filter((s) =>
+    !q || [studentName(s), s.student_number, s.email, s.class_level, s.stream]
+      .some((v) => String(v || "").toLowerCase().includes(q))
+  ).slice(0, 60);
+
+  const initials = (s) => {
+    const parts = studentName(s).trim().split(/\\s+/).filter(Boolean);
+    return esc(((parts[0]?.[0] || "S") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase());
+  };
+  host.innerHTML = rows.length
+    ? `<div class="teacher-student-list">${rows.map((s) => {
+        const photo = s.profile_photo_url
+          ? `<img src="${esc(s.profile_photo_url)}" alt="${esc(studentName(s))} profile photo" loading="lazy" referrerpolicy="no-referrer">`
+          : "";
+        const stream = s.stream || s.stream_name || "";
+        return `<article class="teacher-student-card">
+          <div class="teacher-student-avatar">${photo || `<span>${initials(s)}</span>`}</div>
+          <div class="teacher-student-details">
+            <strong class="teacher-student-name">${esc(studentName(s))}</strong>
+            <div class="teacher-student-meta">
+              <span>${esc(s.class_level || "Class not set")}</span>
+              ${stream ? `<span>${esc(stream)}</span>` : ""}
+              <span class="font-mono">No. ${esc(s.student_number || "—")}</span>
+            </div>
+            <div class="teacher-student-email">${esc(s.email || "No login email")}</div>
+          </div>
+          <div class="teacher-student-action">${s.email
+            ? `<button class="btn small secondary" type="button" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset password</button>`
+            : '<span class="muted">No login email</span>'}</div>
+        </article>`;
+      }).join("")}</div>`
+    : '<div class="empty">No matching assigned students.</div>';
 }
 $("teacherStuResetSearch")?.addEventListener("input", renderTeacherStudentResets);
 window.resetMyStudentPw = async (studentId, email) => {
@@ -4793,13 +4869,6 @@ const TT_PERIODS = [
   { id: "P7", label: "15:30 – 16:30" }
 ];
 
-/* Database rows use day_of_week/start_time; the grids use day/period */
-function agSlot(r) {
-  const hm = (t) => String(t || "").slice(0, 5).padStart(5, "0");
-  const day = r.day || r.day_name || r.day_of_week || "";
-  const p = TT_PERIODS.find((x) => !x.isBreak && (x.id === r.period || x.label.slice(0, 5) === hm(r.start_time)));
-  return { ...r, day, period: r.period || (p ? p.id : "") };
-}
 async function initTeacherTimetableAndCalendar() {
   if (!teacherSchoolId) return;
   const localTt = readLocalJson(`accessug_timetable_slots_school_${teacherSchoolId}`, []);
@@ -4809,7 +4878,7 @@ async function initTeacherTimetableAndCalendar() {
 
   try {
     const tr = await supabaseClient.from("timetable_slots").select("*").eq("school_id", teacherSchoolId);
-    if (!tr.error && Array.isArray(tr.data) && tr.data.length) timetableSlots = tr.data.map(agSlot);
+    if (!tr.error && Array.isArray(tr.data) && tr.data.length) timetableSlots = tr.data;
   } catch {}
   try {
     const cr = await supabaseClient.from("school_calendar_events").select("*").eq("school_id", teacherSchoolId);
@@ -5927,48 +5996,5 @@ info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){
 var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
 $("agProfLbl").textContent=lbl;$("agProfNm").textContent=name||"—"}
 sync();setInterval(sync,2000)})();</script>
-<style>
-.ms-filters{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
-.ms-filters button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--border,#d5deea);background:transparent;color:inherit;font-weight:700;cursor:pointer}
-.ms-filters button[aria-pressed="true"]{background:#0b3d82;border-color:#0b3d82;color:#fff}
-.ms-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.ms-stu{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px;border:1px solid var(--border,#d5deea);border-radius:14px}
-.ms-av{width:48px;height:48px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#dbeafe;color:#0b3d82;font-weight:800}
-.ms-av img{width:100%;height:100%;object-fit:cover}
-.ms-info{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
-.ms-info span,.ms-info small{color:var(--muted,#475569);font-size:13px}
-.ms-stu .btn{margin-left:60px}
-.ms-classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.ms-class{border:1px solid var(--border,#d5deea);border-radius:14px;overflow:hidden}
-.ms-class-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:#0b3d82;color:#fff}
-.ms-class-head strong{font-size:18px}.ms-class-head span{font-size:13px}
-.ms-class ul{list-style:none;margin:0;padding:6px 14px 10px;columns:2;column-gap:16px}
-.ms-class li{break-inside:avoid;padding:7px 0;border-bottom:1px solid var(--border,#e2e8f0);font-size:13.5px;line-height:1.3}
-.ms-class p{padding:0 14px}
-@media(min-width:781px){#dashboard .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-<script>(function(){
-var D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-function min(x){var m=String(x||"").match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null}
-function set(a,b,c){$("teacherLessonTileLabel").textContent=a;$("teacherLessonTileName").textContent=b;$("teacherLessonTileSub").textContent=c}
-function paint(){
-  if(!teacher||!$("teacherLessonTile"))return;
-  var mine=timetableSlots.filter(function(s){return String(s.teacher_id)===String(teacher.id)}).map(function(s){
-    var p=TT_PERIODS.find(function(x){return x.id===s.period}),l=p?p.label.split(" – "):[];
-    var c=classes.find(function(c){return String(c.id)===String(s.class_id)});
-    return{day:D.indexOf(s.day),a:s.start_time||l[0],b:s.end_time||l[1],name:s.subject_name||"Lesson",cls:c?className(c):"Class"}
-  }).filter(function(o){return o.day>=0&&min(o.a)!=null}).sort(function(x,y){return min(x.a)-min(y.a)});
-  if(!mine.length)return set("Current lesson","Not set yet","No lessons assigned to you");
-  var now=new Date(),m=now.getHours()*60+now.getMinutes(),d=now.getDay();
-  var today=mine.filter(function(o){return o.day===d});
-  var cur=today.find(function(o){return m>=min(o.a)&&m<min(o.b)});
-  if(cur)return set("Current lesson",cur.name,cur.cls+", until "+cur.b);
-  var nx=today.find(function(o){return min(o.a)>m});
-  if(nx)return set("Next lesson",nx.name,nx.cls+" at "+nx.a);
-  for(var i=1;i<=7;i++){var l=mine.filter(function(o){return o.day===(d+i)%7});
-    if(l.length)return set("Next lesson",l[0].name,l[0].cls+", "+D[(d+i)%7]+" "+l[0].a)}
-}
-setInterval(paint,3000);
-})();</script>
 </body>
 </html>
