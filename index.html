@@ -5,6 +5,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#061a3b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 <title>School Knit | Smart School Management Platform</title>
 <meta name="description" content="Smart school management platform uniting School Administration, Teachers, Students, and Parents in one secure workspace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
