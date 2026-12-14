@@ -5770,6 +5770,7 @@ else if(today.length){n.textContent="Done for today";sub.textContent="All "+toda
 else{n.textContent="No lessons today";sub.textContent="Enjoy your day"}}
 var tries=0,t=setInterval(async function(){try{if(typeof timetableSlots!=="undefined"&&!timetableSlots.length&&tries===6&&typeof studentSchoolId!=="undefined"&&studentSchoolId){var r=await supabaseClient.from("timetable_slots").select("*").eq("school_id",studentSchoolId);if(r.data&&r.data.length)timetableSlots=r.data}}catch(e){}paint();if(++tries>40)clearInterval(t)},1500);setInterval(paint,30000)})();</script>
 <style id="agOverviewCss">
+.student-welcome-hero .hero-actions,.teacher-welcome-hero .hero-actions,#home>.hero .hero-actions,#dashboard>.hero .hero-actions,#dashboard>.adm-hero .adm-hero-actions{display:none!important}
 .ag-winfo{margin-top:12px;font-size:14px;line-height:1.55;opacity:.96}
 .ag-winfo p{margin:1px 0;overflow-wrap:anywhere}
 .ag-prof-tile{cursor:pointer}

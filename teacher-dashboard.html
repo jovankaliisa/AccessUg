@@ -5899,6 +5899,7 @@ try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.url)url=c.url}catc
 var el=$("brandLogoMark");if(el&&window.MutationObserver)new MutationObserver(function(){if(url&&!el.querySelector("img[data-ag]"))paint()}).observe(el,{childList:true,characterData:true,subtree:true});paint();
 var n=0,t=setInterval(function(){if(++n>80)return clearInterval(t);try{var sc=typeof school!=="undefined"?school:null;if(!sc||!sc.id)return;clearInterval(t);if(sc.logo_url){url=sc.logo_url;try{localStorage.setItem(K,JSON.stringify({sid:sc.id,url:url}))}catch(e){}paint()}}catch(e){}},900)})();</script>
 <style id="agOverviewCss">
+.student-welcome-hero .hero-actions,.teacher-welcome-hero .hero-actions,#home>.hero .hero-actions,#dashboard>.hero .hero-actions,#dashboard>.adm-hero .adm-hero-actions{display:none!important}
 .ag-winfo{margin-top:12px;font-size:14px;line-height:1.55;opacity:.96}
 .ag-winfo p{margin:1px 0;overflow-wrap:anywhere}
 .ag-prof-tile{cursor:pointer}
@@ -5927,7 +5928,7 @@ function ini(n){return(String(n).trim().split(/\s+/).map(function(w){return w[0]
 function sync(){var lines=[],name="",lbl="",av="";
 try{
 if(KIND==="student"){name=txt("studentName",/^$/);lbl="Student Profile";var em=txt("studentEmail");lines=["Class: "+(txt("studentClass")||"—"),"School: "+(txt("studentSchool")||"—"),"Student email: "+(em||"—").toLowerCase(),"Payment Code: "+(txt("studentPayCodeLine")||"—")];var pa=$("profileAvatar");av=pa?pa.innerHTML:""}
-else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number);if(t.subject||t.Class)lines.push("Teaches: "+[t.subject,t.Class].filter(Boolean).join(" · "))}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
+else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number)}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
 else if(KIND==="school"){var s=g("school");name=s&&s.name||"";lbl="School Profile";if(s){lines=["School: "+s.name];if(s.email)lines.push("Login email: "+String(s.email).toLowerCase());if(s.head_teacher)lines.push("Head teacher: "+s.head_teacher);if(s.district)lines.push("District: "+s.district);if(s.code)lines.push("School code: "+s.code)}var lg=document.querySelector("#brandLogoMark img");av=lg?'<img src="'+lg.src+'" alt="">':""}
 else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: School Knit"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
 }catch(e){}
