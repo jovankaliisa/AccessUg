@@ -1733,6 +1733,13 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 </div>
 <div class="sub">Messages, broadcasts &amp; requests</div>
 </div>
+<div class="card stat kpi-card" id="schoolLessonTile" data-go="timetable" role="button" tabindex="0">
+<div class="kpi-head">
+<div style="min-width:0"><div class="label" id="schoolLessonTileLabel">Lessons now</div><div class="value" id="schoolLessonTileName" style="font-size:20px;line-height:1.2;overflow-wrap:anywhere">—</div></div>
+<div class="kpi-icon kpi-green"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></div>
+</div>
+<div class="sub" id="schoolLessonTileSub">Checking timetable…</div>
+</div>
 </div>
 <div class="quick-ops-grid">
 <button class="quick-op-tile" data-go="teachers" type="button"><span class="qo-ico qo-blue"><svg viewbox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" x2="20" y1="8" y2="14"></line><line x1="23" x2="17" y1="11" y2="11"></line></svg></span><div><strong>Add Teacher</strong><small>Assign classes &amp; login</small></div></button>
@@ -1758,10 +1765,10 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 </div>
 </div>
 </div>
-<div class="grid two" style="margin-top:18px">
-<div class="card">
-<div class="card-head"><div><h3>Behaviour leaders</h3><div class="muted">Highest accumulated behaviour points</div></div><button class="btn small secondary" data-go="behaviour" type="button">View all</button></div>
-<div class="empty" id="topBehaviour">Loading…</div>
+<div style="margin-top:18px">
+<div class="card bl-card">
+<div class="card-head"><div><h3>Behaviour leaders</h3><div class="muted">Top students by net behaviour points</div></div><button class="btn small secondary" data-go="behaviour" type="button">View all</button></div>
+<div id="topBehaviour"><div class="empty">Loading…</div></div>
 </div>
 <div class="card" id="recentInboxCard" hidden style="display:none!important">
 <div class="card-head"><div><h3>Recent Inbox</h3><div class="muted">Latest school notifications &amp; direct replies</div></div><button class="btn small secondary" data-go="inbox" type="button">Open Inbox</button></div>
@@ -4822,15 +4829,29 @@ function loadDashboardCharts() {
       });
     }
   }
-  const ranked = students.map((s) => ({
-    s,
-    pts: behaviour.filter((b) => String(b.student_id) === String(s.id)).reduce((n, b) => n + Number(b.points ?? b.score ?? 0), 0)
-  })).sort((a, b) => b.pts - a.pts).slice(0, 5);
-  if ($("topBehaviour")) {
-    $("topBehaviour").innerHTML = ranked.length
-      ? ranked.map((x, i) => `<div class="notice-row"><span class="pill">${i + 1}</span><div class="notice-main"><strong>${esc(nameOf(x.s))}</strong><p>${esc(x.s.class_level || "—")} · ${x.pts} pts</p></div></div>`).join("")
-      : '<div class="empty">No behaviour records yet.</div>';
-  }
+  renderBehaviourLeaders();
+}
+
+function renderBehaviourLeaders() {
+  const host = $("topBehaviour");
+  if (!host) return;
+  const G = ["A", "B", "C", "D", "E"];
+  const ranked = students.map((s) => {
+    const rows = behaviour.filter((b) => String(b.student_id) === String(s.id));
+    const c = classes.find((x) => String(x.id) === String(s.class_id));
+    const marks = Object.fromEntries(G.map((g) => [g, rows.filter((r) => String(r.grade || "").trim().toUpperCase() === g).length]));
+    return { s, marks, count: rows.length, cls: c ? classDisplayName(c) : (s.class_level || "No class"), pts: rows.reduce((n, b) => n + Number(b.points ?? b.score ?? 0), 0) };
+  }).filter((x) => x.count && x.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 5);
+  if (!ranked.length) { host.innerHTML = '<div class="empty">No positive behaviour points recorded yet.</div>'; return; }
+  const av = (x) => `<div class="bl-av">${x.s.profile_photo_url ? `<img src="${esc(x.s.profile_photo_url)}" alt="">` : esc(nameOf(x.s).split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</div>`;
+  const marks = (x) => `<div class="bl-marks">${G.map((g) => `<span class="bl-${g}${x.marks[g] ? "" : " bl-none"}" title="${x.marks[g]} grade ${g}"><b>${g}</b>${x.marks[g]}</span>`).join("")}</div>`;
+  const row = (x, i) => `<li class="${i ? "bl-row" : "bl-first"}">
+    <span class="bl-rank" aria-label="Position ${i + 1}">${i + 1}</span>${av(x)}
+    <div class="bl-who"><strong>${esc(nameOf(x.s))}</strong><span>${esc(x.cls)}</span></div>
+    <div class="bl-pts"><b>+${x.pts}</b><span>points</span></div>
+    ${marks(x)}
+  </li>`;
+  host.innerHTML = `<ol class="bl">${ranked.map(row).join("")}</ol>`;
 }
 
 /* =========================
@@ -6662,7 +6683,7 @@ async function initTimetableAndCalendar() {
   }
   try {
     const tr = await supabaseClient.from("timetable_slots").select("*").eq("school_id", schoolId);
-    if (!tr.error && Array.isArray(tr.data) && tr.data.length) timetableSlots = tr.data;
+    if (!tr.error && Array.isArray(tr.data) && tr.data.length) timetableSlots = agMergeSlots(tr.data);
   } catch {}
   try {
     const cr = await supabaseClient.from("school_calendar_events").select("*").eq("school_id", schoolId);
@@ -6699,6 +6720,44 @@ function renderTimetableGrid() {
   }).join("");
 
   wrap.innerHTML = `<table class="tt-grid"><thead><tr><th>Time / Period</th>${TT_DAYS.map((d) => `<th>${d}</th>`).join("")}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+}
+
+/* Database rows use day_of_week/start_time; the grids use day/period */
+function agSlot(r) {
+  const hm = (t) => String(t || "").slice(0, 5).padStart(5, "0");
+  const day = r.day || r.day_name || r.day_of_week || "";
+  const p = TT_PERIODS.find((x) => !x.isBreak && (x.id === r.period || x.label.slice(0, 5) === hm(r.start_time)));
+  return { ...r, day, period: r.period || (p ? p.id : "") };
+}
+function agMergeSlots(rows) {
+  const published = new Set(rows.map((r) => String(r.class_id)));
+  return [...timetableSlots.filter((s) => !published.has(String(s.class_id))), ...rows.map((r) => {
+    const slot = agSlot(r);
+    const tch = teachers.find((t) => String(t.id) === String(r.teacher_id));
+    const old = timetableSlots.find((s) => String(s.class_id) === String(r.class_id) && s.day === slot.day && s.period === slot.period);
+    return { ...slot, teacher_name: tch ? nameOf(tch) : "Unassigned", color: old?.color || "" };
+  })];
+}
+
+/* Publish one class's week: insert the new rows first, remove the old ones only if that worked */
+async function agPublishClass(classId, termId) {
+  if (!schoolId || classId === "default_cls") return false;
+  const rows = timetableSlots.filter((s) => String(s.class_id) === String(classId) && String(s.term_id || termId) === String(termId)).map((s) => {
+    const p = TT_PERIODS.find((x) => x.id === s.period);
+    const [start, end] = p ? p.label.split(" – ") : [s.start_time, s.end_time];
+    return { school_id: schoolId, class_id: classId, teacher_id: s.teacher_id || null, subject_name: s.subject_name, day_of_week: s.day, start_time: start, end_time: end, room: s.room || null };
+  });
+  try {
+    const old = await supabaseClient.from("timetable_slots").select("id").eq("school_id", schoolId).eq("class_id", classId);
+    if (old.error) throw old.error;
+    if (rows.length) { const ins = await supabaseClient.from("timetable_slots").insert(rows); if (ins.error) throw ins.error; }
+    const ids = (old.data || []).map((r) => r.id);
+    if (ids.length) { const del = await supabaseClient.from("timetable_slots").delete().in("id", ids); if (del.error) throw del.error; }
+    return true;
+  } catch (err) {
+    toast("Saved on this device only. Could not publish: " + (err.message || err));
+    return false;
+  }
 }
 
 window.openTimetableModal = (day, periodId) => {
@@ -6766,10 +6825,10 @@ $("ttForm")?.addEventListener("submit", async (e) => {
   timetableSlots = timetableSlots.filter((s) => !(String(s.class_id) === String(classId) && String(s.term_id || termId) === String(termId) && s.day === day && s.period === period));
   timetableSlots.push(slot);
   writeSchoolJson("accessug_timetable_slots", timetableSlots);
-  await supabaseClient.from("timetable_slots").upsert(slot, { onConflict: "id" }).then(() => {}).catch(() => {});
+  const published = await agPublishClass(classId, termId);
   renderTimetableGrid();
   window.closeTimetableModal();
-  toast(`Saved ${slot.subject_name} on ${day} ${period}.`);
+  if (published) toast(`Published ${slot.subject_name} on ${day} ${period}.`);
 });
 
 $("ttRemoveSlotBtn")?.addEventListener("click", () => {
@@ -6782,6 +6841,7 @@ $("ttRemoveSlotBtn")?.addEventListener("click", () => {
   renderTimetableGrid();
   window.closeTimetableModal();
   toast("Timetable slot cleared.");
+  void agPublishClass(classId, termId);
 });
 
 $("ttAutoFillBtn")?.addEventListener("click", () => {
@@ -6811,6 +6871,7 @@ $("ttAutoFillBtn")?.addEventListener("click", () => {
   writeSchoolJson("accessug_timetable_slots", timetableSlots);
   renderTimetableGrid();
   toast("Empty periods auto-filled for this class.");
+  void agPublishClass(classId, termId);
 });
 
 $("ttClearClassBtn")?.addEventListener("click", () => {
@@ -6827,6 +6888,7 @@ $("ttClearClassBtn")?.addEventListener("click", () => {
   writeSchoolJson("accessug_timetable_slots", timetableSlots);
   renderTimetableGrid();
   toast("Class timetable cleared.");
+  void agPublishClass(classId, termId);
 });
 $("ttExportCsvBtn")?.addEventListener("click", () => {
   const classId = $("ttClassSelect")?.value || "default_cls";
@@ -11157,5 +11219,46 @@ info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){
 var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
 $("agProfLbl").textContent=lbl;$("agProfNm").textContent=name||"—"}
 sync();setInterval(sync,2000)})();</script>
+<style>
+.bl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.bl li{display:grid;grid-template-columns:28px 48px minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:14px;border-radius:16px}
+.bl-row{border:1px solid var(--border,#d5deea)}
+.bl-first{background:linear-gradient(135deg,#071d42,#1454a6);color:#fff;box-shadow:0 12px 28px rgba(11,61,130,.28)}
+.bl-rank{font-weight:800;font-size:17px;text-align:center;font-variant-numeric:tabular-nums}
+.bl-first .bl-rank{width:28px;height:28px;border-radius:50%;background:#f5c451;color:#3b2a00;display:grid;place-items:center;font-size:14px}
+.bl-av{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#dbeafe;color:#0b3d82;font-weight:800}
+.bl-first .bl-av{box-shadow:0 0 0 3px #f5c451}
+.bl-av img{width:100%;height:100%;object-fit:cover}
+.bl-who{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.bl-who strong{font-size:16px;line-height:1.25}.bl-who span,.bl-pts span{font-size:12.5px;opacity:.75}
+.bl-pts{text-align:right;display:flex;flex-direction:column}
+.bl-pts b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;color:#0f8a60}
+.bl-first .bl-pts b{font-size:30px;color:#fff}
+.bl-marks{grid-column:3/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:360px}
+.bl-marks span{display:flex;justify-content:center;gap:5px;padding:4px 0;border-radius:8px;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.bl-A{background:#d5f3e4;color:#08603f}.bl-B{background:#dbeafe;color:#0b3d82}.bl-C{background:#e8ecf3;color:#334155}.bl-D{background:#fdecc8;color:#7a4a00}.bl-E{background:#fbdcdc;color:#8f1d1d}
+.bl-marks .bl-none{opacity:.38}
+@media(max-width:420px){.bl-marks{grid-column:1/-1}}
+@media(min-width:781px){#dashboard .kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<script>(function(){
+var D=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],asked=false;
+function set(b,c){$("schoolLessonTileName").textContent=b;$("schoolLessonTileSub").textContent=c}
+function paint(){
+  if(!schoolId||!$("schoolLessonTile"))return;
+  if(!asked){asked=true;supabaseClient.from("timetable_slots").select("*").eq("school_id",schoolId).then(function(r){if(r.data&&r.data.length)timetableSlots=agMergeSlots(r.data);paint()})}
+  if(!timetableSlots.length)return set("Not set yet","Tap to add your timetable");
+  var now=new Date(),m=now.getHours()*60+now.getMinutes(),day=D[now.getDay()];
+  var today=timetableSlots.filter(function(s){return s.day===day});
+  var list=TT_PERIODS.filter(function(p){return !p.isBreak}).map(function(p){var l=p.label.split(" – "),f=function(x){return +x.slice(0,2)*60+ +x.slice(3)};
+    return{a:f(l[0]),b:f(l[1]),from:l[0],to:l[1],n:today.filter(function(s){return s.period===p.id}).length}}).filter(function(p){return p.n});
+  var cur=list.find(function(p){return m>=p.a&&m<p.b}),nx=list.find(function(p){return p.a>m}),word=function(n){return n+(n===1?" lesson":" lessons")};
+  if(cur)set(word(cur.n),"Running until "+cur.to);
+  else if(nx)set("Next at "+nx.from,word(nx.n)+" starting");
+  else if(list.length)set("Done for today",word(today.length)+" held");
+  else set("None today","No lessons on "+day);
+}
+setInterval(paint,5000);
+})();</script>
 </body>
 </html>
