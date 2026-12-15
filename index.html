@@ -770,6 +770,18 @@ html.dark .filter-btn.active{background:var(--blue)}
 .getapp .ga-note{font-size:12px;color:#64748b}
 .nav-link.app-link{color:#0f9f6e;font-weight:800}
 @media(max-width:640px){.getapp{padding:20px}.getapp .ga-r,.getapp .ga-btn{width:100%;justify-content:center}}
+/* Mobile: portal preview; Desktop (1024px+): sign-in box on the right */
+.desktop-login-box{display:none}
+@media (min-width:1024px){.desktop-login-box{display:block}.mobile-preview-card{display:none!important}}
+.desktop-login-box{background:#fff;border-radius:22px;padding:28px 28px 24px;box-shadow:0 30px 70px rgba(2,12,34,.35);color:#0f172a;align-self:center}
+.desktop-login-box h2{margin:0 0 4px;font-size:22px;color:#061a3b}.desktop-login-box .dl-sub{font-size:13px;color:#64748b;margin-bottom:16px}
+.desktop-login-box .field{margin-bottom:12px}.desktop-login-box label{display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#334155}
+.desktop-login-box input[type=text],.desktop-login-box input[type=password]{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:11px;font:inherit;font-size:14px}
+.desktop-login-box input:focus{outline:2px solid #1769d2;border-color:#1769d2}
+.dl-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin:2px 0 14px;color:#64748b}.dl-row button{background:none;border:0;color:#1769d2;font-weight:700;font-size:12px;cursor:pointer}
+.dl-err{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#b42318;font-size:13px}
+.dl-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em}.dl-or:before,.dl-or:after{content:"";flex:1;height:1px;background:#e2e8f0}
+.dl-roles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px}.dl-roles span{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#eef4ff;color:#0b3d82}
 .support-banner{border-radius:20px;background:linear-gradient(90deg,#061a3b,#082b61);color:#fff;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 
 /* BUTTONS */
@@ -894,7 +906,21 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
           </div>
         </div>
 
-        <div class="preview-card">
+        <div class="desktop-login-box" id="desktopLoginBox">
+          <h2>Sign in to your portal</h2>
+          <div class="dl-sub">School, teacher, student and parent accounts all sign in here.</div>
+          <div class="dl-err" id="dlErr" role="alert"></div>
+          <form id="dlForm" autocomplete="on">
+            <div class="field"><label for="dlUser">Email</label><input id="dlUser" type="text" required placeholder="Your email (or username / parent phone)" autocomplete="username"></div>
+            <div class="field"><label for="dlPass">Password</label><input id="dlPass" type="password" required placeholder="Enter your password" autocomplete="current-password"></div>
+            <div class="dl-row"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="dlRemember" checked> Remember me</label><button type="button" id="dlForgot">Forgot password?</button></div>
+            <button type="submit" class="btn-primary" id="dlSubmit" style="width:100%;justify-content:center;padding:13px;font-size:14px">Sign In to Portal →</button>
+          </form>
+          <div class="dl-or">New school?</div>
+          <button type="button" class="btn-hero-blue" id="dlCreate" style="width:100%;justify-content:center">Create School Account</button>
+          <div class="dl-roles"><span>School</span><span>Teacher</span><span>Student</span><span>Parent</span></div>
+        </div>
+        <div class="preview-card mobile-preview-card">
           <div>
             <div class="preview-top">
               <span style="font-weight:700;color:var(--blue)">Interactive Portal Preview</span>
@@ -2742,5 +2768,10 @@ $("regResetBtn").addEventListener("click",()=>{
 
 </script>
 <script id="gaJs">(function(){fetch("https://api.github.com/repos/jovankaliisa/AccessUg/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(function(r){return r.ok?r.json():null}).then(function(rel){var a=rel&&(rel.assets||[]).filter(function(x){return/\.apk$/i.test(x.name)})[0];if(a){document.getElementById("gaBtn").href=a.browser_download_url;document.getElementById("gaBtn").removeAttribute("target");document.getElementById("gaNote").textContent="Version "+(rel.tag_name||"")+" · "+(a.size/1048576).toFixed(1)+" MB · Android 8+ · allow “install unknown apps” when asked"}}).catch(function(){})})();</script>
+<script id="dlJs">(function(){var $=function(i){return document.getElementById(i)};var f=$("dlForm");if(!f)return;
+f.addEventListener("submit",function(e){e.preventDefault();$("dlErr").style.display="none";$("loginIdentifier").value=$("dlUser").value;$("loginPassword").value=$("dlPass").value;var r=$("rememberChk");if(r)r.checked=$("dlRemember").checked;$("dlSubmit").disabled=true;$("dlSubmit").textContent="Signing in…";$("loginForm").requestSubmit();setTimeout(function(){$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"},6000)});
+var box=$("loginErrorBox");if(box&&window.MutationObserver)new MutationObserver(function(){if(!box.classList.contains("hidden")&&box.textContent.trim()){var m=$("dlErr");m.textContent=box.textContent.trim();m.style.display="block";$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"}}).observe(box,{attributes:true,childList:true,characterData:true,subtree:true});
+$("dlForgot").onclick=function(){var b=$("heroSignInBtn");if(b)b.click();setTimeout(function(){var t=$("toggleForgotBtn");if(t)t.click()},60)};
+$("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</script>
 </body>
 </html>
