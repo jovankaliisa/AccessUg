@@ -4,13 +4,13 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>School Knit | Admin Dashboard</title>
+<title>Access UG | Admin Dashboard</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Knit — Offline layer v2
+/* Access UG — Offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -796,7 +796,7 @@
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "School Knit User";
+      const finalName = name || email || "Access UG User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -922,12 +922,12 @@
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "School Knit Admin",
+        name: p.full_name || "Access UG Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "School Knit Platform Administration",
+        subtitle: "Access UG Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -1165,7 +1165,7 @@
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "School Knit User";
+          const nm = p.full_name || p.username || p.email || "Access UG User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -1185,7 +1185,7 @@
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "School Knit User",
+        name: (profile && (profile.full_name || profile.name)) || "Access UG User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -1286,7 +1286,7 @@
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "School Knit User"}`;
+      const notifTitle = `Message from ${senderName || "Access UG User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -1515,7 +1515,7 @@
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "School Knit User";
+        const senderLabel = senderNames.get(dm.sender_id) || "Access UG User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -2230,7 +2230,7 @@ tbody tr:hover{background:var(--accent-soft)}
 .swatch{width:32px;height:32px;border-radius:9px;border:2px solid transparent;cursor:pointer}
 .swatch.active{border-color:var(--text);transform:scale(1.08)}
 
-/* MATCHED School Knit SPLIT-SCREEN AUTH GATE */
+/* MATCHED Access UG SPLIT-SCREEN AUTH GATE */
 .auth-gate{
   min-height:100vh;display:none;padding:18px;align-items:center;justify-content:center;
   background:radial-gradient(circle at 7% 15%,rgba(54,111,235,.09),transparent 28%),
@@ -2412,7 +2412,7 @@ tbody tr:hover{background:var(--accent-soft)}
 }
 .lci-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* PREMIUM School Knit SMART PASS CARD */
+/* PREMIUM Access UG SMART PASS CARD */
 .lci-pass-wrap{max-width:410px;margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
 .lci-pass-card{
   border-radius:22px;overflow:hidden;background:#ffffff;color:#0f172a;
@@ -2733,7 +2733,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="brand">
 <div class="logo" id="brandLogoMark">AU</div>
 <div>
-<h1 id="brandTitleText">School Knit</h1>
+<h1 id="brandTitleText">Access UG</h1>
 <small id="brandSubText">Unified Control Center</small>
 </div>
 </div>
@@ -2799,7 +2799,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <h2 id="title">Admin Dashboard</h2>
 </div>
 <div class="top-right">
-<span class="pill-chip"><i></i> School Knit Live</span>
+<span class="pill-chip"><i></i> Access UG Live</span>
 <button aria-label="Toggle theme" class="icon-btn" id="quickThemeBtn" title="Toggle Dark/Light Theme">◐</button>
 <div class="notification-wrap">
 <button aria-label="Notifications" class="icon-btn" id="notificationBtn" type="button">
@@ -2815,7 +2815,7 @@ tbody tr:hover{background:var(--accent-soft)}
 </div>
 <button class="profile-trigger" id="profileTrigger" type="button">
 <div class="avatar">A</div>
-<div class="profile-info"><b>Administrator</b><small>School Knit Admin</small></div>
+<div class="profile-info"><b>Administrator</b><small>Access UG Admin</small></div>
 </button>
 </div>
 </header>
@@ -3546,7 +3546,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="page" id="audit">
 <div class="pagecard">
 <div class="title">
-<div><h3>Platform Audit Trail &amp; CSV Exports</h3><p class="muted">Track every administrative action across School Knit, and download full dataset exports.</p></div>
+<div><h3>Platform Audit Trail &amp; CSV Exports</h3><p class="muted">Track every administrative action across Access UG, and download full dataset exports.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
 <button class="secondary" onclick="exportTableCsv('schools')" type="button">Schools CSV</button>
 <button class="secondary" onclick="exportTableCsv('students')" type="button">Students CSV</button>
@@ -3616,7 +3616,7 @@ tbody tr:hover{background:var(--accent-soft)}
     <!-- 19. PROCA APP WHITELISTING -->
     <div class="page" id="proca-apps">
       <div class="pagecard">
-        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (School Knit, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
+        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (Access UG, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
         <div id="procaAppsBody"></div>
       </div>
     </div>
@@ -3648,7 +3648,7 @@ tbody tr:hover{background:var(--accent-soft)}
     <!-- 23. USERS & LOGINS -->
 <div class="page" id="users">
 <div class="pagecard">
-<div class="title"><div><h3>Users &amp; Login Management</h3><p class="muted">Inspect every School Knit account and reset logins to default credentials.</p></div><button class="btn" id="adminUsersRefresh" type="button">Refresh Users</button></div>
+<div class="title"><div><h3>Users &amp; Login Management</h3><p class="muted">Inspect every Access UG account and reset logins to default credentials.</p></div><button class="btn" id="adminUsersRefresh" type="button">Refresh Users</button></div>
 <div class="notice" id="adminUsersNotice"></div>
 <div class="toolbar">
 <div class="field"><label>Search</label><input id="adminUsersSearch" placeholder="Name, email, school…" type="search"/></div>
@@ -3660,7 +3660,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <!-- 24. PASSWORD MANAGER -->
 <div class="page" id="password-manager">
 <div class="pagecard">
-<div class="title"><div><h3>Password Manager</h3><p class="muted">Protected administrator vault for School Knit login records.</p></div></div>
+<div class="title"><div><h3>Password Manager</h3><p class="muted">Protected administrator vault for Access UG login records.</p></div></div>
 <div class="notice" id="pmNotice"></div>
 <div class="card" id="pmSetup" style="max-width:560px;display:none">
 <h4>Create Password Manager Password</h4>
@@ -3703,7 +3703,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="page" id="appearance">
 <div class="pagecard">
 <div class="title">
-<div><h3>Appearance &amp; White-Label Studio</h3><p class="muted">Modify the entire look, theme, colors, typography, card geometry, and brand identity of the School Knit Admin Dashboard in real time.</p></div>
+<div><h3>Appearance &amp; White-Label Studio</h3><p class="muted">Modify the entire look, theme, colors, typography, card geometry, and brand identity of the Access UG Admin Dashboard in real time.</p></div>
 <button class="secondary" id="resetAppearanceBtn" type="button">Reset to Defaults</button>
 </div>
 <div class="grid-2">
@@ -3713,14 +3713,14 @@ tbody tr:hover{background:var(--accent-soft)}
 <label>Preset Theme Mode</label>
 <div class="seg-bar" style="width:100%">
 <button class="seg-btn" data-ui-mode="light" type="button">Classic Light</button>
-<button class="seg-btn" data-ui-mode="dark" type="button">School Knit Night</button>
+<button class="seg-btn" data-ui-mode="dark" type="button">Access UG Night</button>
 </div>
 </div>
 <div class="field">
 <label>Quick Accent Presets</label>
 <div class="swatch-row">
 <button class="swatch" data-swatch="#0b3d82|#061a38|#12c7f5" style="background:linear-gradient(135deg,#061a38,#0b3d82)" title="ACCESS Royal Navy" type="button"></button>
-<button class="swatch" data-swatch="#0e7490|#082f49|#22d3ee" style="background:linear-gradient(135deg,#082f49,#0e7490)" title="School Knit Cyan" type="button"></button>
+<button class="swatch" data-swatch="#0e7490|#082f49|#22d3ee" style="background:linear-gradient(135deg,#082f49,#0e7490)" title="Access UG Cyan" type="button"></button>
 <button class="swatch" data-swatch="#047857|#022c22|#34d399" style="background:linear-gradient(135deg,#022c22,#047857)" title="Emerald Academy" type="button"></button>
 <button class="swatch" data-swatch="#6d28d9|#2e1065|#a78bfa" style="background:linear-gradient(135deg,#2e1065,#6d28d9)" title="Violet Executive" type="button"></button>
 <button class="swatch" data-swatch="#b45309|#451a03|#fbbf24" style="background:linear-gradient(135deg,#451a03,#b45309)" title="Amber Gold" type="button"></button>
@@ -3749,10 +3749,10 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="card" style="display:grid;gap:14px;align-content:start">
 <h4>Brand Identity &amp; Copy</h4>
 <div class="formgrid">
-<div class="field"><label>Platform Name</label><input id="uiBrandName" value="School Knit"/></div>
+<div class="field"><label>Platform Name</label><input id="uiBrandName" value="Access UG"/></div>
 <div class="field"><label>Logo Monogram</label><input id="uiBrandLogo" maxlength="4" value="AU"/></div>
 <div class="field" style="grid-column:1/-1"><label>Sidebar Subtitle</label><input id="uiBrandSub" value="Unified Control Center"/></div>
-<div class="field" style="grid-column:1/-1"><label>Dashboard Banner Subtitle</label><input id="uiWelcomeSub" value="School Knit School Management and Administration."/></div>
+<div class="field" style="grid-column:1/-1"><label>Dashboard Banner Subtitle</label><input id="uiWelcomeSub" value="Access UG School Management and Administration."/></div>
 </div>
 <div class="actions">
 <button class="btn" id="saveAppearanceBtn" type="button">Save &amp; Apply Globally</button>
@@ -3787,7 +3787,7 @@ tbody tr:hover{background:var(--accent-soft)}
 </div>
 <div class="grid-3" id="sysControlsGrid" style="margin-bottom:18px"></div>
 <div class="detail-grid">
-<div class="detail-item"><small>Platform</small><strong>School Knit</strong></div>
+<div class="detail-item"><small>Platform</small><strong>Access UG</strong></div>
 <div class="detail-item"><small>Database</small><strong style="color:var(--green)">Supabase Connected</strong></div>
 <div class="detail-item"><small>Default Academic Year</small><strong id="settingsYearDisplay">2026</strong></div>
 <div class="detail-item"><small>Appearance Mode</small><strong id="settingsThemeDisplay">Classic Light</strong></div>
@@ -4046,7 +4046,7 @@ tbody tr:hover{background:var(--accent-soft)}
         <div id="adminHwList" style="display:grid;gap:10px"></div>
       </div>
       <div class="pagecard">
-        <div class="title"><div><h3>Network Submission Policies</h3><p class="muted">Saved across the School Knit platform.</p></div></div>
+        <div class="title"><div><h3>Network Submission Policies</h3><p class="muted">Saved across the Access UG platform.</p></div></div>
         <div class="formgrid">
           <label class="checkline"><input id="admHwPolDigital" type="checkbox" checked/> Allow Digital PDF / Photo Submissions</label>
           <label class="checkline"><input id="admHwPolNotify" type="checkbox" checked/> Auto-Notify Parents When Due</label>
@@ -4076,7 +4076,7 @@ tbody tr:hover{background:var(--accent-soft)}
         </div>
         <div class="field"><label for="smsDraftInput">SMS Message *</label><textarea id="smsDraftInput" rows="3" placeholder="Dear Parent, Term fees balance reminder…" required></textarea><div class="muted font-mono" id="smsCharCounter" style="font-size:11.5px;margin-top:4px">0 / 160 characters · 1 SMS segment</div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="small-btn" type="button" onclick="applySmsTemplate('Fees Reminder: Please clear your school fees balance using your School Knit payment code.')">Fees Template</button>
+          <button class="small-btn" type="button" onclick="applySmsTemplate('Fees Reminder: Please clear your school fees balance using your Access UG payment code.')">Fees Template</button>
           <button class="small-btn" type="button" onclick="applySmsTemplate('Report Cards Ready: Official term report cards are now available for collection and portal viewing.')">Report Card Template</button>
           <button class="btn" id="adminSmsSubmitBtn" type="submit" style="margin-left:auto">Queue &amp; Save SMS Campaign</button>
         </div>
@@ -4245,7 +4245,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="field"><label>School *</label><select id="behSchoolSelect" required=""><option value="">Select school</option></select></div>
 <div class="field"><label>Student *</label><select id="behStudentSelect" required=""><option value="">Select student</option></select></div>
 <div class="field"><label>Term</label><select id="behTermSelect"><option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option></select></div>
-<div class="field"><label>Category</label><select id="behCategory"><option>Academic Excellence</option><option>Leadership &amp; Service</option><option>Attendance &amp; Punctuality</option><option>Classroom Conduct</option><option>Uniform &amp; Presentation</option><option>School Knit Digital Policy</option></select></div>
+<div class="field"><label>Category</label><select id="behCategory"><option>Academic Excellence</option><option>Leadership &amp; Service</option><option>Attendance &amp; Punctuality</option><option>Classroom Conduct</option><option>Uniform &amp; Presentation</option><option>Access UG Digital Policy</option></select></div>
 <div class="field"><label id="behPointsLabel">Score / Points (Out of 20) *</label><input id="behPoints" required="" step="0.5" type="number" value="20"/></div>
 <div class="field"><label>Grade *</label><select id="behGrade"><option value="A">A — Exemplary</option><option value="B">B — Good</option><option value="C">C — Neutral / Satisfactory</option><option value="D">D — Warning</option><option value="E">E — Critical</option></select></div>
 <div class="field" style="grid-column:1/-1"><label>Notes / Description *</label><textarea id="behNotes" placeholder="Describe the observation or incident…" required="" rows="3"></textarea></div>
@@ -4514,7 +4514,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <script>
 const SUPABASE_PRESETS = {
   accessug: {
-    label: "School Knit",
+    label: "Access UG",
     url: "https://iotmozwesvmieqvsonov.supabase.co",
     key: "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ"
   },
@@ -4541,7 +4541,7 @@ let supabaseClient = window.supabase
 AccessOffline.initBanner({ context: "dashboard" });
 window.supabaseClient = supabaseClient;
 
-/* School Knit — Offline-first RPC bridge (migration applied to Supabase) */
+/* Access UG — Offline-first RPC bridge (migration applied to Supabase) */
 (function installAccessUGOfflineBridge(){
   if (window.AccessUGOffline) return;
   const DB_NAME = "accessug_offline_v1";
@@ -4625,23 +4625,23 @@ window.supabaseClient = supabaseClient;
       if(error||!data) return;
       await store(CACHE,"readwrite",os=>os.put({key:"own_profile",data,stored_at:new Date().toISOString()}));
       window.dispatchEvent(new CustomEvent("accessug:profile-cached",{detail:data}));
-    }catch(err){ console.warn("[School Knit offline] profile cache unavailable",err?.message||err); }
+    }catch(err){ console.warn("[Access UG offline] profile cache unavailable",err?.message||err); }
   }
   async function initialize(){
     try{
       const client=currentClient();
       client.auth.onAuthStateChange((event,session)=>{
-        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));}},0);
+        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[Access UG sync]",e.message));void refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));}},0);
       });
       if(navigator.onLine && (await client.auth.getSession()).data?.session){
         await cacheOwnProfile();
-        await syncNow().catch(e=>console.warn("[School Knit sync]",e.message));
-        await refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));
+        await syncNow().catch(e=>console.warn("[Access UG sync]",e.message));
+        await refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));
       }
-    }catch(err){ console.warn("[School Knit offline] init deferred",err?.message||err); }
+    }catch(err){ console.warn("[Access UG offline] init deferred",err?.message||err); }
   }
   window.AccessUGOffline={enqueue,syncNow,refreshDelta,getSnapshot,getQueue:()=>all(QUEUE),getCachedProfile:async()=>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("own_profile");req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}};
-  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));});
+  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[Access UG sync]",e.message));void refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));});
   window.addEventListener("offline",()=>window.dispatchEvent(new CustomEvent("accessug:offline")));
   void initialize();
 })();
@@ -4887,7 +4887,7 @@ function show(page) {
   const target = $(page);
   if (target) target.classList.add("active");
   document.querySelectorAll("#sidebarNav [data-page]").forEach((b) => b.classList.toggle("active", b.dataset.page === page));
-  $("title").textContent = titles[page] || "School Knit";
+  $("title").textContent = titles[page] || "Access UG";
   $("sidebar").classList.remove("open");
   $("mobileScrim").classList.remove("show");
 
@@ -4960,10 +4960,10 @@ const UI_DEFAULTS = {
   sidebar: "#061a38",
   font: '"Inter",system-ui,-apple-system,sans-serif',
   radius: "14px",
-  brandName: "School Knit",
+  brandName: "Access UG",
   brandLogo: "AU",
   brandSub: "Unified Control Center",
-  welcomeSub: "School Knit School Management and Administration."
+  welcomeSub: "Access UG School Management and Administration."
 };
 
 function applyAppearance(cfg) {
@@ -4977,11 +4977,11 @@ function applyAppearance(cfg) {
   document.documentElement.style.setProperty("--radius", c.radius);
   if (c.mode === "light") document.documentElement.style.setProperty("--accent", c.primary);
 
-  $("brandTitleText").textContent = c.brandName || "School Knit";
+  $("brandTitleText").textContent = c.brandName || "Access UG";
   $("brandLogoMark").textContent = c.brandLogo || "AU";
   $("brandSubText").textContent = c.brandSub || "Unified Control Center";
   $("welcomeSubtext").textContent = c.welcomeSub || UI_DEFAULTS.welcomeSub;
-  $("settingsThemeDisplay").textContent = c.mode === "dark" ? "School Knit Night" : "Classic Light";
+  $("settingsThemeDisplay").textContent = c.mode === "dark" ? "Access UG Night" : "Classic Light";
 
   if ($("uiPrimaryColor")) $("uiPrimaryColor").value = c.primary;
   if ($("uiSidebarColor")) $("uiSidebarColor").value = c.sidebar;
@@ -5026,7 +5026,7 @@ $("saveAppearanceBtn")?.addEventListener("click", () => {
     sidebar: $("uiSidebarColor").value,
     font: $("uiFontFamily").value,
     radius: $("uiRadius").value,
-    brandName: $("uiBrandName").value.trim() || "School Knit",
+    brandName: $("uiBrandName").value.trim() || "Access UG",
     brandLogo: $("uiBrandLogo").value.trim() || "AU",
     brandSub: $("uiBrandSub").value.trim() || "Unified Control Center",
     welcomeSub: $("uiWelcomeSub").value.trim() || UI_DEFAULTS.welcomeSub
@@ -5049,7 +5049,7 @@ $("resetAppearanceBtn")?.addEventListener("click", () => {
 const ALLOWED_ADMIN_ROLES = new Set(["administrator", "platform_admin", "school_admin", "admin"]);
 
 function showAuthGate(errorMsg = "") {
-  // Authentication belongs to the main School Knit index.html login page.
+  // Authentication belongs to the main Access UG index.html login page.
   // Never render a second login form inside this dashboard.
   if (errorMsg) {
     try { sessionStorage.setItem("accessug_dashboard_auth_error", errorMsg); } catch (_) {}
@@ -5069,7 +5069,7 @@ async function requireAdministrator() {
   try {
     const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
     if (sessionError || !session?.user) {
-      showAuthGate(sessionError?.message || "Please sign in to School Knit first.");
+      showAuthGate(sessionError?.message || "Please sign in to Access UG first.");
       return false;
     }
     currentAdminUserId = session.user.id;
@@ -5090,7 +5090,7 @@ async function requireAdministrator() {
     const profileName = document.querySelector(".profile-info b");
     const profileRole = document.querySelector(".profile-info small");
     if (profileName) profileName.textContent = displayName;
-    if (profileRole) profileRole.textContent = `${activeSupabaseConfig.label || "School Knit"} · ${profile?.role || "admin"}`;
+    if (profileRole) profileRole.textContent = `${activeSupabaseConfig.label || "Access UG"} · ${profile?.role || "admin"}`;
     if ($("welcomeHeading")) $("welcomeHeading").textContent = `Welcome back, ${displayName}`;
     showAppShell();
     return true;
@@ -6884,7 +6884,7 @@ async function loadMessagesDirectory() {
     byId.set(String(u.id), {
       ...(existing || {}),
       ...u,
-      full_name: u.full_name || u.name || existing?.full_name || u.email || "School Knit User",
+      full_name: u.full_name || u.name || existing?.full_name || u.email || "Access UG User",
       role: roleVal,
       roleBucket,
       roleLabel: u.roleLabel || window.ACCESSUG_MSG?.formatRoleLabel(roleVal) || roleVal
@@ -8241,7 +8241,7 @@ function buildAdminReportSheetHtml(st, sch, tpl, term, marks) {
   const scales = getActiveScales(sid);
   const examMax = Number(tpl.scale) > 0 ? Number(tpl.scale) : scales.acadMax;
   const cols = String(tpl.columns || "BOT, MID, EOT").split(",").map((x) => x.trim()).filter(Boolean);
-  const sName = sch?.name || "School Knit School";
+  const sName = sch?.name || "Access UG School";
   const fullName = ((st.first_name || "") + " " + (st.last_name || "")).trim() || st.student_name || "Learner";
   const livePhoto = typeof window.resolveAdminLiveAvatarUrl === "function" ? window.resolveAdminLiveAvatarUrl(st) : "";
   const stuInitials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "ST";
@@ -9036,7 +9036,7 @@ $("adminAttendanceRefresh")?.addEventListener("click", loadAdminAttendanceRecord
     if ($("profileEditName")) $("profileEditName").value = name;
     if (document.querySelector(".profile-info b")) document.querySelector(".profile-info b").textContent = name;
     if ($("welcomeHeading")) $("welcomeHeading").textContent = `Welcome back, ${name}`;
-    [["profileModalName", name], ["profileModalEmail", email], ["profileModalSchool", activeSupabaseConfig?.label || "School Knit Platform"], ["profileReadName", name], ["profileReadEmail", email], ["profileReadSchool", activeSupabaseConfig?.label || "School Knit Platform"]].forEach(([k, v]) => { if ($(k)) $(k).textContent = v; });
+    [["profileModalName", name], ["profileModalEmail", email], ["profileModalSchool", activeSupabaseConfig?.label || "Access UG Platform"], ["profileReadName", name], ["profileReadEmail", email], ["profileReadSchool", activeSupabaseConfig?.label || "Access UG Platform"]].forEach(([k, v]) => { if ($(k)) $(k).textContent = v; });
   }
   window.accessugRefreshProfile = refreshProfile;
   function drawCrop() {
@@ -9178,7 +9178,7 @@ $("logout").addEventListener("click", async () => {
   notificationsCache = [];
   if ($("inboxPanel")) $("inboxPanel").classList.remove("show");
   if ($("authGatePassword")) $("authGatePassword").value = "";
-  showAuthGate("You have been signed out of School Knit.", "ok");
+  showAuthGate("You have been signed out of Access UG.", "ok");
   toast("Signed out successfully.");
 });
 
@@ -9302,7 +9302,7 @@ const procaState = {
     { id: "d3", domain: "discord.com", category: "Chatting", enabled: true }
   ])),
   branding: JSON.parse(localStorage.getItem("proca_branding_cache") || JSON.stringify({
-    school_display_name: "School Knit Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
+    school_display_name: "Access UG Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
     welcome_banner: "Sign in with your school Microsoft 365 account.", accent_color: "#0648ef"
   })),
   telemetry: JSON.parse(localStorage.getItem("proca_telemetry_cache") || JSON.stringify(PROCA_SEED_TELEMETRY)),
@@ -10487,7 +10487,7 @@ function renderAdminLiveCheckIn() {
       <div class="lci-pass-card">
         <div class="lci-pass-top">
           <div class="lci-pass-brand">
-            <div class="lci-pass-brand-title">School Knit</div>
+            <div class="lci-pass-brand-title">Access UG</div>
             <div class="lci-pass-brand-school">${safe(p.schoolName)}</div>
           </div>
           <div class="lci-pass-verified-tag ${adminLciState.confirmedAt ? "confirmed" : ""}">
@@ -11099,7 +11099,7 @@ $("adminHwForm")?.addEventListener("submit", async (e) => {
       recipient_student_ids: scope === "specific_students" ? chosenIds : [],
       recipient_student_names: scope === "specific_students" ? chosenNames : [],
       created_by_role: "Admin",
-      created_by_name: "School Knit Administration",
+      created_by_name: "Access UG Administration",
       created_at: new Date().toISOString()
     };
     await publishAdminSyncPayload("HOMEWORK", payload);
@@ -12230,6 +12230,26 @@ window.addEventListener("accessug:reconnected", async () => {
 </script>
 
 <style id="agOverviewCss">
+.lb{display:grid;gap:14px}
+.lb-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:14px;background:var(--surface-2,#f1f5f9)}
+.lb-card{background:var(--surface,#fff);border-radius:10px;padding:14px 6px 12px;text-align:center;box-shadow:0 1px 2px rgba(15,23,42,.06);min-width:0}
+.lb-av{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#dbeafe;color:#0b3d82;font-weight:800;font-size:16px;border:3px solid var(--surface,#fff);box-shadow:0 0 0 1px var(--line,#d8e2ef)}
+.lb-av img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-name{font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.lb-bar{display:block;width:26px;height:3px;border-radius:2px;background:#4fd1b5;margin:8px auto}
+.lb-cls{font-size:11.5px;color:var(--muted,#64748b);line-height:1.35;min-height:30px;overflow-wrap:anywhere}
+.lb-pts{margin-top:6px;font-size:22px;font-weight:850;line-height:1}
+.lb-pts small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--muted,#64748b);letter-spacing:.06em;text-transform:uppercase}
+.lb-list{display:grid}
+.lb-row{display:grid;grid-template-columns:26px 38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line,#e5eaf2)}
+.lb-row:last-child{border-bottom:0}
+.lb-rk{font-weight:800;font-size:14px;color:var(--muted,#64748b)}
+.lb-row .lb-av{width:38px;height:38px;margin:0;font-size:12px;border-width:2px}
+.lb-row .lb-name{font-size:14px}
+.lb-sub{font-size:12px;color:var(--muted,#64748b);margin-top:1px}
+.lb-row .lb-p{font-weight:850;font-size:16px;text-align:right}
+.lb-row .lb-p small{display:block;font-size:10px;font-weight:700;color:var(--muted,#64748b);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:420px){.lb-av{width:48px;height:48px}.lb-name{font-size:12px}.lb-pts{font-size:19px}.lb-top{padding:8px;gap:6px}}
 .student-welcome-hero .hero-actions,.teacher-welcome-hero .hero-actions,#home>.hero .hero-actions,#dashboard>.hero .hero-actions,#dashboard>.adm-hero .adm-hero-actions{display:none!important}
 .ag-winfo{margin-top:12px;font-size:14px;line-height:1.55;opacity:.96}
 .ag-winfo p{margin:1px 0;overflow-wrap:anywhere}
@@ -12261,11 +12281,23 @@ try{
 if(KIND==="student"){name=txt("studentName",/^$/);lbl="Student Profile";var em=txt("studentEmail");lines=["Class: "+(txt("studentClass")||"—"),"School: "+(txt("studentSchool")||"—"),"Student email: "+(em||"—").toLowerCase(),"Payment Code: "+(txt("studentPayCodeLine")||"—")];var pa=$("profileAvatar");av=pa?pa.innerHTML:""}
 else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number);if(t.subject||t.Class)lines.push("Teaches: "+[t.subject,t.Class].filter(Boolean).join(" · "))}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
 else if(KIND==="school"){var s=g("school");name=s&&s.name||"";lbl="School Profile";if(s){lines=["School: "+s.name];if(s.email)lines.push("Login email: "+String(s.email).toLowerCase());if(s.head_teacher)lines.push("Head teacher: "+s.head_teacher);if(s.district)lines.push("District: "+s.district);if(s.code)lines.push("School code: "+s.code)}var lg=document.querySelector("#brandLogoMark img");av=lg?'<img src="'+lg.src+'" alt="">':""}
-else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: School Knit"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
+else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: Access UG"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
 }catch(e){}
 info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join("");
 var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
 $("agProfLbl").textContent=lbl;$("agProfNm").textContent=name||"—"}
 sync();setInterval(sync,2000)})();</script>
+<script id="agAdminLb">(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var dash=$("dashboard");if(!dash||$("agLbCard"))return;var c=document.createElement("div");c.className="pagecard";c.id="agLbCard";c.style.marginTop="18px";c.innerHTML='<div class="title"><h3>Behaviour leaders</h3></div><div class="muted" style="margin:-6px 0 12px">Top learners across all schools by behaviour points</div><div id="agLbBody"><div class="empty">Loading…</div></div>';dash.appendChild(c);
+async function run(){try{var b=await window.supabaseClient.from("behaviour_records").select("student_id,points").limit(20000);var sum={},cnt={};(b.data||[]).forEach(function(r){var v=Number(r.points||0);sum[r.student_id]=(sum[r.student_id]||0)+v;cnt[r.student_id]=1});var top=Object.keys(sum).filter(function(k){return sum[k]>0}).sort(function(a,b){return sum[b]-sum[a]}).slice(0,8);
+if(!top.length){$("agLbBody").innerHTML='<div class="empty">No positive behaviour points recorded yet.</div>';return}
+var st=(await window.supabaseClient.from("students").select("id,first_name,last_name,class_level,class_id,school_id,profile_photo_url").in("id",top)).data||[];var sc=(await window.supabaseClient.from("schools").select("id,name").in("id",st.map(function(x){return x.school_id}))).data||[];var cl=(await window.supabaseClient.from("classes").select("*").in("id",st.map(function(x){return x.class_id}).filter(Boolean))).data||[];
+var sm={};sc.forEach(function(x){sm[x.id]=x.name});var cm={};cl.forEach(function(x){cm[x.id]=x});var by={};st.forEach(function(x){by[x.id]=x});
+function sub(s){var k=cm[s.class_id],full=k?(k.name||[k.level,k.stream].filter(Boolean).join(" ")):String(s.class_level||""),lv=(k&&k.level)||full.split(/\s+/)[0]||"—",sr=(k&&k.stream)||full.split(/\s+/).slice(1).join(" ");return(sr?lv+" · Stream "+sr:lv)+(sm[s.school_id]?" — "+sm[s.school_id]:"")}
+function ini(n){return(String(n).trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()}
+function av(s){var n=[s.first_name,s.last_name].join(" ");return'<div class="lb-av">'+(s.profile_photo_url?'<img src="'+E(s.profile_photo_url)+'" alt="" onerror="this.remove()">':E(ini(n)))+"</div>"}
+var rows=top.map(function(id){return{s:by[id],p:sum[id]}}).filter(function(x){return x.s});var t3=rows.slice(0,3),rest=rows.slice(3);
+$("agLbBody").innerHTML='<div class="lb"><div class="lb-top">'+t3.map(function(x,i){return'<div class="lb-card">'+av(x.s)+'<div class="lb-name">'+(i+1)+". "+E([x.s.first_name,x.s.last_name].join(" "))+'</div><i class="lb-bar"></i><div class="lb-cls">'+E(sub(x.s))+'</div><div class="lb-pts">'+x.p+"<small>points</small></div></div>"}).join("")+"</div>"+(rest.length?'<div class="lb-list">'+rest.map(function(x,i){return'<div class="lb-row"><span class="lb-rk">'+(i+4)+".</span>"+av(x.s)+'<div style="min-width:0"><div class="lb-name">'+E([x.s.first_name,x.s.last_name].join(" "))+'</div><div class="lb-sub">'+E(sub(x.s))+'</div></div><div class="lb-p">'+x.p+"<small>pts</small></div></div>"}).join("")+"</div>":"")+"</div>"}catch(e){$("agLbBody").innerHTML='<div class="empty">Could not load the leaderboard.</div>'}}
+var n=0,t=setInterval(async function(){if(++n>40)return clearInterval(t);try{var u=await window.supabaseClient.auth.getUser();if(u.data&&u.data.user){clearInterval(t);run()}}catch(e){}},1500)})();</script>
 </body>
 </html>

@@ -4,14 +4,14 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>School Knit — School Control Portal</title>
+<title>Access UG — School Control Portal</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Knit — Offline layer v2
+/* Access UG — Offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -1285,7 +1285,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 }
 .lci-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* PREMIUM School Knit SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
+/* PREMIUM Access UG SMART PASS CARD (MATCHES EXECUTIVE ID SPEC) */
 .lci-pass-wrap{max-width:410px;margin:14px auto 0;display:flex;flex-direction:column;gap:14px}
 .lci-pass-card{
   border-radius:22px;overflow:hidden;background:#ffffff;color:#0f172a;
@@ -1606,7 +1606,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="brand">
 <div class="logo" id="brandLogoMark">AU</div>
 <div>
-<h1 id="brandTitleText">School Knit</h1>
+<h1 id="brandTitleText">Access UG</h1>
 <small id="brandSubText">School Control Portal</small>
 </div>
 </div>
@@ -1629,6 +1629,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <button data-page="qr-management" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h3"></path></svg></span>School QR Attendance</button>
 <button data-page="behaviour" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z"></path></svg></span>Behaviour &amp; Scale</button>
 <button data-page="academics" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>Academics &amp; Terms</button>
+<button data-page="academic-settings" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>Academic Settings</button>
 <button data-page="report-cards" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h6"></path></svg></span>Report Card Studio</button>
 <button data-page="live-checkin" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg></span>Live Check-In</button>
 <button data-page="timetable" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>Timetable &amp; Calendar</button>
@@ -2197,7 +2198,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="card">
 <div class="card-head"><h3>Portal Identity</h3></div>
 <div class="grid-2" style="margin-bottom:12px">
-<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="School Knit"/></div>
+<div class="field"><label for="uiBrandName">Brand Title</label><input id="uiBrandName" value="Access UG"/></div>
 <div class="field"><label for="uiBrandLogo">Logo Initials</label><input id="uiBrandLogo" maxlength="4" value="AU"/></div>
 </div>
 <div class="field" style="margin-bottom:12px"><label for="uiBrandSub">Subtitle</label><input id="uiBrandSub" value="School Control Portal"/></div>
@@ -2514,7 +2515,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     <!-- PROCA APP WHITELISTING -->
     <section class="page" id="proca-apps">
       <div class="pagecard">
-        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (School Knit, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
+        <div class="title"><div><h3>PROCA App Whitelisting &amp; Chrome Web Apps</h3><p class="muted">Approve educational Windows executables, Chrome --app web apps (Access UG, Word, OneDrive, Copilot), and safe Android apps.</p></div></div>
         <div id="procaAppsBody"></div>
       </div>
     </section>
@@ -2906,7 +2907,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "School Knit User";
+      const finalName = name || email || "Access UG User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -3032,12 +3033,12 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "School Knit Admin",
+        name: p.full_name || "Access UG Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "School Knit Platform Administration",
+        subtitle: "Access UG Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -3275,7 +3276,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "School Knit User";
+          const nm = p.full_name || p.username || p.email || "Access UG User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -3295,7 +3296,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "School Knit User",
+        name: (profile && (profile.full_name || profile.name)) || "Access UG User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -3396,7 +3397,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "School Knit User"}`;
+      const notifTitle = `Message from ${senderName || "Access UG User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -3625,7 +3626,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "School Knit User";
+        const senderLabel = senderNames.get(dm.sender_id) || "Access UG User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -3858,7 +3859,7 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 
 </script>
 <script data-embedded-from="school-dashboard-core.js">
-/* School Knit — School Control Center Core */
+/* Access UG — School Control Center Core */
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -3868,7 +3869,7 @@ const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUP
 window.supabaseClient = supabaseClient;
 AccessOffline.initBanner({ context: "dashboard" });
 
-/* School Knit — Offline-first RPC bridge (migration applied to Supabase) */
+/* Access UG — Offline-first RPC bridge (migration applied to Supabase) */
 (function installAccessUGOfflineBridge(){
   if (window.AccessUGOffline) return;
   const DB_NAME = "accessug_offline_v1";
@@ -3952,23 +3953,23 @@ AccessOffline.initBanner({ context: "dashboard" });
       if(error||!data) return;
       await store(CACHE,"readwrite",os=>os.put({key:"own_profile",data,stored_at:new Date().toISOString()}));
       window.dispatchEvent(new CustomEvent("accessug:profile-cached",{detail:data}));
-    }catch(err){ console.warn("[School Knit offline] profile cache unavailable",err?.message||err); }
+    }catch(err){ console.warn("[Access UG offline] profile cache unavailable",err?.message||err); }
   }
   async function initialize(){
     try{
       const client=currentClient();
       client.auth.onAuthStateChange((event,session)=>{
-        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));}},0);
+        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[Access UG sync]",e.message));void refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));}},0);
       });
       if(navigator.onLine && (await client.auth.getSession()).data?.session){
         await cacheOwnProfile();
-        await syncNow().catch(e=>console.warn("[School Knit sync]",e.message));
-        await refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));
+        await syncNow().catch(e=>console.warn("[Access UG sync]",e.message));
+        await refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));
       }
-    }catch(err){ console.warn("[School Knit offline] init deferred",err?.message||err); }
+    }catch(err){ console.warn("[Access UG offline] init deferred",err?.message||err); }
   }
   window.AccessUGOffline={enqueue,syncNow,refreshDelta,getSnapshot,getQueue:()=>all(QUEUE),getCachedProfile:async()=>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("own_profile");req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}};
-  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));});
+  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[Access UG sync]",e.message));void refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));});
   window.addEventListener("offline",()=>window.dispatchEvent(new CustomEvent("accessug:offline")));
   void initialize();
 })();
@@ -4229,7 +4230,7 @@ const UI_DEFAULTS = {
   sidebar: "#061a38",
   font: '"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif',
   radius: "14px",
-  brandName: "School Knit",
+  brandName: "Access UG",
   brandLogo: "AU",
   brandSub: "School Control Portal",
   welcomeSub: "Manage teachers, students, attendance, behaviour, terms, report cards, fees and lab devices."
@@ -4245,7 +4246,7 @@ function applyAppearance(cfg) {
   document.documentElement.style.setProperty("--radius", c.radius);
   if (c.mode === "light") document.documentElement.style.setProperty("--accent", c.primary);
 
-  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "School Knit";
+  if ($("brandTitleText")) $("brandTitleText").textContent = c.brandName || "Access UG";
   if ($("brandLogoMark")) $("brandLogoMark").textContent = c.brandLogo || "AU";
   if ($("brandSubText")) $("brandSubText").textContent = c.brandSub || "School Portal";
   if ($("uiPrimaryColor")) $("uiPrimaryColor").value = c.primary;
@@ -4624,7 +4625,7 @@ function renderStudents() {
       <td>${esc(s.class_level || "—")}</td>
       <td>${a ? statusBadge(a.status) : '<span class="badge neutral">Not recorded</span>'}</td>
       <td><strong>${pts}</strong></td>
-      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewStudent('${esc(s.id)}')">View</button><button class="btn small secondary" type="button" onclick="agManage('student','${esc(s.id)}')">Manage</button><button class="btn small danger" type="button" onclick="deactivateStudent('${esc(s.id)}')">Remove</button></div></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewStudent('${esc(s.id)}')">View</button><button class="ag-xlbtn" type="button" title="Download all data of this student (Excel)" onclick="agStuBook('${esc(s.id)}')"><i>X</i></button><button class="btn small secondary" type="button" onclick="agManage('student','${esc(s.id)}')">Manage</button><button class="btn small danger" type="button" onclick="deactivateStudent('${esc(s.id)}')">Remove</button></div></td>
     </tr>`;
   }).join("")}</tbody></table></div>` : '<div class="empty">No students match your search.</div>';
 }
@@ -4835,23 +4836,25 @@ function loadDashboardCharts() {
 function renderBehaviourLeaders() {
   const host = $("topBehaviour");
   if (!host) return;
-  const G = ["A", "B", "C", "D", "E"];
-  const ranked = students.map((s) => {
-    const rows = behaviour.filter((b) => String(b.student_id) === String(s.id));
+  const ranked = students.map((s) => ({
+    s,
+    pts: behaviour.filter((b) => String(b.student_id) === String(s.id)).reduce((n, b) => n + Number(b.points ?? b.score ?? 0), 0),
+    n: behaviour.filter((b) => String(b.student_id) === String(s.id)).length
+  })).filter((x) => x.n && x.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 8);
+  host.className = "";
+  const clsOf = (s) => {
     const c = classes.find((x) => String(x.id) === String(s.class_id));
-    const marks = Object.fromEntries(G.map((g) => [g, rows.filter((r) => String(r.grade || "").trim().toUpperCase() === g).length]));
-    return { s, marks, count: rows.length, cls: c ? classDisplayName(c) : (s.class_level || "No class"), pts: rows.reduce((n, b) => n + Number(b.points ?? b.score ?? 0), 0) };
-  }).filter((x) => x.count && x.pts > 0).sort((a, b) => b.pts - a.pts).slice(0, 5);
+    const full = c ? (c.name || [c.level, c.stream].filter(Boolean).join(" ")) : String(s.class_level || "");
+    const level = (c && c.level) || full.split(/\s+/)[0] || "—";
+    const stream = (c && c.stream) || full.split(/\s+/).slice(1).join(" ");
+    return stream ? `${level} · Stream ${stream}` : level;
+  };
+  const ini = (n) => (String(n).trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2) || "?").toUpperCase();
+  const av = (s) => `<div class="lb-av">${s.profile_photo_url ? `<img src="${esc(s.profile_photo_url)}" alt="" onerror="this.remove()">` : esc(ini(nameOf(s)))}</div>`;
   if (!ranked.length) { host.innerHTML = '<div class="empty">No positive behaviour points recorded yet.</div>'; return; }
-  const av = (x) => `<div class="bl-av">${x.s.profile_photo_url ? `<img src="${esc(x.s.profile_photo_url)}" alt="">` : esc(nameOf(x.s).split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase())}</div>`;
-  const marks = (x) => `<div class="bl-marks">${G.map((g) => `<span class="bl-${g}${x.marks[g] ? "" : " bl-none"}" title="${x.marks[g]} grade ${g}"><b>${g}</b>${x.marks[g]}</span>`).join("")}</div>`;
-  const row = (x, i) => `<li class="${i ? "bl-row" : "bl-first"}">
-    <span class="bl-rank" aria-label="Position ${i + 1}">${i + 1}</span>${av(x)}
-    <div class="bl-who"><strong>${esc(nameOf(x.s))}</strong><span>${esc(x.cls)}</span></div>
-    <div class="bl-pts"><b>+${x.pts}</b><span>points</span></div>
-    ${marks(x)}
-  </li>`;
-  host.innerHTML = `<ol class="bl">${ranked.map(row).join("")}</ol>`;
+  const top = ranked.slice(0, 3), rest = ranked.slice(3);
+  host.innerHTML = `<div class="lb"><div class="lb-top">${top.map((x, i) => `<div class="lb-card">${av(x.s)}<div class="lb-name">${i + 1}. ${esc(nameOf(x.s))}</div><i class="lb-bar"></i><div class="lb-cls">${esc(clsOf(x.s))}</div><div class="lb-pts">${x.pts}<small>points</small></div></div>`).join("")}</div>` +
+    (rest.length ? `<div class="lb-list">${rest.map((x, i) => `<div class="lb-row"><span class="lb-rk">${i + 4}.</span>${av(x.s)}<div style="min-width:0"><div class="lb-name">${esc(nameOf(x.s))}</div><div class="lb-sub">${esc(clsOf(x.s))}</div></div><div class="lb-p">${x.pts}<small>pts</small></div></div>`).join("")}</div>` : "") + `</div>`;
 }
 
 /* =========================
@@ -5318,7 +5321,7 @@ window.addEventListener("accessug:reconnected", async () => {
 
 </script>
 <script data-embedded-from="school-dashboard-modules.js">
-/* School Knit — School Control Center Modules */
+/* Access UG — School Control Center Modules */
 /* Depends on globals & helpers from school-dashboard-core.js */
 
 /* =========================
@@ -6192,18 +6195,12 @@ function getRcBrandMeta() {
 }
 
 function defaultCustomTemplates() {
-  const sName = school?.name || "School Knit School";
+  const sName = school?.name || "Access UG School";
   const specs = [
-    { id: "tpl_royal_crest", name: "01. Royal Navy Crest", accent: "#0b3d82", style: "crest", motto: "Excellence Through Discipline & Knowledge", sign_off: "Head Teacher / Principal" },
-    { id: "tpl_emerald_honors", name: "02. Emerald Academic Honors", accent: "#0f766e", style: "split", motto: "Knowledge, Integrity & Service", sign_off: "Principal & Director of Studies" },
-    { id: "tpl_editorial_gold", name: "03. Editorial Gold Seal", accent: "#9a6700", style: "seal", motto: "Strive for the Highest Standards", sign_off: "Headteacher" },
-    { id: "tpl_cobalt_split", name: "04. Executive Cobalt Split", accent: "#1d4ed8", style: "banner", motto: "Building Tomorrow's Leaders Today", sign_off: "School Administrator & Headteacher" },
-    { id: "tpl_crimson_ribbon", name: "05. Crimson Scholarly Ribbon", accent: "#991b1b", style: "ribbon", motto: "Honour, Wisdom & Diligence", sign_off: "Head Teacher" },
-    { id: "tpl_swiss_grid", name: "06. Minimalist Swiss Grid", accent: "#1e293b", style: "minimal", motto: "Precision Academic Reporting", sign_off: "Academic Registrar & Headteacher" },
-    { id: "tpl_botanical_forest", name: "07. Botanical Forest Ledger", accent: "#166534", style: "classic", motto: "Rooted in Character & Learning", sign_off: "Principal" },
-    { id: "tpl_indigo_stem", name: "08. Indigo STEM Precision", accent: "#4338ca", style: "modern", motto: "Innovation, Inquiry & Discovery", sign_off: "Head of Academics" },
-    { id: "tpl_bronze_heritage", name: "09. Bronze Heritage Transcript", accent: "#7c2d12", style: "frame", motto: "Tradition of Academic Distinction", sign_off: "Head Teacher" },
-    { id: "tpl_monochrome_print", name: "10. Monochrome Laser Formal", accent: "#0f172a", style: "mono", motto: "Official Term Academic Transcript", sign_off: "Head Teacher" }
+    { id: "tpl_nlsc_assess_navy", name: "Assessment Report — Navy Banner", accent: "#0b2a5b", style: "banner", motto: "Knowledge is Light", sign_off: "Head Teacher / Principal" },
+    { id: "tpl_nlsc_assess_paper", name: "Assessment Report — Paper Form", accent: "#334155", style: "frame", motto: "Excellence Through Discipline & Knowledge", sign_off: "Head Teacher" },
+    { id: "tpl_nlsc_eot_navy", name: "End-of-Term Report Card — Navy Banner", accent: "#0b2a5b", style: "banner", motto: "Strive for Excellence", sign_off: "Head Teacher / Principal" },
+    { id: "tpl_nlsc_eot_paper", name: "End-of-Term Report Card — Paper Form", accent: "#334155", style: "frame", motto: "In Veritate et Fortitudine", sign_off: "Head Teacher" }
   ];
   return specs.map((sp, i) => ({
     id: sp.id,
@@ -6391,7 +6388,7 @@ function buildReportCardHtml(st, tpl, term, sc) {
 
   const avgPct = subs.length ? (totalScore / (subs.length * Math.max(1, sc.maxAssessment)) * 100).toFixed(1) : "0.0";
   const overallGrade = scoreToGrade(Number(avgPct), 100);
-  const sName = school?.name || tpl.header_title || "School Knit School";
+  const sName = school?.name || tpl.header_title || "Access UG School";
   const headDisplay = meta.headName || tpl.sign_off || "Head Teacher / Principal";
   const mottoDisplay = meta.motto || tpl.motto || "Excellence Through Discipline & Knowledge";
   const stuName = st ? nameOf(st) : "Sample Learner";
@@ -7597,7 +7594,7 @@ async function openChat(uid) {
       schoolDirectory.unshift(found);
     }
   }
-  activeChat = found || { id: uid, full_name: "School Knit User", role: "member" };
+  activeChat = found || { id: uid, full_name: "Access UG User", role: "member" };
   if (!activeChat?.id) return;
   if ($("chatHeader")) $("chatHeader").textContent = `${activeChat.full_name || activeChat.email} (${activeChat.roleLabel || activeChat.role || "user"})`;
   if ($("chatMessages")) $("chatMessages").innerHTML = '<div class="empty">Loading conversation…</div>';
@@ -8382,7 +8379,7 @@ function getProcaSchoolId() {
   return String(schoolId || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || "default");
 }
 function getProcaSchoolName() {
-  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "School Knit School";
+  return school?.name || sessionStorage.getItem("accessug_school_name") || localStorage.getItem("accessug_school_name") || (typeof procaState !== "undefined" && procaState.branding?.school_display_name) || "Access UG School";
 }
 /* =========================
    PROCA CONTROL CENTER
@@ -8469,7 +8466,7 @@ const procaState = {
     { id: "d3", domain: "discord.com", category: "Chatting", enabled: true }
   ])),
   branding: JSON.parse(localStorage.getItem("proca_branding_cache") || JSON.stringify({
-    school_display_name: "School Knit Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
+    school_display_name: "Access UG Managed Lab", motto: "LEARN. FOCUS. ACHIEVE.",
     welcome_banner: "Sign in with your school Microsoft 365 account.", accent_color: "#0648ef"
   })),
   telemetry: JSON.parse(localStorage.getItem("proca_telemetry_cache") || JSON.stringify(PROCA_SEED_TELEMETRY)),
@@ -9536,7 +9533,7 @@ function renderLiveCheckIn() {
   const stage1 = $("lciStage1Panel");
   const stage2 = $("lciStage2Panel");
   const host = $("lciStageHost");
-  const sName = school?.name || "School Knit School";
+  const sName = school?.name || "Access UG School";
   if (stage1 && stage2) {
     const showRoles = lciState.stage !== "directory" && !lciState.selected;
     stage1.classList.toggle("hidden", !showRoles);
@@ -9558,7 +9555,7 @@ function renderLiveCheckIn() {
         <div class="lci-pass-card">
           <div class="lci-pass-top">
             <div class="lci-pass-brand">
-              <div class="lci-pass-brand-title">School Knit</div>
+              <div class="lci-pass-brand-title">Access UG</div>
               <div class="lci-pass-brand-school">${esc(sName)}</div>
             </div>
             <div class="lci-pass-verified-tag ${lciState.confirmedAt ? "confirmed" : ""}">
@@ -10075,6 +10072,20 @@ $("schoolHwForm")?.addEventListener("submit", async (e) => {
       created_at: new Date().toISOString()
     };
     await publishSyncPayload("HOMEWORK", payload);
+    /* agHwDual: also store in the homework table so students & teachers see it */
+    try {
+      if (payload.recipient_type !== "teachers") {
+        const rc = payload.recipient_type === "class" ? (classes.find((c) => String(c.id) === String(payload.recipient_class) || classDisplayName(c) === payload.recipient_class)) : null;
+        const dueIso = payload.due_date ? new Date(payload.due_date + "T23:59:00").toISOString() : null;
+        await supabaseClient.from("homework").insert({
+          school_id: schoolId, class_id: rc ? rc.id : null, class_level: rc ? classDisplayName(rc) : (payload.recipient_class || null),
+          recipient_type: payload.recipient_type === "class" ? "class" : payload.recipient_type === "specific_students" ? "specific_students" : "school",
+          student_ids: payload.recipient_student_ids || [], subject: payload.subject || null, title: payload.title, instructions: payload.instructions || null,
+          due_date: dueIso, original_due_date: dueIso, max_marks: payload.max_marks || null, attachment_url: payload.attachment_url || null,
+          attachment_name: payload.attachment_name || null, created_by_role: "school", created_by_name: payload.created_by_name
+        });
+      }
+    } catch (e) { console.warn("homework table", e); }
     $("schoolHwForm").reset();
     hwSelectedStudents.clear();
     syncHwRecipientControls();
@@ -11182,6 +11193,26 @@ initSchoolReportCards();
 </script>
 
 <style id="agOverviewCss">
+.lb{display:grid;gap:14px}
+.lb-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:14px;background:var(--surface-2,#f1f5f9)}
+.lb-card{background:var(--surface,#fff);border-radius:10px;padding:14px 6px 12px;text-align:center;box-shadow:0 1px 2px rgba(15,23,42,.06);min-width:0}
+.lb-av{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#dbeafe;color:#0b3d82;font-weight:800;font-size:16px;border:3px solid var(--surface,#fff);box-shadow:0 0 0 1px var(--line,#d8e2ef)}
+.lb-av img{width:100%;height:100%;object-fit:cover;display:block}
+.lb-name{font-size:13px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.lb-bar{display:block;width:26px;height:3px;border-radius:2px;background:#4fd1b5;margin:8px auto}
+.lb-cls{font-size:11.5px;color:var(--muted,#64748b);line-height:1.35;min-height:30px;overflow-wrap:anywhere}
+.lb-pts{margin-top:6px;font-size:22px;font-weight:850;line-height:1}
+.lb-pts small{display:block;margin-top:2px;font-size:10px;font-weight:700;color:var(--muted,#64748b);letter-spacing:.06em;text-transform:uppercase}
+.lb-list{display:grid}
+.lb-row{display:grid;grid-template-columns:26px 38px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line,#e5eaf2)}
+.lb-row:last-child{border-bottom:0}
+.lb-rk{font-weight:800;font-size:14px;color:var(--muted,#64748b)}
+.lb-row .lb-av{width:38px;height:38px;margin:0;font-size:12px;border-width:2px}
+.lb-row .lb-name{font-size:14px}
+.lb-sub{font-size:12px;color:var(--muted,#64748b);margin-top:1px}
+.lb-row .lb-p{font-weight:850;font-size:16px;text-align:right}
+.lb-row .lb-p small{display:block;font-size:10px;font-weight:700;color:var(--muted,#64748b);text-transform:uppercase;letter-spacing:.05em}
+@media(max-width:420px){.lb-av{width:48px;height:48px}.lb-name{font-size:12px}.lb-pts{font-size:19px}.lb-top{padding:8px;gap:6px}}
 .student-welcome-hero .hero-actions,.teacher-welcome-hero .hero-actions,#home>.hero .hero-actions,#dashboard>.hero .hero-actions,#dashboard>.adm-hero .adm-hero-actions{display:none!important}
 .ag-winfo{margin-top:12px;font-size:14px;line-height:1.55;opacity:.96}
 .ag-winfo p{margin:1px 0;overflow-wrap:anywhere}
@@ -11213,7 +11244,7 @@ try{
 if(KIND==="student"){name=txt("studentName",/^$/);lbl="Student Profile";var em=txt("studentEmail");lines=["Class: "+(txt("studentClass")||"—"),"School: "+(txt("studentSchool")||"—"),"Student email: "+(em||"—").toLowerCase(),"Payment Code: "+(txt("studentPayCodeLine")||"—")];var pa=$("profileAvatar");av=pa?pa.innerHTML:""}
 else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number);if(t.subject||t.Class)lines.push("Teaches: "+[t.subject,t.Class].filter(Boolean).join(" · "))}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
 else if(KIND==="school"){var s=g("school");name=s&&s.name||"";lbl="School Profile";if(s){lines=["School: "+s.name];if(s.email)lines.push("Login email: "+String(s.email).toLowerCase());if(s.head_teacher)lines.push("Head teacher: "+s.head_teacher);if(s.district)lines.push("District: "+s.district);if(s.code)lines.push("School code: "+s.code)}var lg=document.querySelector("#brandLogoMark img");av=lg?'<img src="'+lg.src+'" alt="">':""}
-else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: School Knit"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
+else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: Access UG"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
 }catch(e){}
 info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join("");
 var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
@@ -11260,5 +11291,193 @@ function paint(){
 }
 setInterval(paint,5000);
 })();</script>
+<style id="agXlCss">
+.ag-xlbtn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 11px;border-radius:10px;border:1px solid #b7e4c7;background:#e8f7ee;color:#107c41;font:800 12.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.ag-xlbtn:hover{background:#d5f0df}.ag-xlbtn i{font-style:normal;width:20px;height:20px;border-radius:5px;background:#107c41;color:#fff;display:grid;place-items:center;font-weight:900;font-size:12px;flex:none}
+.ag-xlbtn:disabled{opacity:.6;cursor:wait}
+.ag-xlbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.ag-xlbar .field{flex:1 1 220px;margin:0}
+</style>
+<script id="agXlIcons">(function(){"use strict";
+var $=function(i){return document.getElementById(i)},ICON="<i>X</i>";
+function sb(){return supabaseClient}
+function say(m){try{toast(m)}catch(e){alert(m)}}
+async function all(table,build){var out=[],size=1000;for(var f=0;f<60000;f+=size){var r=await build(sb().from(table).select("*")).range(f,f+size-1);if(r.error)throw r.error;out=out.concat(r.data||[]);if((r.data||[]).length<size)break}return out}
+function cls(s){var c=classes.find(function(x){return String(x.id)===String(s.class_id)});var full=c?(c.name||[c.level,c.stream].filter(Boolean).join(" ")):String(s.class_level||"");return{full:full,level:(c&&c.level)||full.split(/\s+/)[0]||"",stream:(c&&c.stream)||full.split(/\s+/).slice(1).join(" ")}}
+function nm(s){return[s.first_name,s.last_name].filter(Boolean).join(" ")||s.full_name||s.name||""}
+function sheet(rows,cols){var h=cols.map(function(c){return c[1]});var body=rows.map(function(r){return cols.map(function(c){var v=typeof c[0]==="function"?c[0](r):r[c[0]];return v==null?"":v})});if(!body.length)body=[["No records"]];var ws=XLSX.utils.aoa_to_sheet([h].concat(body));ws["!cols"]=h.map(function(x,i){var m=String(x).length;body.slice(0,60).forEach(function(b){m=Math.max(m,String(b[i]==null?"":b[i]).length)});return{wch:Math.min(48,m+3)}});return ws}
+function save(wb,name){XLSX.writeFile(wb,name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")+".xlsx")}
+async function lookups(){var subj=await all("subjects",function(q){return q}).catch(function(){return[]}),terms=await all("academic_terms",function(q){return q.eq("school_id",schoolId)}).catch(function(){return[]});var sm={},tm={};subj.forEach(function(x){sm[x.id]=x.name||x.subject_name||""});terms.forEach(function(x){tm[x.id]=((x.name||"Term")+" "+(x.academic_year||"")).trim()});return{sm:sm,tm:tm}}
+var BEH=[["created_at","Date"],["category","Category"],["grade","Grade"],["points","Points"],["notes","Notes"]];
+function behTotals(rows){var p=0,n=0;rows.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)p+=v;else n+=v});return{pos:p,neg:n,net:p+n}}
+window.agStuBook=async function(id){try{say("Preparing Excel…");var st=students.find(function(x){return String(x.id)===String(id)});if(!st){var q=await sb().from("students").select("*").eq("id",id).maybeSingle();st=q.data}if(!st)return say("Student not found");var L=await lookups();
+var beh=await all("behaviour_records",function(q){return q.eq("student_id",id).order("created_at",{ascending:false})}).catch(function(){return[]});
+var att=await all("student_attendance",function(q){return q.eq("student_id",id).order("attendance_date",{ascending:false})}).catch(function(){return[]});
+var ass=await all("assessments",function(q){return q.eq("student_id",id)}).catch(function(){return[]});
+var eot=await all("end_term_results",function(q){return q.eq("student_id",id)}).catch(function(){return[]});
+var c=cls(st),t=behTotals(beh),wb=XLSX.utils.book_new();
+var skip={id:1,auth_user_id:1,user_id:1,parent_user_id:1};var det=Object.keys(st).filter(function(k){return!skip[k]&&st[k]!=null&&st[k]!==""&&typeof st[k]!=="object"}).map(function(k){return[k.replace(/_/g," ").replace(/\b\w/g,function(m){return m.toUpperCase()}),String(st[k])]});
+det.unshift(["Class",c.level],["Stream",c.stream||"—"]);
+var ws0=XLSX.utils.aoa_to_sheet([["STUDENT PROFILE"],[nm(st)],[]].concat(det));ws0["!cols"]=[{wch:26},{wch:46}];XLSX.utils.book_append_sheet(wb,ws0,"Student");
+var ws1=XLSX.utils.aoa_to_sheet([["Total positive points",t.pos],["Total negative points",t.neg],["Net behaviour points",t.net],["Records",beh.length],[]].concat([BEH.map(function(x){return x[1]})]).concat(beh.map(function(r){return[String(r.created_at||"").slice(0,10),r.category||"",r.grade||"",Number(r.points??r.score??0),r.notes||""]})));ws1["!cols"]=[{wch:22},{wch:26},{wch:8},{wch:9},{wch:50}];XLSX.utils.book_append_sheet(wb,ws1,"Behaviour");
+var pr=att.filter(function(a){return a.status==="present"}).length;
+var ws2=XLSX.utils.aoa_to_sheet([["Days recorded",att.length],["Present",pr],["Absent",att.filter(function(a){return a.status==="absent"}).length],["Authorized absence",att.filter(function(a){return a.status==="authorized_absence"}).length],["Attendance rate",att.length?Math.round(pr/att.length*100)+"%":"—"],[],["Date","Status"]].concat(att.map(function(a){return[a.attendance_date,a.status]})));ws2["!cols"]=[{wch:22},{wch:20}];XLSX.utils.book_append_sheet(wb,ws2,"Attendance");
+var marks=[];ass.forEach(function(a){marks.push({term:L.tm[a.term_id]||"",subject:L.sm[a.subject_id]||"",type:"Assessment",mark:a.mark,max:a.max_mark||20})});eot.forEach(function(a){marks.push({term:L.tm[a.term_id]||"",subject:L.sm[a.subject_id]||"",type:"End of term",mark:a.end_term_mark,max:a.max_mark||80})});
+XLSX.utils.book_append_sheet(wb,sheet(marks,[["term","Term"],["subject","Subject"],["type","Type"],["mark","Mark"],["max","Out of"]]),"Marks");
+save(wb,nm(st)+"_student_data");say("Excel downloaded")}catch(e){say("Export failed: "+(e.message||e))}};
+window.agBehaviourBook=async function(onlyId){try{say("Preparing Excel…");var rows=await all("behaviour_records",function(q){return q.eq("school_id",schoolId).order("created_at",{ascending:false})});var by={};rows.forEach(function(r){(by[r.student_id]=by[r.student_id]||[]).push(r)});
+var list=students.filter(function(s){return!onlyId||String(s.id)===String(onlyId)});var sum=list.map(function(s){var rs=by[s.id]||[],t=behTotals(rs),c=cls(s);return{n:nm(s),no:s.student_number||"",c:c.level,st:c.stream,pos:t.pos,neg:t.neg,net:t.net,cnt:rs.length}}).sort(function(a,b){return b.net-a.net});
+var det=[];list.forEach(function(s){(by[s.id]||[]).forEach(function(r){var c=cls(s);det.push({d:String(r.created_at||"").slice(0,10),n:nm(s),c:c.level,st:c.stream,cat:r.category||"",g:r.grade||"",p:Number(r.points??r.score??0),note:r.notes||""})})});
+var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(sum,[["n","Student"],["no","Student No"],["c","Class"],["st","Stream"],["pos","Positive points"],["neg","Negative points"],["net","Net points"],["cnt","Records"]]),"Summary");
+XLSX.utils.book_append_sheet(wb,sheet(det,[["d","Date"],["n","Student"],["c","Class"],["st","Stream"],["cat","Category"],["g","Grade"],["p","Points"],["note","Notes"]]),"Records");
+save(wb,onlyId?nm(list[0]||{})+"_behaviour":((school&&school.name)||"School")+"_behaviour");say("Excel downloaded")}catch(e){say("Export failed: "+(e.message||e))}};
+window.agAttendanceBook=async function(onlyId){try{say("Preparing Excel…");var rows=await all("student_attendance",function(q){var r=q.eq("school_id",schoolId).order("attendance_date",{ascending:false});return onlyId?r.eq("student_id",onlyId):r});var sm={};students.forEach(function(s){sm[s.id]=s});
+var det=rows.map(function(r){var s=sm[r.student_id]||{},c=cls(s);return{d:r.attendance_date,n:nm(s),c:c.level,st:c.stream,s:r.status}});var cnt={};rows.forEach(function(r){var o=cnt[r.student_id]=cnt[r.student_id]||{p:0,a:0,u:0,t:0};o.t++;if(r.status==="present")o.p++;else if(r.status==="absent")o.a++;else o.u++});
+var sum=students.filter(function(s){return!onlyId||String(s.id)===String(onlyId)}).map(function(s){var o=cnt[s.id]||{p:0,a:0,u:0,t:0},c=cls(s);return{n:nm(s),c:c.level,st:c.stream,p:o.p,a:o.a,u:o.u,t:o.t,r:o.t?Math.round(o.p/o.t*100)+"%":"—"}});
+var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(sum,[["n","Student"],["c","Class"],["st","Stream"],["p","Present"],["a","Absent"],["u","Authorized absence"],["t","Days recorded"],["r","Attendance rate"]]),"Summary");
+XLSX.utils.book_append_sheet(wb,sheet(det,[["d","Date"],["n","Student"],["c","Class"],["st","Stream"],["s","Status"]]),"Daily records");
+if(!onlyId){var tr=await all("teacher_attendance",function(q){return q.eq("school_id",schoolId).order("attendance_date",{ascending:false})}).catch(function(){return[]});var tn={};try{teachers.forEach(function(t){tn[t.id]=nm(t)})}catch(e){}XLSX.utils.book_append_sheet(wb,sheet(tr,[["attendance_date","Date"],[function(r){return tn[r.teacher_id]||r.teacher_id},"Teacher"],["status","Status"]]),"Teachers")}
+save(wb,onlyId?nm(sm[onlyId]||{})+"_attendance":((school&&school.name)||"School")+"_attendance");say("Excel downloaded")}catch(e){say("Export failed: "+(e.message||e))}};
+window.agStudentListBook=function(){var rows=students.map(function(s){var c=cls(s);return Object.assign({_n:nm(s),_c:c.level,_s:c.stream},s)});var skip={id:1,auth_user_id:1,user_id:1,parent_user_id:1,first_name:1,last_name:1,school_id:1,class_id:1};var keys=Object.keys(students.reduce(function(a,s){Object.keys(s).forEach(function(k){if(!skip[k]&&s[k]!=null&&s[k]!==""&&typeof s[k]!=="object")a[k]=1});return a},{}));
+var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,sheet(rows,[["_n","Student"],["_c","Class"],["_s","Stream"]].concat(keys.map(function(k){return[k,k.replace(/_/g," ").replace(/\b\w/g,function(m){return m.toUpperCase()})]}))),"Students");save(wb,((school&&school.name)||"School")+"_students");say("Excel downloaded")};
+window.agSchoolBackup=async function(btn){try{if(btn)btn.disabled=true;say("Building full backup… this can take a minute");var wb=XLSX.utils.book_new();var L=await lookups();
+var T=[["students","Students"],["teachers","Teachers"],["classes","Classes"],["behaviour_records","Behaviour"],["student_attendance","Student attendance"],["teacher_attendance","Teacher attendance"],["assessments","Assessments"],["end_term_results","End of term"],["teacher_class_assignments","Teacher assignments"],["homework","Homework"],["homework_completions","Homework done"]];
+for(var i=0;i<T.length;i++){var rows=[];try{rows=await all(T[i][0],function(q){return T[i][0]==="teacher_class_assignments"?q:q.eq("school_id",schoolId)})}catch(e){}
+if(T[i][0]==="teacher_class_assignments"){var ids={};teachers.forEach(function(t){ids[t.id]=1});rows=rows.filter(function(r){return ids[r.teacher_id]})}
+var skip={auth_user_id:1,user_id:1,parent_user_id:1};var keys=Object.keys(rows.reduce(function(a,r){Object.keys(r).forEach(function(k){if(!skip[k]&&typeof r[k]!=="object")a[k]=1});return a},{}));
+rows=rows.map(function(r){var o=Object.assign({},r);if(o.subject_id&&L.sm[o.subject_id])o.subject_name=L.sm[o.subject_id];if(o.term_id&&L.tm[o.term_id])o.term_name=L.tm[o.term_id];return o});
+if(rows.some(function(r){return r.subject_name}))keys.push("subject_name");if(rows.some(function(r){return r.term_name}))keys.push("term_name");
+XLSX.utils.book_append_sheet(wb,sheet(rows,keys.map(function(k){return[k,k]})),T[i][1])}
+save(wb,((school&&school.name)||"School")+"_full_backup_"+new Date().toISOString().slice(0,10));say("Backup downloaded")}catch(e){say("Backup failed: "+(e.message||e))}if(btn)btn.disabled=false};
+/* ---- toolbars ---- */
+function bar(pageId,key,label,one,allFn){var pg=$(pageId);if(!pg||$("ag"+key+"Xl"))return;var d=document.createElement("div");d.className="card";d.id="ag"+key+"Xl";d.style.marginBottom="18px";
+d.innerHTML='<div class="card-head"><div><h3>Download to Excel</h3><div class="muted">'+label+'</div></div></div><div class="ag-xlbar"><div class="field"><label>Student</label><select id="ag'+key+'Sel"></select></div><button class="ag-xlbtn" id="ag'+key+'One" type="button">'+ICON+' This student</button><button class="ag-xlbtn" id="ag'+key+'All" type="button">'+ICON+' All students</button></div>';
+var h=pg.querySelector(".hero");if(h&&h.nextSibling)h.parentNode.insertBefore(d,h.nextSibling);else pg.insertBefore(d,pg.firstChild);
+$("ag"+key+"One").onclick=function(){var v=$("ag"+key+"Sel").value;if(!v)return say("Choose a student first");one(v)};$("ag"+key+"All").onclick=function(){allFn()}}
+function fill(){["Beh","Att","Stu"].forEach(function(k){var s=$("ag"+k+"Sel");if(!s||typeof students==="undefined")return;var cur=s.value;s.innerHTML='<option value="">Select a student…</option>'+students.slice().sort(function(a,b){return nm(a).localeCompare(nm(b))}).map(function(x){return'<option value="'+x.id+'">'+nm(x).replace(/</g,"&lt;")+" — "+(cls(x).full||"")+"</option>"}).join("");s.value=cur})}
+function init(){bar("behaviour","Beh","Student behaviour points (positive and negative) with every record.",window.agBehaviourBook,function(){window.agBehaviourBook()});bar("attendance","Att","Daily attendance with present, absent and authorized days.",window.agAttendanceBook,function(){window.agAttendanceBook()});bar("students","Stu","All of one student's data (profile, behaviour, attendance, marks), or the full student list.",window.agStuBook,window.agStudentListBook);
+var ex=$("excel-center");if(ex&&!$("agBackupCard")){var c=document.createElement("div");c.className="card";c.id="agBackupCard";c.style.marginBottom="18px";c.innerHTML='<div class="card-head"><div><h3>3. Complete data backup</h3><div class="muted">One Excel file with every student, teacher, class, attendance, behaviour, marks and homework record — keep a copy so no student data is ever lost.</div></div></div><button class="ag-xlbtn" id="agBackupBtn" type="button" style="height:42px">'+ICON+' Download full school backup</button>';ex.appendChild(c);$("agBackupBtn").onclick=function(){window.agSchoolBackup(this)}}
+fill()}
+var o=window.showPage;if(typeof o==="function")window.showPage=function(p){var r=o.apply(this,arguments);try{init();fill()}catch(e){}return r};
+var n=0,t=setInterval(function(){try{init()}catch(e){}if(++n>30)clearInterval(t)},1500);
+})();</script>
+<script id="agAcadSettings">(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+try{titles["academic-settings"]="Academic Settings"}catch(e){}
+var host=document.querySelector(".content");if(!host||$("academic-settings"))return;
+var pg=document.createElement("section");pg.className="page";pg.id="academic-settings";
+pg.innerHTML='<div class="hero"><div><h1>Academic Settings</h1><p>Control the current term, pause or resume teacher entry, and choose how marks are entered. Teachers follow these settings automatically.</p></div></div>'+
+'<div class="notice" id="asNotice"></div>'+
+'<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>1. Current term</h3><div class="muted">Teachers cannot choose a term — assessments, end-of-term marks and behaviour always go to this term.</div></div></div><div class="toolbar"><div class="field"><label>Current term</label><select id="asTerm"></select></div><button class="btn" id="asTermBtn" type="button">Set as current term</button></div></div>'+
+'<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>2. Pause or resume teacher entry</h3><div class="muted">Switch a section off to stop teachers recording it (for example while you review marks). Switch it on again any time.</div></div></div>'+
+'<div style="display:grid;gap:10px"><label class="checkline"><input type="checkbox" id="asPauseA"> Pause continuous assessments</label><label class="checkline"><input type="checkbox" id="asPauseE"> Pause end-of-term exam marks</label><label class="checkline"><input type="checkbox" id="asPauseB"> Pause behaviour recording</label><label class="checkline"><input type="checkbox" id="asPauseT"> Pause attendance</label></div></div>'+
+'<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>3. How marks are entered</h3><div class="muted">Teachers enter marks out of the values below. The system converts them automatically so every final result is out of 100 (assessment counts for 20, end-of-term for 80).</div></div></div><div class="toolbar"><div class="field"><label>Assessment entered out of</label><input id="asAMax" type="number" min="5" max="1000" value="20"></div><div class="field"><label>End-of-term entered out of</label><input id="asEMax" type="number" min="5" max="1000" value="80"></div></div><div class="muted" id="asExample" style="margin-top:6px"></div></div>'+
+'<div><button class="btn" id="asSave" type="button">Save settings</button></div>';
+host.appendChild(pg);
+function note(t,k){var n=$("asNotice");n.className="notice show "+(k||"info");n.textContent=t}
+var SET={},TERMS=[];
+function ex(){var a=Number($("asAMax").value)||20,e=Number($("asEMax").value)||80;$("asExample").textContent="Example: "+Math.round(a*0.8)+"/"+a+" for assessment is saved as "+Math.round(a*0.8/a*20*10)/10+"/20, and "+Math.round(e*0.75)+"/"+e+" for the exam is saved as "+Math.round(e*0.75/e*80*10)/10+"/80 — total out of 100."}
+$("asAMax").oninput=ex;$("asEMax").oninput=ex;
+async function load(){try{var t=await supabaseClient.from("academic_terms").select("*").eq("school_id",schoolId).order("academic_year",{ascending:false}).order("term_number");TERMS=t.data||[];$("asTerm").innerHTML=TERMS.map(function(x){return'<option value="'+E(x.id)+'"'+(x.is_current?" selected":"")+'>'+E((x.name||"Term")+" "+(x.academic_year||""))+(x.is_current?" (current)":"")+'</option>'}).join("")||'<option value="">No terms yet — add them in Academic &amp; Terms</option>';
+var r=await supabaseClient.from("school_settings").select("*").eq("school_id",schoolId).maybeSingle();var d=r.data||{};SET=d.settings||{};$("asPauseA").checked=!!(SET.assessments_paused||d.results_updates_paused);$("asPauseE").checked=!!(SET.exams_paused||d.results_updates_paused);$("asPauseB").checked=!!SET.behaviour_paused;$("asPauseT").checked=!!d.attendance_paused;$("asAMax").value=SET.assessment_entry_max||20;$("asEMax").value=SET.endterm_entry_max||80;ex()}catch(e){note("Could not load settings: "+(e.message||e),"err")}}
+$("asTermBtn").onclick=async function(){var id=$("asTerm").value;if(!id)return note("Add a term first.","err");this.disabled=true;try{var a=await supabaseClient.from("academic_terms").update({is_current:false}).eq("school_id",schoolId);if(a.error)throw a.error;var b=await supabaseClient.from("academic_terms").update({is_current:true}).eq("id",id);if(b.error)throw b.error;note("Current term updated. Teachers now record into this term.","ok");await load()}catch(e){note("Could not set term: "+(e.message||e),"err")}this.disabled=false};
+$("asSave").onclick=async function(){var a=Number($("asAMax").value),e=Number($("asEMax").value);if(!(a>=5)||!(e>=5))return note("Enter valid maximum marks (at least 5).","err");this.disabled=true;
+var st=Object.assign({},SET,{assessments_paused:$("asPauseA").checked,exams_paused:$("asPauseE").checked,behaviour_paused:$("asPauseB").checked,assessment_entry_max:a,endterm_entry_max:e});
+try{var r=await supabaseClient.from("school_settings").upsert({school_id:schoolId,attendance_paused:$("asPauseT").checked,results_updates_paused:$("asPauseA").checked&&$("asPauseE").checked,settings:st,updated_at:new Date().toISOString()},{onConflict:"school_id"});if(r.error)throw r.error;SET=st;note("Settings saved. Teachers see the changes the next time they open their dashboard.","ok")}catch(err){note("Could not save: "+(err.message||err),"err")}this.disabled=false};
+var o=window.showPage;if(typeof o==="function")window.showPage=function(p){var r=o.apply(this,arguments);if(p==="academic-settings")load();return r}})();</script>
+<script id="agRcDesigner">/* ===== Access UG report card builder (shared by school preview/PDF and student download) ===== */
+window.AGRC = (function () {
+  var E = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var TPL = [
+    { id: "nlsc_assess_navy", kind: "assessment", style: "navy", accent: "#0b2a5b", name: "Assessment Report — Navy Banner" },
+    { id: "nlsc_assess_paper", kind: "assessment", style: "paper", accent: "#334155", name: "Assessment Report — Paper Form" },
+    { id: "nlsc_eot_navy", kind: "endterm", style: "navy", accent: "#0b2a5b", name: "End-of-Term Report Card — Navy Banner" },
+    { id: "nlsc_eot_paper", kind: "endterm", style: "paper", accent: "#334155", name: "End-of-Term Report Card — Paper Form" }
+  ];
+  var lvl = function (p) { return p >= 70 ? 3 : p >= 45 ? 2 : 1; };
+  var LV = { 3: "3 · Outstanding", 2: "2 · Moderate", 1: "1 · Basic" };
+  var DESC = { 3: "Shows excellent understanding and applies skills with confidence.", 2: "Good understanding; steady practice will lift results further.", 1: "Needs extra support and practice to reach the expected level." };
+  function css(st, accent) {
+    var paper = st === "paper", head = paper ? "#e7e5df" : accent, headc = paper ? "#111827" : "#fff";
+    return ".rc{font-family:Arial,Helvetica,sans-serif;color:#111827;width:190mm;max-width:100%;margin:0 auto;padding:" + (paper ? "10mm" : "6mm") + ";background:" + (paper ? "#fbf8f1" : "#fff") + ";font-size:11.5px;line-height:1.35;box-sizing:border-box;" + (paper ? "border:1px solid #cbd5e1" : "border-top:5px solid " + accent + ";border-bottom:5px solid " + accent) + "}" +
+      ".rc *{box-sizing:border-box}.rc .hd{display:flex;gap:14px;align-items:center;padding-bottom:8px;" + (paper ? "border-bottom:1px solid #94a3b8" : "") + "}.rc .logo{width:74px;height:74px;flex:none;display:grid;place-items:center}.rc .logo img{max-width:100%;max-height:100%;object-fit:contain}" +
+      ".rc .ti{flex:1;text-align:center;min-width:0}.rc h1{margin:0;font-size:" + (paper ? "21px" : "24px") + ";letter-spacing:.3px;color:" + (paper ? "#111827" : accent) + ";text-transform:uppercase;overflow-wrap:anywhere}.rc .ad{font-size:10.5px;color:#374151;margin-top:3px;overflow-wrap:anywhere}" +
+      ".rc .motto{display:inline-block;margin-top:5px;padding:3px 16px;font-weight:800;font-size:11px;letter-spacing:.4px;" + (paper ? "" : "background:#f2c94c;color:#3b2f00;") + "text-transform:uppercase}" +
+      ".rc .band{margin:8px 0 4px;padding:8px 10px;text-align:center;font-weight:900;font-size:14.5px;letter-spacing:.3px;text-transform:uppercase;" + (paper ? "" : "background:" + accent + ";color:#fff;") + "}" +
+      ".rc .sub{text-align:center;font-weight:800;font-size:11.5px;margin:2px 0 8px;text-transform:uppercase}" +
+      ".rc .prof{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}.rc .prof table{flex:1}.rc .ph{width:30mm;flex:none;text-align:center}.rc .ph .im{width:30mm;height:36mm;border:1px solid #94a3b8;display:grid;place-items:center;overflow:hidden;background:#e5e7eb;font-weight:800;color:#64748b}.rc .ph img{width:100%;height:100%;object-fit:cover}.rc .ph b{display:block;font-size:9.5px;margin-top:3px;text-transform:uppercase}" +
+      ".rc table{width:100%;border-collapse:collapse}.rc td,.rc th{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + ";padding:4px 6px;text-align:left;vertical-align:middle}" +
+      ".rc .pf td:nth-child(odd){background:" + (paper ? "#eeece6" : "#f1f5f9") + ";font-weight:700;width:22%}" +
+      ".rc .sec{background:" + head + ";color:" + headc + ";font-weight:900;text-align:center;padding:5px;text-transform:uppercase;font-size:11.5px;margin:8px 0 0}" +
+      ".rc .mk th{background:" + head + ";color:" + headc + ";text-align:center;font-size:10.5px}.rc .mk td{text-align:center}.rc .mk td:first-child,.rc .mk td.l{text-align:left}.rc .mk tr:nth-child(even) td{background:" + (paper ? "#f3f1ea" : "#f8fafc") + "}" +
+      ".rc .key{border:1px solid #94a3b8;background:" + (paper ? "#f3f1ea" : "#eef2f7") + ";padding:5px 8px;text-align:center;font-size:10.5px;margin-top:6px}" +
+      ".rc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.rc .box{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + "}.rc .box h3{margin:0;padding:5px;text-align:center;font-size:11px;text-transform:uppercase;background:" + head + ";color:" + headc + "}.rc .box .in{padding:6px 8px;font-size:11px}.rc .ln{border-bottom:1px solid #6b7280;height:20px}" +
+      ".rc .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px;font-size:10.5px}.rc .sig img{max-height:34px}" +
+      ".rc .ft{margin-top:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;" + (paper ? "border-top:1px solid #94a3b8" : "background:" + accent + ";color:#fff") + "}" +
+      "@media print{@page{size:A4;margin:8mm}body{margin:0}.rc{border-color:" + accent + "}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+  }
+  function build(d) {
+    var t = TPL.find(function (x) { return x.id === d.tplId; }) || TPL[2], accent = d.accent || t.accent, eot = t.kind === "endterm", sc = d.school || {}, s = d.student || {}, rows = d.rows || [];
+    var sum = 0, n = 0;
+    var body = rows.map(function (r) {
+      var a = r.a == null || r.a === "" ? null : Number(r.a), e = r.e == null || r.e === "" ? null : Number(r.e);
+      var has = a != null || e != null; var total = has ? (a || 0) + (eot ? (e || 0) : 0) : null, pct = has ? (eot ? total : (a || 0) / 20 * 100) : null;
+      if (pct != null) { sum += pct; n++; }
+      var L = pct == null ? null : lvl(pct);
+      return eot ? "<tr><td>" + E(r.subject) + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + (e == null ? "–" : e) + "</td><td><b>" + (pct == null ? "–" : Math.round(pct) + "%") + "</b></td><td>" + (L ? LV[L] : "–") + '</td><td class="l">' + (L ? DESC[L] : "") + "</td></tr>"
+        : "<tr><td>" + E(r.subject) + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + (pct == null ? "–" : Math.round(pct) + "%") + "</td><td>" + (L ? LV[L] : "–") + '</td><td class="l">' + (L ? DESC[L] : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="6" style="text-align:center;padding:14px">No marks recorded for this term yet.</td></tr>';
+    var avg = n ? Math.round(sum / n * 10) / 10 : null, att = d.att || {}, beh = d.beh || {}, hd = d.head || {};
+    var head = eot ? "<tr><th>Subject</th><th>Formative<br>(/20)</th><th>End of Term<br>(/80)</th><th>Total<br>(100%)</th><th>Level</th><th>Competency descriptor</th></tr>" : "<tr><th>Subject</th><th>Assessment<br>(/20)</th><th>Score<br>(%)</th><th>Level</th><th>Teacher's observation</th></tr>";
+    var title = eot ? "End of " + E(d.term || "Term") + " Learner Competence Report Card | " + E(d.year || "") : E(d.term || "Term") + " Assessment Report | " + E(d.year || "");
+    return '<div class="rc"><div class="hd"><div class="logo">' + (sc.logo ? '<img src="' + E(sc.logo) + '" alt="">' : "") + '</div><div class="ti"><h1>' + E(sc.name || "School") + '</h1><div class="ad">' + E([sc.address, sc.tel ? "Tel: " + sc.tel : "", sc.email ? "Email: " + sc.email : ""].filter(Boolean).join("  |  ")) + "</div>" + (sc.motto ? '<div class="motto">Motto: ' + E(sc.motto) + "</div>" : "") + "</div><div class=\"logo\"></div></div>" +
+      '<div class="band">' + title + '</div><div class="sub">Class: ' + E(s.cls || "—") + (s.stream ? " | Stream: " + E(s.stream) : "") + " | " + E(d.term || "") + " " + E(d.year || "") + "</div>" +
+      '<div class="prof"><table class="pf"><tr><td>Student name</td><td><b>' + E(s.name) + "</b></td><td>Gender</td><td>" + E(s.gender || "—") + "</td></tr><tr><td>Student No.</td><td>" + E(s.no || "—") + "</td><td>Date of birth</td><td>" + E(s.dob || "—") + "</td></tr><tr><td>Class</td><td>" + E(s.cls || "—") + "</td><td>Stream</td><td>" + E(s.stream || "—") + "</td></tr><tr><td>Term</td><td>" + E(d.term || "—") + "</td><td>Year</td><td>" + E(d.year || "—") + '</td></tr></table><div class="ph"><div class="im">' + (s.photo ? '<img src="' + E(s.photo) + '" alt="">' : E(String(s.name || "?").split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2))) + "</div><b>" + E(s.name) + "</b></div></div>" +
+      '<div class="sec">' + (eot ? "Academic performance — end of term" : "Continuous assessment performance") + '</div><table class="mk">' + head + body + "</table>" +
+      '<div class="key"><b>Grading key:</b> Level 3 – Outstanding (70–100%) &nbsp;|&nbsp; Level 2 – Moderate (45–69%) &nbsp;|&nbsp; Level 1 – Basic (0–44%)' + (avg != null ? " &nbsp;|&nbsp; <b>Average: " + avg + "%</b>" : "") + "</div>" +
+      '<div class="two"><div class="box"><h3>Attendance &amp; conduct</h3><div class="in"><b>Days present:</b> ' + (att.present == null ? "—" : att.present) + " / " + (att.total == null ? "—" : att.total) + "<br><b>Days absent:</b> " + (att.absent == null ? "—" : att.absent) + "<br><b>Behaviour points:</b> +" + (beh.pos || 0) + " / " + (beh.neg || 0) + " (net " + ((beh.pos || 0) + (beh.neg || 0)) + ")</div></div>" +
+      '<div class="box"><h3>Remarks &amp; signatures</h3><div class="in"><b>Class teacher:</b><div class="ln"></div><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="two"><div class="box"><h3>Head teacher</h3><div class="in">' + (hd.sig ? '<img src="' + E(hd.sig) + '" style="max-height:36px"><br>' : '<div class="ln"></div>') + "<b>" + E(hd.name || "Head Teacher") + '</b></div></div><div class="box"><h3>Parent / guardian</h3><div class="in"><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="ft">' + E(d.footer || "Generated by Access UG") + "</div></div>" +
+      "";
+  }
+  function doc(d) { var t = TPL.find(function (x) { return x.id === d.tplId; }) || TPL[2]; return '<!doctype html><html><head><meta charset="utf-8"><title>' + E((d.student && d.student.name) || "Report") + ' — report card</title><style>body{margin:0;background:#fff}' + css(t.style, d.accent || t.accent) + '</style></head><body>' + build(d) + '</body></html>'; }
+  function styleOf(d) { var t = TPL.find(function (x) { return x.id === d.tplId; }) || TPL[2]; return css(t.style, d.accent || t.accent); }
+  function pdf(d) { var w = window.open("", "_blank"); if (!w) { alert("Please allow pop-ups to download the PDF."); return; } w.document.open(); w.document.write(doc(d)); w.document.close(); w.focus(); setTimeout(function () { try { w.print(); } catch (e) {} }, 500); }
+  return { TPL: TPL, build: build, css: styleOf, doc: doc, pdf: pdf };
+})();
+
+(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var pg=$("report-cards");if(!pg||$("rdCard"))return;var SET={},HEAD={},CH={assessment:"nlsc_assess_navy",endterm:"nlsc_eot_navy"},LOGO="",TERMS=[];
+var card=document.createElement("div");card.className="card";card.id="rdCard";card.style.marginBottom="18px";
+var opts=function(k){return AGRC.TPL.filter(function(t){return t.kind===k}).map(function(t){return'<option value="'+t.id+'">'+E(t.name)+'</option>'}).join("")};
+card.innerHTML='<div class="card-head"><div><h3>Official report card designer</h3><div class="muted">Set your badge and letterhead, choose the template for assessment and end-of-term reports, preview with a real student, and download a PDF.</div></div></div><div class="notice" id="rdNotice"></div>'+
+'<div class="grid-2" style="gap:10px"><div class="field"><label>School name (top of report)</label><input id="rdName"></div><div class="field"><label>Address / P.O. Box</label><input id="rdAddr" placeholder="P.O. Box 114, Kampala, Uganda"></div><div class="field"><label>Telephone</label><input id="rdTel"></div><div class="field"><label>Email</label><input id="rdEmail"></div><div class="field"><label>Motto</label><input id="rdMotto"></div><div class="field"><label>Head teacher name</label><input id="rdHead"></div></div>'+
+'<div class="toolbar"><div class="field"><label>School badge / logo</label><input type="file" id="rdBadge" accept="image/*"></div><div id="rdBadgePrev" style="width:64px;height:64px;border:1px dashed #94a3b8;border-radius:12px;display:grid;place-items:center;overflow:hidden;font-size:11px;color:#64748b">No badge</div></div>'+
+'<div class="toolbar"><div class="field"><label>Template for assessment reports</label><select id="rdTplA">'+opts("assessment")+'</select></div><div class="field"><label>Template for end-of-term reports</label><select id="rdTplE">'+opts("endterm")+'</select></div><button class="btn" id="rdSave" type="button">Save letterhead &amp; templates</button></div>'+
+'<h4 style="margin:14px 0 6px">Preview with a real student</h4><div class="toolbar"><div class="field"><label>Student</label><select id="rdStu"></select></div><div class="field"><label>Term</label><select id="rdTerm"></select></div><div class="field"><label>Report type</label><select id="rdKind"><option value="endterm">End of term</option><option value="assessment">Assessment</option></select></div><button class="btn secondary" id="rdPrevBtn" type="button">👁 Preview</button><button class="btn" id="rdPdf" type="button">⬇ Download PDF</button></div>'+
+'<div id="rdPrev" style="overflow:auto;background:#e5e7eb;padding:10px;border-radius:12px;margin-top:10px;display:none"></div>';
+var hero=pg.querySelector(".hero");if(hero&&hero.nextSibling)hero.parentNode.insertBefore(card,hero.nextSibling);else pg.insertBefore(card,pg.firstChild);
+function note(t,k){var n=$("rdNotice");n.className="notice show "+(k||"info");n.textContent=t}
+function logo(){return LOGO||(school&&school.logo_url)||""}
+function fillForm(){$("rdName").value=HEAD.name||school.name||"";$("rdAddr").value=HEAD.address||school.address||school.location||"";$("rdTel").value=HEAD.tel||school.phone||"";$("rdEmail").value=HEAD.email||school.email||"";$("rdMotto").value=HEAD.motto||"";$("rdHead").value=HEAD.headName||school.head_teacher||"";$("rdTplA").value=CH.assessment;$("rdTplE").value=CH.endterm;var l=logo();$("rdBadgePrev").innerHTML=l?'<img src="'+E(l)+'" style="width:100%;height:100%;object-fit:contain">':"No badge"}
+async function load(){try{var r=await supabaseClient.from("school_settings").select("*").eq("school_id",schoolId).maybeSingle();SET=(r.data&&r.data.settings)||{};HEAD=SET.report_header||{};LOGO=HEAD.logo||"";CH=Object.assign(CH,SET.report_templates||{});var t=await supabaseClient.from("academic_terms").select("*").eq("school_id",schoolId).order("academic_year",{ascending:false}).order("term_number");TERMS=t.data||[];$("rdTerm").innerHTML=TERMS.map(function(x){return'<option value="'+E(x.id)+'"'+(x.is_current?" selected":"")+'>'+E((x.name||"Term")+" "+(x.academic_year||""))+"</option>"}).join("");$("rdStu").innerHTML=students.slice().sort(function(a,b){return String(a.first_name).localeCompare(String(b.first_name))}).map(function(x){return'<option value="'+E(x.id)+'">'+E([x.first_name,x.last_name].join(" "))+"</option>"}).join("");fillForm()}catch(e){note("Could not load settings: "+(e.message||e),"err")}}
+$("rdBadge").onchange=async function(){var f=this.files[0];if(!f)return;try{LOGO=await readImageAsDataUrl(f,360);$("rdBadgePrev").innerHTML='<img src="'+LOGO+'" style="width:100%;height:100%;object-fit:contain">';try{writeSchoolJson("accessug_rc_school_logo",LOGO)}catch(e){}}catch(e){note("Could not read the image.","err")}};
+$("rdSave").onclick=async function(){this.disabled=true;HEAD={name:$("rdName").value.trim(),address:$("rdAddr").value.trim(),tel:$("rdTel").value.trim(),email:$("rdEmail").value.trim(),motto:$("rdMotto").value.trim(),headName:$("rdHead").value.trim(),logo:LOGO||HEAD.logo||""};CH={assessment:$("rdTplA").value,endterm:$("rdTplE").value};
+try{var st=Object.assign({},SET,{report_header:HEAD,report_templates:CH});var r=await supabaseClient.from("school_settings").upsert({school_id:schoolId,settings:st,updated_at:new Date().toISOString()},{onConflict:"school_id"});if(r.error)throw r.error;SET=st;note("Saved. Students and parents will download reports in this design.","ok")}catch(e){note("Could not save: "+(e.message||e),"err")}this.disabled=false};
+async function all(t,f){var o=[];for(var i=0;i<20000;i+=1000){var r=await f(supabaseClient.from(t).select("*")).range(i,i+999);if(r.error)throw r.error;o=o.concat(r.data||[]);if((r.data||[]).length<1000)break}return o}
+async function data(){var id=$("rdStu").value,tid=$("rdTerm").value,kind=$("rdKind").value,st=students.find(function(x){return String(x.id)===String(id)});if(!st)throw new Error("Choose a student.");var term=TERMS.find(function(x){return String(x.id)===String(tid)})||{};
+var c=classes.find(function(x){return String(x.id)===String(st.class_id)}),full=c?(c.name||[c.level,c.stream].filter(Boolean).join(" ")):String(st.class_level||"");
+var A=await all("assessments",function(q){return q.eq("student_id",id).eq("term_id",tid)}),X=await all("end_term_results",function(q){return q.eq("student_id",id).eq("term_id",tid)}),S=await all("subjects",function(q){return q}).catch(function(){return[]}),sm={};S.forEach(function(x){sm[x.id]=x.name||x.subject_name});
+var map={};A.forEach(function(r){(map[r.subject_id]=map[r.subject_id]||{}).a=r.mark});X.forEach(function(r){var o=map[r.subject_id]=map[r.subject_id]||{};o.e=r.end_term_mark;if(o.a==null)o.a=r.assessment_mark});
+if(!Object.keys(map).length&&st.class_id){var ss=await all("school_subjects",function(q){return q.eq("school_id",schoolId).eq("class_id",st.class_id)}).catch(function(){return[]});ss.forEach(function(r){map[r.subject_id]={}})}
+var rows=Object.keys(map).map(function(k){return{subject:sm[k]||"Subject",a:map[k].a,e:map[k].e}}).sort(function(a,b){return a.subject.localeCompare(b.subject)});
+var att=await all("student_attendance",function(q){return q.eq("student_id",id)}).catch(function(){return[]}),beh=await all("behaviour_records",function(q){return q.eq("student_id",id)}).catch(function(){return[]});var pos=0,neg=0;beh.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)pos+=v;else neg+=v});
+var pr=att.filter(function(a){return a.status==="present"}).length;var h=HEAD;var sig="";try{sig=getRcHeadSignature()}catch(e){}
+var term_name=(term.name||"Term")+"",tpl=kind==="assessment"?CH.assessment:CH.endterm;var tt=AGRC.TPL.find(function(x){return x.id===tpl});
+return{tplId:tpl,accent:(window.agTermAccent&&window.agTermAccent(term))||"",school:{name:h.name||school.name,address:h.address,tel:h.tel,email:h.email,motto:h.motto,logo:logo()},term:term_name,year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:(c&&c.level)||full.split(/\s+/)[0],stream:(c&&c.stream)||full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:pr,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},head:{name:h.headName||school.head_teacher,sig:sig}}}
+$("rdPrevBtn").onclick=async function(){try{var d=await data();var p=$("rdPrev");p.style.display="block";p.innerHTML="<style>"+AGRC.css(d)+"</style>"+AGRC.build(d)}catch(e){note(e.message||String(e),"err")}};
+$("rdPdf").onclick=async function(){try{AGRC.pdf(await data())}catch(e){note(e.message||String(e),"err")}};
+var o=window.showPage;if(typeof o==="function")window.showPage=function(p){var r=o.apply(this,arguments);if(p==="report-cards")load();return r};
+var n=0,t=setInterval(function(){if(typeof schoolId!=="undefined"&&schoolId&&school&&school.id&&typeof students!=="undefined"){clearInterval(t);load()}if(++n>40)clearInterval(t)},1500)})();</script>
 </body>
 </html>

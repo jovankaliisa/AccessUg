@@ -5,7 +5,7 @@
 <script>window.__accessugAuthHash=(location.hash||"")+(location.search||"");</script>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>School Knit — Teacher Workspace</title>
+<title>Access UG — Teacher Workspace</title>
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
@@ -13,7 +13,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* School Knit — Offline layer v2
+/* Access UG — Offline layer v2
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -1260,7 +1260,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 }
 
 </style><style data-embedded-from="teacher-dashboard.css">
-/* School Knit — Teacher Portal Extensions (extends ./school-dashboard.css) */
+/* Access UG — Teacher Portal Extensions (extends ./school-dashboard.css) */
 .teacher-welcome-hero{
   background:linear-gradient(135deg,var(--navy),var(--navy2) 68%,var(--blue2))!important;
   color:#fff!important;
@@ -1408,6 +1408,23 @@ tbody tr:hover td{background:var(--accent-soft)}
   .notification-popover{position:fixed;right:12px;top:72px}
 }
 
+
+.hw-grid{display:grid;gap:12px}
+.hw-item{border:1px solid var(--line,#d8e2ef);border-radius:16px;padding:14px 16px;background:var(--surface,#fff);display:grid;gap:8px}
+.hw-item.done{opacity:.72;background:var(--surface-2,#f8fafd)}
+.hw-top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.hw-sub{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:rgba(23,105,210,.1);color:var(--blue,#1769d2)}
+.hw-item h4{margin:6px 0 0;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.hw-item p{margin:0;font-size:13.5px;color:var(--muted,#475569);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.hw-due{font-size:12.5px;font-weight:800}.hw-due.late{color:#dc2626}.hw-due.soon{color:#b45309}
+.hw-tick{flex:none;width:46px;height:46px;border-radius:14px;border:2px solid var(--line,#cbd5e1);background:var(--surface,#fff);cursor:pointer;display:grid;place-items:center;font-size:22px;color:transparent;transition:.15s}
+.hw-item.done .hw-tick{background:var(--green,#0f9f6e);border-color:var(--green,#0f9f6e);color:#fff}
+.hw-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted,#475569)}
+.hw-meta a{color:var(--blue,#1769d2);font-weight:700;text-decoration:none}
+.hw-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hw-row input[type=datetime-local]{padding:8px;border:1px solid var(--line,#d8e2ef);border-radius:10px;background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13px;max-width:100%}
+.hw-chip{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(15,159,110,.12);color:#0b7a55}
+.hw-chip.x{background:rgba(220,38,38,.1);color:#b42318}
 </style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
@@ -1416,7 +1433,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="brand">
 <div class="logo" id="brandLogoMark">AU</div>
 <div>
-<h1 id="brandTitleText">School Knit</h1>
+<h1 id="brandTitleText">Access UG</h1>
 <small id="brandSubText">Teacher Workspace</small>
 </div>
 </div>
@@ -1435,6 +1452,8 @@ tbody tr:hover td{background:var(--accent-soft)}
 <button data-page="assessments" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Assessments</button>
 <button data-page="endterm" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h6"></path></svg></span>End of Term</button>
 <button data-page="timetable" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>Timetable &amp; Calendar</button>
+<button data-page="homework" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Homework</button>
+<button data-page="tutorials" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M10 9l5 3-5 3z"></path></svg></span>Tutorials</button>
 <div class="nav-group-label">Support &amp; Account</div>
 <button data-page="reports" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>Reports &amp; Issues</button>
 <button data-page="profile" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6"></path></svg></span>My Profile</button>
@@ -1793,6 +1812,20 @@ tbody tr:hover td{background:var(--accent-soft)}
 </div>
 </section>
 <!-- TIMETABLE & OFFICIAL CALENDAR -->
+<section class="page" id="tutorials"><div class="hero"><div><h1>Tutorials</h1><p>Guides and training videos published by your school and Access UG.</p></div></div><div class="card"><div class="hw-grid" id="tutList"><div class="empty">Loading…</div></div></div></section>
+<section class="page" id="homework">
+<div class="hero"><div><h1>Homework</h1><p>Set homework for your classes, extend deadlines and see who has finished.</p></div></div>
+<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>Set new homework</h3><div class="muted">Students see it instantly in their Homework menu.</div></div></div>
+<div class="notice" id="tHwNotice"></div>
+<form id="tHwForm" style="display:grid;gap:12px">
+<div class="grid-2" style="gap:10px"><div class="field"><label for="tHwClass">Class</label><select id="tHwClass" required></select></div><div class="field"><label for="tHwSubject">Subject</label><input id="tHwSubject" list="tHwSubjList" placeholder="e.g. Mathematics" required><datalist id="tHwSubjList"></datalist></div></div>
+<div class="field"><label for="tHwTitle">Title</label><input id="tHwTitle" placeholder="e.g. Exercise 4.2 — Quadratic equations" required></div>
+<div class="field"><label for="tHwText">Instructions</label><textarea id="tHwText" rows="3" placeholder="What should students do?"></textarea></div>
+<div class="grid-2" style="gap:10px"><div class="field"><label for="tHwDue">Deadline</label><input id="tHwDue" type="datetime-local" required></div><div class="field"><label for="tHwFile">Attachment (optional)</label><input id="tHwFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt,.zip"></div></div>
+<div><button class="btn" id="tHwBtn" type="submit">Publish homework</button></div>
+</form></div>
+<div class="card"><div class="card-head"><div><h3>My homework</h3><div class="muted" id="tHwSub">Loading…</div></div><button class="btn secondary" id="tHwRefresh" type="button">Refresh</button></div><div class="hw-grid" id="tHwList"><div class="empty">Loading…</div></div></div>
+</section>
 <section class="page" id="timetable">
 <div class="hero"><div><h1>My Timetable &amp; School Calendar</h1><p>View your weekly teaching schedule and official school days published by administration.</p></div></div>
 <div class="card" style="margin-bottom:18px">
@@ -2155,7 +2188,7 @@ tbody tr:hover td{background:var(--accent-soft)}
       const avatar_url = (patch.avatar_url || existing.avatar_url || "").trim();
       const username = (patch.username || existing.username || "").trim();
       const sid = patch.school_id || existing.school_id || "";
-      const finalName = name || email || "School Knit User";
+      const finalName = name || email || "Access UG User";
       byUid.set(id, {
         id,
         name: finalName,
@@ -2281,12 +2314,12 @@ tbody tr:hover td{background:var(--accent-soft)}
       if (!p || !isUuid(p.id)) return;
       if (p.email) emailToProfile.set(String(p.email).trim().toLowerCase(), p);
       addOrMerge(p.id, {
-        name: p.full_name || "School Knit Admin",
+        name: p.full_name || "Access UG Admin",
         username: p.username,
         email: p.email,
         role: p.role || "administrator",
         roleLabel: "Platform Admin",
-        subtitle: "School Knit Platform Administration",
+        subtitle: "Access UG Platform Administration",
         avatar_url: p.avatar_url,
         school_id: p.school_id
       });
@@ -2524,7 +2557,7 @@ tbody tr:hover td{background:var(--accent-soft)}
       );
       profs.forEach((p) => {
         if (directoryMap && p && isUuid(p.id)) {
-          const nm = p.full_name || p.username || p.email || "School Knit User";
+          const nm = p.full_name || p.username || p.email || "Access UG User";
           directoryMap.set(p.id, {
             id: p.id,
             name: nm,
@@ -2544,7 +2577,7 @@ tbody tr:hover td{background:var(--accent-soft)}
     return Array.from(threads.values()).map((t) => {
       const profile = directoryMap && directoryMap.get(t.partnerId);
       return Object.assign({}, t, {
-        name: (profile && (profile.full_name || profile.name)) || "School Knit User",
+        name: (profile && (profile.full_name || profile.name)) || "Access UG User",
         role: (profile && profile.role) || "",
         roleLabel: (profile && profile.roleLabel) || "User",
         email: (profile && profile.email) || "",
@@ -2645,7 +2678,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 
     if (!skipNotification) {
       const snippet = cleanText ? cleanText.slice(0, 140) : "Sent an image or file attachment.";
-      const notifTitle = `Message from ${senderName || "School Knit User"}`;
+      const notifTitle = `Message from ${senderName || "Access UG User"}`;
       await insertNotificationAlert(supabase, recipientId, schoolId, notifTitle, snippet, "direct_message");
     }
 
@@ -2874,7 +2907,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 
         const isBroadcastCopy = /^📢|\[.*broadcast|\[announcement/i.test(rawText);
         const dmTs = new Date(dm.created_at || 0).getTime();
-        const senderLabel = senderNames.get(dm.sender_id) || "School Knit User";
+        const senderLabel = senderNames.get(dm.sender_id) || "Access UG User";
 
         const snippet = rawText.replace(/^📢\s*/, "").slice(0, 35).toLowerCase();
         const alreadyInNotifs = items.some((existing) => {
@@ -3107,7 +3140,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 
 </script>
 <script data-embedded-from="teacher-dashboard.js">
-/* School Knit — Teacher Workspace Engine */
+/* Access UG — Teacher Workspace Engine */
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 
@@ -3119,7 +3152,7 @@ AccessOffline.initBanner({ context: "dashboard" });
 window.accessUgSupabaseClient = supabaseClient;
 window.supabaseClient = supabaseClient;
 
-/* School Knit — Offline-first RPC bridge (migration applied to Supabase) */
+/* Access UG — Offline-first RPC bridge (migration applied to Supabase) */
 (function installAccessUGOfflineBridge(){
   if (window.AccessUGOffline) return;
   const DB_NAME = "accessug_offline_v1";
@@ -3203,23 +3236,23 @@ window.supabaseClient = supabaseClient;
       if(error||!data) return;
       await store(CACHE,"readwrite",os=>os.put({key:"own_profile",data,stored_at:new Date().toISOString()}));
       window.dispatchEvent(new CustomEvent("accessug:profile-cached",{detail:data}));
-    }catch(err){ console.warn("[School Knit offline] profile cache unavailable",err?.message||err); }
+    }catch(err){ console.warn("[Access UG offline] profile cache unavailable",err?.message||err); }
   }
   async function initialize(){
     try{
       const client=currentClient();
       client.auth.onAuthStateChange((event,session)=>{
-        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));}},0);
+        if(session?.user) setTimeout(()=>{void cacheOwnProfile(); if(navigator.onLine){void syncNow().catch(e=>console.warn("[Access UG sync]",e.message));void refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));}},0);
       });
       if(navigator.onLine && (await client.auth.getSession()).data?.session){
         await cacheOwnProfile();
-        await syncNow().catch(e=>console.warn("[School Knit sync]",e.message));
-        await refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));
+        await syncNow().catch(e=>console.warn("[Access UG sync]",e.message));
+        await refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));
       }
-    }catch(err){ console.warn("[School Knit offline] init deferred",err?.message||err); }
+    }catch(err){ console.warn("[Access UG offline] init deferred",err?.message||err); }
   }
   window.AccessUGOffline={enqueue,syncNow,refreshDelta,getSnapshot,getQueue:()=>all(QUEUE),getCachedProfile:async()=>{const db=await openDB();return new Promise((resolve,reject)=>{const req=db.transaction(CACHE,"readonly").objectStore(CACHE).get("own_profile");req.onsuccess=()=>resolve(req.result?.data||null);req.onerror=()=>reject(req.error);});}};
-  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[School Knit sync]",e.message));void refreshDelta().catch(e=>console.warn("[School Knit delta]",e.message));});
+  window.addEventListener("online",()=>{void syncNow().catch(e=>console.warn("[Access UG sync]",e.message));void refreshDelta().catch(e=>console.warn("[Access UG delta]",e.message));});
   window.addEventListener("offline",()=>window.dispatchEvent(new CustomEvent("accessug:offline")));
   void initialize();
 })();
@@ -3322,7 +3355,7 @@ function setButton(id, text, disabled = false) {
   if (b) { b.textContent = text; b.disabled = disabled; }
 }
 function fail(msg) {
-  console.error("[School Knit Teacher]", msg);
+  console.error("[Access UG Teacher]", msg);
   if ($("errorText")) $("errorText").textContent = msg;
   if ($("errorModal")) $("errorModal").classList.add("show");
 }
@@ -3488,8 +3521,11 @@ async function loadSchoolSettingsAndScale() {
 }
 
 function isModulePaused(flag) {
-  return !!(governanceState.system_paused || governanceState[flag]);
+  return !!(governanceState.system_paused || governanceState[flag] || (governanceState.settings || {})[flag]);
 }
+const entryMax = (k, d) => Number((governanceState.settings || {})[k]) || d;
+const aMax = () => entryMax("assessment_entry_max", 20), eMax = () => entryMax("endterm_entry_max", 80);
+const toEntry = (v, base, max) => (v === null || v === undefined || v === "") ? "" : Math.round(Number(v) * max / base * 100) / 100;
 
 function applyGovernanceBanner() {
   const banner = $("teacherGovernanceBanner");
@@ -3673,9 +3709,9 @@ function renderIdentity() {
   const ini = initials(name);
   const avatarUrl = session?.user?.user_metadata?.avatar_url || "";
   if ($("welcome")) $("welcome").textContent = "Welcome, " + name;
-  if ($("welcomeSub")) $("welcomeSub").textContent = `${school?.name || "School Knit"} · Manage attendance, behaviour, marks, and class broadcasts.`;
+  if ($("welcomeSub")) $("welcomeSub").textContent = `${school?.name || "Access UG"} · Manage attendance, behaviour, marks, and class broadcasts.`;
   if ($("teacherName")) $("teacherName").textContent = name;
-  if ($("teacherSchool")) $("teacherSchool").textContent = school?.name || school?.school_name || "School Knit";
+  if ($("teacherSchool")) $("teacherSchool").textContent = school?.name || school?.school_name || "Access UG";
   if ($("teacherEmployee")) $("teacherEmployee").textContent = "Employee number: " + (teacher.employee_number || teacher.employee_no || "—");
   if ($("teacherPhone")) $("teacherPhone").textContent = "Phone: " + (teacher.phone || teacher.phone_number || "—");
   if ($("topEmail")) $("topEmail").textContent = session?.user?.email || "";
@@ -4256,7 +4292,7 @@ async function loadAssessments() {
     const map = new Map((old.data || []).map((x) => [x.student_id, x]));
     assessmentRows = students.map((s) => ({ student: s, record: map.get(s.id) }));
     $("assessmentTable").innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>Student</th><th>Assessment Mark / 20</th></tr></thead><tbody>
-      ${assessmentRows.map((r, i) => `<tr><td class="font-mono">${i + 1}</td><td><strong>${esc(studentName(r.student))}</strong></td><td><input type="number" min="0" max="20" step="0.01" data-assess="${i}" value="${r.record?.mark ?? ""}" placeholder="0–20"></td></tr>`).join("")}
+      ${assessmentRows.map((r, i) => `<tr><td class="font-mono">${i + 1}</td><td><strong>${esc(studentName(r.student))}</strong></td><td><input type="number" min="0" max="${aMax()}" step="0.01" data-assess="${i}" value="${toEntry(r.record?.mark, 20, aMax())}" placeholder="0–${aMax()}"></td></tr>`).join("")}
     </tbody></table></div>`;
     $("saveAssessments").style.display = "inline-flex";
     notice("assessmentNotice", `${students.length} student(s) loaded. Enter marks out of 20 and save.`, "info");
@@ -4267,7 +4303,7 @@ async function loadAssessments() {
 }
 
 async function saveAssessments() {
-  if (isModulePaused("results_updates_paused")) {
+  if (isModulePaused("results_updates_paused") || isModulePaused("assessments_paused")) {
     return notice("assessmentNotice", "Assessment & marks entry is currently paused by your school administration.", "err");
   }
   if (!teacher?.id) {
@@ -4284,8 +4320,8 @@ async function saveAssessments() {
     for (let i = 0; i < assessmentRows.length; i++) {
       const input = document.querySelector(`[data-assess="${i}"]`);
       const v = Number(input?.value);
-      if (!Number.isFinite(v) || v < 0 || v > 20) throw new Error("Every assessment mark must be between 0 and 20.");
-      const payload = { student_id: assessmentRows[i].student.id, subject_id: subjectId, class_id: classId, school_id: assessmentSchoolId, term_id: termId, teacher_id: teacher.id, mark: v, max_mark: 20, updated_at: new Date().toISOString() };
+      if (!Number.isFinite(v) || v < 0 || v > aMax()) throw new Error("Every assessment mark must be between 0 and " + aMax() + ".");
+      const payload = { student_id: assessmentRows[i].student.id, subject_id: subjectId, class_id: classId, school_id: assessmentSchoolId, term_id: termId, teacher_id: teacher.id, mark: Math.round(v / aMax() * 20 * 100) / 100, max_mark: 20, updated_at: new Date().toISOString() };
       const old = await supabaseClient.from("assessments").select("id").eq("student_id", payload.student_id).eq("subject_id", subjectId).eq("term_id", termId).maybeSingle();
       if (old.error) throw old.error;
       const r = old.data ? await supabaseClient.from("assessments").update(payload).eq("id", old.data.id) : await supabaseClient.from("assessments").insert(payload);
@@ -4321,12 +4357,12 @@ async function loadEndTerm() {
     const amap = new Map((ass.data || []).map((x) => [x.student_id, x.mark]));
     const emap = new Map((old.data || []).map((x) => [x.student_id, x]));
     endRows = students.map((s) => ({ student: s, assessment: amap.get(s.id) ?? 0, record: emap.get(s.id) }));
-    $("endtermTable").innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>Student</th><th>Assessment /20</th><th>End Term /80</th><th>Final /100</th></tr></thead><tbody>
+    $("endtermTable").innerHTML = `<div class="table-wrap"><table><thead><tr><th>#</th><th>Student</th><th>Assessment /20</th><th>End Term /${eMax()}</th><th>Final /100</th></tr></thead><tbody>
       ${endRows.map((r, i) => `<tr>
         <td class="font-mono">${i + 1}</td>
         <td><strong>${esc(studentName(r.student))}</strong></td>
         <td class="font-mono">${Number(r.assessment).toFixed(2)}</td>
-        <td><input type="number" min="0" max="80" step="0.01" data-end="${i}" value="${r.record?.end_term_mark ?? ""}" placeholder="0–80"></td>
+        <td><input type="number" min="0" max="${eMax()}" step="0.01" data-end="${i}" value="${toEntry(r.record?.end_term_mark, 80, eMax())}" placeholder="0–${eMax()}"></td>
         <td class="font-mono" id="final-${i}"><strong>${r.record?.final_mark != null ? Number(r.record.final_mark).toFixed(2) : Number(r.assessment).toFixed(2)}</strong></td>
       </tr>`).join("")}
     </tbody></table></div>`;
@@ -4345,7 +4381,7 @@ async function loadEndTerm() {
 }
 
 async function saveEndTerm() {
-  if (isModulePaused("results_updates_paused")) {
+  if (isModulePaused("results_updates_paused") || isModulePaused("exams_paused")) {
     return notice("endtermNotice", "End-of-term marks entry is currently paused by your school administration.", "err");
   }
   if (!teacher?.id) {
@@ -4362,9 +4398,9 @@ async function saveEndTerm() {
     for (let i = 0; i < endRows.length; i++) {
       const input = document.querySelector(`[data-end="${i}"]`);
       const v = Number(input?.value);
-      if (!Number.isFinite(v) || v < 0 || v > 80) throw new Error("Every end-of-term mark must be between 0 and 80.");
+      if (!Number.isFinite(v) || v < 0 || v > eMax()) throw new Error("Every end-of-term mark must be between 0 and " + eMax() + ".");
       const assessment = Number(endRows[i].assessment || 0);
-      const payload = { student_id: endRows[i].student.id, subject_id: subjectId, class_id: classId, school_id: endSchoolId, term_id: termId, teacher_id: teacher.id, assessment_mark: assessment, end_term_mark: v, max_mark: 80, updated_at: new Date().toISOString() };
+      const payload = { student_id: endRows[i].student.id, subject_id: subjectId, class_id: classId, school_id: endSchoolId, term_id: termId, teacher_id: teacher.id, assessment_mark: assessment, end_term_mark: Math.round(v / eMax() * 80 * 100) / 100, max_mark: 80, updated_at: new Date().toISOString() };
       const old = await supabaseClient.from("end_term_results").select("id").eq("student_id", payload.student_id).eq("subject_id", subjectId).eq("term_id", termId).maybeSingle();
       if (old.error) throw old.error;
       const r = old.data ? await supabaseClient.from("end_term_results").update(payload).eq("id", old.data.id) : await supabaseClient.from("end_term_results").insert(payload);
@@ -4462,14 +4498,14 @@ async function openChat(uid) {
       if (pr.data) {
         found = {
           ...pr.data,
-          name: pr.data.full_name || pr.data.username || pr.data.email || "School Knit User",
+          name: pr.data.full_name || pr.data.username || pr.data.email || "Access UG User",
           roleLabel: window.ACCESSUG_MSG.formatRoleLabel(pr.data.role)
         };
         schoolDirectory.unshift(found);
       }
     } catch {}
   }
-  activeChat = found || { id: uid, full_name: "School Knit User", role: "member", roleLabel: "User" };
+  activeChat = found || { id: uid, full_name: "Access UG User", role: "member", roleLabel: "User" };
   if ($("chatHeader")) $("chatHeader").textContent = `${activeChat.full_name || activeChat.name || activeChat.email} (${activeChat.roleLabel || activeChat.role || "user"})`;
   if ($("chatMessages")) $("chatMessages").innerHTML = '<div class="empty">Loading conversation…</div>';
   if (chatChannel) { try { supabaseClient.removeChannel(chatChannel); } catch {} chatChannel = null; }
@@ -5159,7 +5195,7 @@ document.addEventListener("click", (e) => {
 function syncProfilePageUI() {
   const name = teacherDisplayName();
   const email = session?.user?.email || "";
-  const schoolName = school?.name || school?.school_name || "School Knit";
+  const schoolName = school?.name || school?.school_name || "Access UG";
   const avatarUrl = session?.user?.user_metadata?.avatar_url || "";
   const ini = initials(name);
 
@@ -5921,7 +5957,7 @@ try{
 if(KIND==="student"){name=txt("studentName",/^$/);lbl="Student Profile";var em=txt("studentEmail");lines=["Class: "+(txt("studentClass")||"—"),"School: "+(txt("studentSchool")||"—"),"Student email: "+(em||"—").toLowerCase(),"Payment Code: "+(txt("studentPayCodeLine")||"—")];var pa=$("profileAvatar");av=pa?pa.innerHTML:""}
 else if(KIND==="teacher"){var t=g("teacher"),sc=g("school");name=t?[t.first_name,t.last_name].filter(Boolean).join(" "):"";lbl="Teacher Profile";if(t){lines=["School: "+((sc&&sc.name)||"—"),"Teacher email: "+String(t.email||"—").toLowerCase()];if(t.employee_number)lines.push("Employee No: "+t.employee_number)}var ta=$("topAvatar");av=ta?ta.innerHTML:""}
 else if(KIND==="school"){var s=g("school");name=s&&s.name||"";lbl="School Profile";if(s){lines=["School: "+s.name];if(s.email)lines.push("Login email: "+String(s.email).toLowerCase());if(s.head_teacher)lines.push("Head teacher: "+s.head_teacher);if(s.district)lines.push("District: "+s.district);if(s.code)lines.push("School code: "+s.code)}var lg=document.querySelector("#brandLogoMark img");av=lg?'<img src="'+lg.src+'" alt="">':""}
-else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: School Knit"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
+else{name=((($("welcomeHeading")||{}).textContent||"").replace(/^Welcome( back)?,\s*/i,"")||uName||"Administrator");lbl="Administrator Profile";lines=["Role: Administrator","Platform: Access UG"];if(uEmail)lines.push("Login email: "+uEmail.toLowerCase());var lg2=document.querySelector("#brandLogoMark img");av=lg2?'<img src="'+lg2.src+'" alt="">':""}
 }catch(e){}
 info.innerHTML=lines.map(function(l){return"<p>"+l.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join("");
 var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.k=key;a.innerHTML=av||ini(name)}}
@@ -5971,5 +6007,48 @@ function paint(){
 }
 setInterval(paint,3000);
 })();</script>
+<script id="agHomework">(function(){var $=function(i){return document.getElementById(i)},LIST=[],COMP={};
+var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+try{pageTitles.homework="Homework"}catch(e){}
+function msg(t,k){var n=$("tHwNotice");n.className="notice show "+(k||"info");n.textContent=t}
+function local(d){var z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,16)}
+function setup(){var sel=$("tHwClass");if(!sel||typeof classes==="undefined")return;sel.innerHTML=classes.map(function(c){return'<option value="'+E(c.id)+'">'+E(className(c))+'</option>'}).join("")||'<option value="">No classes assigned</option>';
+var names={};try{classes.forEach(function(c){assignedSubjectIds(c.id).forEach(function(id){var s=subjects.find(function(x){return String(x.id)===String(id)});if(s)names[s.name||s.subject_name]=1})})}catch(e){}$("tHwSubjList").innerHTML=Object.keys(names).map(function(n){return'<option value="'+E(n)+'">'}).join("");
+if(!$("tHwDue").value){var d=new Date();d.setDate(d.getDate()+2);d.setHours(17,0,0,0);$("tHwDue").value=local(d)}}
+async function upload(file){var uid=session.user.id,safe=String(file.name).replace(/[^a-zA-Z0-9._-]/g,"_"),path=uid+"/homework/"+Date.now()+"-"+safe;for(var b of["message-attachments","attachments","avatars"]){try{var up=await supabaseClient.storage.from(b).upload(path,file,{upsert:true,contentType:file.type||undefined});if(!up.error){var sg=await supabaseClient.storage.from(b).createSignedUrl(path,60*60*24*180);if(!sg.error&&sg.data&&sg.data.signedUrl)return sg.data.signedUrl;return supabaseClient.storage.from(b).getPublicUrl(path).data.publicUrl}}catch(e){}}return""}
+function fmt(d){return d?new Date(d).toLocaleString(undefined,{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"No deadline"}
+function render(){var h=$("tHwList");$("tHwSub").textContent=LIST.length+" set by you";if(!LIST.length){h.innerHTML='<div class="empty">You have not set any homework yet.</div>';return}
+h.innerHTML=LIST.map(function(x){var cls=(typeof classes!=="undefined"?classes:[]).find(function(c){return String(c.id)===String(x.class_id)}),total=(typeof teacherStudentsCache!=="undefined"?teacherStudentsCache:[]).filter(function(s){return s._matchedClassIds&&s._matchedClassIds.indexOf(String(x.class_id))>=0}).length,done=COMP[x.id]||0,late=x.due_date&&new Date(x.due_date)<new Date(),can=x.status==="cancelled";
+return'<div class="hw-item'+(can?" done":"")+'"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(x.subject||"Homework")+'</span> <span class="hw-sub" style="background:rgba(15,159,110,.12);color:#0b7a55">'+E(cls?className(cls):(x.class_level||"Class"))+'</span><h4>'+E(x.title)+'</h4></div>'+(can?'<span class="hw-chip x">Cancelled</span>':'<span class="hw-chip">'+done+'/'+total+' done</span>')+'</div>'+(x.instructions?'<p>'+E(x.instructions)+'</p>':"")+'<div class="hw-meta"><span class="hw-due '+(late&&!can?"late":"")+'">'+(late?"Deadline passed · ":"Due ")+E(fmt(x.due_date))+'</span>'+(x.original_due_date&&x.due_date&&x.original_due_date!==x.due_date?'<span class="hw-chip">Extended from '+E(fmt(x.original_due_date))+'</span>':"")+(x.attachment_url?'<a href="'+E(x.attachment_url)+'" target="_blank" rel="noopener">📎 '+E(x.attachment_name||"Attachment")+'</a>':"")+'</div>'+
+(can?'<div class="hw-row"><button class="btn small secondary" type="button" data-act="reopen" data-id="'+E(x.id)+'">Reopen</button><button class="btn small danger" type="button" data-act="delete" data-id="'+E(x.id)+'">Delete</button></div>':'<div class="hw-row"><input type="datetime-local" data-ext="'+E(x.id)+'" value="'+(x.due_date?local(new Date(x.due_date)):"")+'"><button class="btn small" type="button" data-act="extend" data-id="'+E(x.id)+'">Extend deadline</button><button class="btn small secondary" type="button" data-act="cancel" data-id="'+E(x.id)+'">Cancel</button></div>')+'</div>'}).join("")}
+async function load(){if(typeof session==="undefined"||!session||!teacherSchoolId)return;setup();try{var r=await supabaseClient.from("homework").select("*").eq("school_id",teacherSchoolId).eq("created_by",session.user.id).order("created_at",{ascending:false});LIST=r.data||[];COMP={};if(LIST.length){var c=await supabaseClient.from("homework_completions").select("homework_id").in("homework_id",LIST.map(function(x){return x.id}));(c.data||[]).forEach(function(x){COMP[x.homework_id]=(COMP[x.homework_id]||0)+1})}render()}catch(e){console.warn("homework",e)}}
+$("tHwForm").addEventListener("submit",async function(e){e.preventDefault();var btn=$("tHwBtn"),cid=$("tHwClass").value,cls=classes.find(function(c){return String(c.id)===String(cid)});if(!cls)return msg("Choose a class first.","err");btn.disabled=true;btn.textContent="Publishing…";
+try{var f=$("tHwFile").files[0],url="";if(f){url=await upload(f);if(!url)msg("Attachment could not be uploaded — homework will be published without it.","info")}
+var due=new Date($("tHwDue").value).toISOString(),nm=(teacher&&[teacher.first_name,teacher.last_name].filter(Boolean).join(" "))||"Teacher";
+var r=await supabaseClient.from("homework").insert({school_id:teacherSchoolId,class_id:cls.id,class_level:className(cls),recipient_type:"class",subject:$("tHwSubject").value.trim(),title:$("tHwTitle").value.trim(),instructions:$("tHwText").value.trim()||null,due_date:due,original_due_date:due,attachment_url:url||null,attachment_name:f&&url?f.name:null,created_by_role:"teacher",created_by_name:nm,teacher_id:teacher?teacher.id:null});
+if(r.error)throw r.error;$("tHwForm").reset();setup();msg("Homework published. Students can see it now.","ok");await load()}catch(err){msg("Could not publish: "+(err.message||err),"err")}btn.disabled=false;btn.textContent="Publish homework"});
+$("tHwList").addEventListener("click",async function(e){var b=e.target.closest("[data-act]");if(!b)return;var id=b.dataset.id,x=LIST.find(function(i){return i.id===id}),a=b.dataset.act,r;
+try{if(a==="extend"){var v=document.querySelector('[data-ext="'+id+'"]').value;if(!v)return msg("Pick the new deadline first.","err");var nd=new Date(v);if(x.due_date&&nd<new Date(x.due_date)&&!confirm("That date is earlier than the current deadline. Shorten it?"))return;r=await supabaseClient.from("homework").update({due_date:nd.toISOString(),original_due_date:x.original_due_date||x.due_date,updated_at:new Date().toISOString()}).eq("id",id)}
+else if(a==="cancel"){if(!confirm("Cancel this homework? Students will no longer see it."))return;r=await supabaseClient.from("homework").update({status:"cancelled",updated_at:new Date().toISOString()}).eq("id",id)}
+else if(a==="reopen")r=await supabaseClient.from("homework").update({status:"active",updated_at:new Date().toISOString()}).eq("id",id);
+else if(a==="delete"){if(!confirm("Delete this homework permanently?"))return;r=await supabaseClient.from("homework").delete().eq("id",id)}
+if(r&&r.error)throw r.error;msg(a==="extend"?"Deadline extended. Students see the new date.":"Done.","ok");await load()}catch(err){msg("Could not update: "+(err.message||err),"err")}});
+$("tHwRefresh").onclick=load;
+var o=window.showPage;window.showPage=function(p){var r=o.apply(this,arguments);if(p==="homework")load();return r}})();</script>
+<script id="agTermLock">(function(){var $=function(i){return document.getElementById(i)},busy=false;
+function lock(){if(busy||typeof terms==="undefined"||!terms.length)return;var cur=terms.find(function(t){return t.is_current});if(!cur)return;busy=true;["behaviourTerm","assessmentTerm","endTerm"].forEach(function(id){var s=$(id);if(!s)return;if(s.options.length===1&&s.value===String(cur.id)&&s.disabled)return;s.innerHTML='<option value="'+cur.id+'">'+String((cur.name||"Term")+" "+(cur.academic_year||"")).replace(/</g,"&lt;")+' (set by your school)</option>';s.value=String(cur.id);s.disabled=true;s.title="The current term is set by your school"});busy=false}
+function labels(){try{var a=aMax(),e=eMax();var p=document.querySelector("#assessments .hero p"),q=document.querySelector("#endterm .hero p");if(p)p.textContent="Enter continuous assessment marks out of "+a+". They are converted to /20 automatically.";if(q)q.textContent="Enter end-of-term marks out of "+e+". They are converted to /80 and added to the assessment mark for a total out of 100."}catch(x){}}
+setInterval(function(){lock();labels()},700)})();</script>
+<script id="agSyncPages">(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var ROLE="teacher";
+async function items(kind){var r=await supabaseClient.rpc("get_accessug_sync_items",{p_kind:kind});return(r.data||[]).map(function(x){try{var p=JSON.parse(x.message);p._id=x.id;p._at=x.created_at;return p}catch(e){return null}}).filter(Boolean)}
+function yt(u){var m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:""}
+function vid(v){var id=yt(v.video_url);return '<div class="hw-item"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(v.category||"Tutorial")+'</span><h4>'+E(v.title)+'</h4></div></div>'+(v.summary?'<p>'+E(v.summary)+'</p>':"")+(id?'<div class="ag-vid" data-id="'+id+'" style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b1220;cursor:pointer"><img alt="" src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.85"><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff">▶</span></div>':'')+'<div class="hw-meta">'+(v.duration?'<span>'+E(v.duration)+'</span>':"")+(v.video_url?'<a href="'+E(v.video_url)+'" target="_blank" rel="noopener">Open video ↗</a>':"")+'</div></div>'}
+document.addEventListener("click",function(e){var b=e.target.closest(".ag-vid");if(!b)return;b.outerHTML='<iframe src="https://www.youtube.com/embed/'+b.dataset.id+'?autoplay=1" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'});
+async function loadTut(){var h=$("tutList");try{var all=await items("VIDEO");var list=all.filter(function(v){var r=String(v.target_role||"all").toLowerCase();return r==="all"||r===(ROLE==="student"?"students":"teachers")});h.innerHTML=list.length?list.map(vid).join(""):'<div class="empty">No tutorials have been published for you yet.</div>'}catch(e){h.innerHTML='<div class="empty">Could not load tutorials.</div>'}}
+function mine(c){var t=String(c.recipient_type||"all_students");if(t==="teachers")return false;if(t==="all_students"||t==="school")return true;if(t==="specific_students")return(c.recipient_student_ids||[]).map(String).indexOf(String(student.id))>=0;if(t==="class"){var rc=String(c.recipient_class||"").toLowerCase().trim(),a=String(student.class_level||"").toLowerCase(),b=String(student._resolvedClassName||"").toLowerCase();return !!rc&&(a.indexOf(rc)===0||b.indexOf(rc)===0||rc.indexOf(a)===0&&!!a)}return true}
+async function loadCls(){var h=$("ocList");try{var list=(await items("CLASSROOM")).filter(mine);h.innerHTML=list.length?list.map(function(c){return'<div class="hw-item"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(c.subject||"Online class")+'</span><h4>'+E(c.course_title)+'</h4></div></div>'+(c.notes?'<p>'+E(c.notes)+'</p>':"")+'<div class="hw-meta">'+(c.join_code?'<span class="hw-chip">Join code: '+E(c.join_code)+'</span>':"")+(c.course_url?'<a class="btn small" style="color:#fff" href="'+E(c.course_url)+'" target="_blank" rel="noopener">Join online class →</a>':"")+(c.attachment_url?'<a href="'+E(c.attachment_url)+'" target="_blank" rel="noopener">📎 '+E(c.attachment_name||"Worksheet")+'</a>':"")+'</div></div>'}).join(""):'<div class="empty">No online classes have been shared with you yet.</div>'}catch(e){h.innerHTML='<div class="empty">Could not load online classes.</div>'}}
+try{pageTitles.tutorials="Tutorials";pageTitles.onlineclasses="Online Classes"}catch(e){}
+var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments);if(id==="tutorials")loadTut();if(id==="onlineclasses"&&ROLE==="student")loadCls();return r}})();</script>
 </body>
 </html>
