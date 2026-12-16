@@ -3399,7 +3399,7 @@ function fail(msg) {
 }
 function redirectLogin() {
   ["accessug_selected_role","accessug_school_id","accessug_school_name","accessug_student_id","accessug_student_name","accessug_student_school_id","accessug_student_class_level","accessug_parent_mode","accessug_parent_email"].forEach(k=>localStorage.removeItem(k));["accessug_school_id","accessug_school_name","accessug_teacher_id","accessug_teacher_email","accessug_teacher_school_id"].forEach(k=>sessionStorage.removeItem(k));
-  location.replace("./index-portal.html?portal=student");
+  location.replace("./index.html");
 }
 function destroyChart(k) {
   if (charts[k]) { charts[k].destroy(); charts[k] = null; }
