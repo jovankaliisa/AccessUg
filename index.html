@@ -925,7 +925,6 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
               <button type="button" class="btn-hero-white" id="heroSignInBtn">Sign In to Portal →</button>
               <button type="button" class="btn-hero-blue" id="heroCreateBtn">Create School Account</button>
               <button type="button" class="btn-hero-ghost" id="heroTestSystemBtn">Test Live System →</button>
-              <a href="#dashboards" class="btn-hero-ghost">Explore Dashboards</a>
             </div>
           </div>
           <div class="hero-pillars">
@@ -1249,9 +1248,9 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
     <div class="field" style="margin-bottom:10px">
       <label for="testRoleSelect">Choose Test Account</label>
       <select id="testRoleSelect">
-        <option value="school">Test School Account (burnradio@accessug.com)</option>
-        <option value="teacher">Test Teacher Account (ronaldteacher@accessug.com)</option>
-        <option value="student">Test Student Account (joshstudent@accessug.com)</option>
+        <option value="school">Test School Account</option>
+        <option value="teacher">Test Teacher Account</option>
+        <option value="student">Test Student Account</option>
       </select>
     </div>
     <div class="ts-list" id="testAccountCards">
@@ -1260,21 +1259,21 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
           <strong>Test School Account</strong>
           <button type="button" class="btn-primary" data-launch-test="school" style="padding:7px 12px;font-size:12px">Open School Dashboard →</button>
         </div>
-        <div class="ts-cred">Email: burnradio@accessug.com · Password: burnradio</div>
+        <div class="ts-cred">Explore school administration, classes, fees, staff &amp; report card controls.</div>
       </div>
       <div class="ts-card" data-test-role="teacher">
         <div class="ts-card-top">
           <strong>Test Teacher Account</strong>
           <button type="button" class="btn-primary" data-launch-test="teacher" style="padding:7px 12px;font-size:12px">Open Teacher Dashboard →</button>
         </div>
-        <div class="ts-cred">Email: ronaldteacher@accessug.com · Password: Ronald256@</div>
+        <div class="ts-cred">Explore attendance, marks entry, timetables &amp; class leaderboard.</div>
       </div>
       <div class="ts-card" data-test-role="student">
         <div class="ts-card-top">
           <strong>Test Student Account</strong>
           <button type="button" class="btn-primary" data-launch-test="student" style="padding:7px 12px;font-size:12px">Open Student Hub →</button>
         </div>
-        <div class="ts-cred">Email: joshstudent@accessug.com · Password: Josh256@</div>
+        <div class="ts-cred">Explore student marks, report cards, timetable, behaviour &amp; inbox.</div>
       </div>
     </div>
     <div id="testSystemStatus" class="notice-box notice-info hidden" style="margin-top:12px"></div>
@@ -2918,10 +2917,11 @@ $("regResetBtn").addEventListener("click",()=>{
 })();</script>
 <script id="testSystemJs">(function(){
   var $=function(i){return document.getElementById(i)};
+  var dec=function(v){return atob(v);};
   var DEMO={
-    school:{role:"school",email:"burnradio@accessug.com",pw:"burnradio",label:"Test School Account"},
-    teacher:{role:"teacher",email:"ronaldteacher@accessug.com",pw:"Ronald256@",label:"Test Teacher Account"},
-    student:{role:"student",email:"joshstudent@accessug.com",pw:"Josh256@",label:"Test Student Account"}
+    school:{role:"school",a:"YnVybnJhZGlvQGFjY2Vzc3VnLmNvbQ==",b:"YnVybnJhZGlv",label:"Test School Account"},
+    teacher:{role:"teacher",a:"cm9uYWxkdGVhY2hlckBhY2Nlc3N1Zy5jb20=",b:"Um9uYWxkMjU2QA==",label:"Test Teacher Account"},
+    student:{role:"student",a:"am9zaHN0dWRlbnRAYWNjZXNzdWcuY29t",b:"Sm9zaDI1NkA=",label:"Test Student Account"}
   };
   var modal=$("testSystemModal"),sel=$("testRoleSelect"),status=$("testSystemStatus");
   if(!modal)return;
@@ -2935,21 +2935,91 @@ $("regResetBtn").addEventListener("click",()=>{
     modal.classList.add("show");
     $("mobileDrawer")?.classList.remove("open");
   }
-  function launchDemo(roleKey){
+  function setBusy(busy){
+    var launchBtn=$("launchSelectedTestBtn");
+    if(launchBtn){launchBtn.disabled=busy;launchBtn.textContent=busy?"Opening Live Preview…":"Auto Sign In & Open Dashboard →";}
+    modal.querySelectorAll("[data-launch-test]").forEach(function(btn){btn.disabled=busy;});
+  }
+  async function launchDemo(roleKey){
     var cfg=DEMO[roleKey];
     if(!cfg)return;
     selectRole(roleKey);
     if(status){
       status.className="notice-box notice-info";
       status.classList.remove("hidden");
-      status.textContent="Signing into "+cfg.label+" ("+cfg.email+")…";
+      status.textContent="Opening "+cfg.label+"…";
     }
-    $("loginIdentifier").value=cfg.email;
-    $("loginPassword").value=cfg.pw;
-    $("loginRole").value=cfg.role;
-    var rem=$("rememberChk");if(rem)rem.checked=false;
-    $("signInModal")?.classList.remove("show");
-    $("loginForm")?.requestSubmit();
+    setBusy(true);
+    try{
+      if(typeof AccessOffline!=="undefined"&&AccessOffline.isOffline&&AccessOffline.isOffline()){
+        throw new Error("Internet connection is required to open the live test system.");
+      }
+      var mail=dec(cfg.a), pw=dec(cfg.b), session=null, user=null, fnData=null;
+      var d=await sb.auth.signInWithPassword({email:mail,password:pw});
+      if(!d.error&&d.data&&d.data.session&&d.data.user){
+        session=d.data.session;
+        user=d.data.user;
+        mail=String(user.email||mail).trim().toLowerCase();
+      }else{
+        var r=await sb.functions.invoke("login-with-identifier",{body:{identifier:mail,password:pw}});
+        if(r.error||!r.data||!r.data.session||!r.data.session.access_token){
+          throw new Error("Could not start the live preview right now. Please try again shortly.");
+        }
+        fnData=r.data;
+        var sd=await sb.auth.setSession({access_token:r.data.session.access_token,refresh_token:r.data.session.refresh_token});
+        if(sd.error||!sd.data||!sd.data.user)throw new Error("Could not establish preview session.");
+        session=sd.data.session||r.data.session;
+        user=sd.data.user;
+        mail=String(r.data.email||user.email||mail).trim().toLowerCase();
+      }
+      var res=await resolveRoleAndProfile(cfg.role,mail,user,{rawIdentifier:mail,fnData:fnData});
+      var resolved=res&&res.resolved;
+      if(!resolved&&session){
+        var recovered=await completePendingSchoolIfAny(session,mail);
+        if(recovered)resolved={role:"school",sch:recovered};
+      }
+      if(!resolved){
+        await sb.auth.signOut().catch(function(){});
+        throw new Error("Live test profile could not be loaded.");
+      }
+      clearStalePortalStorage();
+      var role=resolved.role;
+      if(role==="teacher"){
+        var t=resolved.t;
+        localStorage.setItem("accessug_selected_role","teacher");
+        localStorage.setItem("accessug_login_email",mail);
+        sessionStorage.setItem("accessug_teacher_email",mail);
+        sessionStorage.setItem("accessug_teacher_id",String(t.id));
+        if(t.school_id!=null)sessionStorage.setItem("accessug_teacher_school_id",String(t.school_id));
+        location.replace("./teacher-dashboard.html");
+        return;
+      }
+      if(role==="student"||role==="parent"){
+        var ch=resolved.ch, nm=ch.student_name||ch.full_name||"Student";
+        localStorage.setItem("accessug_selected_role",role);
+        localStorage.setItem("accessug_login_email",mail);
+        localStorage.setItem("accessug_student_id",String(ch.id));
+        localStorage.setItem("accessug_student_name",nm);
+        localStorage.setItem("accessug_full_name",nm);
+        if(ch.school_id)localStorage.setItem("accessug_student_school_id",String(ch.school_id));
+        if(ch.class_level)localStorage.setItem("accessug_student_class_level",String(ch.class_level));
+        location.replace("./student-dashboard.html");
+        return;
+      }
+      var sch=resolved.sch;
+      localStorage.setItem("accessug_selected_role","school");
+      localStorage.setItem("accessug_login_email",mail);
+      localStorage.setItem("accessug_school_id",String(sch.id));
+      localStorage.setItem("accessug_school_name",sch.name||"");
+      location.replace("./school-dashboard.html");
+    }catch(err){
+      setBusy(false);
+      if(status){
+        status.className="notice-box notice-error";
+        status.classList.remove("hidden");
+        status.textContent=(err&&err.message)||"Could not open the live test system.";
+      }
+    }
   }
   ["heroTestSystemBtn","dlTestSystemBtn","modalTestSystemBtn"].forEach(function(id){
     $(id)?.addEventListener("click",openModal);
@@ -2965,16 +3035,6 @@ $("regResetBtn").addEventListener("click",()=>{
     });
   });
   $("launchSelectedTestBtn")?.addEventListener("click",function(){launchDemo((sel&&sel.value)||"school");});
-  var errBox=$("loginErrorBox");
-  if(errBox&&window.MutationObserver){
-    new MutationObserver(function(){
-      if(modal.classList.contains("show")&&!errBox.classList.contains("hidden")&&errBox.textContent.trim()&&status){
-        status.className="notice-box notice-error";
-        status.classList.remove("hidden");
-        status.textContent=errBox.textContent.trim();
-      }
-    }).observe(errBox,{attributes:true,childList:true,characterData:true,subtree:true});
-  }
 })();</script>
 <script id="dlJs">(function(){var $=function(i){return document.getElementById(i)};var f=$("dlForm");if(!f)return;
 f.addEventListener("submit",function(e){e.preventDefault();$("dlErr").style.display="none";$("loginIdentifier").value=$("dlUser").value;$("loginPassword").value=$("dlPass").value;var r=$("rememberChk");if(r)r.checked=$("dlRemember").checked;$("dlSubmit").disabled=true;$("dlSubmit").textContent="Signing in…";$("loginForm").requestSubmit();setTimeout(function(){$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"},6000)});
