@@ -2216,7 +2216,9 @@ tbody tr:hover{background:var(--accent-soft)}
 .scale-pill{border:1px solid var(--line);background:var(--surface);color:var(--text);padding:5px 11px;border-radius:8px;font-size:11.5px;font-weight:700;font-family:var(--font-mono)}
 .scale-pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 .sys-lock-banner{padding:14px 16px;border-radius:12px;border:1px solid rgba(214,69,69,.35);background:rgba(214,69,69,.09);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.sys-ctrl-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface-2);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sys-ctrl-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:10px;min-width:0;overflow:hidden}
+.sys-ctrl-card>div{flex-wrap:wrap;gap:8px;min-width:0}
+.sys-ctrl-card strong{overflow-wrap:anywhere}
 .sys-ctrl-card.paused{border-color:rgba(214,69,69,.45);background:rgba(214,69,69,.06)}
 
 @media print{
@@ -2354,7 +2356,10 @@ tbody tr:hover{background:var(--accent-soft)}
   .menu-btn{display:flex}
   .profile-info,.pill-chip{display:none}
   .content{padding:14px}
-  .cards,.formgrid,.school-subject-list,.subject-checks,.detail-grid,.quick{grid-template-columns:1fr}
+  .cards,.formgrid,.school-subject-list,.subject-checks,.detail-grid,.quick,.grid-3,#sysControlsGrid{grid-template-columns:1fr!important}
+  #settings .toolbar{flex-direction:column;align-items:stretch}
+  #settings .toolbar .field{min-width:0;width:100%}
+  .sys-ctrl-card{padding:13px}
   .auth-gate{padding:0}
   .ag-shell{border-radius:0}
   .ag-card{padding:26px 20px}
@@ -2724,7 +2729,7 @@ tbody tr:hover{background:var(--accent-soft)}
 .aug-drop-text small{font-size:12px;color:var(--muted)}
 .aug-drop-file{margin-top:6px;font-size:12px;color:var(--muted);font-family:var(--font-mono)}
 </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+<script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div class="app" id="appShell" style="display:flex">
 <button aria-label="Close menu" class="scrim" id="mobileScrim"></button>
@@ -2787,7 +2792,6 @@ tbody tr:hover{background:var(--accent-soft)}
 <button data-page="settings"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>System Settings</button>
 </nav>
 <div class="sidebar-foot">
-<a class="logout-btn" href="./school-dashboard.html" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-bottom:8px;background:rgba(57,214,161,.14);color:#6ee7b7;border:1px solid rgba(57,214,161,.32)">🏫 School Dashboard →</a>
 <button class="logout-btn" id="logout" type="button">↪ Logout</button>
 </div>
 </aside>
@@ -2825,15 +2829,14 @@ tbody tr:hover{background:var(--accent-soft)}
   <div class="adm-hero">
     <div style="width:100%">
       <h1 id="welcomeHeading">Welcome, Administrator</h1>
-      <p id="welcomeSubtext">Kampala Network · Manage registered schools, teachers, learners, gate check-ins, fee codes, 10-template report studios.</p>
+      <p id="welcomeSubtext">Kampala Network · Manage registered schools, teachers, learners, gate check-ins, fee codes, official report card studio.</p>
     </div>
     <div class="adm-hero-actions">
       <button class="adm-hero-btn" type="button" onclick="loadAllCounts();toast('Overview refreshed.')">↻ Refresh Overview</button>
       <button class="adm-hero-btn" type="button" onclick="openModal()">+ Add School</button>
       <button class="adm-hero-btn" type="button" onclick="show('students');openStudentModal()">+ Register Student</button>
       <button class="adm-hero-btn" type="button" onclick="show('live-checkin')">Live Gate Check-In</button>
-      <a class="adm-hero-btn accent" href="./school-dashboard.html">School Dashboard →</a>
-    </div>
+          </div>
   </div>
 
   <div class="adm-kpi-grid">
@@ -3044,7 +3047,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="title">
 <div><h3>Student Management &amp; Payment Codes</h3><p class="muted">Register learners with unique Payment Codes (SchoolPay / PegPay / MoMo / Bank), auto-generated logins, and linked parent accounts.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="exportTableCsv('students')" type="button">Export CSV</button>
+<button class="ag-xlbtn" onclick="exportTableCsv('students')" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Export Excel / CSV</button>
 <button class="btn" onclick="openStudentModal()" type="button">+ Add Student</button>
 </div>
 </div>
@@ -3116,7 +3119,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="title">
 <div><h3>Staff &amp; Co-Administrator Registry</h3><p class="muted">Register cooks, bursars, secretaries, librarians, nurses, security, drivers, and additional administrators across schools.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="exportStaffCsv()" type="button">Export CSV</button>
+<button class="ag-xlbtn" onclick="exportStaffCsv()" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Export Excel / CSV</button>
 <button class="btn" onclick="openStaffModal()" type="button">+ Register Staff / Admin</button>
 </div>
 </div>
@@ -3182,7 +3185,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="title">
 <div><h3>Behaviour &amp; Conduct Intelligence</h3><p class="muted">Flexible assessment scoring (e.g. out of 20, 59, or 100), auto-scaled A–E grade bands, early-intervention alerts, and conduct ledger.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="exportBehaviourCsv()" type="button">Export Ledger CSV</button>
+<button class="ag-xlbtn" onclick="exportBehaviourCsv()" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Export Ledger</button>
 <button class="btn" id="openBehaviourModalBtn" type="button">+ Record Behaviour</button>
 </div>
 </div>
@@ -3298,10 +3301,10 @@ tbody tr:hover{background:var(--accent-soft)}
   <div class="adm-hero" style="margin-bottom:16px">
     <div>
       <h1>Report Card Studio &amp; Batch Printer</h1>
-      <p>Upload a school crest logo &amp; headteacher signature, pick from 10 high-end report card templates following school colors, and print one student, an entire class (e.g. S1), or all reports cleanly.</p>
+      <p>Configure official Access UG report card layouts matching the School &amp; Student portals, create custom templates, upload official forms, and print 1-page A4 reports with real Supabase marks.</p>
     </div>
     <div class="adm-hero-actions">
-      <button class="btn" id="rcSyncAllBtn" type="button" style="background:rgba(255,255,255,.16);color:#fff">↻ Sync to Schools</button>
+      <button class="btn" id="rcSyncAllBtn" type="button" style="background:rgba(255,255,255,.16);color:#fff">↻ Sync to Selected School</button>
       <button class="btn" id="rcConnectPrinterBtn" type="button" style="background:rgba(255,255,255,.18);color:#fff">🖨 Connect Printer</button>
       <button class="btn" id="rcPrintClassBtn" type="button" style="background:#fff;color:#061a38">🖨 Print Selected Class</button>
     </div>
@@ -3310,7 +3313,7 @@ tbody tr:hover{background:var(--accent-soft)}
 
   <div class="pagecard" style="margin-bottom:18px">
     <div class="title">
-      <div><h3>1. School Logo, Headteacher Signature &amp; Brand Theme</h3><p class="muted">Uploaded images automatically appear on all 10 report card designs and printed A4 sheets.</p></div>
+      <div><h3>1. School Logo, Headteacher Signature &amp; Brand Theme</h3><p class="muted">Uploaded images and sign-off details automatically appear on all official A4 report card layouts and school previews.</p></div>
       <label class="checkline" style="margin:0"><input id="rcFollowSchoolColor" type="checkbox" checked/> Follow School Brand Colors</label>
     </div>
     <div class="rc-brand-uploads">
@@ -3339,10 +3342,10 @@ tbody tr:hover{background:var(--accent-soft)}
 
   <div class="pagecard" style="margin-bottom:18px">
     <div class="title">
-      <div><h3>2. 10 High-End Report Card Templates</h3><p class="muted">Compact 1-page academic structure (Behaviour omitted for clean printing). Click any card to preview or set default.</p></div>
+      <div><h3>2. Official Report Card Designs</h3><p class="muted">Live A4 report layouts matching the School &amp; Student Dashboard reports. Select a template for Assessment or End-of-Term, preview full size, or create custom variants.</p></div>
       <button class="btn" id="openRcTemplateModalBtn" type="button">+ Add Custom Template</button>
     </div>
-    <div class="rc-tpl-grid" id="rcTemplatesGrid"></div>
+    <div class="rd-gal" id="rcTemplatesGrid"></div>
   </div>
 
   <div class="pagecard" style="margin-bottom:18px">
@@ -3373,20 +3376,29 @@ tbody tr:hover{background:var(--accent-soft)}
 
   <div class="pagecard">
     <div class="title">
-      <div><h3>4. Live Student Report Card Preview &amp; Batch Printer</h3><p class="muted">Filter by School and Class (e.g. S1), inspect the responsive card with student portrait, and print single, class, or all available reports.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="rcPrintBtn" type="button">🖨 Print Student</button>
-        <button class="secondary" id="rcPrintAllBtn" type="button">🖨 Print All Available Reports</button>
+      <div><h3>4. Live Student Report Card Preview &amp; Batch Printer</h3><p class="muted">Inspect real Supabase marks in a compact 1-page A4 sheet, zoom in or out, and print single, class, or whole-school batches.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <div class="ag-zoom-bar" style="display:inline-flex;align-items:center;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:3px 6px">
+          <button class="small-btn" id="rcZoomOut" type="button" title="Zoom out">−</button>
+          <span id="rcZoomLabel" style="font-size:12px;font-weight:800;min-width:42px;text-align:center">100%</span>
+          <button class="small-btn" id="rcZoomIn" type="button" title="Zoom in">+</button>
+          <button class="small-btn" id="rcZoomFit" type="button" title="Reset zoom">Fit</button>
+        </div>
+        <button class="btn" id="rcPrintBtn" type="button">⬇ Download / Print Student PDF</button>
+        <button class="secondary" id="rcPrintAllBtn" type="button">🖨 Print All Available</button>
       </div>
     </div>
     <div class="toolbar">
       <div class="field"><label>School</label><select id="rcSchoolSelect"><option value="">All Schools</option></select></div>
       <div class="field"><label>Class / Stream (e.g. S1)</label><select id="rcClassFilter"><option value="">All Classes</option></select></div>
       <div class="field"><label>Student</label><select id="rcStudentSelect"><option value="">Select student</option></select></div>
-      <div class="field"><label>Term</label><select id="rcTermSelect"><option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option></select></div>
-      <div class="field"><label>Template (10 Designs)</label><select id="rcTemplateSelect"></select></div>
+      <div class="field"><label>Academic Term</label><select id="rcTermSelect"><option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option></select></div>
+      <div class="field"><label>Report Type</label><select id="rcKindSelect"><option value="endterm">End-of-Term Report</option><option value="assessment">Assessment Report</option></select></div>
+      <div class="field"><label>Report Design</label><select id="rcTemplateSelect"></select></div>
     </div>
-    <div class="rc-sheet" id="rcPreviewSheet"></div>
+    <div id="rcZoomStage" style="overflow:auto;background:#e5e7eb;padding:12px;border-radius:12px;border:1px solid #cbd5e1">
+      <div class="rc-sheet" id="rcPreviewSheet" style="padding:10px;background:transparent;border:0;box-shadow:none"></div>
+    </div>
   </div>
 </div><!-- 10. TIMETABLE & OFFICIAL SCHOOL CALENDAR -->
 <div class="page" id="timetable">
@@ -3405,7 +3417,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div id="ttPaneTimetable">
 <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px">
 <button class="secondary" id="ttAutoGenerateBtn" type="button">⚡ Auto-Fill Sample</button>
-<button class="secondary" id="ttExportCsvBtn" type="button">Export CSV</button>
+<button class="ag-xlbtn" id="ttExportCsvBtn" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Export Timetable</button>
 <button class="secondary danger-btn" id="ttClearClassBtn" type="button">Clear Class</button>
 <button class="btn" id="addScheduleSlotBtn" type="button">+ Add Period Slot</button>
 </div>
@@ -3518,7 +3530,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="title">
 <div><h3>Reports &amp; Intelligence Center</h3><p class="muted">Every report from schools, teachers, and students with priority triage, status updates, resolution notes, and CSV export.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="exportReportsCsv()" type="button">Export CSV</button>
+<button class="ag-xlbtn" onclick="exportReportsCsv()" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Export Reports</button>
 <button class="btn" onclick="loadAdminReports()" type="button">Refresh Reports</button>
 </div>
 </div>
@@ -3548,9 +3560,9 @@ tbody tr:hover{background:var(--accent-soft)}
 <div class="title">
 <div><h3>Platform Audit Trail &amp; CSV Exports</h3><p class="muted">Track every administrative action across Access UG, and download full dataset exports.</p></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="secondary" onclick="exportTableCsv('schools')" type="button">Schools CSV</button>
-<button class="secondary" onclick="exportTableCsv('students')" type="button">Students CSV</button>
-<button class="secondary" onclick="exportTableCsv('devices')" type="button">Devices CSV</button>
+<button class="ag-xlbtn" onclick="exportTableCsv('schools')" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Schools Sheet</button>
+<button class="ag-xlbtn" onclick="exportTableCsv('students')" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Students Sheet</button>
+<button class="ag-xlbtn" onclick="exportTableCsv('devices')" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Devices Sheet</button>
 <button class="btn" onclick="clearAuditLog()" type="button">Clear Log</button>
 </div>
 </div>
@@ -5445,11 +5457,13 @@ async function openSchoolDetails(id) {
 window.openTeacherDetails = (id) => {
   const t = teachersCache.find((x) => String(x.id) === String(id));
   if (!t) return;
+  const ctList = (window._teacherClassMap && window._teacherClassMap[String(t.id)]) || [];
   $("schoolDetailsTitle").textContent = `${t.first_name || ""} ${t.last_name || ""}`.trim() || "Teacher";
   $("schoolDetailsBody").innerHTML = `
     <div class="detail-grid">
       <div class="detail-item"><small>Employee No.</small><strong class="font-mono">${safe(t.employee_number || "—")}</strong></div>
       <div class="detail-item"><small>School</small><strong>${safe(t.schools?.name || "—")}</strong></div>
+      <div class="detail-item"><small>Class Teacher Role</small><strong>${ctList.length ? safe(ctList.join(", ")) : "Subject Teacher"}</strong></div>
       <div class="detail-item"><small>Phone</small><strong>${safe(t.phone || "—")}</strong></div>
       <div class="detail-item"><small>Login Email</small><strong>${safe(t.email || "—")}</strong></div>
       <div class="detail-item"><small>Username</small><strong>${safe(t.username || "—")}</strong></div>
@@ -5884,13 +5898,39 @@ $("payByCodeBtn")?.addEventListener("click", () => {
    TEACHERS
 ========================= */
 async function loadTeachers() {
-  const { data } = await supabaseClient.from("teachers").select("*, schools(name)").order("created_at", { ascending: false });
+  const [{ data }, clsRes, setRes] = await Promise.all([
+    supabaseClient.from("teachers").select("*, schools(name)").order("created_at", { ascending: false }),
+    supabaseClient.from("classes").select("id,school_id,name,level,stream,class_teacher_id").limit(2000),
+    supabaseClient.from("school_settings").select("school_id,settings").limit(500)
+  ]);
   teachersCache = data || [];
+  const ctMap = {};
+  const addCt = (tid, lbl) => {
+    if (!tid || !lbl) return;
+    const k = String(tid);
+    ctMap[k] = ctMap[k] || [];
+    if (!ctMap[k].includes(lbl)) ctMap[k].push(lbl);
+  };
+  const clsById = {};
+  (clsRes.data || []).forEach((c) => {
+    clsById[String(c.id)] = c;
+    if (c.class_teacher_id) addCt(c.class_teacher_id, classLabel(c));
+  });
+  (setRes.data || []).forEach((row) => {
+    const m = row?.settings?.class_teachers || {};
+    Object.entries(m).forEach(([cid, tid]) => {
+      if (tid && clsById[String(cid)]) addCt(tid, classLabel(clsById[String(cid)]));
+    });
+  });
+  window._teacherClassMap = ctMap;
+
   $("teacherCount").textContent = teachersCache.length;
   $("navTchCount").textContent = teachersCache.length;
-  $("teachersTable").innerHTML = teachersCache.map((t) => `
+  $("teachersTable").innerHTML = teachersCache.map((t) => {
+    const ctList = ctMap[String(t.id)] || [];
+    return `
     <tr>
-      <td><strong>${safe((t.first_name || "") + " " + (t.last_name || ""))}</strong><div class="muted">${safe(t.phone || "")}</div></td>
+      <td><strong>${safe((t.first_name || "") + " " + (t.last_name || ""))}</strong><div class="muted">${safe(t.phone || "")}</div>${ctList.length ? `<div style="margin-top:4px"><span class="badge ok">Class Teacher: ${safe(ctList.join(", "))}</span></div>` : ""}</td>
       <td class="font-mono">${safe(t.employee_number || "—")}</td>
       <td>${safe(t.subject || "Assigned")}</td>
       <td>${safe(t.schools?.name || "—")}</td>
@@ -5904,7 +5944,8 @@ async function loadTeachers() {
         </div>
       </td>
     </tr>
-  `).join("");
+  `;
+  }).join("");
   $("teachersEmpty").style.display = teachersCache.length ? "none" : "block";
 }
 
@@ -5958,8 +5999,9 @@ $("teacherSchool")?.addEventListener("change", async function () {
   $("teacherAssignmentLoading").textContent = classes.length ? "" : "No classes found for this school.";
   $("teacherAssignments").innerHTML = classes.map((c) => `
     <div class="teacher-assignment-row" data-class-id="${safe(c.id)}">
-      <div class="assignment-class-head">
+      <div class="assignment-class-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
         <label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" class="teacher-class-check" value="${safe(c.id)}"><span>${safe(classLabel(c))} (${safe(c.academic_year || "")})</span></label>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--navy2,#0b3d82);cursor:pointer"><input type="checkbox" class="teacher-class-teacher-check" value="${safe(c.id)}"><span>Assign as Class Teacher</span></label>
       </div>
       <div class="subject-checks">${subjects.map((s) => `<label class="subject-check"><input type="checkbox" class="teacher-subject-check" value="${safe(s.id)}"><span>${safe(s.name || s.subject_name)}</span></label>`).join("")}</div>
     </div>
@@ -5983,10 +6025,11 @@ $("teacherForm")?.addEventListener("submit", async (e) => {
 
     const plan = [...document.querySelectorAll(".teacher-assignment-row")].map((row) => {
       const checked = row.querySelector(".teacher-class-check")?.checked;
+      const isClassTeacher = !!row.querySelector(".teacher-class-teacher-check")?.checked;
       const subIds = [...row.querySelectorAll(".teacher-subject-check:checked")].map((x) => x.value);
-      return checked || subIds.length ? { classId: row.dataset.classId, subjectIds: subIds } : null;
-    }).filter((x) => x && x.subjectIds.length);
-    if (!plan.length) throw new Error("Select at least one class and subject.");
+      return (checked || isClassTeacher || subIds.length) ? { classId: row.dataset.classId, subjectIds: subIds, isClassTeacher } : null;
+    }).filter((x) => x && (x.subjectIds.length || x.isClassTeacher));
+    if (!plan.length) throw new Error("Select at least one class & subject (or assign as Class Teacher).");
 
     let tid = null;
     let finalEmail = email;
@@ -6046,8 +6089,26 @@ $("teacherForm")?.addEventListener("submit", async (e) => {
       if (upd.error) {
         await supabaseClient.from("teachers").update({ username }).eq("id", tid).then(() => {}).catch(() => {});
       }
-      const rows = plan.flatMap((p) => p.subjectIds.map((subject_id) => ({ teacher_id: tid, class_id: p.classId, subject_id, academic_year: new Date().getFullYear(), status: "active" })));
-      await supabaseClient.from("teacher_class_assignments").insert(rows).then(() => {}).catch(() => {});
+      const rows = plan.flatMap((p) => p.subjectIds.map((subject_id) => ({ teacher_id: tid, class_id: p.classId, subject_id, academic_year: new Date().getFullYear(), status: "active", is_class_teacher: p.isClassTeacher })));
+      if (rows.length) {
+        const insA = await supabaseClient.from("teacher_class_assignments").insert(rows);
+        if (insA.error) {
+          await supabaseClient.from("teacher_class_assignments").insert(rows.map(({ is_class_teacher, ...rest }) => rest)).then(() => {}).catch(() => {});
+        }
+      }
+      const ctClasses = plan.filter((p) => p.isClassTeacher).map((p) => p.classId);
+      if (ctClasses.length) {
+        for (const cid of ctClasses) {
+          await supabaseClient.from("classes").update({ class_teacher_id: tid }).eq("id", cid).then(() => {}).catch(() => {});
+        }
+        try {
+          const curSet = await supabaseClient.from("school_settings").select("settings").eq("school_id", sid).maybeSingle();
+          const baseSet = curSet.data?.settings || {};
+          const nextMap = { ...(baseSet.class_teachers || {}) };
+          ctClasses.forEach((cid) => { nextMap[String(cid)] = tid; });
+          await supabaseClient.from("school_settings").upsert({ school_id: sid, settings: { ...baseSet, class_teachers: nextMap }, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+        } catch {}
+      }
     }
     $("teacherMessage").textContent = `✓ Saved teacher & login account!${authNote}\nLogin Email: ${finalEmail} | Password: ${finalPassword}`;
     $("teacherMessage").className = "db-message show ok";
@@ -7939,19 +8000,110 @@ $("calendarEventForm")?.addEventListener("submit", async (e) => {
 });
 
 /* =========================
-   REPORT CARD MANAGEMENT & TEMPLATES
+   REPORT CARD MANAGEMENT & TEMPLATES (OFFICIAL AGRC STUDIO)
 ========================= */
+window.AGRC = (function () {
+  var E = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var TPL = [
+    { id: "nlsc_assess_navy", kind: "assessment", style: "navy", accent: "#0b2a5b", name: "Assessment Report — Navy Banner", motto: "Excellence Through Discipline & Knowledge" },
+    { id: "nlsc_assess_paper", kind: "assessment", style: "paper", accent: "#334155", name: "Assessment Report — Paper Form", motto: "Knowledge, Integrity & Service" },
+    { id: "nlsc_eot_navy", kind: "endterm", style: "navy", accent: "#0b2a5b", name: "End-of-Term Report Card — Navy Banner", motto: "Excellence Through Discipline & Knowledge" },
+    { id: "nlsc_eot_paper", kind: "endterm", style: "paper", accent: "#334155", name: "End-of-Term Report Card — Paper Form", motto: "Strive for the Highest Standards" }
+  ];
+  var lvl = function (p) { return p >= 70 ? 3 : p >= 45 ? 2 : 1; };
+  var LV = { 3: "3 · Outstanding", 2: "2 · Moderate", 1: "1 · Basic" };
+  var DESC = {
+    3: "Shows excellent understanding and applies skills with confidence.",
+    2: "Good understanding; steady practice will lift results further.",
+    1: "Needs extra support and practice to reach the expected level."
+  };
+  function css(st, accent) {
+    var paper = st === "paper", head = paper ? "#e7e5df" : accent, headc = paper ? "#111827" : "#fff";
+    return ".rc{font-family:Arial,Helvetica,sans-serif;color:#111827;width:194mm;max-width:100%;margin:0 auto;padding:" + (paper ? "5.5mm" : "4mm 5mm") + ";background:" + (paper ? "#fbf8f1" : "#fff") + ";font-size:10.5px;line-height:1.26;box-sizing:border-box;" + (paper ? "border:1px solid #cbd5e1" : "border-top:4px solid " + accent + ";border-bottom:4px solid " + accent) + "}" +
+      ".rc *{box-sizing:border-box}.rc .hd{display:flex;gap:10px;align-items:center;padding-bottom:4px;" + (paper ? "border-bottom:1px solid #94a3b8" : "") + "}.rc .logo{width:56px;height:56px;flex:none;display:grid;place-items:center}.rc .logo img{max-width:100%;max-height:100%;object-fit:contain}" +
+      ".rc .ti{flex:1;text-align:center;min-width:0}.rc h1{margin:0;font-size:" + (paper ? "18px" : "20px") + ";letter-spacing:.3px;color:" + (paper ? "#111827" : accent) + ";text-transform:uppercase;overflow-wrap:anywhere}.rc .ad{font-size:9.8px;color:#374151;margin-top:2px;overflow-wrap:anywhere}" +
+      ".rc .motto{display:inline-block;margin-top:3px;padding:2px 12px;font-weight:800;font-size:10px;letter-spacing:.4px;" + (paper ? "" : "background:#f2c94c;color:#3b2f00;") + "text-transform:uppercase}" +
+      ".rc .band{margin:5px 0 2px;padding:5px 8px;text-align:center;font-weight:900;font-size:12.5px;letter-spacing:.3px;text-transform:uppercase;" + (paper ? "" : "background:" + accent + ";color:#fff;") + "}" +
+      ".rc .sub{text-align:center;font-weight:800;font-size:10.5px;margin:1px 0 5px;text-transform:uppercase}" +
+      ".rc .prof{display:flex;gap:8px;align-items:stretch;margin-bottom:5px}.rc .prof table{flex:1}.rc .ph{width:25mm;flex:none;text-align:center}.rc .ph .im{width:25mm;height:29mm;border:1px solid #94a3b8;display:grid;place-items:center;overflow:hidden;background:#e5e7eb;font-weight:800;color:#64748b}.rc .ph img{width:100%;height:100%;object-fit:cover}.rc .ph b{display:block;font-size:8.8px;margin-top:2px;text-transform:uppercase}" +
+      ".rc table{width:100%;border-collapse:collapse}.rc td,.rc th{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + ";padding:3px 5px;text-align:left;vertical-align:middle}" +
+      ".rc .pf td:nth-child(odd){background:" + (paper ? "#eeece6" : "#f1f5f9") + ";font-weight:700;width:22%}" +
+      ".rc .sec{background:" + head + ";color:" + headc + ";font-weight:900;text-align:center;padding:4px;text-transform:uppercase;font-size:10.5px;margin:5px 0 0}" +
+      ".rc .mk th{background:" + head + ";color:" + headc + ";text-align:center;font-size:9.8px;padding:3px 4px}.rc .mk td{text-align:center;font-size:10px;padding:2.5px 4px}.rc .mk td:first-child,.rc .mk td.l{text-align:left}.rc .mk tr:nth-child(even) td{background:" + (paper ? "#f3f1ea" : "#f8fafc") + "}" +
+      ".rc .key{border:1px solid #94a3b8;background:" + (paper ? "#f3f1ea" : "#eef2f7") + ";padding:4px 6px;text-align:center;font-size:9.8px;margin-top:4px}" +
+      ".rc .two{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:5px}.rc .box{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + "}.rc .box h3{margin:0;padding:3.5px 5px;text-align:center;font-size:10px;text-transform:uppercase;background:" + head + ";color:" + headc + "}.rc .box .in{padding:4px 6px;font-size:10px;line-height:1.3}.rc .ln{border-bottom:1px solid #6b7280;height:14px}" +
+      ".rc .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:4px;font-size:9.8px}.rc .sig img{max-height:26px}" +
+      ".rc .ft{margin-top:5px;padding:4px;text-align:center;font-size:9.5px;font-weight:700;" + (paper ? "border-top:1px solid #94a3b8" : "background:" + accent + ";color:#fff") + "}" +
+      "@media print{@page{size:A4;margin:4mm}html,body{margin:0;padding:0;background:#fff}.rc{width:100%;max-width:100%;border-color:" + accent + ";page-break-inside:avoid;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+  }
+  function findTpl(id) {
+    return TPL.find(function (x) { return x.id === id; })
+      || (Array.isArray(window.reportTemplatesCache) ? window.reportTemplatesCache.find(function (x) { return String(x.id) === String(id); }) : null)
+      || TPL[2];
+  }
+  function build(d) {
+    var t = findTpl(d.tplId);
+    var style = t.style || t.layout_style || (d.style === "paper" ? "paper" : "navy");
+    var accent = d.accent || t.accent || t.color || "#0b2a5b";
+    var eot = d.kind ? d.kind === "endterm" : (t.kind ? t.kind === "endterm" : true);
+    var sc = d.school || {}, s = d.student || {}, rows = d.rows || [];
+    var sum = 0, n = 0;
+    var body = rows.map(function (r) {
+      var a = r.a == null || r.a === "" ? null : Number(r.a), e = r.e == null || r.e === "" ? null : Number(r.e);
+      var has = a != null || e != null;
+      var total = has ? (a || 0) + (eot ? (e || 0) : 0) : null;
+      var pct = has ? (eot ? total : (a || 0) / 20 * 100) : null;
+      if (pct != null) { sum += pct; n++; }
+      var L = pct == null ? null : lvl(pct);
+      return eot ? "<tr><td>" + E(r.subject) + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + (e == null ? "–" : e) + "</td><td><b>" + (pct == null ? "–" : Math.round(pct) + "%") + "</b></td><td>" + (L ? LV[L] : "–") + '</td><td class="l">' + (L ? DESC[L] : "") + "</td></tr>"
+        : "<tr><td>" + E(r.subject) + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + (pct == null ? "–" : Math.round(pct) + "%") + "</td><td>" + (L ? LV[L] : "–") + '</td><td class="l">' + (L ? DESC[L] : "") + "</td></tr>";
+    }).join("") || '<tr><td colspan="6" style="text-align:center;padding:14px">No marks recorded for this term yet.</td></tr>';
+    var avg = n ? Math.round(sum / n * 10) / 10 : null, att = d.att || {}, beh = d.beh || {}, hd = d.head || {};
+    var head = eot ? "<tr><th>Subject</th><th>Formative<br>(/20)</th><th>End of Term<br>(/80)</th><th>Total<br>(100%)</th><th>Level</th><th>Competency descriptor</th></tr>" : "<tr><th>Subject</th><th>Assessment<br>(/20)</th><th>Score<br>(%)</th><th>Level</th><th>Teacher's observation</th></tr>";
+    var title = eot ? "End of " + E(d.term || "Term") + " Learner Competence Report Card | " + E(d.year || "") : E(d.term || "Term") + " Assessment Report | " + E(d.year || "");
+    var customNote = d.classTeacherComment || d.teacherRemark || t.teacher_remark || d.defaultClassComment || "";
+    var headComment = d.headComment || d.defaultHeadComment || "";
+    return '<div class="rc"><div class="hd"><div class="logo">' + (sc.logo ? '<img src="' + E(sc.logo) + '" alt="">' : "") + '</div><div class="ti"><h1>' + E(sc.name || "School") + '</h1><div class="ad">' + E([sc.address, sc.tel ? "Tel: " + sc.tel : "", sc.email ? "Email: " + sc.email : ""].filter(Boolean).join("  |  ")) + "</div>" + (sc.motto ? '<div class="motto">Motto: ' + E(sc.motto) + "</div>" : "") + '</div><div class="logo"></div></div>' +
+      '<div class="band">' + title + '</div><div class="sub">Class: ' + E(s.cls || "—") + (s.stream ? " | Stream: " + E(s.stream) : "") + " | " + E(d.term || "") + " " + E(d.year || "") + "</div>" +
+      '<div class="prof"><table class="pf"><tr><td>Student name</td><td><b>' + E(s.name) + "</b></td><td>Gender</td><td>" + E(s.gender || "—") + "</td></tr><tr><td>Student No.</td><td>" + E(s.no || "—") + "</td><td>Date of birth</td><td>" + E(s.dob || "—") + "</td></tr><tr><td>Class</td><td>" + E(s.cls || "—") + "</td><td>Stream</td><td>" + E(s.stream || "—") + "</td></tr><tr><td>Term</td><td>" + E(d.term || "—") + "</td><td>Year</td><td>" + E(d.year || "—") + '</td></tr></table><div class="ph"><div class="im">' + (s.photo ? '<img src="' + E(s.photo) + '" alt="">' : E(String(s.name || "?").split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2))) + "</div><b>" + E(s.name) + "</b></div></div>" +
+      '<div class="sec">' + (eot ? "Academic performance — end of term" : "Continuous assessment performance") + '</div><table class="mk">' + head + body + "</table>" +
+      '<div class="key"><b>Grading key:</b> Level 3 – Outstanding (70–100%) &nbsp;|&nbsp; Level 2 – Moderate (45–69%) &nbsp;|&nbsp; Level 1 – Basic (0–44%)' + (avg != null ? " &nbsp;|&nbsp; <b>Average: " + avg + "%</b>" : "") + "</div>" +
+      '<div class="two"><div class="box"><h3>Attendance &amp; conduct</h3><div class="in"><b>Days present:</b> ' + (att.present == null ? "—" : att.present) + " / " + (att.total == null ? "—" : att.total) + "<br><b>Days absent:</b> " + (att.absent == null ? "—" : att.absent) + "<br><b>Behaviour points:</b> +" + (beh.pos || 0) + " / " + (beh.neg || 0) + " (net " + ((beh.pos || 0) + (beh.neg || 0)) + ")</div></div>" +
+      '<div class="box"><h3>Remarks &amp; signatures</h3><div class="in"><b>Class teacher:</b>' + (customNote ? ' <span style="font-weight:400">' + E(customNote) + '</span>' : '<div class="ln"></div><div class="ln"></div>') + '<div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="two"><div class="box"><h3>Head teacher</h3><div class="in">' + (headComment ? '<div style="margin-bottom:3px">' + E(headComment) + '</div>' : "") + (hd.sig ? '<img src="' + E(hd.sig) + '" style="max-height:36px"><br>' : '<div class="ln"></div>') + "<b>" + E(hd.name || "Head Teacher") + '</b></div></div><div class="box"><h3>Parent / guardian</h3><div class="in"><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="ft">' + E(d.footer || "Generated by Access UG") + "</div></div>";
+  }
+  function doc(d) {
+    var t = findTpl(d.tplId);
+    var st = t.style || (d.style === "paper" ? "paper" : "navy");
+    return '<!doctype html><html><head><meta charset="utf-8"><title>' + E((d.student && d.student.name) || "Report") + ' — report card</title><style>body{margin:0;background:#fff}' + css(st, d.accent || t.accent || t.color || "#0b2a5b") + '</style></head><body>' + build(d) + '</body></html>';
+  }
+  function styleOf(d) {
+    var t = findTpl(d.tplId);
+    var st = t.style || (d.style === "paper" ? "paper" : "navy");
+    return css(st, d.accent || t.accent || t.color || "#0b2a5b");
+  }
+  function pdf(d) {
+    var w = window.open("", "_blank");
+    if (!w) { toast("Allow pop-ups to print or save as PDF."); return; }
+    w.document.open(); w.document.write(doc(d)); w.document.close(); w.focus();
+    setTimeout(function () { try { w.print(); } catch (e) {} }, 500);
+  }
+  return { TPL: TPL, build: build, css: styleOf, doc: doc, pdf: pdf, findTpl: findTpl };
+})();
+
 const DEFAULT_REPORT_TEMPLATE = {
-  id: "tpl_royal_crest",
-  name: "01. Royal Navy Crest",
+  id: "nlsc_eot_navy",
+  name: "End-of-Term Report Card — Navy Banner",
   school_id: "",
   level: "All Levels",
-  color: "#0b3d82",
-  style: "crest",
-  columns: "BOT, MID, EOT",
+  color: "#0b2a5b",
+  style: "navy",
+  kind: "endterm",
+  columns: "Assessment (/20), End of Term (/80)",
   scale: 0,
   motto: "Excellence Through Discipline & Knowledge",
-  teacher_remark: "Consistent progress shown across assessed competencies.",
+  teacher_remark: "",
   head_remark: "Head Teacher / Principal",
   show_behaviour: false,
   show_attendance: true,
@@ -7959,52 +8111,81 @@ const DEFAULT_REPORT_TEMPLATE = {
   is_default: true
 };
 
-function getTenReportTemplates() {
-  const specs = [
-    { id: "tpl_royal_crest", name: "01. Royal Navy Crest", color: "#0b3d82", style: "crest", motto: "Excellence Through Discipline & Knowledge" },
-    { id: "tpl_emerald_honors", name: "02. Emerald Academic Honors", color: "#0f766e", style: "split", motto: "Knowledge, Integrity & Service" },
-    { id: "tpl_editorial_gold", name: "03. Editorial Gold Seal", color: "#9a6700", style: "seal", motto: "Strive for the Highest Standards" },
-    { id: "tpl_cobalt_split", name: "04. Executive Cobalt Split", color: "#1d4ed8", style: "banner", motto: "Building Tomorrow's Leaders Today" },
-    { id: "tpl_crimson_ribbon", name: "05. Crimson Scholarly Ribbon", color: "#991b1b", style: "ribbon", motto: "Honour, Wisdom & Diligence" },
-    { id: "tpl_swiss_grid", name: "06. Minimalist Swiss Grid", color: "#1e293b", style: "minimal", motto: "Precision Academic Reporting" },
-    { id: "tpl_botanical_forest", name: "07. Botanical Forest Ledger", color: "#166534", style: "classic", motto: "Rooted in Character & Learning" },
-    { id: "tpl_indigo_stem", name: "08. Indigo STEM Precision", color: "#4338ca", style: "modern", motto: "Innovation, Inquiry & Discovery" },
-    { id: "tpl_bronze_heritage", name: "09. Bronze Heritage Transcript", color: "#7c2d12", style: "frame", motto: "Tradition of Academic Distinction" },
-    { id: "tpl_monochrome_print", name: "10. Monochrome Laser Formal", color: "#0f172a", style: "mono", motto: "Official Term Academic Transcript" }
-  ];
-  return specs.map((sp, i) => ({
-    id: sp.id, name: sp.name, school_id: "", level: "All Levels",
-    color: sp.color, style: sp.style, columns: "BOT, MID, EOT", scale: 0,
-    motto: sp.motto, teacher_remark: "Consistent academic focus and steady progress across assessed papers.",
-    head_remark: "Head Teacher / Principal", show_behaviour: false, show_attendance: true, show_payment: true, is_default: i === 0
+function getOfficialReportTemplates() {
+  return AGRC.TPL.map((sp, i) => ({
+    id: sp.id,
+    name: sp.name,
+    school_id: "",
+    level: "All Levels",
+    color: sp.accent,
+    style: sp.style,
+    kind: sp.kind,
+    columns: sp.kind === "assessment" ? "Assessment (/20)" : "Formative (/20), End of Term (/80)",
+    scale: 0,
+    motto: sp.motto,
+    teacher_remark: "",
+    head_remark: "Head Teacher / Principal",
+    show_behaviour: false,
+    show_attendance: true,
+    show_payment: true,
+    is_default: sp.id === "nlsc_eot_navy" || i === 2,
+    is_official: true
   }));
 }
 
 let armedDeleteRcId = null;
+let rcZoomLevel = 1;
+let rcSubjectsCache = [];
+let rcClassesCache = [];
+let rcSettingsBySchool = {};
+let rcTermsBySchool = {};
+
+function applyAdminRcZoom() {
+  const sheet = $("rcPreviewSheet");
+  const lbl = $("rcZoomLabel");
+  if (lbl) lbl.textContent = Math.round(rcZoomLevel * 100) + "%";
+  if (!sheet) return;
+  sheet.style.transformOrigin = "top center";
+  sheet.style.transform = rcZoomLevel === 1 ? "" : `scale(${rcZoomLevel})`;
+  sheet.style.marginBottom = rcZoomLevel > 1 ? Math.round((rcZoomLevel - 1) * sheet.scrollHeight) + "px" : "0px";
+}
+$("rcZoomOut")?.addEventListener("click", () => { rcZoomLevel = Math.max(0.5, Math.round((rcZoomLevel - 0.1) * 10) / 10); applyAdminRcZoom(); });
+$("rcZoomIn")?.addEventListener("click", () => { rcZoomLevel = Math.min(1.8, Math.round((rcZoomLevel + 0.1) * 10) / 10); applyAdminRcZoom(); });
+$("rcZoomFit")?.addEventListener("click", () => { rcZoomLevel = 1; applyAdminRcZoom(); });
+
 function rcBrandStorageKey(kind) {
   const sid = $("rcSchoolSelect")?.value || "global";
   return "accessug_rc_" + kind + "_" + sid;
 }
 function getAdminRcLogo(sid) {
-  return localStorage.getItem("accessug_rc_logo_" + (sid || "global")) || localStorage.getItem("accessug_rc_logo_global") || "";
+  const sSet = rcSettingsBySchool[String(sid || "")]?.report_header || {};
+  return sSet.logo || localStorage.getItem("accessug_rc_logo_" + (sid || "global")) || localStorage.getItem("accessug_rc_logo_global") || "";
 }
 function getAdminRcSig(sid) {
-  return localStorage.getItem("accessug_rc_sig_" + (sid || "global")) || localStorage.getItem("accessug_rc_sig_global") || "";
+  const sSet = rcSettingsBySchool[String(sid || "")]?.report_header || {};
+  return sSet.sig || localStorage.getItem("accessug_rc_sig_" + (sid || "global")) || localStorage.getItem("accessug_rc_sig_global") || "";
 }
 function getAdminRcMeta(sid) {
+  const sSet = rcSettingsBySchool[String(sid || "")]?.report_header || {};
   try {
-    return JSON.parse(localStorage.getItem("accessug_rc_meta_" + (sid || "global")) || localStorage.getItem("accessug_rc_meta_global") || "null") || { headName: "Head Teacher / Principal", motto: "Excellence Through Discipline & Knowledge", followSchoolColor: true };
-  } catch { return { headName: "Head Teacher / Principal", motto: "Excellence Through Discipline & Knowledge", followSchoolColor: true }; }
+    const ls = JSON.parse(localStorage.getItem("accessug_rc_meta_" + (sid || "global")) || localStorage.getItem("accessug_rc_meta_global") || "null") || {};
+    return {
+      headName: sSet.headName || ls.headName || "Head Teacher / Principal",
+      motto: sSet.motto || ls.motto || "Excellence Through Discipline & Knowledge",
+      followSchoolColor: ls.followSchoolColor !== false
+    };
+  } catch { return { headName: sSet.headName || "Head Teacher / Principal", motto: sSet.motto || "Excellence Through Discipline & Knowledge", followSchoolColor: true }; }
 }
 function refreshAdminRcBrandUi() {
   const sid = $("rcSchoolSelect")?.value || "global";
-  const logo = getAdminRcLogo(sid);
+  const sch = schoolsCache.find((s) => String(s.id) === String(sid));
+  const logo = getAdminRcLogo(sid) || sch?.logo_url || "";
   const sig = getAdminRcSig(sid);
   const meta = getAdminRcMeta(sid);
   if ($("rcLogoPreviewBox")) $("rcLogoPreviewBox").innerHTML = logo ? `<img src="${logo}" alt="Logo"/>` : "No Logo";
   if ($("rcSigPreviewBox")) $("rcSigPreviewBox").innerHTML = sig ? `<img src="${sig}" alt="Signature"/>` : "No Sig";
-  if ($("rcHeadNameInput") && !$("rcHeadNameInput").value) $("rcHeadNameInput").value = meta.headName || "";
-  if ($("rcBrandMottoInput") && !$("rcBrandMottoInput").value) $("rcBrandMottoInput").value = meta.motto || "";
+  if ($("rcHeadNameInput")) $("rcHeadNameInput").value = meta.headName || sch?.head_teacher || "";
+  if ($("rcBrandMottoInput")) $("rcBrandMottoInput").value = meta.motto || "";
   if ($("rcFollowSchoolColor")) $("rcFollowSchoolColor").checked = meta.followSchoolColor !== false;
 }
 function readAdminRcImage(file, maxDim = 420) {
@@ -8028,27 +8209,74 @@ function readAdminRcImage(file, maxDim = 420) {
 }
 
 function ensureReportTemplates() {
-  const base10 = getTenReportTemplates();
-  if (!Array.isArray(reportTemplatesCache) || !reportTemplatesCache.length) {
-    reportTemplatesCache = [...base10];
-  } else {
-    const ids = new Set(reportTemplatesCache.map((t) => String(t.id)));
-    base10.forEach((b) => { if (!ids.has(b.id)) reportTemplatesCache.push(b); });
-  }
+  const base = getOfficialReportTemplates();
+  const baseIds = new Set(base.map((b) => b.id));
+  const saved = (() => {
+    try { return JSON.parse(localStorage.getItem("accessug_report_templates") || "[]"); } catch { return []; }
+  })();
+  // Strip legacy fake templates (tpl_*) so only real official AGRC templates + user/admin custom rc_* templates remain
+  const custom = (Array.isArray(reportTemplatesCache) && reportTemplatesCache.length ? reportTemplatesCache : saved)
+    .filter((t) => t && !baseIds.has(String(t.id)) && !String(t.id).startsWith("tpl_"));
+  reportTemplatesCache = [...base, ...custom];
   reportTemplatesCache.forEach((t) => { t.show_behaviour = false; });
+  window.reportTemplatesCache = reportTemplatesCache;
   localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
+}
+
+async function loadSchoolRcContext(sid) {
+  if (!sid) return;
+  try {
+    const [setRes, termRes, clsRes] = await Promise.allSettled([
+      supabaseClient.from("school_settings").select("*").eq("school_id", sid).maybeSingle(),
+      supabaseClient.from("academic_terms").select("*").eq("school_id", sid).order("academic_year", { ascending: false }).order("term_number"),
+      supabaseClient.from("classes").select("*").eq("school_id", sid)
+    ]);
+    if (setRes.status === "fulfilled" && !setRes.value.error && setRes.value.data?.settings) {
+      rcSettingsBySchool[String(sid)] = setRes.value.data.settings;
+    }
+    if (termRes.status === "fulfilled" && !termRes.value.error && Array.isArray(termRes.value.data)) {
+      rcTermsBySchool[String(sid)] = termRes.value.data;
+    }
+    if (clsRes.status === "fulfilled" && !clsRes.value.error && Array.isArray(clsRes.value.data)) {
+      rcClassesCache = clsRes.value.data;
+    }
+    if (!rcSubjectsCache.length) {
+      const sr = await supabaseClient.from("subjects").select("*").limit(500);
+      if (!sr.error && Array.isArray(sr.data)) rcSubjectsCache = sr.data;
+    }
+  } catch {}
+}
+
+function populateRcTermDropdown() {
+  const sid = $("rcSchoolSelect")?.value || "";
+  const sel = $("rcTermSelect");
+  if (!sel) return;
+  const rows = (sid && rcTermsBySchool[String(sid)]?.length ? rcTermsBySchool[String(sid)] : academicTermsCache.filter((t) => !sid || String(t.school_id) === String(sid)));
+  const prev = sel.value;
+  if (rows && rows.length) {
+    sel.innerHTML = rows.map((t) => `<option value="${safe(t.id)}" ${t.is_current ? "selected" : ""}>${safe((t.name || "Term") + " " + (t.academic_year || ""))}</option>`).join("");
+    if (prev && rows.some((t) => String(t.id) === String(prev))) sel.value = prev;
+    else {
+      const cur = rows.find((t) => t.is_current) || rows[0];
+      if (cur) sel.value = cur.id;
+    }
+  } else {
+    sel.innerHTML = '<option value="Term 1">Term 1</option><option value="Term 2">Term 2</option><option value="Term 3">Term 3</option>';
+  }
 }
 
 async function initReportCardStudio() {
   populateSchoolSelects();
-  syncDynamicTermSelects();
   ensureReportTemplates();
   if ($("rcSchoolSelect") && !$("rcSchoolSelect").value && schoolsCache.length) {
     $("rcSchoolSelect").value = schoolsCache[0].id;
   }
+  const sid = $("rcSchoolSelect")?.value || "";
+  await loadSchoolRcContext(sid);
   refreshAdminRcBrandUi();
   populateRcClassFilter();
   populateRcStudentSelect();
+  populateRcTermDropdown();
   populateRcTemplateSelect();
   renderReportTemplatesGrid();
   await renderReportCardPreview();
@@ -8056,12 +8284,12 @@ async function initReportCardStudio() {
   try {
     const { data, error } = await supabaseClient.from("report_card_templates").select("*").order("created_at", { ascending: false });
     if (!error && Array.isArray(data) && data.length) {
-      const base10 = getTenReportTemplates();
-      const dbIds = new Set(data.map((t) => String(t.id)));
-      const merged = [...data];
-      base10.forEach((b) => { if (!dbIds.has(b.id)) merged.push(b); });
-      merged.forEach((t) => { t.show_behaviour = false; });
-      reportTemplatesCache = merged;
+      const base = getOfficialReportTemplates();
+      const baseIds = new Set(base.map((b) => b.id));
+      const customDb = data.filter((t) => t && !baseIds.has(String(t.id)) && !String(t.id).startsWith("tpl_"));
+      reportTemplatesCache = [...base, ...customDb];
+      reportTemplatesCache.forEach((t) => { t.show_behaviour = false; });
+      window.reportTemplatesCache = reportTemplatesCache;
       localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
       populateRcTemplateSelect();
       renderReportTemplatesGrid();
@@ -8100,7 +8328,7 @@ function populateRcTemplateSelect() {
   const sel = $("rcTemplateSelect");
   if (!sel) return;
   const prev = sel.value;
-  const def = reportTemplatesCache.find((t) => t.is_default) || reportTemplatesCache[0];
+  const def = reportTemplatesCache.find((t) => t.is_default) || reportTemplatesCache[2] || reportTemplatesCache[0];
   sel.innerHTML = reportTemplatesCache.map((t) => `<option value="${safe(t.id)}">${safe(t.name)}${t.is_default ? " (Default)" : ""}</option>`).join("");
   if (prev && reportTemplatesCache.some((t) => String(t.id) === String(prev))) sel.value = prev;
   else if (def) sel.value = def.id;
@@ -8108,29 +8336,110 @@ function populateRcTemplateSelect() {
 
 window.selectAdminPreviewTemplate = (id) => {
   if ($("rcTemplateSelect")) $("rcTemplateSelect").value = id;
+  const tpl = reportTemplatesCache.find((t) => String(t.id) === String(id));
+  if (tpl && tpl.kind && $("rcKindSelect")) $("rcKindSelect").value = tpl.kind;
   renderReportTemplatesGrid();
   void renderReportCardPreview();
 };
 
+function buildRcSampleDataForGallery(st, sch, tpl) {
+  const sid = String(sch?.id || st?.school_id || "global");
+  const meta = getAdminRcMeta(sid);
+  const fullName = st ? (((st.first_name || "") + " " + (st.last_name || "")).trim() || st.student_name || "Sample Learner") : "Sample Student";
+  const cls = rcClassesCache.find((x) => st?.class_id && String(x.id) === String(st.class_id));
+  const fullCls = cls ? (cls.name || [cls.level, cls.stream].filter(Boolean).join(" ")) : String(st?.class_level || "S1 A");
+  const lvlPart = (cls && cls.level) || fullCls.split(/\s+/)[0] || "S1";
+  const streamPart = (cls && cls.stream) || fullCls.split(/\s+/).slice(1).join(" ") || "A";
+  const logo = getAdminRcLogo(sid) || sch?.logo_url || "";
+  const sig = getAdminRcSig(sid);
+  const accent = tpl.style === "paper" ? "#334155" : (meta.followSchoolColor !== false && sch?.primary_color ? sch.primary_color : (tpl.color || "#0b2a5b"));
+  return {
+    tplId: tpl.id,
+    kind: tpl.kind || ($("rcKindSelect")?.value || "endterm"),
+    style: tpl.style || "navy",
+    accent,
+    school: {
+      name: sch?.name || "Access UG Partner School",
+      address: sch?.address || sch?.district || "Kampala, Uganda",
+      tel: sch?.phone || "",
+      email: sch?.email || "",
+      motto: meta.motto || tpl.motto || "Excellence Through Discipline & Knowledge",
+      logo
+    },
+    term: "Term 1",
+    year: String(new Date().getFullYear()),
+    student: {
+      name: fullName,
+      no: st?.student_number || "STU-1001",
+      cls: lvlPart,
+      stream: streamPart,
+      gender: st?.gender || "—",
+      dob: st?.date_of_birth || "—",
+      photo: st && typeof window.resolveAdminLiveAvatarUrl === "function" ? window.resolveAdminLiveAvatarUrl(st) : (st?.profile_photo_url || "")
+    },
+    rows: [
+      { subject: "English Language", a: 17, e: 64 },
+      { subject: "Mathematics", a: 16, e: 62 },
+      { subject: "Biology", a: 15, e: 58 },
+      { subject: "Chemistry", a: 16, e: 60 },
+      { subject: "Physics", a: 15, e: 57 },
+      { subject: "History", a: 18, e: 65 },
+      { subject: "Geography", a: 17, e: 63 },
+      { subject: "ICT / Computer Studies", a: 18, e: 68 }
+    ],
+    att: { present: 54, absent: 2, total: 56 },
+    beh: { pos: 24, neg: -2 },
+    head: { name: meta.headName || sch?.head_teacher || "Head Teacher / Principal", sig },
+    teacherRemark: tpl.teacher_remark || "",
+    footer: "Generated by Access UG"
+  };
+}
+
 function renderReportTemplatesGrid() {
   const grid = $("rcTemplatesGrid");
   if (!grid) return;
-  const activeId = $("rcTemplateSelect")?.value || (reportTemplatesCache.find((t) => t.is_default) || reportTemplatesCache[0])?.id;
-  grid.innerHTML = reportTemplatesCache.map((t) => `
-    <article class="rc-tpl-card ${String(t.id) === String(activeId) ? "active" : ""}" style="border-top:4px solid ${safe(t.color || "#0b3d82")}" onclick="selectAdminPreviewTemplate('${safe(t.id)}')">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
-        <div><strong>${safe(t.name)}</strong><div class="muted" style="font-size:11.5px">${safe(t.motto || "")}</div></div>
-        ${t.is_default ? '<span class="badge ok">Default</span>' : '<span class="badge neutral">Select</span>'}
+  const sid = $("rcSchoolSelect")?.value || "";
+  const sch = schoolsCache.find((s) => String(s.id) === String(sid)) || schoolsCache[0];
+  const st = studentsCache.find((s) => String(s.id) === String($("rcStudentSelect")?.value)) || studentsCache.find((s) => !sid || String(s.school_id) === String(sid));
+  const activeId = $("rcTemplateSelect")?.value || (reportTemplatesCache.find((t) => t.is_default) || reportTemplatesCache[2] || reportTemplatesCache[0])?.id;
+
+  grid.innerHTML = reportTemplatesCache.map((t) => {
+    const sampleData = buildRcSampleDataForGallery(st, sch, t);
+    const isOn = String(t.id) === String(activeId);
+    const docHtml = AGRC.doc(sampleData).replace(/"/g, "&quot;");
+    const kindLabel = t.kind === "assessment" ? "Assessment report" : t.kind === "endterm" ? "End-of-term report" : "Custom layout";
+    return `<div class="rd-item${isOn ? " on" : ""}" data-tpl-id="${safe(t.id)}">
+      <div class="rd-frame"><iframe loading="lazy" scrolling="no" tabindex="-1" srcdoc="${docHtml}"></iframe></div>
+      <div class="rd-nm">${safe(t.name)}<small>${safe(kindLabel)}</small></div>
+      ${t.is_default ? '<span class="rd-badge">Default</span>' : isOn ? '<span class="rd-badge" style="background:rgba(23,105,210,.12);color:#1769d2">Previewing</span>' : ""}
+      <div class="rd-row">
+        <button class="btn small" type="button" onclick="selectAdminPreviewTemplate('${safe(t.id)}')">Use template</button>
+        <button class="btn small secondary" type="button" onclick="openAdminFullSizeTemplate('${safe(t.id)}')">View full size</button>
+        ${!t.is_default ? `<button class="small-btn" type="button" onclick="setDefaultRcTemplate('${safe(t.id)}')">Set Default</button>` : ""}
+        <button class="small-btn" type="button" onclick="duplicateRcTemplate('${safe(t.id)}')">Duplicate</button>
+        ${!t.is_official ? `<button class="small-btn" type="button" onclick="openRcTemplateModal('${safe(t.id)}')">Edit</button><button class="small-btn danger-btn" type="button" onclick="deleteRcTemplate('${safe(t.id)}')">Remove</button>` : ""}
       </div>
-      <div class="muted" style="font-size:11.5px;margin-bottom:10px">Columns: <b>${safe(t.columns || "BOT, MID, EOT")}</b> · Compact Single-Page</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()">
-        ${!t.is_default ? `<button type="button" class="small-btn" onclick="setDefaultRcTemplate('${safe(t.id)}')">Set Default</button>` : ""}
-        <button type="button" class="small-btn" onclick="openRcTemplateModal('${safe(t.id)}')">Edit</button>
-        <button type="button" class="small-btn" onclick="duplicateRcTemplate('${safe(t.id)}')">Duplicate</button>
-        <button type="button" class="small-btn danger-btn" onclick="deleteRcTemplate('${safe(t.id)}')">Remove</button>
-      </div>
-    </article>`).join("");
+    </div>`;
+  }).join("");
 }
+
+window.openAdminFullSizeTemplate = (id) => {
+  const sid = $("rcSchoolSelect")?.value || "";
+  const sch = schoolsCache.find((s) => String(s.id) === String(sid)) || schoolsCache[0];
+  const st = studentsCache.find((s) => String(s.id) === String($("rcStudentSelect")?.value)) || studentsCache.find((s) => !sid || String(s.school_id) === String(sid));
+  const t = reportTemplatesCache.find((x) => String(x.id) === String(id)) || reportTemplatesCache[0];
+  if (!t) return;
+  const ov = document.createElement("div");
+  ov.className = "modal show";
+  ov.style.zIndex = 9998;
+  ov.innerHTML = `<div class="modalbox" style="width:min(860px,96vw);max-height:92vh;display:grid;gap:10px">
+    <div class="modalhead"><h3>${safe(t.name)}</h3><div style="display:flex;gap:8px"><button class="btn small" type="button" id="admUseFullTpl">Use template</button><button class="close" type="button" id="admCloseFullTpl">×</button></div></div>
+    <iframe style="width:100%;height:76vh;border:1px solid #cbd5e1;border-radius:10px;background:#fff" srcdoc="${AGRC.doc(buildRcSampleDataForGallery(st, sch, t)).replace(/"/g, "&quot;")}"></iframe>
+  </div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#admCloseFullTpl").onclick = () => ov.remove();
+  ov.querySelector("#admUseFullTpl").onclick = () => { ov.remove(); window.selectAdminPreviewTemplate(t.id); };
+};
 
 window.openRcTemplateModal = (editId = "") => {
   populateSchoolSelects();
@@ -8139,28 +8448,29 @@ window.openRcTemplateModal = (editId = "") => {
   if (editId) {
     const t = reportTemplatesCache.find((x) => String(x.id) === String(editId));
     if (t) {
-      if ($("rcTplName")) $("rcTplName").value = t.name || "";
-      if ($("rcTplSchool")) $("rcTplSchool").value = t.school_id || "";
-      if ($("rcTplLevel")) $("rcTplLevel").value = t.level || "All Levels";
-      if ($("rcTplColor")) $("rcTplColor").value = t.color || "#0b3d82";
-      if ($("rcTplColumns")) $("rcTplColumns").value = t.columns || "BOT, MID, EOT";
-      if ($("rcTplScale")) $("rcTplScale").value = String(t.scale ?? 0);
-      if ($("rcTplMotto")) $("rcTplMotto").value = t.motto || "";
-      if ($("rcTplTeacherRemark")) $("rcTplTeacherRemark").value = t.teacher_remark || "";
-      if ($("rcTplHeadRemark")) $("rcTplHeadRemark").value = t.head_remark || "";
-      if ($("rcTplShowBehaviour")) $("rcTplShowBehaviour").checked = false;
-      if ($("rcTplShowAttendance")) $("rcTplShowAttendance").checked = t.show_attendance !== false;
-      if ($("rcTplShowPayment")) $("rcTplShowPayment").checked = t.show_payment !== false;
-      if ($("rcTplIsDefault")) $("rcTplIsDefault").checked = !!t.is_default;
+      if ($("rcNameInput")) $("rcNameInput").value = t.name || "";
+      if ($("rcTplSchoolSelect")) $("rcTplSchoolSelect").value = t.school_id || "";
+      if ($("rcLevelSelect")) $("rcLevelSelect").value = t.level || "All Levels";
+      if ($("rcColorInput")) $("rcColorInput").value = t.color || "#0b2a5b";
+      if ($("rcColumnsInput")) $("rcColumnsInput").value = t.columns || "BOT, MID, EOT";
+      if ($("rcScaleInput")) $("rcScaleInput").value = String(t.scale ?? 0);
+      if ($("rcMottoInput")) $("rcMottoInput").value = t.motto || "";
+      if ($("rcTeacherRemarkInput")) $("rcTeacherRemarkInput").value = t.teacher_remark || "";
+      if ($("rcHeadRemarkInput")) $("rcHeadRemarkInput").value = t.head_remark || "Head Teacher / Principal";
+      if ($("rcShowBehaviourInput")) $("rcShowBehaviourInput").checked = false;
+      if ($("rcShowAttendanceInput")) $("rcShowAttendanceInput").checked = t.show_attendance !== false;
+      if ($("rcShowPaymentInput")) $("rcShowPaymentInput").checked = t.show_payment !== false;
+      if ($("rcIsDefaultInput")) $("rcIsDefaultInput").checked = !!t.is_default;
     }
   }
-  $("rcTemplateModal")?.classList.add("show");
+  $("reportTemplateModal")?.classList.add("show");
 };
-window.closeRcTemplateModal = () => $("rcTemplateModal")?.classList.remove("show");
+window.closeRcTemplateModal = () => $("reportTemplateModal")?.classList.remove("show");
 $("openRcTemplateModalBtn")?.addEventListener("click", () => openRcTemplateModal(""));
 
 window.setDefaultRcTemplate = async (id) => {
   reportTemplatesCache.forEach((t) => { t.is_default = String(t.id) === String(id); });
+  window.reportTemplatesCache = reportTemplatesCache;
   localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
   populateRcTemplateSelect();
   renderReportTemplatesGrid();
@@ -8170,14 +8480,16 @@ window.setDefaultRcTemplate = async (id) => {
 window.duplicateRcTemplate = (id) => {
   const src = reportTemplatesCache.find((x) => String(x.id) === String(id));
   if (!src) return;
-  reportTemplatesCache.unshift({ ...src, id: "rc_" + Date.now(), name: src.name + " (Copy)", is_default: false, show_behaviour: false });
+  reportTemplatesCache.push({ ...src, id: "rc_" + Date.now(), name: src.name + " (Copy)", is_default: false, is_official: false, show_behaviour: false });
+  window.reportTemplatesCache = reportTemplatesCache;
   localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
   populateRcTemplateSelect();
   renderReportTemplatesGrid();
-  toast("Report template duplicated.");
+  toast("Custom report template created.");
 };
 window.deleteRcTemplate = async (id) => {
-  if (reportTemplatesCache.length <= 1) { toast("At least one active template must remain."); return; }
+  const target = reportTemplatesCache.find((x) => String(x.id) === String(id));
+  if (target?.is_official) { toast("Official system templates cannot be deleted."); return; }
   if (armedDeleteRcId !== id) {
     armedDeleteRcId = id;
     toast("Click Remove again within 5 seconds to delete.");
@@ -8186,8 +8498,10 @@ window.deleteRcTemplate = async (id) => {
   }
   armedDeleteRcId = null;
   reportTemplatesCache = reportTemplatesCache.filter((t) => String(t.id) !== String(id));
-  if (!reportTemplatesCache.some((t) => t.is_default) && reportTemplatesCache[0]) reportTemplatesCache[0].is_default = true;
+  if (!reportTemplatesCache.some((t) => t.is_default) && reportTemplatesCache[2]) reportTemplatesCache[2].is_default = true;
+  window.reportTemplatesCache = reportTemplatesCache;
   localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
+  try { await supabaseClient.from("report_card_templates").delete().eq("id", id); } catch {}
   populateRcTemplateSelect();
   renderReportTemplatesGrid();
   await renderReportCardPreview();
@@ -8195,180 +8509,220 @@ window.deleteRcTemplate = async (id) => {
 $("rcTemplateForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const editId = $("rcEditId")?.value;
-  const savedId = editId || "rc_" + Date.now();
-  const isDef = !!$("rcTplIsDefault")?.checked;
+  const savedId = (editId && !String(editId).startsWith("nlsc_")) ? editId : "rc_" + Date.now();
+  const isDef = !!$("rcIsDefaultInput")?.checked;
   if (isDef) reportTemplatesCache.forEach((t) => { t.is_default = false; });
   const record = {
     id: savedId,
-    name: $("rcTplName").value.trim(),
-    school_id: $("rcTplSchool")?.value || "",
-    level: $("rcTplLevel")?.value || "All Levels",
-    color: $("rcTplColor")?.value || "#0b3d82",
-    columns: $("rcTplColumns")?.value.trim() || "BOT, MID, EOT",
-    scale: Number($("rcTplScale")?.value || 0),
-    motto: $("rcTplMotto")?.value.trim() || "Access. Choose. Succeed.",
-    teacher_remark: $("rcTplTeacherRemark")?.value.trim() || "",
-    head_remark: $("rcTplHeadRemark")?.value.trim() || "Head Teacher / Principal",
+    name: $("rcNameInput")?.value.trim() || "Custom Official Template",
+    school_id: $("rcTplSchoolSelect")?.value || "",
+    level: $("rcLevelSelect")?.value || "All Levels",
+    color: $("rcColorInput")?.value || "#0b2a5b",
+    style: "navy",
+    kind: "endterm",
+    columns: $("rcColumnsInput")?.value.trim() || "BOT, MID, EOT",
+    scale: Number($("rcScaleInput")?.value || 0),
+    motto: $("rcMottoInput")?.value.trim() || "Access. Choose. Succeed.",
+    teacher_remark: $("rcTeacherRemarkInput")?.value.trim() || "",
+    head_remark: $("rcHeadRemarkInput")?.value.trim() || "Head Teacher / Principal",
     show_behaviour: false,
-    show_attendance: !!$("rcTplShowAttendance")?.checked,
-    show_payment: !!$("rcTplShowPayment")?.checked,
-    is_default: isDef
+    show_attendance: !!$("rcShowAttendanceInput")?.checked,
+    show_payment: !!$("rcShowPaymentInput")?.checked,
+    is_default: isDef,
+    is_official: false
   };
-  const idx = reportTemplatesCache.findIndex((x) => String(x.id) === String(editId || savedId));
-  if (idx >= 0) reportTemplatesCache[idx] = record; else reportTemplatesCache.unshift(record);
+  const idx = reportTemplatesCache.findIndex((x) => String(x.id) === String(savedId));
+  if (idx >= 0) reportTemplatesCache[idx] = record; else reportTemplatesCache.push(record);
+  window.reportTemplatesCache = reportTemplatesCache;
   localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
-  await supabaseClient.from("report_card_templates").upsert(record, { onConflict: "id" }).catch(() => {});
+  try {
+    const dbRec = { ...record };
+    if (!dbRec.school_id) dbRec.school_id = null;
+    delete dbRec.is_official; delete dbRec.style; delete dbRec.kind;
+    await supabaseClient.from("report_card_templates").upsert(dbRec, { onConflict: "id" });
+  } catch {}
   closeRcTemplateModal();
   populateRcTemplateSelect();
+  if ($("rcTemplateSelect")) $("rcTemplateSelect").value = savedId;
   renderReportTemplatesGrid();
   await renderReportCardPreview();
-  toast("Report card template saved.");
+  toast("Custom report card template saved.");
 });
 $("rcSyncAllBtn")?.addEventListener("click", async () => {
-  localStorage.setItem("accessug_report_templates", JSON.stringify(reportTemplatesCache));
-  toast(`Synced ${reportTemplatesCache.length} report templates across ${schoolsCache.length} schools.`);
+  const sid = $("rcSchoolSelect")?.value || "";
+  if (!sid) { toast("Select a school in section 4 to sync its letterhead and templates."); return; }
+  const btn = $("rcSyncAllBtn");
+  if (btn) { btn.disabled = true; btn.textContent = "Syncing…"; }
+  try {
+    const meta = getAdminRcMeta(sid);
+    const sch = schoolsCache.find((s) => String(s.id) === String(sid)) || {};
+    const curSet = rcSettingsBySchool[String(sid)] || {};
+    const selectedTpl = reportTemplatesCache.find((t) => String(t.id) === String($("rcTemplateSelect")?.value)) || reportTemplatesCache[2];
+    const assessId = selectedTpl?.kind === "assessment" ? selectedTpl.id : (curSet.report_templates?.assessment || "nlsc_assess_navy");
+    const eotId = selectedTpl?.kind === "endterm" ? selectedTpl.id : (curSet.report_templates?.endterm || "nlsc_eot_navy");
+    const nextSettings = {
+      ...curSet,
+      report_header: {
+        name: sch.name || "",
+        address: sch.address || sch.district || "",
+        tel: sch.phone || "",
+        email: sch.email || "",
+        motto: $("rcBrandMottoInput")?.value.trim() || meta.motto,
+        headName: $("rcHeadNameInput")?.value.trim() || meta.headName,
+        logo: getAdminRcLogo(sid) || sch.logo_url || "",
+        sig: getAdminRcSig(sid) || ""
+      },
+      report_templates: { assessment: assessId, endterm: eotId }
+    };
+    const r = await supabaseClient.from("school_settings").upsert({ school_id: sid, settings: nextSettings, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+    if (r.error) throw r.error;
+    rcSettingsBySchool[String(sid)] = nextSettings;
+    if ($("rcNotice")) { $("rcNotice").textContent = `✓ Synced official letterhead & templates live to ${sch.name || "selected school"}.`; $("rcNotice").className = "notice show ok"; }
+    toast(`Synced report studio settings to ${sch.name || "school"}.`);
+  } catch (err) {
+    if ($("rcNotice")) { $("rcNotice").textContent = "Could not sync: " + (err?.message || err); $("rcNotice").className = "notice show err"; }
+    toast("Sync failed: " + (err?.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "↻ Sync to Selected School"; }
+  }
 });
 
-function buildAdminReportSheetHtml(st, sch, tpl, term, marks) {
-  const sid = String(sch?.id || st?.school_id || "global");
-  const logo = getAdminRcLogo(sid) || sch?.logo_url || "";
-  const sig = getAdminRcSig(sid);
-  const meta = getAdminRcMeta(sid);
-  const schoolAccent = sch?.primary_color || "#0b3d82";
-  const accent = meta.followSchoolColor !== false ? schoolAccent : (tpl.color || "#0b3d82");
-  const isMono = tpl.style === "mono";
-  const headerAccent = isMono ? "#0f172a" : accent;
-  const scales = getActiveScales(sid);
-  const examMax = Number(tpl.scale) > 0 ? Number(tpl.scale) : scales.acadMax;
-  const cols = String(tpl.columns || "BOT, MID, EOT").split(",").map((x) => x.trim()).filter(Boolean);
-  const sName = sch?.name || "Access UG School";
-  const fullName = ((st.first_name || "") + " " + (st.last_name || "")).trim() || st.student_name || "Learner";
-  const livePhoto = typeof window.resolveAdminLiveAvatarUrl === "function" ? window.resolveAdminLiveAvatarUrl(st) : "";
-  const stuInitials = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase() || "ST";
-  const rows = marks && marks.length ? marks : [
-    { subject_name: "Mathematics", score: Math.round(examMax * 0.82) },
-    { subject_name: "English Language", score: Math.round(examMax * 0.78) },
-    { subject_name: "Biology", score: Math.round(examMax * 0.75) },
-    { subject_name: "Chemistry", score: Math.round(examMax * 0.74) },
-    { subject_name: "Physics", score: Math.round(examMax * 0.80) },
-    { subject_name: "History & Political Ed.", score: Math.round(examMax * 0.77) },
-    { subject_name: "Geography", score: Math.round(examMax * 0.76) },
-    { subject_name: "ICT / Computer Studies", score: Math.round(examMax * 0.86) }
-  ];
-  let total = 0;
-  const bodyRows = rows.map((m, idx) => {
-    const raw = Number(m.score ?? m.marks ?? 0);
-    const rMax = Number(m.max_score || examMax || 100) || 100;
-    const scaled = Math.round((raw / rMax) * examMax);
-    total += scaled;
-    const bot = m.bot_score ?? Math.max(40, Math.round(scaled * 0.94));
-    const mid = m.mid_score ?? Math.max(45, Math.round(scaled * 0.97));
-    const eot = m.eot_score ?? scaled;
-    const gr = m.grade || scoreToGrade(scaled, examMax, "assessment");
-    const rem = m.remarks || (gr === "A" ? "Distinction" : gr === "B" ? "Very Good" : gr === "C" ? "Good Effort" : "Keep Improving");
-    return `<tr>
-      <td style="padding:7px 9px;border:1px solid #cbd5e1"><strong>${safe(m.subject_name || m.subject || ("Subject " + (idx + 1)))}</strong></td>
-      ${cols.map((c, ci) => `<td style="text-align:center;padding:7px 8px;border:1px solid #cbd5e1">${ci === 0 ? bot : ci === 1 ? mid : eot}</td>`).join("")}
-      <td style="text-align:center;padding:7px 8px;border:1px solid #cbd5e1"><strong>${scaled} / ${examMax}</strong></td>
-      <td style="text-align:center;padding:7px 8px;border:1px solid #cbd5e1"><strong style="color:${safe(headerAccent)}">${safe(gr)}</strong></td>
-      <td style="padding:7px 9px;border:1px solid #cbd5e1">${safe(rem)}</td>
-    </tr>`;
-  }).join("");
-  const avgPct = rows.length ? ((total / (rows.length * Math.max(1, examMax))) * 100).toFixed(1) : "0.0";
-  const headName = meta.headName || tpl.head_remark || "Head Teacher / Principal";
-  const motto = meta.motto || tpl.motto || "Excellence Through Discipline & Knowledge";
+async function buildAdminRealReportData(st, sch, tpl, termVal, kind) {
+  const sid = String(sch?.id || st?.school_id || "");
+  const terms = rcTermsBySchool[sid] || academicTermsCache.filter((t) => String(t.school_id) === sid);
+  const termObj = terms.find((t) => String(t.id) === String(termVal) || String(t.name) === String(termVal)) || { name: termVal || "Term 1", academic_year: new Date().getFullYear() };
+  const termId = termObj.id || null;
+  const subMap = {};
+  rcSubjectsCache.forEach((s) => { subMap[String(s.id)] = s.name || s.subject_name || "Subject"; });
 
-  return `
-  <div class="rc-sheet-frame" style="border-color:${safe(headerAccent)}">
-    <div class="rc-sheet-header" style="background:${isMono ? "#f8fafc" : headerAccent};color:${isMono ? "#0f172a" : "#fff"};border:${isMono ? "1.5px solid #0f172a" : "0"}">
-      <div class="rc-sheet-brand">
-        ${logo ? `<img class="rc-logo-img" src="${logo}" alt="Logo" referrerpolicy="no-referrer"/>` : `<div style="width:52px;height:52px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900;font-size:17px;flex:none">${safe(sName.slice(0,2).toUpperCase())}</div>`}
-        <div style="min-width:0">
-          <h2 style="margin:0;font-size:18px;line-height:1.2">${safe(sName)}</h2>
-          <div style="font-size:11.5px;opacity:.9;margin-top:2px">${safe(motto)} · ${safe(sch?.district || "Uganda")}</div>
-        </div>
-      </div>
-      <div class="rc-sheet-meta-right">
-        <div style="font-size:12.5px;font-weight:800;text-transform:uppercase">Official Academic Report</div>
-        <div style="font-size:12px;opacity:.92">${safe(term)} · ${new Date().getFullYear()}</div>
-        <div style="font-size:11px;opacity:.8">${safe(tpl.name)}</div>
-      </div>
-    </div>
-    <div class="rc-stu-card">
-      <div class="rc-stu-photo">
-        ${livePhoto ? `<img src="${safe(livePhoto)}" alt="${safe(fullName)}" referrerpolicy="no-referrer" onerror="this.remove();"/>` : safe(stuInitials)}
-      </div>
-      <div class="rc-stu-grid">
-        <div><strong>Student:</strong> ${safe(fullName)}</div>
-        <div><strong>Student No.:</strong> ${safe(st.student_number || "—")}</div>
-        <div><strong>Class:</strong> ${safe(st.class_level || "S1")}</div>
-        <div><strong>Payment Code:</strong> ${safe(typeof getStudentPaymentCode === "function" ? getStudentPaymentCode(st) : "AUG-PAY")}</div>
-        <div><strong>Total / Avg:</strong> ${total} (${avgPct}%)</div>
-        <div><strong>Attendance:</strong> Verified Daily</div>
-      </div>
-    </div>
-    <div class="rc-table-scroll">
-      <table>
-        <thead><tr style="background:#f1f5f9">
-          <th style="text-align:left;padding:8px 9px;border:1px solid #cbd5e1;color:#0f172a">Subject</th>
-          ${cols.map((c) => `<th style="text-align:center;padding:8px;border:1px solid #cbd5e1;color:#0f172a">${safe(c)}</th>`).join("")}
-          <th style="text-align:center;padding:8px;border:1px solid #cbd5e1;color:#0f172a">Avg (/ ${examMax})</th>
-          <th style="text-align:center;padding:8px;border:1px solid #cbd5e1;color:#0f172a">Grade</th>
-          <th style="text-align:left;padding:8px 9px;border:1px solid #cbd5e1;color:#0f172a">Remarks</th>
-        </tr></thead>
-        <tbody>${bodyRows}</tbody>
-      </table>
-    </div>
-    <div class="rc-sig-footer">
-      <div>
-        <div style="margin-bottom:6px"><strong>Class Teacher Remark:</strong> ${safe(tpl.teacher_remark || "Steady academic focus across subjects.")}</div>
-        <div><strong>Grading Scale:</strong> A:80-100, B:65-79, C:50-64, D:35-49, E:0-34</div>
-      </div>
-      <div style="text-align:center">
-        ${sig ? `<img class="rc-sig-img" src="${sig}" alt="Headteacher Signature"/>` : '<div style="height:34px"></div>'}
-        <div style="border-top:1px solid #334155;padding-top:4px;font-weight:700">${safe(headName)}</div>
-        <div style="font-size:10.5px;color:#64748b">Official School Stamp &amp; Signature</div>
-      </div>
-    </div>
-  </div>`;
+  let assRows = [], eotRows = [], attRows = [], behRows = [];
+  try {
+    let aq = supabaseClient.from("assessments").select("*").eq("student_id", st.id);
+    let eq = supabaseClient.from("end_term_results").select("*").eq("student_id", st.id);
+    if (termId) { aq = aq.eq("term_id", termId); eq = eq.eq("term_id", termId); }
+    const [aRes, eRes, atRes, bhRes] = await Promise.allSettled([
+      aq.limit(100),
+      eq.limit(100),
+      supabaseClient.from("student_attendance").select("status").eq("student_id", st.id).limit(500),
+      supabaseClient.from("behaviour_records").select("points,score").eq("student_id", st.id).limit(500)
+    ]);
+    if (aRes.status === "fulfilled" && !aRes.value.error) assRows = aRes.value.data || [];
+    if (eRes.status === "fulfilled" && !eRes.value.error) eotRows = eRes.value.data || [];
+    if (atRes.status === "fulfilled" && !atRes.value.error) attRows = atRes.value.data || [];
+    if (bhRes.status === "fulfilled" && !bhRes.value.error) behRows = bhRes.value.data || [];
+  } catch {}
+
+  const map = {};
+  assRows.forEach((r) => {
+    const subj = subMap[String(r.subject_id)] || r.subject_name || "Subject";
+    (map[subj] = map[subj] || {}).a = r.mark != null ? Number(r.mark) : null;
+  });
+  eotRows.forEach((r) => {
+    const subj = subMap[String(r.subject_id)] || r.subject_name || "Subject";
+    const o = map[subj] = map[subj] || {};
+    if (r.end_term_mark != null) o.e = Number(r.end_term_mark);
+    if (o.a == null && r.assessment_mark != null) o.a = Number(r.assessment_mark);
+  });
+  const rows = Object.keys(map).map((subject) => ({ subject, a: map[subject].a, e: map[subject].e })).sort((a, b) => a.subject.localeCompare(b.subject));
+
+  let pos = 0, neg = 0;
+  behRows.forEach((r) => { const v = Number(r.points ?? r.score ?? 0); if (v > 0) pos += v; else neg += v; });
+  const pr = attRows.filter((a) => a.status === "present").length;
+  const ab = attRows.filter((a) => a.status === "absent").length;
+
+  const sSet = rcSettingsBySchool[sid] || {};
+  const hd = sSet.report_header || {};
+  const admDef = sSet.admin_default_comments || JSON.parse(localStorage.getItem("accessug_admin_default_comments") || "{}");
+  const rcCmtMap = (sSet.report_card_comments && (sSet.report_card_comments[String(termId || termVal)] || sSet.report_card_comments[String(termVal)])) || {};
+  const stCmt = rcCmtMap[String(st.id)] || {};
+  const meta = getAdminRcMeta(sid);
+  const logo = getAdminRcLogo(sid) || hd.logo || sch?.logo_url || "";
+  const sig = getAdminRcSig(sid) || hd.sig || "";
+  const clsObj = rcClassesCache.find((c) => st.class_id && String(c.id) === String(st.class_id));
+  const fullCls = clsObj ? (clsObj.name || [clsObj.level, clsObj.stream].filter(Boolean).join(" ")) : String(st.class_level || "S1");
+  const accent = tpl.style === "paper" ? "#334155" : (meta.followSchoolColor !== false && sch?.primary_color ? sch.primary_color : (tpl.color || "#0b2a5b"));
+
+  return {
+    tplId: tpl.id,
+    kind: kind || tpl.kind || "endterm",
+    style: tpl.style || "navy",
+    accent,
+    school: {
+      name: hd.name || sch?.name || "Access UG School",
+      address: hd.address || sch?.address || sch?.district || "Uganda",
+      tel: hd.tel || sch?.phone || "",
+      email: hd.email || sch?.email || "",
+      motto: meta.motto || hd.motto || tpl.motto || "Excellence Through Discipline & Knowledge",
+      logo
+    },
+    term: termObj.name || String(termVal || "Term 1"),
+    year: termObj.academic_year || new Date().getFullYear(),
+    student: {
+      name: ((st.first_name || "") + " " + (st.last_name || "")).trim() || st.student_name || "Learner",
+      no: st.student_number || "—",
+      cls: (clsObj && clsObj.level) || fullCls.split(/\s+/)[0] || "S1",
+      stream: (clsObj && clsObj.stream) || fullCls.split(/\s+/).slice(1).join(" ") || "",
+      gender: st.gender || "—",
+      dob: st.date_of_birth || "—",
+      photo: typeof window.resolveAdminLiveAvatarUrl === "function" ? window.resolveAdminLiveAvatarUrl(st) : (st.profile_photo_url || "")
+    },
+    rows,
+    att: { present: pr, absent: ab, total: attRows.length },
+    beh: { pos, neg },
+    head: { name: meta.headName || hd.headName || sch?.head_teacher || "Head Teacher / Principal", sig },
+    teacherRemark: stCmt.class_teacher_comment || tpl.teacher_remark || "",
+    classTeacherComment: stCmt.class_teacher_comment || admDef.class_teacher_default || tpl.teacher_remark || "",
+    headComment: stCmt.head_teacher_comment || admDef.head_teacher_default || "",
+    defaultClassComment: admDef.class_teacher_default || "",
+    defaultHeadComment: admDef.head_teacher_default || "",
+    footer: "Generated by Access UG"
+  };
 }
+
+let activeAdminReportData = null;
 
 async function renderReportCardPreview() {
   const sheet = $("rcPreviewSheet");
   if (!sheet) return;
   const sid = $("rcSchoolSelect")?.value || "";
   const stId = $("rcStudentSelect")?.value || "";
-  const term = $("rcTermSelect")?.value || "Term 1";
+  const termVal = $("rcTermSelect")?.value || "Term 1";
+  const kind = $("rcKindSelect")?.value || "endterm";
   const tplId = $("rcTemplateSelect")?.value || "";
-  const tpl = reportTemplatesCache.find((t) => String(t.id) === String(tplId)) || reportTemplatesCache[0] || DEFAULT_REPORT_TEMPLATE;
-  const st = studentsCache.find((s) => String(s.id) === String(stId)) || studentsCache[0];
+  const tpl = reportTemplatesCache.find((t) => String(t.id) === String(tplId)) || reportTemplatesCache[2] || DEFAULT_REPORT_TEMPLATE;
+  const st = studentsCache.find((s) => String(s.id) === String(stId)) || studentsCache.find((s) => !sid || String(s.school_id) === String(sid)) || studentsCache[0];
   if (!st) {
     sheet.innerHTML = '<div class="empty">Register or select a student above to preview a live Report Card.</div>';
+    activeAdminReportData = null;
     return;
   }
   const sch = schoolsCache.find((s) => String(s.id) === String(sid || st.school_id));
-  let marks = [];
-  try {
-    const res = await supabaseClient.from("exam_results").select("*").eq("student_id", st.id).limit(30);
-    if (!res.error && res.data) marks = res.data;
-  } catch {}
-  sheet.innerHTML = buildAdminReportSheetHtml(st, sch, tpl, term, marks);
+  sheet.innerHTML = '<div class="empty">Loading live student report…</div>';
+  const d = await buildAdminRealReportData(st, sch, tpl, termVal, kind);
+  activeAdminReportData = d;
+  sheet.innerHTML = "<style>" + AGRC.css(d) + "</style>" + AGRC.build(d);
+  applyAdminRcZoom();
 }
 
-function triggerAdminBatchPrint(scope) {
+async function triggerAdminBatchPrint(scope) {
   const batchRoot = $("rcBatchPrintArea");
-  if (!batchRoot) { window.print(); return; }
+  if (!batchRoot) { if (activeAdminReportData) AGRC.pdf(activeAdminReportData); else window.print(); return; }
   const sid = $("rcSchoolSelect")?.value || "";
   const cls = $("rcClassFilter")?.value || "";
-  const term = $("rcTermSelect")?.value || "Term 1";
-  const tpl = reportTemplatesCache.find((t) => String(t.id) === String($("rcTemplateSelect")?.value)) || reportTemplatesCache[0] || DEFAULT_REPORT_TEMPLATE;
+  const termVal = $("rcTermSelect")?.value || "Term 1";
+  const kind = $("rcKindSelect")?.value || "endterm";
+  const tpl = reportTemplatesCache.find((t) => String(t.id) === String($("rcTemplateSelect")?.value)) || reportTemplatesCache[2] || DEFAULT_REPORT_TEMPLATE;
   let list = studentsCache.filter((s) => !sid || String(s.school_id) === String(sid));
   if (scope === "class" && cls) list = list.filter((s) => String(s.class_level || "").trim() === cls);
   if (!list.length) { toast("No students found in the selected scope to print."); return; }
-  batchRoot.innerHTML = list.map((st) => {
+  toast(`Preparing ${list.length} A4 report card(s)…`);
+  const docs = await Promise.all(list.slice(0, 60).map(async (st) => {
     const sch = schoolsCache.find((x) => String(x.id) === String(st.school_id));
-    return `<div class="rc-batch-page">${buildAdminReportSheetHtml(st, sch, tpl, term, [])}</div>`;
-  }).join("");
+    const d = await buildAdminRealReportData(st, sch, tpl, termVal, kind);
+    return { d, body: AGRC.build(d) };
+  }));
+  const styleTag = docs[0] ? "<style>" + AGRC.css(docs[0].d) + "</style>" : "";
+  batchRoot.innerHTML = styleTag + docs.map((x) => `<div class="rc-batch-page">${x.body}</div>`).join("");
   document.body.classList.add("printing-rc-batch");
   const cleanup = () => {
     document.body.classList.remove("printing-rc-batch");
@@ -8376,44 +8730,55 @@ function triggerAdminBatchPrint(scope) {
     window.removeEventListener("afterprint", cleanup);
   };
   window.addEventListener("afterprint", cleanup);
-  setTimeout(() => window.print(), 80);
-  logAudit("Admin Report Cards Batch Print", scope === "class" && cls ? cls : "All Available", `${list.length} report(s) queued`);
+  setTimeout(() => window.print(), 120);
+  logAudit("Admin Report Cards Batch Print", scope === "class" && cls ? cls : "All Available", `${docs.length} report(s) queued`);
 }
 
-$("rcSchoolSelect")?.addEventListener("change", () => { refreshAdminRcBrandUi(); populateRcClassFilter(); populateRcStudentSelect(); void renderReportCardPreview(); });
+$("rcSchoolSelect")?.addEventListener("change", async () => {
+  await loadSchoolRcContext($("rcSchoolSelect")?.value || "");
+  refreshAdminRcBrandUi();
+  populateRcClassFilter();
+  populateRcStudentSelect();
+  populateRcTermDropdown();
+  renderReportTemplatesGrid();
+  void renderReportCardPreview();
+});
 $("rcClassFilter")?.addEventListener("change", () => { populateRcStudentSelect(); void renderReportCardPreview(); });
-["rcStudentSelect", "rcTermSelect", "rcTemplateSelect"].forEach((id) => $(id)?.addEventListener("change", () => { renderReportTemplatesGrid(); void renderReportCardPreview(); }));
-$("rcPrintBtn")?.addEventListener("click", () => { document.body.classList.remove("printing-rc-batch"); window.print(); });
+["rcStudentSelect", "rcTermSelect", "rcKindSelect", "rcTemplateSelect"].forEach((id) => $(id)?.addEventListener("change", () => { renderReportTemplatesGrid(); void renderReportCardPreview(); }));
+$("rcPrintBtn")?.addEventListener("click", () => {
+  if (activeAdminReportData) AGRC.pdf(activeAdminReportData);
+  else { document.body.classList.remove("printing-rc-batch"); window.print(); }
+});
 $("rcConnectPrinterBtn")?.addEventListener("click", () => { document.body.classList.remove("printing-rc-batch"); window.print(); });
-$("rcPrintClassBtn")?.addEventListener("click", () => triggerAdminBatchPrint("class"));
-$("rcPrintAllBtn")?.addEventListener("click", () => triggerAdminBatchPrint("all"));
+$("rcPrintClassBtn")?.addEventListener("click", () => void triggerAdminBatchPrint("class"));
+$("rcPrintAllBtn")?.addEventListener("click", () => void triggerAdminBatchPrint("all"));
 $("rcLogoFile")?.addEventListener("change", async (e) => {
   const f = e.target.files?.[0]; if (!f) return;
   try {
     const dataUrl = await readAdminRcImage(f, 360);
     localStorage.setItem(rcBrandStorageKey("logo"), dataUrl);
-    refreshAdminRcBrandUi(); void renderReportCardPreview();
+    refreshAdminRcBrandUi(); renderReportTemplatesGrid(); void renderReportCardPreview();
     toast("School logo uploaded.");
   } catch (err) { toast(err.message); }
 });
 $("rcClearLogoBtn")?.addEventListener("click", () => {
   localStorage.removeItem(rcBrandStorageKey("logo"));
   if ($("rcLogoFile")) $("rcLogoFile").value = "";
-  refreshAdminRcBrandUi(); void renderReportCardPreview();
+  refreshAdminRcBrandUi(); renderReportTemplatesGrid(); void renderReportCardPreview();
 });
 $("rcSigFile")?.addEventListener("change", async (e) => {
   const f = e.target.files?.[0]; if (!f) return;
   try {
     const dataUrl = await readAdminRcImage(f, 360);
     localStorage.setItem(rcBrandStorageKey("sig"), dataUrl);
-    refreshAdminRcBrandUi(); void renderReportCardPreview();
+    refreshAdminRcBrandUi(); renderReportTemplatesGrid(); void renderReportCardPreview();
     toast("Headteacher signature uploaded.");
   } catch (err) { toast(err.message); }
 });
 $("rcClearSigBtn")?.addEventListener("click", () => {
   localStorage.removeItem(rcBrandStorageKey("sig"));
   if ($("rcSigFile")) $("rcSigFile").value = "";
-  refreshAdminRcBrandUi(); void renderReportCardPreview();
+  refreshAdminRcBrandUi(); renderReportTemplatesGrid(); void renderReportCardPreview();
 });
 ["rcHeadNameInput", "rcBrandMottoInput", "rcFollowSchoolColor"].forEach((id) => {
   const saveMeta = () => {
@@ -8422,6 +8787,7 @@ $("rcClearSigBtn")?.addEventListener("click", () => {
       motto: $("rcBrandMottoInput")?.value.trim() || "Excellence Through Discipline & Knowledge",
       followSchoolColor: $("rcFollowSchoolColor") ? $("rcFollowSchoolColor").checked : true
     }));
+    renderReportTemplatesGrid();
     void renderReportCardPreview();
   };
   $(id)?.addEventListener("input", saveMeta);
@@ -8536,12 +8902,24 @@ window.toggleSysControl = (key) => {
 };
 
 async function persistSchoolSettingsToSupabase(schoolId, st) {
+  let existingSettings = {};
+  try {
+    const cur = await supabaseClient.from("school_settings").select("settings").eq("school_id", schoolId).maybeSingle();
+    existingSettings = cur.data?.settings || {};
+  } catch {}
+  const nextSettings = {
+    ...existingSettings,
+    reports_paused: Boolean(st.reports_paused || st.system_paused),
+    behaviour_paused: Boolean(st.behaviour_paused || st.system_paused),
+    report_cards_blocked: Boolean(st.report_cards_paused || st.system_paused)
+  };
   const coreRow = {
     school_id: schoolId,
     attendance_paused: Boolean(st.attendance_paused || st.system_paused),
     results_updates_paused: Boolean(st.results_updates_paused || st.system_paused),
     messaging_enabled: Boolean(st.messaging_enabled && !st.system_paused),
     notifications_enabled: Boolean(st.notifications_enabled && !st.system_paused),
+    settings: nextSettings,
     updated_by: currentAdminUserId || null,
     updated_at: new Date().toISOString()
   };
@@ -8855,17 +9233,42 @@ $("adminAttendanceRefresh")?.addEventListener("click", loadAdminAttendanceRecord
   window.openReset = (id) => {
     selected = users.find((u) => String(u.id) === String(id));
     if (!selected) return;
+    if ($("adminResetMessage")) { $("adminResetMessage").textContent = ""; $("adminResetMessage").className = "notice"; }
+    if ($("adminUserResetConfirm")) { $("adminUserResetConfirm").disabled = false; $("adminUserResetConfirm").textContent = "Reset Login"; }
     $("adminResetUserLabel").textContent = `${selected.name} (${selected.role})`;
     $("adminResetPreview").innerHTML = `<div class="detail-item"><small>Verified Email (Preserved)</small><strong>${safe(selected.email)}</strong></div><div class="detail-item"><small>Set Custom Temp Password (Optional)</small><input id="adminCustomResetPw" type="text" placeholder="Leave blank to auto-generate" style="width:100%;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:8px"></div>`;
     $("adminUserResetModal").classList.add("show");
   };
   $("adminUserResetConfirm")?.addEventListener("click", async () => {
     if (!selected) return;
+    const btn = $("adminUserResetConfirm");
+    const msgBox = $("adminResetMessage");
     const customPw = ($("adminCustomResetPw")?.value || "").trim();
-    const { data, error } = await invokeEdgeFunction("admin-user-management", { action: "reset", user_id: selected.id, preserve_verified_email: true, ...(customPw.length >= 6 ? { new_password: customPw } : {}) });
-    if (error || data?.error) { $("adminResetMessage").textContent = data?.error || error?.message; $("adminResetMessage").className = "notice show err"; return; }
-    $("adminResetPreview").innerHTML = `<div class="detail-item"><small>Verified Email Preserved</small><strong>${safe(data.email || selected.email)}</strong></div><div class="detail-item"><small>Temporary Password</small><strong>${safe(data.password)}</strong></div>`;
-    logAudit("User Login Reset", selected.name, data.email);
+    if (customPw && customPw.length < 6) {
+      if (msgBox) { msgBox.textContent = "Custom temporary password must be at least 6 characters."; msgBox.className = "notice show err"; }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Resetting…"; }
+    if (msgBox) { msgBox.textContent = "Restoring password and updating credentials…"; msgBox.className = "notice show info"; }
+    try {
+      const { data, error } = await invokeEdgeFunction("admin-user-management", { action: "reset", user_id: selected.id, preserve_verified_email: true, ...(customPw.length >= 6 ? { new_password: customPw } : {}) });
+      if (error || data?.error) throw new Error(data?.error || error?.message || "Password reset failed.");
+      if (!data?.password) throw new Error("Server did not confirm the restored temporary password.");
+      $("adminResetPreview").innerHTML = `<div class="detail-item"><small>Verified Email Preserved</small><strong>${safe(data.email || selected.email)}</strong></div><div class="detail-item"><small>New Temporary Password</small><strong style="color:#0b7a55;font-size:16px;user-select:all">${safe(data.password)}</strong></div>`;
+      if (msgBox) {
+        msgBox.textContent = `✓ Password restored successfully for ${data.email || selected.email}. Copy and share the temporary password above.`;
+        msgBox.className = "notice show ok";
+      }
+      logAudit("User Login Reset", selected.name, data.email || selected.email);
+      toast("Password restored successfully.");
+    } catch (err) {
+      if (msgBox) {
+        msgBox.textContent = "✕ Password could not be restored: " + (err?.message || "Unknown error");
+        msgBox.className = "notice show err";
+      }
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "Reset Login"; }
+    }
   });
   ["adminUserResetClose", "adminUserResetCancel"].forEach((id) => $(id)?.addEventListener("click", () => $("adminUserResetModal").classList.remove("show")));
   $("adminUsersRefresh")?.addEventListener("click", loadUsers);
@@ -10848,8 +11251,9 @@ $("admReportUploadForm")?.addEventListener("submit", async (e) => {
       created_at: new Date().toISOString()
     };
     await publishAdminSyncPayload("REPORT", payload);
+    let dbWarn = "";
     try {
-      await supabaseClient.from("report_templates").insert({
+      const rtIns = await supabaseClient.from("report_templates").insert({
         school_id: targetSid === "all" ? null : targetSid,
         name: title,
         report_type: category,
@@ -10858,9 +11262,18 @@ $("admReportUploadForm")?.addEventListener("submit", async (e) => {
         active: true,
         field_map: { admin_published: true, description, file_url: up.url }
       });
-    } catch {}
+      if (rtIns.error) dbWarn = rtIns.error.message || "Run supabase-transfer.sql to allow global report_templates rows.";
+    } catch (rtErr) {
+      dbWarn = rtErr?.message || "Could not write to report_templates table.";
+    }
     $("admReportUploadForm").reset();
-    showAdminSyncNotice("admReportUploadNotice", "Official report form uploaded and published live to schools.", "ok");
+    showAdminSyncNotice(
+      "admReportUploadNotice",
+      dbWarn
+        ? "Report file synced to schools via broadcast, but report_templates table noted: " + dbWarn
+        : "Official report form uploaded and published live to schools.",
+      dbWarn ? "info" : "ok"
+    );
     logAudit("Admin Report Form Published", title, targetSid === "all" ? "All Schools" : targetSid);
     await window.loadAdminSyncItems();
   } catch (err) {
@@ -11893,14 +12306,14 @@ window.addEventListener("accessug:reconnected", async () => {
     card(IS_ADMIN ? "Admin Logo" : "School Logo", "Upload a square PNG or JPG for best results.", '<div class="ag-lp" id="agBrandPrev" style="margin-left:0">No logo</div><div id="agBrandBody"></div>'));
   addPage("student-photos", hero("Student Profiles & Report Card Photos", "Upload student photos in bulk (ZIP) or one by one. They appear on report cards.") +
     card("1. Bulk upload photos", "Upload a ZIP file (or several images). Name each photo after the student, e.g. <b>Mukasa John.jpg</b>, or use the student number, e.g. <b>S1-023.png</b>. Download the name list to see exact file names.",
-      '<div class="toolbar">' + schoolPicker("agPhotoInit()") + '<div class="field"><label>Photos (.zip or images)</label><input type="file" id="agPhotoFiles" accept=".zip,image/*" multiple></div><button class="btn" id="agPhotoGo" type="button">Upload &amp; match</button><button class="btn secondary" id="agNameList" type="button">Download name list (Excel)</button></div><div class="ag-bar" id="agPhotoBar"><i></i></div><div class="notice" id="agPhotoMsg"></div>') +
+      '<div class="toolbar">' + schoolPicker("agPhotoInit()") + '<div class="field"><label>Photos (.zip or images)</label><input type="file" id="agPhotoFiles" accept=".zip,image/*" multiple></div><button class="btn" id="agPhotoGo" type="button">Upload &amp; match</button><button class="ag-xlbtn" id="agNameList" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Download name list (Excel)</button></div><div class="ag-bar" id="agPhotoBar"><i></i></div><div class="notice" id="agPhotoMsg"></div>') +
     card("2. Students", "Tap a student to add or change a photo.",
       '<div class="toolbar"><div class="field"><label>Class</label><select id="agPhotoClass"></select></div><div class="field"><label>Search</label><input type="search" id="agPhotoQ" placeholder="Name or number"></div></div><div class="muted" id="agPhotoCount"></div><div class="ag-grid" id="agPhotoGrid"></div><div style="text-align:center;margin-top:12px"><button class="btn secondary" id="agPhotoMore" type="button" style="display:none">Show more</button></div>'));
   addPage("excel-center", hero("Excel Center", "Export marks, broadsheets and student lists to Excel, or import marks from a spreadsheet.") +
     card("1. Export to Excel", "Pick a term and class, then choose what to export.",
-      '<div class="toolbar">' + schoolPicker("agXlInit()") + '<div class="field"><label>Term</label><select id="agXlTerm"></select></div><div class="field"><label>Class</label><select id="agXlClass"></select></div></div><div class="ag-tiles"><button class="ag-tile" type="button" data-x="broad"><b>📊 Class Broadsheet</b><small>Marks per subject, total, average, grade and position for the selected class.</small></button><button class="ag-tile" type="button" data-x="school"><b>🏫 Whole-School Marks</b><small>One workbook: a sheet per class, school summary and subject analysis.</small></button><button class="ag-tile" type="button" data-x="list"><b>👥 Student List</b><small>Names, numbers, classes and contacts for the selected class (or all).</small></button></div><div class="notice" id="agXlMsg"></div><div class="ag-bar" id="agXlBar"><i></i></div>') +
+      '<div class="toolbar">' + schoolPicker("agXlInit()") + '<div class="field"><label>Term</label><select id="agXlTerm"></select></div><div class="field"><label>Class</label><select id="agXlClass"></select></div></div><div class="ag-tiles"><button class="ag-tile" type="button" data-x="broad"><b style="display:flex;align-items:center;gap:8px"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Class Broadsheet</b><small>Marks per subject, total, average, grade and position for the selected class.</small></button><button class="ag-tile" type="button" data-x="school"><b style="display:flex;align-items:center;gap:8px"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Whole-School Marks</b><small>One workbook: a sheet per class, school summary and subject analysis.</small></button><button class="ag-tile" type="button" data-x="list"><b style="display:flex;align-items:center;gap:8px"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Student List</b><small>Names, numbers, classes and contacts for the selected class (or all).</small></button></div><div class="notice" id="agXlMsg"></div><div class="ag-bar" id="agXlBar"><i></i></div>') +
     card("2. Import marks from Excel", "Download a template for a class and subject, enter Assessment (/20) and End-of-term (/80) marks, then upload it here.",
-      '<div class="toolbar"><div class="field"><label>Subject</label><select id="agXlSubj"></select></div><button class="btn secondary" id="agXlTpl" type="button">Download template</button><div class="field"><label>Filled template</label><input type="file" id="agXlUp" accept=".xlsx,.xls,.csv"></div></div><div class="notice" id="agImpMsg"></div><div id="agImpPrev"></div><div style="margin-top:10px"><button class="btn" id="agImpGo" type="button" style="display:none">Import these marks</button></div>'));
+      '<div class="toolbar"><div class="field"><label>Subject</label><select id="agXlSubj"></select></div><button class="ag-xlbtn" id="agXlTpl" type="button"><svg class="ag-xl-svg" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true"><path d="M14.5 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6.5L14.5 2z" fill="#e6f4ec" stroke="#107c41" stroke-width="1.5"/><path d="M14.5 2v4.5H19" stroke="#107c41" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9.5h5.5M11 12.5h5.5M11 15.5h5.5M13.75 9.5v6" stroke="#107c41" stroke-width="1.15" stroke-linecap="round"/><rect x="2" y="7" width="10.5" height="10.5" rx="2.2" fill="#107c41"/><path d="M4.8 9.6l4.9 5.3M9.7 9.6l-4.9 5.3" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg> Download template</button><div class="field"><label>Filled template</label><input type="file" id="agXlUp" accept=".xlsx,.xls,.csv"></div></div><div class="notice" id="agImpMsg"></div><div id="agImpPrev"></div><div style="margin-top:10px"><button class="btn" id="agImpGo" type="button" style="display:none">Import these marks</button></div>'));
   logoUi($("agBrandBody"), function () { say("Logo updated"); });
   var pv = $("agBrandPrev"); if (pv && AGLOGO) pv.innerHTML = '<img src="' + E(AGLOGO) + '">';
 
@@ -12085,38 +12498,119 @@ window.addEventListener("accessug:reconnected", async () => {
   };
 
 
-  /* =================== 4. REPORT CARD: colour, review, approve/cancel (school) =================== */
-  var RCS = {}, PEND = {};
+  /* =================== 4. REPORT CARD: release gate, default comments, pending approvals =================== */
+  var RCS = {}, PEND = {}, RC_SET = {};
+  var rcSid0 = function () { return ($("rcSchoolSelect") && $("rcSchoolSelect").value) || sid0() || (typeof schoolsCache !== "undefined" && schoolsCache[0] && schoolsCache[0].id) || ""; };
   window.agTermAccent = function (term) { var t = term && term.id; if (!t) return ""; if (PEND[t]) return PEND[t]; var s = RCS[t]; return (s && s.accent_color) || ""; };
-  async function rcsLoad() { var sid = sid0(); if (!sid) return; var r = await sb().from("report_card_settings").select("*").eq("school_id", sid); RCS = {}; (r.data || []).forEach(function (x) { RCS[x.term_id] = x; }); }
+  async function rcsLoad() {
+    var sid = rcSid0(); if (!sid) return;
+    var r = await sb().from("report_card_settings").select("*").eq("school_id", sid);
+    RCS = {}; (r.data || []).forEach(function (x) { RCS[x.term_id] = x; });
+    try {
+      var ss = await sb().from("school_settings").select("*").eq("school_id", sid).maybeSingle();
+      RC_SET = (ss.data && ss.data.settings) || {};
+      RC_SET._pausedRow = ss.data || {};
+    } catch (e) { RC_SET = {}; }
+  }
   var SW = ["#0b3d82", "#0f766e", "#7c3aed", "#b91c1c", "#c2410c", "#0f172a", "#be185d", "#15803d"];
   function rcState() {
     var t = $("rcTermSelect") && $("rcTermSelect").value, s = RCS[t], st = (s && s.status) || "draft", b = $("agRcBadge");
+    var blocked = !!(RC_SET.report_cards_blocked || (RC_SET._pausedRow && RC_SET._pausedRow.report_cards_paused));
     if ($("agRcTerm") && $("agRcTerm").value !== t) $("agRcTerm").value = t;
-    if (b) { b.textContent = st === "approved" ? "Approved · visible to students" : st === "cancelled" ? "Cancelled · hidden" : "Not reviewed · hidden"; b.style.cssText = "padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:" + (st === "approved" ? "rgba(15,159,110,.14);color:#0b7a55" : st === "cancelled" ? "rgba(220,38,38,.12);color:#b42318" : "rgba(180,83,9,.14);color:#b45309"); }
+    if (b) {
+      b.textContent = blocked ? "Blocked · locked by Admin/School" : st === "approved" ? "Approved · visible to students" : st === "cancelled" ? "Cancelled · hidden" : "Not reviewed · hidden";
+      b.style.cssText = "padding:5px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:" + (blocked || st === "cancelled" ? "rgba(220,38,38,.12);color:#b42318" : st === "approved" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(180,83,9,.14);color:#b45309");
+    }
+    if ($("agRcBlockSwitch")) $("agRcBlockSwitch").checked = blocked;
     if ($("agRcColor")) { $("agRcColor").value = (PEND[t] || (s && s.accent_color) || "#0b3d82"); $("agRcUse").value = (PEND[t] || (s && s.accent_color)) ? "1" : (s ? "0" : "1"); }
+    var def = RC_SET.admin_default_comments || JSON.parse(localStorage.getItem("accessug_admin_default_comments") || "{}");
+    if ($("agDefClassComment") && !$("agDefClassComment").matches(":focus")) $("agDefClassComment").value = def.class_teacher_default || "Consistent effort shown this term. Keep aiming higher.";
+    if ($("agDefHeadComment") && !$("agDefHeadComment").matches(":focus")) $("agDefHeadComment").value = def.head_teacher_default || "Promising performance. Continue working closely with teachers and parents.";
+    renderRcPendingQueue();
   }
-  async function rcSave(status) {
-    var t = $("rcTermSelect").value; if (!t) return msg("agRcMsg", "Choose a term first.", "err");
-    var use = $("agRcUse").value === "1", row = { school_id: sid0(), term_id: t, accent_color: use ? $("agRcColor").value : null, status: status || (RCS[t] && RCS[t].status) || "draft", updated_at: new Date().toISOString() };
+  async function rcSave(status, blockOverride) {
+    var sid = rcSid0();
+    var t = $("rcTermSelect") && $("rcTermSelect").value;
+    if (!sid) return msg("agRcMsg", "Choose a school first.", "err");
+    if (!t) return msg("agRcMsg", "Choose a term first.", "err");
+    var use = $("agRcUse") ? $("agRcUse").value === "1" : false;
+    var row = { school_id: sid, term_id: t, accent_color: use ? $("agRcColor").value : null, status: status || (RCS[t] && RCS[t].status) || "draft", updated_at: new Date().toISOString() };
     if (status) { row.reviewed_at = new Date().toISOString(); row.reviewed_by = await uid(); }
     var r = await sb().from("report_card_settings").upsert(row, { onConflict: "school_id,term_id" }).select().single();
     if (r.error) return msg("agRcMsg", E(r.error.message), "err");
-    RCS[t] = r.data; delete PEND[t]; rcState(); try { renderReportCardPreview(); } catch (e) {}
-    msg("agRcMsg", status === "approved" ? "Approved. Students and parents can now see this term's report cards." : status === "cancelled" ? "Cancelled. This term's report cards are hidden from students and parents." : "Colour saved for this term.", "ok");
+    RCS[t] = r.data; delete PEND[t];
+    if (typeof blockOverride === "boolean" || status === "approved" || status === "cancelled") {
+      var blk = typeof blockOverride === "boolean" ? blockOverride : status === "cancelled";
+      var nextSet = Object.assign({}, RC_SET); delete nextSet._pausedRow;
+      nextSet.report_cards_blocked = blk;
+      await sb().from("school_settings").upsert({ school_id: sid, settings: nextSet, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+      await sb().from("school_settings").update({ report_cards_paused: blk }).eq("school_id", sid).then(function () {}).catch(function () {});
+      RC_SET.report_cards_blocked = blk;
+    }
+    rcState(); try { renderReportCardPreview(); } catch (e) {}
+    msg("agRcMsg", status === "approved" ? "Approved & unlocked. Students and parents can now see this term's report cards." : status === "cancelled" ? "Blocked & hidden. Even if marks are complete, students and parents cannot view report cards." : "Saved for this term.", "ok");
+  }
+  async function renderRcPendingQueue() {
+    var host = $("agRcPendingBody"); if (!host) return;
+    var sid = rcSid0(), tid = $("rcTermSelect") && $("rcTermSelect").value;
+    if (!sid || !tid) { host.innerHTML = '<div class="empty">Select a school and term to review pending class teacher &amp; school comments.</div>'; return; }
+    host.innerHTML = '<div class="muted">Loading generated report cards &amp; comment status…</div>';
+    try {
+      var [repRes, clsRes, tchRes] = await Promise.all([
+        sb().from("student_result_reports").select("student_id,report_type,report_data").eq("school_id", sid).eq("term_id", tid),
+        sb().from("classes").select("id,name,level,stream,class_teacher_id").eq("school_id", sid),
+        sb().from("teachers").select("id,first_name,last_name").eq("school_id", sid)
+      ]);
+      var stuList = (typeof studentsCache !== "undefined" ? studentsCache : []).filter(function (s) { return String(s.school_id) === String(sid); });
+      var reps = repRes.data || [];
+      var eligibleIds = Array.from(new Set(reps.map(function (r) { return String(r.student_id); })));
+      if (!eligibleIds.length) eligibleIds = stuList.slice(0, 20).map(function (s) { return String(s.id); });
+      var clsById = {}; (clsRes.data || []).forEach(function (c) { clsById[String(c.id)] = c; });
+      var tchById = {}; (tchRes.data || []).forEach(function (t) { tchById[String(t.id)] = ((t.first_name || "") + " " + (t.last_name || "")).trim(); });
+      var ctSettings = RC_SET.class_teachers || {};
+      var cmtTerm = (RC_SET.report_card_comments && RC_SET.report_card_comments[String(tid)]) || {};
+      var def = RC_SET.admin_default_comments || JSON.parse(localStorage.getItem("accessug_admin_default_comments") || "{}");
+      var rows = eligibleIds.slice(0, 35).map(function (stId) {
+        var st = stuList.find(function (x) { return String(x.id) === stId; }); if (!st) return "";
+        var cls = clsById[String(st.class_id)] || {};
+        var ctId = ctSettings[String(st.class_id)] || cls.class_teacher_id || "";
+        var ctName = tchById[String(ctId)] || "Unassigned";
+        var saved = cmtTerm[stId] || {};
+        var ctCmt = saved.class_teacher_comment || "";
+        var hdCmt = saved.head_teacher_comment || def.head_teacher_default || "";
+        var badge = ctCmt ? '<span class="badge ok">Class Teacher Commented</span>' : '<span class="badge pending">Pending Class Teacher</span>';
+        return '<tr><td><strong>' + E((st.first_name || "") + " " + (st.last_name || "")) + '</strong><div class="muted">' + E(clsName(cls) || st.class_level || "—") + " · Class Teacher: " + E(ctName) + '</div></td>' +
+          '<td>' + badge + '<div class="muted" style="margin-top:4px">' + E(ctCmt || ("Default: " + (def.class_teacher_default || "Consistent effort shown this term."))) + '</div></td>' +
+          '<td><input type="text" data-hd-stu="' + E(stId) + '" value="' + E(hdCmt) + '" placeholder="Head/School comment…" style="min-width:190px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px"></td>' +
+          '<td><button type="button" class="small-btn" data-save-hd="' + E(stId) + '">Save &amp; Approve</button></td></tr>';
+      }).filter(Boolean).join("");
+      host.innerHTML = rows ? '<div class="table-wrap"><table><thead><tr><th>Student &amp; Class Teacher</th><th>Class Teacher Remark</th><th>School / Head Comment</th><th>Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<div class="empty">No students ready for report card comments in this school yet.</div>';
+    } catch (err) {
+      host.innerHTML = '<div class="empty">Could not load pending comments: ' + E(err.message || err) + '</div>';
+    }
   }
   function rcInit() {
-    if (IS_ADMIN || !$("rcTermSelect") || $("agRcCard")) return;
-    var anchor = $("rcTermSelect").closest(".card"); if (!anchor) return;
-    var d = document.createElement("div"); d.className = "card"; d.id = "agRcCard"; d.style.marginBottom = "18px";
-    d.innerHTML = '<div class="card-head"><div><h3>Term Review, Colour &amp; Approval</h3><div class="muted">Preview the report cards, pick this term\'s colour, then approve them for students and parents — or cancel to keep them hidden.</div></div><span id="agRcBadge"></span></div>' +
-      '<div class="toolbar"><div class="field"><label>Term</label><select id="agRcTerm"></select></div><div class="field"><label>Colour for this term</label><input type="color" id="agRcColor" value="#0b3d82" style="height:42px;padding:3px"></div><div class="field"><label>Use this colour?</label><select id="agRcUse"><option value="1">Yes — use this colour</option><option value="0">No — school / template colour</option></select></div></div>' +
+    if (!$("rcTermSelect") || $("agRcCard")) return;
+    var anchor = $("rcTermSelect").closest(".pagecard, .card"); if (!anchor) return;
+    var d = document.createElement("div"); d.className = "pagecard"; d.id = "agRcCard"; d.style.marginBottom = "18px";
+    d.innerHTML = '<div class="title"><div><h3>Term Report Card Access Control, Default Comments &amp; Pending Approvals</h3><p class="muted">Approve or block student/parent report card access (even when teachers complete marks), set Admin default remarks, and review pending Class Teacher &amp; School comments.</p></div><span id="agRcBadge"></span></div>' +
+      '<div class="toolbar"><div class="field"><label>Term</label><select id="agRcTerm"></select></div><div class="field"><label>Term Accent Colour</label><input type="color" id="agRcColor" value="#0b3d82" style="height:42px;padding:3px"></div><div class="field"><label>Use this colour?</label><select id="agRcUse"><option value="1">Yes — use this colour</option><option value="0">No — school / template colour</option></select></div></div>' +
       '<div id="agRcSw" style="display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px">' + SW.map(function (c) { return '<button type="button" data-c="' + c + '" title="' + c + '" style="width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #94a3b8;background:' + c + ';cursor:pointer"></button>'; }).join("") + "</div>" +
-      '<div class="toolbar"><button class="btn secondary" type="button" id="agRcPrev">👁 Preview report card</button><button class="btn secondary" type="button" id="agRcReview">📋 Review student data</button><button class="btn secondary" type="button" id="agRcSaveC">Save colour</button><button class="btn" type="button" id="agRcApprove">✔ Approve &amp; publish</button><button class="btn secondary" type="button" id="agRcCancel" style="color:#b42318">✖ Cancel (hide)</button></div><div class="notice" id="agRcMsg"></div>';
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);margin-bottom:12px">' +
+      '<label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer"><input type="checkbox" id="agRcBlockSwitch"> Block Report Card Access for Students &amp; Parents (Override Auto-Generation)</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" type="button" id="agRcPrev">👁 Preview</button><button class="btn secondary" type="button" id="agRcReview">📋 Inspect Data</button><button class="btn secondary" type="button" id="agRcSaveC">Save Colour</button><button class="btn" type="button" id="agRcApprove">✔ Allow &amp; Release</button><button class="btn secondary" type="button" id="agRcCancel" style="color:#b42318">⛔ Block Access</button></div></div>' +
+      '<div class="grid-2" style="gap:10px;margin-bottom:10px">' +
+      '<div class="field"><label for="agDefClassComment">Admin Default Class Teacher Comment (Auto-filled on report cards)</label><textarea id="agDefClassComment" rows="2" placeholder="Default remark shown until a Class Teacher customizes it…"></textarea></div>' +
+      '<div class="field"><label for="agDefHeadComment">Admin Default Head / School Comment (Auto-filled on report cards)</label><textarea id="agDefHeadComment" rows="2" placeholder="Default school remark shown on report cards…"></textarea></div></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn secondary" type="button" id="agSaveDefSchool">Save Defaults to Selected School</button><button class="btn" type="button" id="agSaveDefAll">Apply Defaults to All Schools</button></div>' +
+      '<div class="notice" id="agRcMsg"></div>' +
+      '<div style="margin-top:12px"><h4 style="margin:0 0 6px">Pending Class Teacher &amp; School Report Card Comments</h4><div id="agRcPendingBody"><div class="muted">Select a school and term above…</div></div></div>';
     anchor.parentNode.insertBefore(d, anchor);
     var fill = function () { $("agRcTerm").innerHTML = $("rcTermSelect").innerHTML; rcState(); };
     fill(); new MutationObserver(fill).observe($("rcTermSelect"), { childList: true });
     $("rcTermSelect").addEventListener("change", rcState);
+    if ($("rcSchoolSelect")) $("rcSchoolSelect").addEventListener("change", function () { rcsLoad().then(rcState); });
     $("agRcTerm").onchange = function () { $("rcTermSelect").value = this.value; $("rcTermSelect").dispatchEvent(new Event("change")); };
     var live = function (v) { var t = $("rcTermSelect").value; if ($("agRcUse").value === "1") PEND[t] = v; else delete PEND[t]; try { renderReportCardPreview(); } catch (e) {} };
     $("agRcColor").oninput = function () { $("agRcUse").value = "1"; live(this.value); };
@@ -12124,18 +12618,59 @@ window.addEventListener("accessug:reconnected", async () => {
     $("agRcSw").onclick = function (e) { var b = e.target.closest("[data-c]"); if (!b) return; $("agRcColor").value = b.dataset.c; $("agRcUse").value = "1"; live(b.dataset.c); };
     $("agRcPrev").onclick = function () { try { renderReportCardPreview(); } catch (e) {} var s = $("rcPreviewSheet"); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); };
     $("agRcSaveC").onclick = function () { rcSave(null); };
-    $("agRcApprove").onclick = function () { if (confirm("Approve this term's report cards? Students and parents will be able to see them.")) rcSave("approved"); };
-    $("agRcCancel").onclick = function () { if (confirm("Cancel this term's report cards? They will be hidden from students and parents.")) rcSave("cancelled"); };
+    $("agRcBlockSwitch").onchange = function () { rcSave(this.checked ? "cancelled" : "approved", this.checked); };
+    $("agRcApprove").onclick = function () { if (confirm("Allow students & parents to view and download this term's report cards?")) rcSave("approved", false); };
+    $("agRcCancel").onclick = function () { if (confirm("Block report card access for students & parents for this term?")) rcSave("cancelled", true); };
     $("agRcReview").onclick = rcReview;
+    var saveDefaults = async function (allSchools) {
+      var def = { class_teacher_default: $("agDefClassComment").value.trim(), head_teacher_default: $("agDefHeadComment").value.trim() };
+      localStorage.setItem("accessug_admin_default_comments", JSON.stringify(def));
+      var targets = allSchools ? (typeof schoolsCache !== "undefined" ? schoolsCache.map(function (s) { return s.id; }) : []) : [rcSid0()].filter(Boolean);
+      if (!targets.length) return msg("agRcMsg", "Saved default comments locally; select a school to sync.", "info");
+      for (var i = 0; i < targets.length; i++) {
+        var cur = await sb().from("school_settings").select("settings").eq("school_id", targets[i]).maybeSingle();
+        var nextS = Object.assign({}, (cur.data && cur.data.settings) || {}, { admin_default_comments: def });
+        await sb().from("school_settings").upsert({ school_id: targets[i], settings: nextS, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+      }
+      RC_SET.admin_default_comments = def;
+      try { if (typeof rcSettingsBySchool !== "undefined" && rcSid0()) { rcSettingsBySchool[String(rcSid0())] = Object.assign(rcSettingsBySchool[String(rcSid0())] || {}, { admin_default_comments: def }); } renderReportCardPreview(); } catch (e) {}
+      msg("agRcMsg", "Saved default report card comments to " + targets.length + " school(s).", "ok");
+    };
+    $("agSaveDefSchool").onclick = function () { saveDefaults(false); };
+    $("agSaveDefAll").onclick = function () { saveDefaults(true); };
+    d.addEventListener("click", async function (e) {
+      var btn = e.target.closest("[data-save-hd]"); if (!btn) return;
+      var stId = btn.dataset.saveHd, sid = rcSid0(), tid = $("rcTermSelect") && $("rcTermSelect").value;
+      var inp = d.querySelector('[data-hd-stu="' + CSS.escape(stId) + '"]');
+      if (!sid || !tid || !inp) return;
+      btn.disabled = true;
+      try {
+        var cur = await sb().from("school_settings").select("settings").eq("school_id", sid).maybeSingle();
+        var sObj = Object.assign({}, (cur.data && cur.data.settings) || {});
+        var map = Object.assign({}, sObj.report_card_comments || {});
+        var termMap = Object.assign({}, map[String(tid)] || {});
+        termMap[String(stId)] = Object.assign({}, termMap[String(stId)] || {}, { head_teacher_comment: inp.value.trim(), approved_by_school: true, head_updated_at: new Date().toISOString() });
+        map[String(tid)] = termMap;
+        sObj.report_card_comments = map;
+        var up = await sb().from("school_settings").upsert({ school_id: sid, settings: sObj, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+        if (up.error) throw up.error;
+        RC_SET = Object.assign({}, RC_SET, sObj);
+        try { if (typeof rcSettingsBySchool !== "undefined") rcSettingsBySchool[String(sid)] = sObj; renderReportCardPreview(); } catch (ex) {}
+        msg("agRcMsg", "Saved School/Head remark and synced to report card.", "ok");
+      } catch (err) {
+        msg("agRcMsg", E(err.message || err), "err");
+      }
+      btn.disabled = false;
+    });
   }
   async function rcReview() {
     var t = $("rcTermSelect").value, stid = $("rcStudentSelect") && $("rcStudentSelect").value; if (!t || !stid) return msg("agRcMsg", "Choose a term and a student in section 4 first.", "err");
     msg("agRcMsg", "Loading the generated report…", "info");
     var r = await sb().from("student_result_reports").select("report_type,report_data,subject_count").eq("student_id", stid).eq("term_id", t);
-    var cnt = await sb().from("student_result_reports").select("id", { count: "exact", head: true }).eq("school_id", sid0()).eq("term_id", t);
-    var stu = (typeof students !== "undefined" ? students : []).find(function (x) { return String(x.id) === String(stid); }) || {};
+    var cnt = await sb().from("student_result_reports").select("id", { count: "exact", head: true }).eq("school_id", rcSid0()).eq("term_id", t);
+    var stu = (typeof studentsCache !== "undefined" ? studentsCache : []).find(function (x) { return String(x.id) === String(stid); }) || {};
     var accent = window.agTermAccent({ id: t }) || "#0b3d82", photo = stu.profile_photo_url || "";
-    var body = (r.data || []).map(function (x) { var d = x.report_data || {}, eot = x.report_type !== "assessment"; return '<h4 style="margin:14px 0 6px">' + E(x.report_type === "assessment" ? "Assessment report" : "End-of-term report") + ' · average ' + E(d.average_percentage != null ? Number(d.average_percentage).toFixed(1) : "—") + '</h4><div class="table-wrap"><table><thead><tr><th>Subject</th><th>' + (eot ? "Assessment /20</th><th>End term /80</th><th>Total" : "Mark") + '</th></tr></thead><tbody>' + (d.subjects || []).map(function (s) { return "<tr><td>" + E(s.subject) + "</td>" + (eot ? "<td>" + E(s.assessment_mark == null ? "—" : s.assessment_mark) + "</td><td>" + E(s.end_term_mark == null ? "—" : s.end_term_mark) + "</td><td><b>" + E(s.final_mark == null ? "—" : s.final_mark) + "</b></td>" : "<td>" + E(s.mark == null ? "—" : s.mark) + " / " + E(s.max_mark || 20) + "</td>") + "</tr>"; }).join("") + "</tbody></table></div>"; }).join("") || '<div class="empty">No report has been generated for this student in this term yet (required subject marks are incomplete).</div>';
+    var body = (r.data || []).map(function (x) { var d = x.report_data || {}, eot = x.report_type !== "assessment"; return '<h4 style="margin:14px 0 6px">' + E(x.report_type === "assessment" ? "Assessment report" : "End-of-term report") + ' · average ' + E(d.average_percentage != null ? Number(d.average_percentage).toFixed(1) : "—") + '</h4><div class="table-wrap"><table><thead><tr><th>Subject</th><th>' + (eot ? "Assessment /20" : "Mark") + (eot ? "</th><th>End term /80</th><th>Total" : "") + '</th></tr></thead><tbody>' + (d.subjects || []).map(function (s) { return "<tr><td>" + E(s.subject) + "</td>" + (eot ? "<td>" + E(s.assessment_mark == null ? "—" : s.assessment_mark) + "</td><td>" + E(s.end_term_mark == null ? "—" : s.end_term_mark) + "</td><td><b>" + E(s.final_mark == null ? "—" : s.final_mark) + "</b></td>" : "<td>" + E(s.mark == null ? "—" : s.mark) + " / " + (s.max_mark || 20) + "</td>") + "</tr>"; }).join("") + "</tbody></table></div>"; }).join("") || '<div class="empty">No report has been generated for this student in this term yet (required subject marks are incomplete).</div>';
     var ov = document.createElement("div"); ov.className = "ag-gate"; ov.style.zIndex = 9998;
     ov.innerHTML = '<div class="ag-gate-box" style="max-width:640px;text-align:left;max-height:90vh;overflow:auto"><div style="display:flex;gap:14px;align-items:center;border-bottom:4px solid ' + E(accent) + ';padding-bottom:12px"><div class="ag-ph" style="margin:0;flex:none">' + (photo ? '<img src="' + E(photo) + '">' : E((fullName(stu)[0] || "?"))) + '</div><div><h2 style="margin:0;color:' + E(accent) + '">' + E(fullName(stu) || "Student") + '</h2><div class="muted">' + E(stu.class_level || "") + " · " + (cnt.count || 0) + ' reports generated this term</div>' + (photo ? "" : '<div style="color:#b45309;font-size:12px;margin-top:4px">No photo uploaded yet — add one in Student Profiles &amp; Photos.</div>') + "</div></div>" + body + '<div style="margin-top:14px;text-align:right"><button class="btn" type="button" id="agRvClose">Close</button></div></div>';
     document.body.appendChild(ov); $("agRvClose").onclick = function () { ov.remove(); }; msg("agRcMsg", "", "info"); $("agRcMsg").classList.remove("show");
@@ -12198,23 +12733,52 @@ window.addEventListener("accessug:reconnected", async () => {
     var host = ov.querySelector("#agMgTeach"); host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted">Loading…</div>';
     var sid = rec.school_id, res = await Promise.all([
       sb().from("classes").select("*").eq("school_id", sid), sb().from("subjects").select("id,name").order("name"),
-      sb().from("school_subjects").select("class_id,subject_id,active").eq("school_id", sid), sb().from("teacher_class_assignments").select("class_id,subject_id").eq("teacher_id", id)]);
+      sb().from("school_subjects").select("class_id,subject_id,active").eq("school_id", sid), sb().from("teacher_class_assignments").select("class_id,subject_id").eq("teacher_id", id),
+      sb().from("school_settings").select("settings").eq("school_id", sid).maybeSingle()]);
     var classes = res[0].data || [], subs = res[1].data || [], ss = (res[2].data || []).filter(function (x) { return x.active !== false; }), rows = (res[3].data || []).map(function (x) { return { class_id: x.class_id, subject_id: x.subject_id }; });
+    var curSettings = (res[4].data && res[4].data.settings) || {};
+    var ctMap = Object.assign({}, curSettings.class_teachers || {});
+    var ctSelected = {};
+    classes.forEach(function (c) {
+      if (String(c.class_teacher_id || "") === String(id) || String(ctMap[String(c.id)] || "") === String(id)) ctSelected[String(c.id)] = true;
+    });
     var subjFor = function (cid) { var ids = ss.filter(function (x) { return String(x.class_id) === String(cid); }).map(function (x) { return String(x.subject_id); }); return ids.length ? subs.filter(function (s) { return ids.indexOf(String(s.id)) >= 0; }) : subs; };
     var draw = function () {
-      host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted" style="margin-bottom:8px">Change what ' + E(nm) + ' teaches. Removing a row takes the subject away from this teacher.</div>' +
+      host.innerHTML = '<h4 style="margin:18px 0 6px">Class Teacher Designation</h4><div class="muted" style="margin-bottom:8px">Tick any class where ' + E(nm) + ' serves as official Class Teacher (unlocks their Class Teacher Report Remarks queue).</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">' + (classes.map(function (c) {
+          return '<label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer"><input type="checkbox" data-ct-cid="' + E(c.id) + '"' + (ctSelected[String(c.id)] ? " checked" : "") + '> ' + E(clsName(c)) + '</label>';
+        }).join("") || '<span class="muted">No classes registered.</span>') + '</div>' +
+        '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted" style="margin-bottom:8px">Change what ' + E(nm) + ' teaches. Removing a row takes the subject away from this teacher.</div>' +
         rows.map(function (r, i) {
           return '<div class="toolbar" style="margin-bottom:8px;align-items:center"><div class="field"><select data-i="' + i + '" data-k="class_id"><option value="">Class…</option>' + classes.map(function (c) { return '<option value="' + E(c.id) + '"' + (String(c.id) === String(r.class_id) ? " selected" : "") + ">" + E(clsName(c)) + "</option>"; }).join("") + '</select></div><div class="field"><select data-i="' + i + '" data-k="subject_id"><option value="">Subject…</option>' + subjFor(r.class_id).map(function (s) { return '<option value="' + E(s.id) + '"' + (String(s.id) === String(r.subject_id) ? " selected" : "") + ">" + E(s.name) + "</option>"; }).join("") + '</select></div><button class="btn secondary" type="button" data-del="' + i + '" style="flex:none">✕</button></div>';
         }).join("") + (rows.length ? "" : '<div class="muted" style="margin-bottom:8px">No classes assigned yet.</div>') +
         '<div class="toolbar"><button class="btn secondary" type="button" id="agMgAdd">+ Add class &amp; subject</button><button class="btn" type="button" id="agMgSave">Save changes</button></div>';
+      host.querySelectorAll("[data-ct-cid]").forEach(function (cb) { cb.onchange = function () { ctSelected[cb.dataset.ctCid] = cb.checked; }; });
       host.querySelector("#agMgAdd").onclick = function () { rows.push({ class_id: "", subject_id: "" }); draw(); };
       host.querySelectorAll("select").forEach(function (s) { s.onchange = function () { rows[+s.dataset.i][s.dataset.k] = s.value; if (s.dataset.k === "class_id") rows[+s.dataset.i].subject_id = ""; draw(); }; });
       host.querySelectorAll("[data-del]").forEach(function (b) { b.onclick = function () { rows.splice(+b.dataset.del, 1); draw(); }; });
       host.querySelector("#agMgSave").onclick = async function () {
         var pairs = rows.filter(function (r) { return r.class_id && r.subject_id; });
-        if (!pairs.length && !confirm("Remove ALL classes and subjects from " + nm + "?")) return; this.disabled = true; msg("agMgMsg", "Saving…", "info");
-        try { var r = await callManage({ action: "assign", type: "teacher", id: id, pairs: pairs }); msg("agMgMsg", "Saved: " + r.added + " added, " + r.removed + " removed.", "ok"); await refreshLists("teacher"); }
-        catch (err) { msg("agMgMsg", E(err.message || err), "err"); } this.disabled = false;
+        if (!pairs.length && !Object.values(ctSelected).some(Boolean) && !confirm("Remove ALL classes and subjects from " + nm + "?")) return;
+        this.disabled = true; msg("agMgMsg", "Saving…", "info");
+        try {
+          var r = { added: 0, removed: 0 };
+          try { r = await callManage({ action: "assign", type: "teacher", id: id, pairs: pairs }); } catch (e) { if (pairs.length) throw e; }
+          var nextCtMap = Object.assign({}, ctMap);
+          for (var ci = 0; ci < classes.length; ci++) {
+            var cid = String(classes[ci].id);
+            if (ctSelected[cid]) {
+              nextCtMap[cid] = id;
+              await sb().from("classes").update({ class_teacher_id: id }).eq("id", cid).then(function () {}).catch(function () {});
+            } else if (String(nextCtMap[cid] || "") === String(id)) {
+              delete nextCtMap[cid];
+              await sb().from("classes").update({ class_teacher_id: null }).eq("id", cid).eq("class_teacher_id", id).then(function () {}).catch(function () {});
+            }
+          }
+          await sb().from("school_settings").upsert({ school_id: sid, settings: Object.assign({}, curSettings, { class_teachers: nextCtMap }), updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+          msg("agMgMsg", "Saved teacher assignments & Class Teacher designations.", "ok"); await refreshLists("teacher");
+        } catch (err) { msg("agMgMsg", E(err.message || err), "err"); }
+        this.disabled = false;
       };
     };
     draw();
@@ -12223,7 +12787,7 @@ window.addEventListener("accessug:reconnected", async () => {
   /* ---------- route hooks ---------- */
   function hook(name) {
     var o = window[name]; if (typeof o !== "function") return;
-    window[name] = function (p) { var r = o.apply(this, arguments); try { if (p === "student-photos") window.agPhotoInit(); if (p === "excel-center") window.agXlInit(); if (p === "report-cards" && !IS_ADMIN) rcsLoad().then(function () { rcInit(); rcState(); try { renderReportCardPreview(); } catch (e) {} }); if (p === "attendance") setTimeout(labelTables, 600); } catch (e) {} return r; };
+    window[name] = function (p) { var r = o.apply(this, arguments); try { if (p === "student-photos") window.agPhotoInit(); if (p === "excel-center") window.agXlInit(); if (p === "report-cards") rcsLoad().then(function () { rcInit(); rcState(); try { renderReportCardPreview(); } catch (e) {} }); if (p === "attendance") setTimeout(labelTables, 600); } catch (e) {} return r; };
   }
   hook(IS_ADMIN ? "show" : "showPage");
 })();
@@ -12401,5 +12965,155 @@ var n=0,t=setInterval(async function(){if(++n>40)return clearInterval(t);try{var
 var ic=function(p){return'<svg viewBox="0 0 24 24">'+p+"</svg>"};
 A.nav({fn:"show",items:[{label:"Admin",page:"dashboard",icon:ic('<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>')},{label:"Users",icon:ic('<circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3-6 7-6s6.4 2 7 6M17 4a4 4 0 0 1 0 8M22 21c-.3-2.6-1.6-4.4-4-5.3"/>'),sheet:[{label:"Schools",page:"schools"},{label:"Students",page:"students"},{label:"Teachers",page:"teachers"},{label:"Staff",page:"staff"},{label:"Users & Passwords",page:"users"},{label:"Student Photos",page:"student-photos"}]},{label:"Finance",page:"fees-analysis",also:["fees-update","fees-codes"],icon:ic('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>')},{label:"Approvals",page:"reports",also:["audit"],icon:ic('<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>')},{label:"More",menu:true,icon:ic('<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>')}]})})();
 </script>
+<style id="agAdminXlAndGalleryCss">
+.ag-xlbtn{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:10px;border:1px solid #b7e4c7;background:#e8f7ee;color:#107c41;font:800 12.5px inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:.15s}
+.ag-xlbtn:hover{background:#d5f0df;border-color:#86efac}
+.ag-xlbtn .ag-xl-svg{width:18px;height:18px;flex:none;display:block}
+.rd-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:6px 0 14px}
+.rd-item{border:2px solid var(--line,#d8e2ef);border-radius:14px;padding:10px;background:var(--surface,#fff);display:grid;gap:8px;justify-items:center}
+.rd-item.on{border-color:var(--blue,#1769d2);box-shadow:0 0 0 3px rgba(23,105,210,.15)}
+.rd-frame{width:216px;height:306px;overflow:hidden;border:1px solid #cbd5e1;border-radius:8px;background:#fff;position:relative}
+.rd-frame iframe{width:718px;height:1016px;border:0;transform:scale(.3);transform-origin:0 0;pointer-events:none}
+.rd-nm{font-weight:800;font-size:13px;text-align:center}.rd-nm small{display:block;font-weight:700;color:var(--muted,#475569);font-size:11px;margin-top:2px}
+.rd-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.rd-badge{font-size:11px;font-weight:800;background:rgba(15,159,110,.14);color:#0b7a55;padding:3px 9px;border-radius:99px}
+@media print{
+  #agHorizNav,.ag-hnav-reopen,.ag-zoom-bar{display:none!important}
+  body:not(.printing-rc-batch) #rcPreviewSheet{transform:none!important;margin:0!important;padding:0!important}
+  .rc-batch-page{page-break-after:always;break-after:page}
+  .rc-batch-page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+<style id="agHorizNavCss">
+#agHorizNav{display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d8e2ef);position:sticky;top:64px;z-index:38;box-shadow:0 4px 14px rgba(6,26,59,.05)}
+#agHorizNav.ag-hnav-closed,#agHorizNav.ag-hnav-on-dash,.ag-hnav-reopen.ag-hnav-on-dash{display:none!important}
+.ag-hnav-scroll{display:flex;align-items:center;gap:8px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;-ms-overflow-style:none;padding:2px 0}
+.ag-hnav-scroll::-webkit-scrollbar{display:none}
+.ag-hpill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line,#d5deea);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:700 12.5px/1.1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s,transform .1s}
+.ag-hpill:hover{border-color:var(--navy2,#0b3d82);color:var(--navy2,#0b3d82);background:var(--accent-soft,#eef4ff)}
+.ag-hpill.on{background:linear-gradient(135deg,var(--navy2,#0b3d82),var(--blue,#1769d2));border-color:var(--navy2,#0b3d82);color:#ffffff;box-shadow:0 4px 12px rgba(11,61,130,.22)}
+.ag-hpill-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-size:10.5px;font-weight:800;background:var(--blue,#1769d2);color:#ffffff}
+.ag-hpill.on .ag-hpill-badge{background:rgba(255,255,255,.24);color:#ffffff}
+.ag-hnav-close{flex:none;width:30px;height:30px;border-radius:99px;border:1px solid var(--line,#d5deea);background:var(--surface-2,#f8fafd);color:var(--muted,#64748b);display:grid;place-items:center;font-size:14px;font-weight:800;cursor:pointer;transition:background .15s,color .15s}
+.ag-hnav-close:hover{background:#fee2e2;color:#b42318;border-color:#fca5a5}
+.ag-hnav-reopen{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 14px;padding:10px 14px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);box-shadow:0 4px 14px rgba(6,26,59,.04)}
+.ag-hnav-reopen.show{display:flex}
+.ag-hnav-reopen-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--navy2,#0b3d82),var(--blue,#1769d2));color:#ffffff;font:800 12.5px inherit;cursor:pointer;white-space:nowrap}
+@media(max-width:780px){#agHorizNav{padding:8px 12px;top:56px}.ag-hpill{padding:6px 12px;font-size:12px}}
+</style>
+<script id="agHorizNavJs">(function(){
+  if(document.getElementById("agHorizNav"))return;
+  var main=document.querySelector("main.main");
+  var topbar=main&&main.querySelector("header.top");
+  var navRoot=document.getElementById("sidebarNav")||document.querySelector(".sidebar .nav");
+  if(!main||!topbar||!navRoot)return;
+  var NAV_FN="show";
+  var CLOSE_KEY="accessug_hnav_closed_"+location.pathname.split("/").pop();
+  var bar=document.createElement("nav");
+  bar.id="agHorizNav";
+  bar.className="ag-hnav-on-dash";
+  bar.setAttribute("aria-label","Quick horizontal navigation");
+  bar.innerHTML='<div class="ag-hnav-scroll" id="agHorizScroll"></div><button type="button" class="ag-hnav-close" id="agHorizClose" title="Hide top menu strip" aria-label="Close horizontal menu">✕</button>';
+  topbar.parentNode.insertBefore(bar,topbar.nextSibling);
+
+  var reopen=document.createElement("div");
+  reopen.className="ag-hnav-reopen ag-hnav-on-dash";
+  reopen.id="agHorizReopen";
+  reopen.innerHTML='<span class="muted" style="font-size:12.5px;font-weight:700">Top horizontal navigation bar is hidden</span><button type="button" class="ag-hnav-reopen-btn" id="agHorizReopenBtn">☰ Show Top Menu</button>';
+
+  function getActivePageName(page){
+    return page||(navRoot.querySelector("button[data-page].active")&&navRoot.querySelector("button[data-page].active").getAttribute("data-page"))||"dashboard";
+  }
+
+  function placeReopen(){
+    var activePage=document.querySelector(".page.active")||document.getElementById("dashboard");
+    if(!activePage)return;
+    var hero=activePage.querySelector(".adm-hero, .hero, .teacher-welcome-hero, .student-welcome-hero");
+    if(hero&&hero.parentNode===activePage){
+      if(reopen.previousElementSibling!==hero)hero.parentNode.insertBefore(reopen,hero.nextSibling);
+    }else if(reopen.parentNode!==activePage){
+      activePage.insertBefore(reopen,activePage.firstChild);
+    }
+  }
+
+  function isClosed(){try{return sessionStorage.getItem(CLOSE_KEY)==="1"}catch(e){return false}}
+  function setClosed(v){
+    var isDash=getActivePageName()==="dashboard";
+    bar.classList.toggle("ag-hnav-closed",!!v);
+    bar.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("show",!!v&&!isDash);
+    if(v&&!isDash)placeReopen();
+    try{sessionStorage.setItem(CLOSE_KEY,v?"1":"0")}catch(e){}
+  }
+
+  function buildPills(){
+    var sc=document.getElementById("agHorizScroll");if(!sc)return;
+    var btns=Array.from(navRoot.querySelectorAll("button[data-page]"));
+    var seen={};
+    var items=[];
+    btns.forEach(function(b){
+      var p=b.getAttribute("data-page");if(!p||seen[p])return;seen[p]=1;
+      var badgeEl=b.querySelector(".nav-badge");
+      var badge=(badgeEl&&badgeEl.style.display!=="none"&&badgeEl.textContent.trim()&&badgeEl.textContent.trim()!=="0")?badgeEl.textContent.trim():"";
+      var clone=b.cloneNode(true);
+      clone.querySelectorAll(".nav-icon,.nav-badge").forEach(function(el){el.remove()});
+      var label=clone.textContent.replace(/\s+/g," ").trim();
+      items.push({page:p,label:label,badge:badge,active:b.classList.contains("active")});
+    });
+    sc.innerHTML=items.map(function(it){
+      return '<button type="button" class="ag-hpill'+(it.active?" on":"")+'" data-hpage="'+it.page.replace(/"/g,"&quot;")+'">'+
+        '<span>'+it.label.replace(/</g,"&lt;")+'</span>'+
+        (it.badge?'<span class="ag-hpill-badge">'+it.badge.replace(/</g,"&lt;")+'</span>':"")+
+      '</button>';
+    }).join("");
+  }
+
+  function syncActive(page){
+    var sc=document.getElementById("agHorizScroll");if(!sc)return;
+    var act=getActivePageName(page);
+    var isDash=act==="dashboard";
+    bar.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("show",isClosed()&&!isDash);
+    sc.querySelectorAll(".ag-hpill").forEach(function(p){
+      var on=p.getAttribute("data-hpage")===act;
+      p.classList.toggle("on",on);
+      if(on&&!isDash){try{p.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}}
+    });
+    if(isClosed()&&!isDash)placeReopen();
+  }
+
+  bar.addEventListener("click",function(e){
+    var p=e.target.closest("[data-hpage]");
+    if(p){
+      var pg=p.getAttribute("data-hpage");
+      if(typeof window[NAV_FN]==="function")window[NAV_FN](pg);
+      else{var sbBtn=navRoot.querySelector('button[data-page="'+pg+'"]');if(sbBtn)sbBtn.click();}
+      syncActive(pg);
+      return;
+    }
+    if(e.target.closest("#agHorizClose"))setClosed(true);
+  });
+
+  reopen.addEventListener("click",function(e){
+    if(e.target.closest("#agHorizReopenBtn"))setClosed(false);
+  });
+
+  var orig=window[NAV_FN];
+  if(typeof orig==="function"){
+    window[NAV_FN]=function(p){
+      var res=orig.apply(this,arguments);
+      try{syncActive(p)}catch(e){}
+      return res;
+    };
+  }
+  if(window.MutationObserver){
+    new MutationObserver(function(){buildPills();syncActive()}).observe(navRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
+  }
+  buildPills();
+  setClosed(isClosed());
+  syncActive();
+})();</script>
 </body>
 </html>

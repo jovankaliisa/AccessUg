@@ -1507,7 +1507,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 .hw-row input[type=datetime-local]{padding:8px;border:1px solid var(--line,#d8e2ef);border-radius:10px;background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13px;max-width:100%}
 .hw-chip{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(15,159,110,.12);color:#0b7a55}
 .hw-chip.x{background:rgba(220,38,38,.1);color:#b42318}
-</style><script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+</style><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -4227,7 +4227,8 @@ async function loadStudentResults() {
       const termId = sel?.value || terms[0].id;
       let rcs = null;
       try { const q = await supabaseClient.from("report_card_settings").select("status,accent_color").eq("school_id", studentSchoolId).eq("term_id", termId).maybeSingle(); rcs = q.data || null; } catch {}
-      const rcApproved = !!rcs && rcs.status === "approved";
+      const rcBlocked = !!(governanceState?.system_paused || governanceState?.report_cards_paused || governanceState?.settings?.report_cards_blocked);
+      const rcApproved = !rcBlocked && !!rcs && rcs.status === "approved";
       document.documentElement.style.setProperty("--rc-accent", (rcApproved && rcs.accent_color) || "#0b2347");
       const [ar, er, rr, br] = await withSectionTimeout(Promise.all([
         supabaseClient.from("assessments").select("subject_id").eq("student_id", student.id).eq("term_id", termId),
@@ -4248,28 +4249,29 @@ async function loadStudentResults() {
           behaviour: { ...((report.report_data || {}).behaviour || {}), records: behaviourRecords }
         }
       }));
+      const visibleReports = rcApproved ? reportsWithBehaviour : [];
       const ac = new Set((ar.data || []).map((x) => x.subject_id).filter(Boolean)).size;
       const ec = new Set((er.data || []).map((x) => x.subject_id).filter(Boolean)).size;
-      const aReady = ac >= 9, eReady = aReady && ec >= 9;
+      const aReady = rcApproved && ac >= 9, eReady = rcApproved && ac >= 9 && ec >= 9;
       setStatus(
-        aReady ? "Ready" : "Pending",
-        aReady ? `${ac} subjects recorded — assessment report ready.` : `${ac}/9 assessment subjects recorded.`,
-        eReady ? "Ready" : "Pending",
-        eReady ? `${ec} end-term subjects recorded — final report ready.` : `Assessment ${ac}/9 · End-term ${ec}/9.`
+        rcBlocked ? "Locked" : aReady ? "Ready" : ac >= 9 ? "Awaiting Release" : "Pending",
+        rcBlocked ? "Report card access is currently blocked by your school." : aReady ? `${ac} subjects recorded — assessment report ready.` : ac >= 9 ? `${ac} subjects recorded — awaiting Class Teacher & School release.` : `${ac}/9 assessment subjects recorded.`,
+        rcBlocked ? "Locked" : eReady ? "Ready" : (ac >= 9 && ec >= 9) ? "Awaiting Release" : "Pending",
+        rcBlocked ? "Report card access is currently blocked by your school." : eReady ? `${ec} end-term subjects recorded — final report ready.` : (ac >= 9 && ec >= 9) ? `${ec} subjects recorded — awaiting Class Teacher & School release.` : `Assessment ${ac}/9 · End-term ${ec}/9.`
       );
       if ($("homeReportReadiness")) {
         const pct = Math.min(100, Math.round(((Math.min(ac, 9) + Math.min(ec, 9)) / 18) * 100));
-        const pubCount = reportsWithBehaviour.length;
+        const pubCount = visibleReports.length;
         $("homeReportReadiness").innerHTML = `<div class="overview-fees-bar-top">
-            <span class="muted">${pubCount ? `${pubCount} official report${pubCount === 1 ? "" : "s"} published` : `Assessments ${ac}/9 · End-Term ${ec}/9`}</span>
-            <strong class="font-mono">${eReady ? "Final Ready" : aReady ? "Mid-Term Ready" : `${pct}%`}</strong>
+            <span class="muted">${rcBlocked ? "Report cards blocked by school" : !rcApproved ? "Awaiting school release" : pubCount ? `${pubCount} official report${pubCount === 1 ? "" : "s"} published` : `Assessments ${ac}/9 · End-Term ${ec}/9`}</span>
+            <strong class="font-mono">${rcBlocked ? "Locked" : eReady ? "Final Ready" : aReady ? "Mid-Term Ready" : `${pct}%`}</strong>
           </div>
           <div class="overview-fees-track"><div class="overview-fees-fill" style="width:${pct}%"></div></div>`;
       }
       if ($("resultReportList")) {
-        $("resultReportList").innerHTML = reportsWithBehaviour.length
-          ? reportsWithBehaviour.map(renderStudentResultReport).join("")
-          : `<div class="card"><div class="empty">${rcApproved ? "No official report has been published for this term yet. It appears automatically when required subject marks are completed." : "Report cards for this term are being reviewed by your school. They will appear here once approved."}</div></div>`;
+        $("resultReportList").innerHTML = visibleReports.length
+          ? visibleReports.map(renderStudentResultReport).join("")
+          : `<div class="card"><div class="empty">${rcBlocked ? "Report cards are currently locked by your school administration. Check back once your school restores access." : rcApproved ? "No official report has been published for this term yet. It appears automatically when required subject marks are completed." : "Report cards for this term are being reviewed by your Class Teacher and School Administration. They will appear here once approved and released."}</div></div>`;
         $("resultReportList").querySelectorAll("[data-print-report]").forEach((btn) => {
           btn.addEventListener("click", () => openPrintReportModal(btn.dataset.printReport));
         });
@@ -5009,11 +5011,22 @@ $("sendMessageForm")?.addEventListener("submit", async (e) => {
 /* =========================
    REPORTS
 ========================= */
+async function resolveReporterAuthId() {
+  if (authUser?.id) return authUser.id;
+  try {
+    const r = await supabaseClient.auth.getUser();
+    if (r?.data?.user?.id) { authUser = r.data.user; return authUser.id; }
+  } catch {}
+  return student?.auth_user_id || student?.user_id || null;
+}
+
 async function loadReports() {
   const wrap = $("reportsTable");
   if (!wrap) return;
   if (!student?.id) { wrap.innerHTML = '<div class="empty">No student record selected.</div>'; return; }
-  const { data, error } = await supabaseClient.from("reports").select("*").eq("reported_by", student.id).order("created_at", { ascending: false });
+  const uid = await resolveReporterAuthId();
+  const filter = uid ? `student_id.eq.${student.id},reported_by.eq.${uid}` : `student_id.eq.${student.id}`;
+  const { data, error } = await supabaseClient.from("reports").select("*").or(filter).order("created_at", { ascending: false });
   if (error) { wrap.innerHTML = '<div class="empty">Reports could not be loaded: ' + esc(error.message) + "</div>"; return; }
   wrap.className = "";
   wrap.innerHTML = (data || []).length
@@ -5033,7 +5046,9 @@ $("submitReport")?.addEventListener("click", async () => {
   clearNotice("reportNotice");
   const type = val("reportType"), subjectText = val("reportSubject"), description = val("reportDescription");
   if (!description) return notice("reportNotice", "Please describe the issue before sending.", "err");
-  const payload = { school_id: studentSchoolId, reported_by: student.id, student_id: student.id, report_type: type, subject: subjectText || null, description, status: "open" };
+  const reporterUid = await resolveReporterAuthId();
+  const payload = { school_id: studentSchoolId, student_id: student.id, report_type: type, subject: subjectText || null, description, status: "open" };
+  if (reporterUid) payload.reported_by = reporterUid;
   const { error } = await supabaseClient.from("reports").insert(payload);
   if (error) return notice("reportNotice", "The report was not submitted: " + error.message, "err");
   notice("reportNotice", "Report submitted successfully to Access UG.", "ok");
@@ -5860,7 +5875,7 @@ function mine(c){var t=String(c.recipient_type||"all_students");if(t==="teachers
 async function loadCls(){var h=$("ocList");try{var list=(await items("CLASSROOM")).filter(mine);h.innerHTML=list.length?list.map(function(c){return'<div class="hw-item"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(c.subject||"Online class")+'</span><h4>'+E(c.course_title)+'</h4></div></div>'+(c.notes?'<p>'+E(c.notes)+'</p>':"")+'<div class="hw-meta">'+(c.join_code?'<span class="hw-chip">Join code: '+E(c.join_code)+'</span>':"")+(c.course_url?'<a class="btn small" style="color:#fff" href="'+E(c.course_url)+'" target="_blank" rel="noopener">Join online class →</a>':"")+(c.attachment_url?'<a href="'+E(c.attachment_url)+'" target="_blank" rel="noopener">📎 '+E(c.attachment_name||"Worksheet")+'</a>':"")+'</div></div>'}).join(""):'<div class="empty">No online classes have been shared with you yet.</div>'}catch(e){h.innerHTML='<div class="empty">Could not load online classes.</div>'}}
 try{pageTitles.tutorials="Tutorials";pageTitles.onlineclasses="Online Classes"}catch(e){}
 var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments);if(id==="tutorials")loadTut();if(id==="onlineclasses"&&ROLE==="student")loadCls();return r}})();</script>
-<script id="agRcStudent">/* ===== Access UG report card builder (shared by school preview/PDF and student download) ===== */
+<script id="agRcStudent">/* ===== Access UG report card builder (shared by school preview/PDF and student live viewer) ===== */
 window.AGRC = (function () {
   var E = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var TPL = [
@@ -5874,22 +5889,22 @@ window.AGRC = (function () {
   var DESC = { 3: "Shows excellent understanding and applies skills with confidence.", 2: "Good understanding; steady practice will lift results further.", 1: "Needs extra support and practice to reach the expected level." };
   function css(st, accent) {
     var paper = st === "paper", head = paper ? "#e7e5df" : accent, headc = paper ? "#111827" : "#fff";
-    return ".rc{font-family:Arial,Helvetica,sans-serif;color:#111827;width:190mm;max-width:100%;margin:0 auto;padding:" + (paper ? "10mm" : "6mm") + ";background:" + (paper ? "#fbf8f1" : "#fff") + ";font-size:11.5px;line-height:1.35;box-sizing:border-box;" + (paper ? "border:1px solid #cbd5e1" : "border-top:5px solid " + accent + ";border-bottom:5px solid " + accent) + "}" +
-      ".rc *{box-sizing:border-box}.rc .hd{display:flex;gap:14px;align-items:center;padding-bottom:8px;" + (paper ? "border-bottom:1px solid #94a3b8" : "") + "}.rc .logo{width:74px;height:74px;flex:none;display:grid;place-items:center}.rc .logo img{max-width:100%;max-height:100%;object-fit:contain}" +
-      ".rc .ti{flex:1;text-align:center;min-width:0}.rc h1{margin:0;font-size:" + (paper ? "21px" : "24px") + ";letter-spacing:.3px;color:" + (paper ? "#111827" : accent) + ";text-transform:uppercase;overflow-wrap:anywhere}.rc .ad{font-size:10.5px;color:#374151;margin-top:3px;overflow-wrap:anywhere}" +
-      ".rc .motto{display:inline-block;margin-top:5px;padding:3px 16px;font-weight:800;font-size:11px;letter-spacing:.4px;" + (paper ? "" : "background:#f2c94c;color:#3b2f00;") + "text-transform:uppercase}" +
-      ".rc .band{margin:8px 0 4px;padding:8px 10px;text-align:center;font-weight:900;font-size:14.5px;letter-spacing:.3px;text-transform:uppercase;" + (paper ? "" : "background:" + accent + ";color:#fff;") + "}" +
-      ".rc .sub{text-align:center;font-weight:800;font-size:11.5px;margin:2px 0 8px;text-transform:uppercase}" +
-      ".rc .prof{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}.rc .prof table{flex:1}.rc .ph{width:30mm;flex:none;text-align:center}.rc .ph .im{width:30mm;height:36mm;border:1px solid #94a3b8;display:grid;place-items:center;overflow:hidden;background:#e5e7eb;font-weight:800;color:#64748b}.rc .ph img{width:100%;height:100%;object-fit:cover}.rc .ph b{display:block;font-size:9.5px;margin-top:3px;text-transform:uppercase}" +
-      ".rc table{width:100%;border-collapse:collapse}.rc td,.rc th{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + ";padding:4px 6px;text-align:left;vertical-align:middle}" +
+    return ".rc{font-family:Arial,Helvetica,sans-serif;color:#111827;width:194mm;max-width:100%;margin:0 auto;padding:" + (paper ? "5.5mm" : "4mm 5mm") + ";background:" + (paper ? "#fbf8f1" : "#fff") + ";font-size:10.5px;line-height:1.26;box-sizing:border-box;" + (paper ? "border:1px solid #cbd5e1" : "border-top:4px solid " + accent + ";border-bottom:4px solid " + accent) + "}" +
+      ".rc *{box-sizing:border-box}.rc .hd{display:flex;gap:10px;align-items:center;padding-bottom:4px;" + (paper ? "border-bottom:1px solid #94a3b8" : "") + "}.rc .logo{width:56px;height:56px;flex:none;display:grid;place-items:center}.rc .logo img{max-width:100%;max-height:100%;object-fit:contain}" +
+      ".rc .ti{flex:1;text-align:center;min-width:0}.rc h1{margin:0;font-size:" + (paper ? "18px" : "20px") + ";letter-spacing:.3px;color:" + (paper ? "#111827" : accent) + ";text-transform:uppercase;overflow-wrap:anywhere}.rc .ad{font-size:9.8px;color:#374151;margin-top:2px;overflow-wrap:anywhere}" +
+      ".rc .motto{display:inline-block;margin-top:3px;padding:2px 12px;font-weight:800;font-size:10px;letter-spacing:.4px;" + (paper ? "" : "background:#f2c94c;color:#3b2f00;") + "text-transform:uppercase}" +
+      ".rc .band{margin:5px 0 2px;padding:5px 8px;text-align:center;font-weight:900;font-size:12.5px;letter-spacing:.3px;text-transform:uppercase;" + (paper ? "" : "background:" + accent + ";color:#fff;") + "}" +
+      ".rc .sub{text-align:center;font-weight:800;font-size:10.5px;margin:1px 0 5px;text-transform:uppercase}" +
+      ".rc .prof{display:flex;gap:8px;align-items:stretch;margin-bottom:5px}.rc .prof table{flex:1}.rc .ph{width:25mm;flex:none;text-align:center}.rc .ph .im{width:25mm;height:29mm;border:1px solid #94a3b8;display:grid;place-items:center;overflow:hidden;background:#e5e7eb;font-weight:800;color:#64748b}.rc .ph img{width:100%;height:100%;object-fit:cover}.rc .ph b{display:block;font-size:8.8px;margin-top:2px;text-transform:uppercase}" +
+      ".rc table{width:100%;border-collapse:collapse}.rc td,.rc th{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + ";padding:3px 5px;text-align:left;vertical-align:middle}" +
       ".rc .pf td:nth-child(odd){background:" + (paper ? "#eeece6" : "#f1f5f9") + ";font-weight:700;width:22%}" +
-      ".rc .sec{background:" + head + ";color:" + headc + ";font-weight:900;text-align:center;padding:5px;text-transform:uppercase;font-size:11.5px;margin:8px 0 0}" +
-      ".rc .mk th{background:" + head + ";color:" + headc + ";text-align:center;font-size:10.5px}.rc .mk td{text-align:center}.rc .mk td:first-child,.rc .mk td.l{text-align:left}.rc .mk tr:nth-child(even) td{background:" + (paper ? "#f3f1ea" : "#f8fafc") + "}" +
-      ".rc .key{border:1px solid #94a3b8;background:" + (paper ? "#f3f1ea" : "#eef2f7") + ";padding:5px 8px;text-align:center;font-size:10.5px;margin-top:6px}" +
-      ".rc .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.rc .box{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + "}.rc .box h3{margin:0;padding:5px;text-align:center;font-size:11px;text-transform:uppercase;background:" + head + ";color:" + headc + "}.rc .box .in{padding:6px 8px;font-size:11px}.rc .ln{border-bottom:1px solid #6b7280;height:20px}" +
-      ".rc .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-top:6px;font-size:10.5px}.rc .sig img{max-height:34px}" +
-      ".rc .ft{margin-top:8px;padding:6px;text-align:center;font-size:10px;font-weight:700;" + (paper ? "border-top:1px solid #94a3b8" : "background:" + accent + ";color:#fff") + "}" +
-      "@media print{@page{size:A4;margin:8mm}body{margin:0}.rc{border-color:" + accent + "}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
+      ".rc .sec{background:" + head + ";color:" + headc + ";font-weight:900;text-align:center;padding:4px;text-transform:uppercase;font-size:10.5px;margin:5px 0 0}" +
+      ".rc .mk th{background:" + head + ";color:" + headc + ";text-align:center;font-size:9.8px;padding:3px 4px}.rc .mk td{text-align:center;font-size:10px;padding:2.5px 4px}.rc .mk td:first-child,.rc .mk td.l{text-align:left}.rc .mk tr:nth-child(even) td{background:" + (paper ? "#f3f1ea" : "#f8fafc") + "}" +
+      ".rc .key{border:1px solid #94a3b8;background:" + (paper ? "#f3f1ea" : "#eef2f7") + ";padding:4px 6px;text-align:center;font-size:9.8px;margin-top:4px}" +
+      ".rc .two{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:5px}.rc .box{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + "}.rc .box h3{margin:0;padding:3.5px 5px;text-align:center;font-size:10px;text-transform:uppercase;background:" + head + ";color:" + headc + "}.rc .box .in{padding:4px 6px;font-size:10px;line-height:1.3}.rc .ln{border-bottom:1px solid #6b7280;height:14px}" +
+      ".rc .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:4px;font-size:9.8px}.rc .sig img{max-height:26px}" +
+      ".rc .ft{margin-top:5px;padding:4px;text-align:center;font-size:9.5px;font-weight:700;" + (paper ? "border-top:1px solid #94a3b8" : "background:" + accent + ";color:#fff") + "}" +
+      "@media print{@page{size:A4;margin:4mm}html,body{margin:0;padding:0;background:#fff}.rc{width:100%;max-width:100%;border-color:" + accent + ";page-break-inside:avoid;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}";
   }
   function build(d) {
     var t = TPL.find(function (x) { return x.id === d.tplId; }) || TPL[2], accent = d.accent || t.accent, eot = t.kind === "endterm", sc = d.school || {}, s = d.student || {}, rows = d.rows || [];
@@ -5911,10 +5926,9 @@ window.AGRC = (function () {
       '<div class="sec">' + (eot ? "Academic performance — end of term" : "Continuous assessment performance") + '</div><table class="mk">' + head + body + "</table>" +
       '<div class="key"><b>Grading key:</b> Level 3 – Outstanding (70–100%) &nbsp;|&nbsp; Level 2 – Moderate (45–69%) &nbsp;|&nbsp; Level 1 – Basic (0–44%)' + (avg != null ? " &nbsp;|&nbsp; <b>Average: " + avg + "%</b>" : "") + "</div>" +
       '<div class="two"><div class="box"><h3>Attendance &amp; conduct</h3><div class="in"><b>Days present:</b> ' + (att.present == null ? "—" : att.present) + " / " + (att.total == null ? "—" : att.total) + "<br><b>Days absent:</b> " + (att.absent == null ? "—" : att.absent) + "<br><b>Behaviour points:</b> +" + (beh.pos || 0) + " / " + (beh.neg || 0) + " (net " + ((beh.pos || 0) + (beh.neg || 0)) + ")</div></div>" +
-      '<div class="box"><h3>Remarks &amp; signatures</h3><div class="in"><b>Class teacher:</b><div class="ln"></div><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
-      '<div class="two"><div class="box"><h3>Head teacher</h3><div class="in">' + (hd.sig ? '<img src="' + E(hd.sig) + '" style="max-height:36px"><br>' : '<div class="ln"></div>') + "<b>" + E(hd.name || "Head Teacher") + '</b></div></div><div class="box"><h3>Parent / guardian</h3><div class="in"><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
-      '<div class="ft">' + E(d.footer || "Generated by Access UG") + "</div></div>" +
-      "";
+      '<div class="box"><h3>Remarks &amp; signatures</h3><div class="in"><b>Class teacher:</b>' + (d.classTeacherComment ? '<div style="margin:2px 0 4px;font-style:italic;color:#1e293b">' + E(d.classTeacherComment) + "</div>" : '<div class="ln"></div><div class="ln"></div>') + '<div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="two"><div class="box"><h3>Head teacher</h3><div class="in">' + (d.headComment ? '<div style="margin:0 0 4px;font-style:italic;color:#1e293b">' + E(d.headComment) + "</div>" : "") + (hd.sig ? '<img src="' + E(hd.sig) + '" style="max-height:26px"><br>' : '<div class="ln"></div>') + "<b>" + E(hd.name || "Head Teacher") + '</b></div></div><div class="box"><h3>Parent / guardian</h3><div class="in"><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="ft">' + E(d.footer || "Generated by Access UG") + "</div></div>";
   }
   function doc(d) { var t = TPL.find(function (x) { return x.id === d.tplId; }) || TPL[2]; return '<!doctype html><html><head><meta charset="utf-8"><title>' + E((d.student && d.student.name) || "Report") + ' — report card</title><style>body{margin:0;background:#fff}' + css(t.style, d.accent || t.accent) + '</style></head><body>' + build(d) + '</body></html>'; }
   function styleOf(d) { var t = TPL.find(function (x) { return x.id === d.tplId; }) || TPL[2]; return css(t.style, d.accent || t.accent); }
@@ -5922,23 +5936,264 @@ window.AGRC = (function () {
   return { TPL: TPL, build: build, css: styleOf, doc: doc, pdf: pdf };
 })();
 
-(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var pg=$("results");if(!pg||$("rcsCard"))return;var TERMS=[],SET={},APPR={};
+(function(){
+var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var pg=$("results");if(!pg||$("rcsCard"))return;
+var TERMS=[],SET={},APPR={},ZOOM=1,GOV_ROW={};
+
+var sty=document.createElement("style");
+sty.textContent=".rcs-zoom-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#d8e2ef);border-radius:12px;margin-bottom:12px}"+
+".rcs-zoom-btns{display:inline-flex;align-items:center;gap:6px}"+
+".rcs-zbtn{min-width:34px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:var(--text,#0f172a);font:800 13px inherit;cursor:pointer}"+
+".rcs-zbtn:hover{border-color:#1769d2;color:#1769d2}"+
+".rcs-zval{font-weight:800;font-size:13px;min-width:48px;text-align:center}"+
+".rcs-viewport{overflow:auto;background:#cbd5e1;border:1px solid var(--line,#cbd5e1);border-radius:14px;padding:14px;max-height:82vh}"+
+".rcs-canvas{transform-origin:top left;width:194mm;margin:0 auto;box-shadow:0 12px 34px rgba(15,23,42,.22);background:#fff;transition:transform .16s ease}"+
+"@media(max-width:640px){.rcs-viewport{padding:8px}}";
+document.head.appendChild(sty);
+
 var card=document.createElement("div");card.className="card";card.id="rcsCard";card.style.marginBottom="18px";
-card.innerHTML='<div class="card-head"><div><h3>Download report card (PDF)</h3><div class="muted" id="rcsSub">Your report in your school\'s official design.</div></div></div><div class="hw-row" style="gap:10px"><select id="rcsTerm" style="padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"></select><select id="rcsKind" style="padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"><option value="endterm">End of term</option><option value="assessment">Assessment</option></select><button class="btn" id="rcsBtn" type="button">⬇ Download PDF</button></div><div class="notice" id="rcsNote"></div>';
+card.innerHTML='<div class="card-head"><div><h3>Official Report Card Viewer &amp; PDF</h3><div class="muted" id="rcsSub">Choose any academic term and report type to view, zoom, or print your report card.</div></div></div>'+
+'<div class="hw-row" style="gap:10px"><select id="rcsTerm" style="flex:1 1 200px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"></select>'+
+'<select id="rcsKind" style="flex:1 1 160px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"><option value="assessment">Assessment</option><option value="endterm">End of term</option></select>'+
+'<button class="btn" id="rcsBtn" type="button">⬇ Download PDF</button></div>'+
+'<div class="notice" id="rcsNote" style="margin-top:10px"></div>';
 var hero=pg.querySelector(".hero");if(hero&&hero.nextSibling)hero.parentNode.insertBefore(card,hero.nextSibling);else pg.insertBefore(card,pg.firstChild);
-function note(t,k){var n=$("rcsNote");n.className="notice show "+(k||"info");n.textContent=t}
-async function load(){if(typeof student==="undefined"||!student||!student.school_id)return;try{var r=await supabaseClient.from("school_settings").select("settings").eq("school_id",student.school_id).maybeSingle();SET=(r.data&&r.data.settings)||{};var t=await supabaseClient.from("academic_terms").select("*").eq("school_id",student.school_id).order("academic_year",{ascending:false}).order("term_number");TERMS=t.data||[];var a=await supabaseClient.from("report_card_settings").select("term_id,status,accent_color").eq("school_id",student.school_id);APPR={};(a.data||[]).forEach(function(x){APPR[x.term_id]=x});$("rcsTerm").innerHTML=TERMS.filter(function(x){return APPR[x.id]&&APPR[x.id].status==="approved"}).map(function(x){return'<option value="'+E(x.id)+'">'+E((x.name||"Term")+" "+(x.academic_year||""))+"</option>"}).join("")||'<option value="">No approved report cards yet</option>'}catch(e){}}
+
+var sheetCard=document.createElement("div");sheetCard.className="card";sheetCard.id="rcsSheetCard";sheetCard.style.marginTop="18px";
+sheetCard.innerHTML='<div class="rcs-zoom-bar"><div><strong style="font-size:15px">Report Card Preview</strong><div class="muted" id="rcsPreviewMeta" style="font-size:12px">Use + / − to zoom clearly</div></div>'+
+'<div class="rcs-zoom-btns"><button type="button" class="rcs-zbtn" id="rcsZoomOut" title="Zoom out">−</button><span class="rcs-zval" id="rcsZoomVal">100%</span><button type="button" class="rcs-zbtn" id="rcsZoomIn" title="Zoom in">+</button><button type="button" class="rcs-zbtn" id="rcsZoomFit" title="Fit width">Fit</button></div></div>'+
+'<div class="rcs-viewport" id="rcsViewport"><div class="rcs-canvas" id="rcsCanvas"><div class="empty" style="padding:28px;color:#475569">Loading official report card…</div></div></div>';
+pg.appendChild(sheetCard);
+
+function applyZoom(z){
+  var vp=$("rcsViewport"),cv=$("rcsCanvas");if(!vp||!cv)return;
+  if(z==="fit"){
+    var avail=Math.max(260,vp.clientWidth-28);
+    ZOOM=Math.max(0.45,Math.min(1.2,Number((avail/735).toFixed(2))));
+  }else{
+    ZOOM=Math.max(0.45,Math.min(1.8,Number(z)||1));
+  }
+  cv.style.transform="scale("+ZOOM+")";
+  if(ZOOM<1)cv.style.marginBottom=Math.round((cv.scrollHeight||960)*(ZOOM-1))+"px";
+  else cv.style.marginBottom="0px";
+  if($("rcsZoomVal"))$("rcsZoomVal").textContent=Math.round(ZOOM*100)+"%";
+}
+$("rcsZoomOut").onclick=function(){applyZoom(ZOOM-0.15)};
+$("rcsZoomIn").onclick=function(){applyZoom(ZOOM+0.15)};
+$("rcsZoomFit").onclick=function(){applyZoom("fit")};
+
+function note(t,k){var n=$("rcsNote");if(!n)return;if(!t){n.className="notice";n.textContent="";return}n.className="notice show "+(k||"info");n.textContent=t}
 async function all(t,f){var o=[];for(var i=0;i<20000;i+=1000){var r=await f(supabaseClient.from(t).select("*")).range(i,i+999);if(r.error)throw r.error;o=o.concat(r.data||[]);if((r.data||[]).length<1000)break}return o}
-$("rcsBtn").onclick=async function(){var tid=$("rcsTerm").value;if(!tid)return note("Report cards are not available yet — your school has not approved this term.","err");this.disabled=true;
-try{var st=student,term=TERMS.find(function(x){return String(x.id)===String(tid)})||{},kind=$("rcsKind").value,h=SET.report_header||{},ch=Object.assign({assessment:"nlsc_assess_navy",endterm:"nlsc_eot_navy"},SET.report_templates||{});
-var A=await all("assessments",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),X=await all("end_term_results",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),S=await all("subjects",function(q){return q}).catch(function(){return[]}),sm={};S.forEach(function(x){sm[x.id]=x.name||x.subject_name});
-var map={};A.forEach(function(r){(map[r.subject_id]=map[r.subject_id]||{}).a=r.mark});X.forEach(function(r){var o=map[r.subject_id]=map[r.subject_id]||{};o.e=r.end_term_mark;if(o.a==null)o.a=r.assessment_mark});
-var rows=Object.keys(map).map(function(k){return{subject:sm[k]||"Subject",a:map[k].a,e:map[k].e}}).sort(function(a,b){return a.subject.localeCompare(b.subject)});
-var att=await all("student_attendance",function(q){return q.eq("student_id",st.id)}).catch(function(){return[]}),beh=await all("behaviour_records",function(q){return q.eq("student_id",st.id)}).catch(function(){return[]}),pos=0,neg=0;beh.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)pos+=v;else neg+=v});
-var full=String(st._resolvedClassName||st.class_level||""),sc=(typeof school!=="undefined"&&school)||{};
-AGRC.pdf({tplId:kind==="assessment"?ch.assessment:ch.endterm,accent:(APPR[tid]&&APPR[tid].accent_color)||"",school:{name:h.name||sc.name,address:h.address||sc.address,tel:h.tel||sc.phone,email:h.email||sc.email,motto:h.motto,logo:h.logo||sc.logo_url},term:term.name||"Term",year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:full.split(/\s+/)[0],stream:full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:att.filter(function(a){return a.status==="present"}).length,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},head:{name:h.headName||sc.head_teacher}})}catch(e){note("Could not build the PDF: "+(e.message||e),"err")}this.disabled=false};
+
+async function buildPayload(tid,kind){
+  var st=student,term=TERMS.find(function(x){return String(x.id)===String(tid)})||{},h=SET.report_header||{},ch=Object.assign({assessment:"nlsc_assess_navy",endterm:"nlsc_eot_navy"},SET.report_templates||{});
+  var A=await all("assessments",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),X=await all("end_term_results",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),S=await all("subjects",function(q){return q}).catch(function(){return[]}),sm={};S.forEach(function(x){sm[x.id]=x.name||x.subject_name});
+  var map={};A.forEach(function(r){(map[r.subject_id]=map[r.subject_id]||{}).a=r.mark});X.forEach(function(r){var o=map[r.subject_id]=map[r.subject_id]||{};o.e=r.end_term_mark;if(o.a==null)o.a=r.assessment_mark});
+  var rows=Object.keys(map).map(function(k){return{subject:sm[k]||"Subject",a:map[k].a,e:map[k].e}}).sort(function(a,b){return a.subject.localeCompare(b.subject)});
+  var att=await all("student_attendance",function(q){return q.eq("student_id",st.id)}).catch(function(){return[]}),beh=await all("behaviour_records",function(q){return q.eq("student_id",st.id)}).catch(function(){return[]}),pos=0,neg=0;beh.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)pos+=v;else neg+=v});
+  var full=String(st._resolvedClassName||st.class_level||""),sc=(typeof school!=="undefined"&&school)||{};
+  var def=SET.admin_default_comments||{},cm=(SET.report_card_comments&&SET.report_card_comments[tid]&&SET.report_card_comments[tid][String(st.id)])||{};
+  return {tplId:kind==="assessment"?ch.assessment:ch.endterm,accent:(APPR[tid]&&APPR[tid].accent_color)||"",school:{name:h.name||sc.name,address:h.address||sc.address,tel:h.tel||sc.phone,email:h.email||sc.email,motto:h.motto,logo:h.logo||sc.logo_url},term:term.name||"Term",year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:full.split(/\s+/)[0],stream:full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:att.filter(function(a){return a.status==="present"}).length,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},classTeacherComment:cm.class_teacher_comment||def.class_teacher_default||"",headComment:cm.head_teacher_comment||def.head_teacher_default||"",head:{name:h.headName||sc.head_teacher}};
+}
+
+function isRcReleased(tid){
+  var gov=(typeof governanceState!=="undefined"&&governanceState)||{};
+  var blocked=!!(GOV_ROW.system_paused||GOV_ROW.report_cards_paused||SET.report_cards_blocked||gov.system_paused||gov.report_cards_paused||(gov.settings&&gov.settings.report_cards_blocked));
+  var approved=!!(APPR[tid]&&APPR[tid].status==="approved");
+  return {blocked:blocked,approved:!blocked&&approved};
+}
+
+async function renderInline(){
+  var tid=$("rcsTerm").value,kind=$("rcsKind").value,cv=$("rcsCanvas"),meta=$("rcsPreviewMeta"),btn=$("rcsBtn");
+  if(!tid||!cv)return;
+  var term=TERMS.find(function(x){return String(x.id)===String(tid)})||{};
+  var state=isRcReleased(tid);
+  if(btn)btn.disabled=!state.approved;
+  if(!state.approved){
+    var msg=state.blocked
+      ?"Report card access is currently blocked by your school administration."
+      :"Report cards for this term are awaiting Class Teacher & School review and release.";
+    note(msg,"info");
+    if(meta)meta.textContent=(term.name||"Term")+" "+(term.academic_year||"")+" · "+(state.blocked?"Locked":"Pending Release");
+    cv.innerHTML='<div style="padding:48px 24px;text-align:center;color:#334155"><div style="font-size:34px;margin-bottom:8px">🔒</div><strong style="font-size:16px;color:#0f172a;display:block;margin-bottom:6px">'+(state.blocked?"Report Card Access Locked":"Report Card Awaiting Approval")+'</strong><span style="font-size:13.5px;color:#475569">'+E(msg)+'</span></div>';
+    cv.style.transform="none";cv.style.marginBottom="0px";
+    return;
+  }
+  note("");
+  if(meta)meta.textContent=(term.name||"Term")+" "+(term.academic_year||"")+" · "+(kind==="assessment"?"Assessment Report":"End-of-Term Report")+" · Released";
+  try{
+    var d=await buildPayload(tid,kind);
+    cv.innerHTML="<style>"+AGRC.css(d)+"</style>"+AGRC.build(d);
+    setTimeout(function(){applyZoom(window.innerWidth<820?"fit":ZOOM)},40);
+  }catch(e){
+    cv.innerHTML='<div class="empty" style="padding:24px;color:#b42318">Could not render report card: '+E(e.message||e)+'</div>';
+  }
+}
+
+async function load(){
+  if(typeof student==="undefined"||!student||!student.school_id)return;
+  try{
+    var r=await supabaseClient.from("school_settings").select("*").eq("school_id",student.school_id).maybeSingle();
+    GOV_ROW=r.data||{};
+    SET=GOV_ROW.settings||{};
+    var t=await supabaseClient.from("academic_terms").select("*").eq("school_id",student.school_id).order("academic_year",{ascending:false}).order("term_number",{ascending:false});
+    TERMS=t.data||[];
+    var a=await supabaseClient.from("report_card_settings").select("term_id,status,accent_color").eq("school_id",student.school_id);
+    APPR={};(a.data||[]).forEach(function(x){APPR[x.term_id]=x});
+    var sel=$("rcsTerm"),resSel=$("resultsTerm");
+    var prev=sel.value||(resSel&&resSel.value);
+    sel.innerHTML=TERMS.map(function(x){
+      var st=(APPR[x.id]&&APPR[x.id].status)||"";
+      var tag=st==="approved"?" · Released":x.is_current?" · Current":"";
+      return'<option value="'+E(x.id)+'">'+E((x.name||"Term")+" "+(x.academic_year||""))+tag+"</option>";
+    }).join("")||'<option value="">No academic terms configured</option>';
+    if(prev&&TERMS.some(function(x){return String(x.id)===String(prev)}))sel.value=prev;
+    else{
+      var cur=TERMS.find(function(x){return x.is_current})||TERMS.find(function(x){return APPR[x.id]&&APPR[x.id].status==="approved"})||TERMS[0];
+      if(cur)sel.value=cur.id;
+    }
+    if(resSel&&!resSel.dataset.rcsSynced){
+      resSel.dataset.rcsSynced="1";
+      resSel.addEventListener("change",function(){if(sel.value!==resSel.value){sel.value=resSel.value;renderInline()}});
+    }
+    await renderInline();
+  }catch(e){}
+}
+
+$("rcsTerm").onchange=function(){
+  var resSel=$("resultsTerm");
+  if(resSel&&resSel.value!==this.value){resSel.value=this.value;resSel.dispatchEvent(new Event("change"));}
+  renderInline();
+};
+$("rcsKind").onchange=renderInline;
+
+$("rcsBtn").onclick=async function(){
+  var tid=$("rcsTerm").value,kind=$("rcsKind").value;
+  if(!tid)return note("Select an academic term first.","err");
+  var state=isRcReleased(tid);
+  if(!state.approved)return note(state.blocked?"Report card access is currently blocked by your school.":"This term's report cards have not been released by your school yet.","err");
+  this.disabled=true;
+  try{
+    var d=await buildPayload(tid,kind);
+    if(!d.rows.length)return note("No marks have been recorded for this term yet.","err");
+    AGRC.pdf(d);
+  }catch(e){note("Could not build the PDF: "+(e.message||e),"err")}
+  this.disabled=false;
+};
 var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments);if(id==="results")load();return r};
-var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&student.school_id){clearInterval(t);load()}if(++n>40)clearInterval(t)},1500)})();</script>
+var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&student.school_id){clearInterval(t);load()}if(++n>40)clearInterval(t)},1500)
+})();</script>
+
+<style id="agHorizNavCss">
+#agHorizNav{display:flex;align-items:center;gap:8px;padding:9px 18px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d8e2ef);position:sticky;top:64px;z-index:38;box-shadow:0 4px 14px rgba(6,26,59,.05)}
+#agHorizNav.ag-hnav-closed,#agHorizNav.ag-hnav-on-dash,.ag-hnav-reopen.ag-hnav-on-dash{display:none!important}
+.ag-hnav-scroll{display:flex;align-items:center;gap:8px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;-ms-overflow-style:none;padding:2px 0}
+.ag-hnav-scroll::-webkit-scrollbar{display:none}
+.ag-hpill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--line,#d5deea);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:700 12.5px/1.1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.ag-hpill:hover{border-color:var(--navy2,#0b3d82);color:var(--navy2,#0b3d82);background:var(--accent-soft,#eef4ff)}
+.ag-hpill.on{background:linear-gradient(135deg,var(--navy2,#0b3d82),var(--blue,#1769d2));border-color:var(--navy2,#0b3d82);color:#ffffff;box-shadow:0 4px 12px rgba(11,61,130,.22)}
+.ag-hpill-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;font-size:10.5px;font-weight:800;background:var(--blue,#1769d2);color:#ffffff}
+.ag-hpill.on .ag-hpill-badge{background:rgba(255,255,255,.24);color:#ffffff}
+.ag-hnav-close{flex:none;width:30px;height:30px;border-radius:99px;border:1px solid var(--line,#d5deea);background:var(--surface-2,#f8fafd);color:var(--muted,#64748b);display:grid;place-items:center;font-size:14px;font-weight:800;cursor:pointer}
+.ag-hnav-close:hover{background:#fee2e2;color:#b42318;border-color:#fca5a5}
+.ag-hnav-reopen{display:none;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0 14px;padding:10px 14px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);box-shadow:0 4px 14px rgba(6,26,59,.04)}
+.ag-hnav-reopen.show{display:flex}
+.ag-hnav-reopen-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--navy2,#0b3d82),var(--blue,#1769d2));color:#ffffff;font:800 12.5px inherit;cursor:pointer;white-space:nowrap}
+@media(max-width:780px){#agHorizNav{padding:8px 12px;top:56px}.ag-hpill{padding:6px 12px;font-size:12px}}
+@media print{#agHorizNav,.ag-hnav-reopen{display:none!important}}
+</style>
+<script id="agHorizNavJs">(function(){
+  if(document.getElementById("agHorizNav"))return;
+  var main=document.querySelector("main.main");
+  var topbar=main&&main.querySelector("header.top");
+  var navRoot=document.getElementById("sidebarNav")||document.querySelector(".sidebar .nav");
+  if(!main||!topbar||!navRoot)return;
+  var NAV_FN="showPage";
+  var CLOSE_KEY="accessug_hnav_closed_student";
+  var bar=document.createElement("nav");
+  bar.id="agHorizNav";
+  bar.className="ag-hnav-on-dash";
+  bar.setAttribute("aria-label","Quick horizontal navigation");
+  bar.innerHTML='<div class="ag-hnav-scroll" id="agHorizScroll"></div><button type="button" class="ag-hnav-close" id="agHorizClose" title="Hide top menu strip" aria-label="Close horizontal menu">✕</button>';
+  topbar.parentNode.insertBefore(bar,topbar.nextSibling);
+
+  var reopen=document.createElement("div");
+  reopen.className="ag-hnav-reopen ag-hnav-on-dash";
+  reopen.id="agHorizReopen";
+  reopen.innerHTML='<span class="muted" style="font-size:12.5px;font-weight:700">Top horizontal navigation bar is hidden</span><button type="button" class="ag-hnav-reopen-btn" id="agHorizReopenBtn">☰ Show Top Menu</button>';
+
+  function getActivePageName(page){
+    return page||(navRoot.querySelector("button[data-page].active")&&navRoot.querySelector("button[data-page].active").getAttribute("data-page"))||"dashboard";
+  }
+  function placeReopen(){
+    var activePage=document.querySelector(".page.active")||document.getElementById("dashboard");
+    if(!activePage)return;
+    var hero=activePage.querySelector(".adm-hero, .hero, .teacher-welcome-hero, .student-welcome-hero");
+    if(hero&&hero.parentNode===activePage){
+      if(reopen.previousElementSibling!==hero)hero.parentNode.insertBefore(reopen,hero.nextSibling);
+    }else if(reopen.parentNode!==activePage){
+      activePage.insertBefore(reopen,activePage.firstChild);
+    }
+  }
+  function isClosed(){try{return sessionStorage.getItem(CLOSE_KEY)==="1"}catch(e){return false}}
+  function setClosed(v){
+    var isDash=getActivePageName()==="dashboard";
+    bar.classList.toggle("ag-hnav-closed",!!v);
+    bar.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("show",!!v&&!isDash);
+    if(v&&!isDash)placeReopen();
+    try{sessionStorage.setItem(CLOSE_KEY,v?"1":"0")}catch(e){}
+  }
+  function buildPills(){
+    var sc=document.getElementById("agHorizScroll");if(!sc)return;
+    var btns=Array.from(navRoot.querySelectorAll("button[data-page]"));
+    var seen={},items=[];
+    btns.forEach(function(b){
+      var p=b.getAttribute("data-page");if(!p||seen[p])return;seen[p]=1;
+      var badgeEl=b.querySelector(".nav-badge");
+      var badge=(badgeEl&&badgeEl.style.display!=="none"&&badgeEl.textContent.trim()&&badgeEl.textContent.trim()!=="0")?badgeEl.textContent.trim():"";
+      var clone=b.cloneNode(true);
+      clone.querySelectorAll(".nav-icon,.nav-badge").forEach(function(el){el.remove()});
+      items.push({page:p,label:clone.textContent.replace(/\s+/g," ").trim(),badge:badge,active:b.classList.contains("active")});
+    });
+    sc.innerHTML=items.map(function(it){
+      return '<button type="button" class="ag-hpill'+(it.active?" on":"")+'" data-hpage="'+it.page.replace(/"/g,"&quot;")+'">'+
+        '<span>'+it.label.replace(/</g,"&lt;")+'</span>'+
+        (it.badge?'<span class="ag-hpill-badge">'+it.badge.replace(/</g,"&lt;")+'</span>':"")+
+      '</button>';
+    }).join("");
+  }
+  function syncActive(page){
+    var sc=document.getElementById("agHorizScroll");if(!sc)return;
+    var act=getActivePageName(page);
+    var isDash=act==="dashboard";
+    bar.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("ag-hnav-on-dash",isDash);
+    reopen.classList.toggle("show",isClosed()&&!isDash);
+    sc.querySelectorAll(".ag-hpill").forEach(function(p){
+      var on=p.getAttribute("data-hpage")===act;
+      p.classList.toggle("on",on);
+      if(on&&!isDash){try{p.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}catch(e){}}
+    });
+    if(isClosed()&&!isDash)placeReopen();
+  }
+  bar.addEventListener("click",function(e){
+    var p=e.target.closest("[data-hpage]");
+    if(p){
+      var pg=p.getAttribute("data-hpage");
+      if(typeof window[NAV_FN]==="function")window[NAV_FN](pg);
+      else{var sbBtn=navRoot.querySelector('button[data-page="'+pg+'"]');if(sbBtn)sbBtn.click();}
+      syncActive(pg);return;
+    }
+    if(e.target.closest("#agHorizClose"))setClosed(true);
+  });
+  reopen.addEventListener("click",function(e){if(e.target.closest("#agHorizReopenBtn"))setClosed(false);});
+  var orig=window[NAV_FN];
+  if(typeof orig==="function"){window[NAV_FN]=function(p){var res=orig.apply(this,arguments);try{syncActive(p)}catch(e){}return res;};}
+  if(window.MutationObserver){new MutationObserver(function(){buildPills();syncActive()}).observe(navRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});}
+  buildPills();setClosed(isClosed());syncActive();
+})();</script>
 </body>
 </html>

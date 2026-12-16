@@ -690,6 +690,23 @@ html.dark .brand-wordmark{color:#fff}
 html.dark .nav-link:hover,html.dark .nav-link.active{color:#60a5fa}
 .top-cta{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:9px 18px;font-size:13px;font-weight:700;white-space:nowrap;flex-shrink:0;transition:background .15s}
 .top-cta:hover{background:var(--blue)}
+.gh-app-banner{background:linear-gradient(90deg,#061a3b 0%,#0b3d82 55%,#1356b4 100%);color:#fff;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.14);position:relative;z-index:45}
+.gh-app-banner.hidden{display:none!important}
+.gh-app-banner-in{max-width:1380px;margin:0 auto;padding:7px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gh-app-copy{display:flex;align-items:center;gap:9px;min-width:0;line-height:1.35}
+.gh-app-badge{background:#14997a;color:#fff;font-weight:800;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;flex-shrink:0}
+.gh-app-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto}
+.gh-app-cta{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#061a3b;border:0;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .12s,background .15s}
+.gh-app-cta:hover{background:#f8fafc;transform:translateY(-1px)}
+.gh-app-close{background:rgba(255,255,255,.14);color:#e2e8f0;border:1px solid rgba(255,255,255,.22);border-radius:99px;width:24px;height:24px;display:inline-grid;place-items:center;font-size:12px;line-height:1}
+.gh-app-close:hover{background:rgba(255,255,255,.26);color:#fff}
+.top-right-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.top-getapp-btn{display:inline-flex;align-items:center;gap:6px;background:#14997a;color:#fff;border:0;border-radius:9px;padding:9px 14px;font-size:13px;font-weight:750;white-space:nowrap;flex-shrink:0;text-decoration:none;transition:background .15s}
+.top-getapp-btn:hover{background:#0f766e}
+.legal-agree-card{display:flex;align-items:flex-start;gap:10px;padding:14px;border:1.5px solid #1769d2;border-radius:12px;background:#f0f6ff;cursor:pointer;font-size:13px;line-height:1.5}
+html.dark .legal-agree-card{background:#0f172a;border-color:#2563eb}
+.legal-agree-card a{color:var(--blue);font-weight:750;text-decoration:underline}
+@media(max-width:640px){.gh-app-banner-in{padding:7px 14px}.topbar-inner{gap:8px;padding:11px 12px}.top-cta,.top-getapp-btn{padding:8px 10px;font-size:12px}.hero-actions a,.hero-actions button{width:100%;justify-content:center}}
 html.dark .top-cta{background:var(--blue)}
 .menu-btn{display:none;width:40px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--ink);align-items:center;justify-content:center;font-size:18px}
 .mobile-drawer{display:none;border-top:1px solid var(--line);background:var(--surface);padding:14px 20px;flex-direction:column;gap:8px}
@@ -843,8 +860,21 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 }
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
+
+<div class="gh-app-banner" id="agAppBanner" role="region" aria-label="Mobile App Announcement">
+  <div class="gh-app-banner-in">
+    <div class="gh-app-copy">
+      <span class="gh-app-badge">Android App</span>
+      <span><strong>Access UG Mobile is live</strong> — faster attendance, marks, alerts &amp; report cards on Android.</span>
+    </div>
+    <div class="gh-app-actions">
+      <a class="gh-app-cta" id="agBannerGetAppBtn" href="#get-app">⬇ Get App</a>
+      <button type="button" class="gh-app-close" id="agDismissAppBanner" aria-label="Dismiss announcement">✕</button>
+    </div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -857,8 +887,11 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       <button type="button" class="nav-link" data-go-overview="support">Support</button>
       <button type="button" class="nav-link app-link" data-go-overview="get-app">Get the App</button>
     </nav>
-    <button type="button" class="top-cta" id="topSignInBtn">Sign In</button>
-    <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+    <div class="top-right-actions">
+      <button type="button" class="top-cta" id="topSignInBtn">Sign In</button>
+      <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
+      <a class="top-getapp-btn" id="topGetAppBtn" href="#get-app" title="Download the Access UG Android App">⬇ Get App</a>
+    </div>
   </div>
   <div class="mobile-drawer" id="mobileDrawer">
     <button type="button" class="nav-link" data-go-overview="welcome">Welcome</button>
@@ -866,6 +899,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
     <button type="button" class="nav-link" data-go-overview="capabilities">Capabilities</button>
     <button type="button" class="nav-link" id="mobileCreateBtn">Create Account</button>
     <button type="button" class="nav-link" data-go-overview="support">Support</button>
+    <button type="button" class="nav-link app-link" data-go-overview="get-app">⬇ Get the App</button>
     <button type="button" class="btn-primary" id="mobileSignInBtn" style="justify-content:center;padding:12px">Sign In to Portal →</button>
   </div>
 </header>
@@ -896,6 +930,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
             <div class="hero-actions">
               <button type="button" class="btn-hero-white" id="heroSignInBtn">Sign In to Portal →</button>
               <button type="button" class="btn-hero-blue" id="heroCreateBtn">Create School Account</button>
+              <a href="#get-app" class="btn-hero-ghost" id="heroGetAppBtn">⬇ Download Android App</a>
               <a href="#dashboards" class="btn-hero-ghost">Explore Dashboards</a>
             </div>
           </div>
@@ -952,6 +987,12 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       <div class="card"><div style="font-size:12px;color:var(--muted);font-weight:600">Parent &amp; Guardian</div><div class="kpi-val">Direct Updates</div><div style="font-size:12px;color:var(--muted)">Fee balances, payment codes, attendance alerts, and chat</div></div>
     </section>
 
+    <section class="getapp" id="get-app">
+      <div class="ga-l"><div class="ga-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.97 5.97 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.98 5.98 0 0 0 6 7h12c0-2.04-1.02-3.84-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg></div>
+      <div><h2>Get the Access UG Android App</h2><p id="gaText">Install Access UG on your phone for faster sign-in, attendance, homework, marks and school messages — the same account as the website.</p></div></div>
+      <div class="ga-r"><a class="ga-btn" id="gaBtn" href="https://github.com/jovankaliisa/AccessUg/releases" target="_blank" rel="noopener">⬇ Download APK</a><span class="ga-note" id="gaNote">Android 8+ · allow “install unknown apps” when asked</span></div>
+    </section>
+
     <section id="dashboards">
       <div class="section-head">
         <div>
@@ -985,11 +1026,6 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       </div>
     </section>
 
-    <section class="getapp" id="get-app">
-      <div class="ga-l"><div class="ga-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.97 5.97 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.98 5.98 0 0 0 6 7h12c0-2.04-1.02-3.84-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg></div>
-      <div><h2>Get the Access UG Android app</h2><p id="gaText">Install Access UG on your phone for faster sign-in, attendance, homework, marks and school messages — the same account as the website.</p></div></div>
-      <div class="ga-r"><a class="ga-btn" id="gaBtn" href="https://github.com/jovankaliisa/AccessUg/releases" target="_blank" rel="noopener">⬇ Download APK</a><span class="ga-note" id="gaNote">Android 8+ · allow “install unknown apps” when asked</span></div>
-    </section>
     <section class="support-banner" id="support">
       <div style="max-width:680px">
         <div style="font-size:12px;font-weight:700;color:#7dd3fc;margin-bottom:6px">Dedicated School &amp; Family Support</div>
@@ -1133,6 +1169,14 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 
       <div id="regNotice" class="notice-box hidden"></div>
 
+      <label class="legal-agree-card" for="regLegalAgree">
+        <input type="checkbox" id="regLegalAgree" required style="margin-top:3px;width:18px;height:18px;accent-color:#1769d2;flex-shrink:0">
+        <span>
+          <strong style="display:block;color:var(--ink)">I confirm and accept the <a href="./privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> and <a href="./terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> *</strong>
+          <span style="color:var(--muted)">As the authorised representative of this school, I confirm that our institution acts as data controller and has obtained any required parent or guardian consent for learners under 18.</span>
+        </span>
+      </label>
+
       <label class="card" style="display:flex;align-items:flex-start;gap:10px;padding:14px;cursor:pointer;font-size:12px">
         <input type="checkbox" id="requireOtpChk" style="margin-top:2px;width:16px;height:16px">
         <span>
@@ -1156,6 +1200,8 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       <button type="button" class="nav-link" data-go-overview="welcome" style="font-size:12px">Welcome</button>
       <button type="button" class="nav-link" data-go-overview="dashboards" style="font-size:12px">Dashboards</button>
       <button type="button" class="nav-link" id="footCreateBtn" style="font-size:12px">Create Account</button>
+      <a href="./privacy-policy.html" class="nav-link" style="font-size:12px">Privacy Policy</a>
+      <a href="./terms-and-conditions.html" class="nav-link" style="font-size:12px">Terms &amp; Conditions</a>
       <button type="button" class="nav-link" id="footSignInBtn" style="font-size:12px;color:var(--blue)">Sign In</button>
       <button type="button" class="btn-secondary" id="themeToggleBtn" style="padding:6px 11px;font-size:12px">Dark</button>
     </div>
@@ -2102,6 +2148,14 @@ async function finalizeSchoolAccount(session, payload, password){
     throw new Error("Verification succeeded, but the school record could not be confirmed in the database.");
   }
 
+  try {
+    await sb.from("schools").update({
+      accepted_terms_at: payload?.accepted_terms_at || new Date().toISOString(),
+      privacy_version: payload?.privacy_version || "1.0",
+      terms_version: payload?.terms_version || "1.0"
+    }).eq("id", schoolRecord.id);
+  } catch (_) {}
+
   // Save/sync chosen password AFTER complete-school-trial so Edge Function updates cannot overwrite it
   const refreshed = await sb.auth.getSession();
   if(refreshed.data?.session) activeSession = refreshed.data.session;
@@ -2169,13 +2223,15 @@ $("schoolRegForm").addEventListener("submit",async e=>{
   const sName=$("regName").value.trim();
   if(!email || !email.includes("@")){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Enter a valid school email address.";return;}
   if(pass.length < 6){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Password must be at least 6 characters.";return;}
+  if(!$("regLegalAgree")?.checked){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Please tick the box to accept the Privacy Policy and Terms & Conditions before creating your school account.";$("regLegalAgree")?.focus();return;}
 
   const payload={
     email, school_name:sName, school_code:$("regCode").value.trim().toUpperCase(),
     district:$("regDistrict").value.trim(), location:$("regLocation").value.trim(),
     head_teacher:$("regHead").value.trim(), phone:$("regPhone").value.trim(),
     school_type:$("regType").value, estimated_users:users, academic_year:yr,
-    classes, subject_ids:[...selectedSubs], subscription_plan:"trial"
+    classes, subject_ids:[...selectedSubs], subscription_plan:"trial",
+    accepted_terms_at: new Date().toISOString(), privacy_version: "1.0", terms_version: "1.0"
   };
 
   btn.disabled=true; btn.textContent="Creating school account...";
@@ -2767,7 +2823,31 @@ $("regResetBtn").addEventListener("click",()=>{
 })();
 
 </script>
-<script id="gaJs">(function(){fetch("https://api.github.com/repos/jovankaliisa/AccessUg/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(function(r){return r.ok?r.json():null}).then(function(rel){var a=rel&&(rel.assets||[]).filter(function(x){return/\.apk$/i.test(x.name)})[0];if(a){document.getElementById("gaBtn").href=a.browser_download_url;document.getElementById("gaBtn").removeAttribute("target");document.getElementById("gaNote").textContent="Version "+(rel.tag_name||"")+" · "+(a.size/1048576).toFixed(1)+" MB · Android 8+ · allow “install unknown apps” when asked"}}).catch(function(){})})();</script>
+<script id="gaJs">(function(){
+  var BANNER_KEY="accessug_hide_app_banner";
+  var banner=document.getElementById("agAppBanner"),dismiss=document.getElementById("agDismissAppBanner");
+  try{if(sessionStorage.getItem(BANNER_KEY)==="1"&&banner)banner.classList.add("hidden")}catch(e){}
+  if(dismiss&&banner){dismiss.addEventListener("click",function(){banner.classList.add("hidden");try{sessionStorage.setItem(BANNER_KEY,"1")}catch(e){}})}
+  function goAppSection(e){
+    var href=this.getAttribute("href")||"";
+    if(href==="#get-app"){
+      e.preventDefault();
+      if(typeof showOverviewSection==="function")showOverviewSection("get-app");
+      else{var el=document.getElementById("get-app");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+    }
+  }
+  ["topGetAppBtn","agBannerGetAppBtn","heroGetAppBtn"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("click",goAppSection)});
+  fetch("https://api.github.com/repos/jovankaliisa/AccessUg/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(function(r){return r.ok?r.json():null}).then(function(rel){
+    var a=rel&&(rel.assets||[]).filter(function(x){return/\.apk$/i.test(x.name)})[0];
+    if(a){
+      var ga=document.getElementById("gaBtn");
+      if(ga){ga.href=a.browser_download_url;ga.removeAttribute("target")}
+      var gn=document.getElementById("gaNote");
+      if(gn)gn.textContent="Version "+(rel.tag_name||"")+" · "+(a.size/1048576).toFixed(1)+" MB · Android 8+ · allow “install unknown apps” when asked";
+      ["topGetAppBtn","agBannerGetAppBtn","heroGetAppBtn"].forEach(function(id){var b=document.getElementById(id);if(b){b.href=a.browser_download_url;b.setAttribute("download",a.name||"AccessUG.apk");b.title="Download "+(a.name||"Android APK")}});
+    }
+  }).catch(function(){})
+})();</script>
 <script id="dlJs">(function(){var $=function(i){return document.getElementById(i)};var f=$("dlForm");if(!f)return;
 f.addEventListener("submit",function(e){e.preventDefault();$("dlErr").style.display="none";$("loginIdentifier").value=$("dlUser").value;$("loginPassword").value=$("dlPass").value;var r=$("rememberChk");if(r)r.checked=$("dlRemember").checked;$("dlSubmit").disabled=true;$("dlSubmit").textContent="Signing in…";$("loginForm").requestSubmit();setTimeout(function(){$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"},6000)});
 var box=$("loginErrorBox");if(box&&window.MutationObserver)new MutationObserver(function(){if(!box.classList.contains("hidden")&&box.textContent.trim()){var m=$("dlErr");m.textContent=box.textContent.trim();m.style.display="block";$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"}}).observe(box,{attributes:true,childList:true,characterData:true,subtree:true});
