@@ -799,6 +799,13 @@ html.dark .filter-btn.active{background:var(--blue)}
 .dl-err{display:none;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#fee2e2;color:#b42318;font-size:13px}
 .dl-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;font-size:11px;color:#94a3b8;text-transform:uppercase;letter-spacing:.08em}.dl-or:before,.dl-or:after{content:"";flex:1;height:1px;background:#e2e8f0}
 .dl-roles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px}.dl-roles span{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:#eef4ff;color:#0b3d82}
+.ts-btn{width:100%;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px solid #bfdbfe;background:#eff6ff;color:#082b61;font:700 13px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s}
+.ts-btn:hover{background:#dbeafe;border-color:#93c5fd}
+.ts-list{display:grid;gap:10px;margin-top:12px}
+.ts-card{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px;text-align:left;transition:border-color .15s}
+.ts-card:hover,.ts-card.active{border-color:var(--blue);background:var(--blue-soft)}
+.ts-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ts-cred{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted);line-height:1.45;word-break:break-all}
 .support-banner{border-radius:20px;background:linear-gradient(90deg,#061a3b,#082b61);color:#fff;padding:34px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 
 /* BUTTONS */
@@ -863,19 +870,6 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
-<div class="gh-app-banner" id="agAppBanner" role="region" aria-label="Mobile App Announcement">
-  <div class="gh-app-banner-in">
-    <div class="gh-app-copy">
-      <span class="gh-app-badge">Android App</span>
-      <span><strong>Access UG Mobile is live</strong> — faster attendance, marks, alerts &amp; report cards on Android.</span>
-    </div>
-    <div class="gh-app-actions">
-      <a class="gh-app-cta" id="agBannerGetAppBtn" href="#get-app">⬇ Get App</a>
-      <button type="button" class="gh-app-close" id="agDismissAppBanner" aria-label="Dismiss announcement">✕</button>
-    </div>
-  </div>
-</div>
-
 <header class="topbar">
   <div class="topbar-inner">
     <a href="#welcome" class="brand-wordmark" id="navBrandBtn">Access UG</a>
@@ -885,12 +879,12 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       <button type="button" class="nav-link" data-go-overview="capabilities">Capabilities</button>
       <button type="button" class="nav-link" id="navCreateAccountBtn">Create Account</button>
       <button type="button" class="nav-link" data-go-overview="support">Support</button>
-      <button type="button" class="nav-link app-link" data-go-overview="get-app">Get the App</button>
+      <a href="https://github.com/jovankaliisa/AccessUg/releases/latest" class="nav-link app-link" id="navGetAppLink">Get the App</a>
     </nav>
     <div class="top-right-actions">
       <button type="button" class="top-cta" id="topSignInBtn">Sign In</button>
       <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
-      <a class="top-getapp-btn" id="topGetAppBtn" href="#get-app" title="Download the Access UG Android App">⬇ Get App</a>
+      <a class="top-getapp-btn" id="topGetAppBtn" href="https://github.com/jovankaliisa/AccessUg/releases/latest" title="Download the Access UG Android App">⬇ Get App</a>
     </div>
   </div>
   <div class="mobile-drawer" id="mobileDrawer">
@@ -899,7 +893,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
     <button type="button" class="nav-link" data-go-overview="capabilities">Capabilities</button>
     <button type="button" class="nav-link" id="mobileCreateBtn">Create Account</button>
     <button type="button" class="nav-link" data-go-overview="support">Support</button>
-    <button type="button" class="nav-link app-link" data-go-overview="get-app">⬇ Get the App</button>
+    <a href="https://github.com/jovankaliisa/AccessUg/releases/latest" class="nav-link app-link" id="mobileGetAppLink">⬇ Download Android App</a>
     <button type="button" class="btn-primary" id="mobileSignInBtn" style="justify-content:center;padding:12px">Sign In to Portal →</button>
   </div>
 </header>
@@ -930,7 +924,7 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
             <div class="hero-actions">
               <button type="button" class="btn-hero-white" id="heroSignInBtn">Sign In to Portal →</button>
               <button type="button" class="btn-hero-blue" id="heroCreateBtn">Create School Account</button>
-              <a href="#get-app" class="btn-hero-ghost" id="heroGetAppBtn">⬇ Download Android App</a>
+              <button type="button" class="btn-hero-ghost" id="heroTestSystemBtn">Test Live System →</button>
               <a href="#dashboards" class="btn-hero-ghost">Explore Dashboards</a>
             </div>
           </div>
@@ -951,8 +945,9 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
             <div class="dl-row"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="dlRemember" checked> Remember me</label><button type="button" id="dlForgot">Forgot password?</button></div>
             <button type="submit" class="btn-primary" id="dlSubmit" style="width:100%;justify-content:center;padding:13px;font-size:14px">Sign In to Portal →</button>
           </form>
-          <div class="dl-or">New school?</div>
+          <div class="dl-or">New school or quick tour?</div>
           <button type="button" class="btn-hero-blue" id="dlCreate" style="width:100%;justify-content:center">Create School Account</button>
+          <button type="button" class="ts-btn" id="dlTestSystemBtn">Test Live System (School · Teacher · Student)</button>
           <div class="dl-roles"><span>School</span><span>Teacher</span><span>Student</span><span>Parent</span></div>
         </div>
         <div class="preview-card mobile-preview-card">
@@ -1235,9 +1230,55 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       </div>
       <div id="resetStatusBox" class="notice-box hidden" style="margin-top:8px"></div>
     </form>
-    <div style="text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)">
-      Registering a new school? <button type="button" id="modalSwitchRegBtn" style="background:none;border:0;color:var(--blue);font-weight:700">Create School Account</button>
+    <div style="text-align:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);display:flex;flex-direction:column;gap:8px">
+      <div>Registering a new school? <button type="button" id="modalSwitchRegBtn" style="background:none;border:0;color:var(--blue);font-weight:700">Create School Account</button></div>
+      <button type="button" class="ts-btn" id="modalTestSystemBtn" style="margin-top:2px">Test Live System (School · Teacher · Student)</button>
     </div>
+  </div>
+</div>
+
+<!-- TEST LIVE SYSTEM MODAL -->
+<div class="modal-backdrop" id="testSystemModal" role="dialog" aria-modal="true" aria-labelledby="testSystemTitle">
+  <div class="modal-box" style="max-width:490px">
+    <button type="button" class="modal-close" id="closeTestSystemBtn" aria-label="Close">✕</button>
+    <div style="margin-bottom:14px">
+      <div style="font-size:11.5px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Live Interactive Preview</div>
+      <h2 id="testSystemTitle" style="font-size:21px;margin-bottom:4px">Test Live System</h2>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.5">Choose a live test account below to automatically sign in and explore the School, Teacher, or Student dashboard.</p>
+    </div>
+    <div class="field" style="margin-bottom:10px">
+      <label for="testRoleSelect">Choose Test Account</label>
+      <select id="testRoleSelect">
+        <option value="school">Test School Account (burnradio@accessug.com)</option>
+        <option value="teacher">Test Teacher Account (ronaldteacher@accessug.com)</option>
+        <option value="student">Test Student Account (joshstudent@accessug.com)</option>
+      </select>
+    </div>
+    <div class="ts-list" id="testAccountCards">
+      <div class="ts-card active" data-test-role="school">
+        <div class="ts-card-top">
+          <strong>Test School Account</strong>
+          <button type="button" class="btn-primary" data-launch-test="school" style="padding:7px 12px;font-size:12px">Open School Dashboard →</button>
+        </div>
+        <div class="ts-cred">Email: burnradio@accessug.com · Password: burnradio</div>
+      </div>
+      <div class="ts-card" data-test-role="teacher">
+        <div class="ts-card-top">
+          <strong>Test Teacher Account</strong>
+          <button type="button" class="btn-primary" data-launch-test="teacher" style="padding:7px 12px;font-size:12px">Open Teacher Dashboard →</button>
+        </div>
+        <div class="ts-cred">Email: ronaldteacher@accessug.com · Password: Ronald256@</div>
+      </div>
+      <div class="ts-card" data-test-role="student">
+        <div class="ts-card-top">
+          <strong>Test Student Account</strong>
+          <button type="button" class="btn-primary" data-launch-test="student" style="padding:7px 12px;font-size:12px">Open Student Hub →</button>
+        </div>
+        <div class="ts-cred">Email: joshstudent@accessug.com · Password: Josh256@</div>
+      </div>
+    </div>
+    <div id="testSystemStatus" class="notice-box notice-info hidden" style="margin-top:12px"></div>
+    <button type="button" class="btn-primary" id="launchSelectedTestBtn" style="width:100%;justify-content:center;padding:12px;font-size:14px;margin-top:14px">Auto Sign In &amp; Open Dashboard →</button>
   </div>
 </div>
 
@@ -2824,29 +2865,116 @@ $("regResetBtn").addEventListener("click",()=>{
 
 </script>
 <script id="gaJs">(function(){
-  var BANNER_KEY="accessug_hide_app_banner";
-  var banner=document.getElementById("agAppBanner"),dismiss=document.getElementById("agDismissAppBanner");
-  try{if(sessionStorage.getItem(BANNER_KEY)==="1"&&banner)banner.classList.add("hidden")}catch(e){}
-  if(dismiss&&banner){dismiss.addEventListener("click",function(){banner.classList.add("hidden");try{sessionStorage.setItem(BANNER_KEY,"1")}catch(e){}})}
-  function goAppSection(e){
-    var href=this.getAttribute("href")||"";
-    if(href==="#get-app"){
-      e.preventDefault();
-      if(typeof showOverviewSection==="function")showOverviewSection("get-app");
-      else{var el=document.getElementById("get-app");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+  var RELEASES_PAGE="https://github.com/jovankaliisa/AccessUg/releases/latest";
+  var apkAsset=null;
+  var apkPromise=fetch("https://api.github.com/repos/jovankaliisa/AccessUg/releases/latest",{headers:{Accept:"application/vnd.github+json"}})
+    .then(function(r){return r.ok?r.json():null})
+    .then(function(rel){
+      var a=rel&&(rel.assets||[]).filter(function(x){return/\.apk$/i.test(x.name)})[0];
+      if(a){
+        apkAsset=a;
+        var ga=document.getElementById("gaBtn");
+        if(ga){ga.href=a.browser_download_url;ga.setAttribute("download",a.name||"AccessUG.apk");ga.removeAttribute("target");}
+        var gn=document.getElementById("gaNote");
+        if(gn)gn.textContent="Version "+(rel.tag_name||"")+" · "+(a.size/1048576).toFixed(1)+" MB · Android 8+ · allow “install unknown apps” when asked";
+        ["topGetAppBtn","navGetAppLink","mobileGetAppLink"].forEach(function(id){
+          var b=document.getElementById(id);
+          if(b){
+            b.href=a.browser_download_url;
+            b.setAttribute("download",a.name||"AccessUG.apk");
+            b.title="Download "+(a.name||"Android APK");
+          }
+        });
+      }
+      return a||null;
+    }).catch(function(){return null});
+
+  function startApkDownload(e){
+    if(e)e.preventDefault();
+    var btn=this,orig=btn&&btn.textContent;
+    function fire(url,name){
+      var a=document.createElement("a");
+      a.href=url;
+      if(name)a.setAttribute("download",name);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
+    if(apkAsset&&apkAsset.browser_download_url){
+      fire(apkAsset.browser_download_url,apkAsset.name||"AccessUG.apk");
+      return;
+    }
+    if(btn&&btn.id==="topGetAppBtn"){btn.textContent="Downloading…";}
+    apkPromise.then(function(a){
+      if(btn&&btn.id==="topGetAppBtn"&&orig){btn.textContent=orig;}
+      if(a&&a.browser_download_url)fire(a.browser_download_url,a.name||"AccessUG.apk");
+      else window.location.href=RELEASES_PAGE;
+    });
   }
-  ["topGetAppBtn","agBannerGetAppBtn","heroGetAppBtn"].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener("click",goAppSection)});
-  fetch("https://api.github.com/repos/jovankaliisa/AccessUg/releases/latest",{headers:{Accept:"application/vnd.github+json"}}).then(function(r){return r.ok?r.json():null}).then(function(rel){
-    var a=rel&&(rel.assets||[]).filter(function(x){return/\.apk$/i.test(x.name)})[0];
-    if(a){
-      var ga=document.getElementById("gaBtn");
-      if(ga){ga.href=a.browser_download_url;ga.removeAttribute("target")}
-      var gn=document.getElementById("gaNote");
-      if(gn)gn.textContent="Version "+(rel.tag_name||"")+" · "+(a.size/1048576).toFixed(1)+" MB · Android 8+ · allow “install unknown apps” when asked";
-      ["topGetAppBtn","agBannerGetAppBtn","heroGetAppBtn"].forEach(function(id){var b=document.getElementById(id);if(b){b.href=a.browser_download_url;b.setAttribute("download",a.name||"AccessUG.apk");b.title="Download "+(a.name||"Android APK")}});
+  ["topGetAppBtn","navGetAppLink","mobileGetAppLink","gaBtn"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener("click",startApkDownload);
+  });
+})();</script>
+<script id="testSystemJs">(function(){
+  var $=function(i){return document.getElementById(i)};
+  var DEMO={
+    school:{role:"school",email:"burnradio@accessug.com",pw:"burnradio",label:"Test School Account"},
+    teacher:{role:"teacher",email:"ronaldteacher@accessug.com",pw:"Ronald256@",label:"Test Teacher Account"},
+    student:{role:"student",email:"joshstudent@accessug.com",pw:"Josh256@",label:"Test Student Account"}
+  };
+  var modal=$("testSystemModal"),sel=$("testRoleSelect"),status=$("testSystemStatus");
+  if(!modal)return;
+  function selectRole(r){
+    if(sel)sel.value=r;
+    modal.querySelectorAll(".ts-card").forEach(function(c){c.classList.toggle("active",c.dataset.testRole===r);});
+  }
+  function openModal(){
+    if(status){status.classList.add("hidden");status.textContent="";}
+    selectRole((sel&&sel.value)||"school");
+    modal.classList.add("show");
+    $("mobileDrawer")?.classList.remove("open");
+  }
+  function launchDemo(roleKey){
+    var cfg=DEMO[roleKey];
+    if(!cfg)return;
+    selectRole(roleKey);
+    if(status){
+      status.className="notice-box notice-info";
+      status.classList.remove("hidden");
+      status.textContent="Signing into "+cfg.label+" ("+cfg.email+")…";
     }
-  }).catch(function(){})
+    $("loginIdentifier").value=cfg.email;
+    $("loginPassword").value=cfg.pw;
+    $("loginRole").value=cfg.role;
+    var rem=$("rememberChk");if(rem)rem.checked=false;
+    $("signInModal")?.classList.remove("show");
+    $("loginForm")?.requestSubmit();
+  }
+  ["heroTestSystemBtn","dlTestSystemBtn","modalTestSystemBtn"].forEach(function(id){
+    $(id)?.addEventListener("click",openModal);
+  });
+  $("closeTestSystemBtn")?.addEventListener("click",function(){modal.classList.remove("show");});
+  modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("show");});
+  if(sel)sel.addEventListener("change",function(){selectRole(sel.value);});
+  modal.querySelectorAll(".ts-card").forEach(function(card){
+    card.addEventListener("click",function(e){
+      var b=e.target.closest("[data-launch-test]");
+      if(b){launchDemo(b.dataset.launchTest);return;}
+      selectRole(card.dataset.testRole);
+    });
+  });
+  $("launchSelectedTestBtn")?.addEventListener("click",function(){launchDemo((sel&&sel.value)||"school");});
+  var errBox=$("loginErrorBox");
+  if(errBox&&window.MutationObserver){
+    new MutationObserver(function(){
+      if(modal.classList.contains("show")&&!errBox.classList.contains("hidden")&&errBox.textContent.trim()&&status){
+        status.className="notice-box notice-error";
+        status.classList.remove("hidden");
+        status.textContent=errBox.textContent.trim();
+      }
+    }).observe(errBox,{attributes:true,childList:true,characterData:true,subtree:true});
+  }
 })();</script>
 <script id="dlJs">(function(){var $=function(i){return document.getElementById(i)};var f=$("dlForm");if(!f)return;
 f.addEventListener("submit",function(e){e.preventDefault();$("dlErr").style.display="none";$("loginIdentifier").value=$("dlUser").value;$("loginPassword").value=$("dlPass").value;var r=$("rememberChk");if(r)r.checked=$("dlRemember").checked;$("dlSubmit").disabled=true;$("dlSubmit").textContent="Signing in…";$("loginForm").requestSubmit();setTimeout(function(){$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"},6000)});
