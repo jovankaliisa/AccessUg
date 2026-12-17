@@ -2820,7 +2820,424 @@ body:has(#access-ai.active) #agAiFab{display:none!important}
 .ag-gate{position:fixed;inset:0;z-index:9997;background:rgba(4,16,38,.66);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
 .ag-gate-box{width:min(660px,100%);background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
 </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script><script>window.__agIsAdmin=true;</script>
+<style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#64748b);padding:6px 2px 3px;margin-top:4px;border-bottom:1px solid var(--line,#d8e2ef)}.ag-sub-group-hdr:first-child{margin-top:0}</style>
+<script id="agPrimaryGradingJs">
+/* Access UG — UNEB / NCDC Primary School Curriculum & D1–F9 Grading Helper */
+window.AG_PRIMARY = (function () {
+  var DEFAULT_BANDS = { D1: 90, D2: 80, C3: 70, C4: 60, C5: 55, C6: 50, P7: 45, P8: 40, F9: 0 };
+  var ORDER = ["D1", "D2", "C3", "C4", "C5", "C6", "P7", "P8", "F9"];
+  var AGG_MAP = { D1: 1, D2: 2, C3: 3, C4: 4, C5: 5, C6: 6, P7: 7, P8: 8, F9: 9 };
+  var DESC_MAP = {
+    D1: "Distinction",
+    D2: "Distinction",
+    C3: "Credit",
+    C4: "Credit",
+    C5: "Credit",
+    C6: "Credit",
+    P7: "Pass",
+    P8: "Pass",
+    F9: "Fail"
+  };
+  var COMMENT_MAP = {
+    D1: "Excellent work! Shows outstanding mastery of the topic. Keep shining.",
+    D2: "Very good performance! Keep working hard to reach Distinction 1.",
+    C3: "Good work! A little more practice will bring even stronger results.",
+    C4: "Fairly good effort. Keep revising regularly to improve further.",
+    C5: "Satisfactory progress. More class participation and practice will help.",
+    C6: "Average performance. Extra reading and guided practice are encouraged.",
+    P7: "Fair attempt. Needs closer revision and support at home and school.",
+    P8: "Below average. Please dedicate more time to daily practice and homework.",
+    F9: "Needs urgent extra support, remedial lessons, and close supervision."
+  };
+  var HEAD_COMMENT_MAP = {
+    D1: "Brilliant results! The school is very proud of your dedication. Keep it up.",
+    D2: "Very impressive performance. Stay focused and aim for top distinctions.",
+    C3: "Good steady progress this term. Keep putting in consistent effort.",
+    C4: "Promising results. Regular reading and revision will lift your grades.",
+    C5: "Fair progress. With stronger concentration in class, you can do even better.",
+    C6: "Average work. More guided study at school and home is advised.",
+    P7: "A fair effort, though stronger revision is needed in core primary subjects.",
+    P8: "Below expected level. Close parent-teacher support is strongly encouraged.",
+    F9: "Requires urgent remedial support and close supervision next term."
+  };
+
+  /* Matches the 14 UNEB/NCDC Primary subjects seeded in public.subjects */
+  var FALLBACK_SUBJECTS = [
+    { code: "P-ENG", name: "English", category: "Core", education_level: "primary", primary_stage: "both" },
+    { code: "P-MATH", name: "Mathematics", category: "Core", education_level: "primary", primary_stage: "both" },
+    { code: "P-RE", name: "Religious Education (CRE/IRE)", category: "Religious", education_level: "primary", primary_stage: "both" },
+    { code: "P-LIT1", name: "Literacy I", category: "Core", education_level: "primary", primary_stage: "lower" },
+    { code: "P-LIT2", name: "Literacy II", category: "Core", education_level: "primary", primary_stage: "lower" },
+    { code: "P-CPA", name: "Creative Performing Arts (CAPE)", category: "Creative", education_level: "primary", primary_stage: "lower" },
+    { code: "P-PE", name: "Physical Education", category: "Creative", education_level: "primary", primary_stage: "lower" },
+    { code: "P-SCI", name: "Integrated Science", category: "Science", education_level: "primary", primary_stage: "upper" },
+    { code: "P-SST", name: "Social Studies (SST)", category: "Humanities", education_level: "primary", primary_stage: "upper" },
+    { code: "P-LOC", name: "Local Language", category: "Language", education_level: "primary", primary_stage: "upper" },
+    { code: "P-CAPE", name: "Creative Arts and Physical Education (CAPE)", category: "Creative", education_level: "primary", primary_stage: "upper" },
+    { code: "P-SWA", name: "Kiswahili", category: "Language", education_level: "primary", primary_stage: "upper" },
+    { code: "P-ICT", name: "ICT / Computer Studies", category: "Applied", education_level: "primary", primary_stage: "upper" },
+    { code: "P-FRE", name: "French", category: "Language", education_level: "primary", primary_stage: "upper" }
+  ];
+  var FALLBACK_CLASSES = ["P1", "P2", "P3", "P4", "P5", "P6", "P7"];
+  var DEFAULT_SETTINGS = {
+    grading_system: "primary",
+    grading_scale: "D1-F9",
+    required_subject_count: 4,
+    primary_grade_bands: { D1: 90, D2: 80, C3: 70, C4: 60, C5: 55, C6: 50, P7: 45, P8: 40, F9: 0 }
+  };
+
+  function norm(v) { return String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+  function isValidPrimaryGrade(g) { return /^(D[12]|C[3-6]|P[78]|F9)$/.test(String(g || "").trim().toUpperCase()); }
+  function isMixed(school) { return !!(school && /mixed/i.test(String(school.school_type || ""))); }
+  function isPrimaryClass(cls) {
+    var s = String(cls || "").trim();
+    return /^(p\s*[1-7](\b|[^a-z0-9])|primary\s*[1-7]\b|baby|middle|top|nursery)/i.test(s);
+  }
+  function isSecondaryClass(cls) {
+    var s = String(cls || "").trim();
+    return /^(s\s*[1-6](\b|[^a-z0-9])|senior\s*[1-6]\b)/i.test(s);
+  }
+  function isLowerPrimaryClass(cls) {
+    var s = String(cls || "").trim();
+    return /^(p\s*[1-3](\b|[^a-z0-9])|primary\s*[1-3]\b)/i.test(s);
+  }
+
+  function isPrimary(school, classLevel, settings) {
+    var set = settings && typeof settings === "object" ? settings : null;
+    var mixed = isMixed(school);
+    if (set && (String(set.grading_system || "").toLowerCase() === "primary" || String(set.grading_scale || "").toUpperCase() === "D1-F9")) {
+      if (mixed && isSecondaryClass(classLevel)) return false;
+      return true;
+    }
+    if (school && typeof school === "object") {
+      var st = String(school.school_type || "").toLowerCase();
+      if (st.indexOf("primary") >= 0 && st.indexOf("mixed") < 0) return true;
+      if (st.indexOf("mixed") >= 0) return classLevel ? isPrimaryClass(classLevel) : false;
+      if (st.indexOf("secondary") >= 0) return false;
+      if (String(school.grading_scale || "").toUpperCase() === "D1-F9") return true;
+      if (String(school.education_level || "").toLowerCase() === "primary") return true;
+    }
+    if (typeof school === "string") {
+      var s2 = school.toLowerCase();
+      if (s2.indexOf("primary") >= 0 && s2.indexOf("mixed") < 0) return true;
+      if (s2.indexOf("mixed") >= 0) return classLevel ? isPrimaryClass(classLevel) : false;
+      return false;
+    }
+    if (!window.__agIsAdmin && (school == null || (typeof school === "object" && !school.school_type))) {
+      try {
+        var cached = String(localStorage.getItem("accessug_school_type") || "").toLowerCase();
+        if (cached.indexOf("primary") >= 0 && cached.indexOf("mixed") < 0) return true;
+        if (cached.indexOf("mixed") >= 0) return classLevel ? isPrimaryClass(classLevel) : false;
+      } catch (e) {}
+    }
+    return false;
+  }
+
+  function requiredSubjects(school, classLevel, settings) {
+    return isPrimary(school, classLevel, settings) ? 4 : 9;
+  }
+
+  function getBands(settings) {
+    var src = (settings && settings.primary_grade_bands && typeof settings.primary_grade_bands === "object")
+      ? settings.primary_grade_bands : DEFAULT_BANDS;
+    var out = {};
+    for (var i = 0; i < ORDER.length; i++) {
+      var k = ORDER[i], v = Number(src[k]);
+      out[k] = isFinite(v) ? v : DEFAULT_BANDS[k];
+    }
+    return out;
+  }
+
+  function gradeFromPercent(pct, settings) {
+    var n = Number(pct);
+    if (pct === null || pct === undefined || pct === "" || !isFinite(n)) return "—";
+    var b = getBands(settings);
+    for (var i = 0; i < ORDER.length; i++) {
+      if (n >= b[ORDER[i]]) return ORDER[i];
+    }
+    return "F9";
+  }
+
+  function aggregateFromGrade(g) {
+    var k = String(g || "").trim().toUpperCase();
+    return AGG_MAP[k] != null ? AGG_MAP[k] : null;
+  }
+
+  function aggregateFromPercent(pct, settings) {
+    return aggregateFromGrade(gradeFromPercent(pct, settings));
+  }
+
+  function descriptor(g) {
+    var k = String(g || "").trim().toUpperCase();
+    return DESC_MAP[k] || "—";
+  }
+
+  function comment(g) {
+    var k = String(g || "").trim().toUpperCase();
+    return COMMENT_MAP[k] || "";
+  }
+
+  function headComment(g) {
+    var k = String(g || "").trim().toUpperCase();
+    return HEAD_COMMENT_MAP[k] || "";
+  }
+
+  function gradeInfo(pct, settings) {
+    var g = gradeFromPercent(pct, settings);
+    return { grade: g, aggregate: aggregateFromGrade(g), descriptor: descriptor(g), comment: comment(g), headComment: headComment(g) };
+  }
+
+  function badgeTone(g) {
+    var k = String(g || "").trim().toUpperCase();
+    if (k === "D1" || k === "D2") return "present";
+    if (k === "C3" || k === "C4" || k === "C5" || k === "C6") return "auth";
+    if (k === "P7" || k === "P8") return "pending";
+    return "absent";
+  }
+
+  function bandSummary(settings) {
+    var b = getBands(settings), parts = [], prev = 100;
+    for (var i = 0; i < ORDER.length; i++) {
+      var k = ORDER[i], lo = b[k];
+      parts.push(k + ": " + lo + "–" + prev);
+      prev = Math.max(0, lo - 1);
+    }
+    return parts.join(", ");
+  }
+
+  function bandRanges(settings) {
+    var b = getBands(settings), out = [], prev = 100;
+    for (var i = 0; i < ORDER.length; i++) {
+      var k = ORDER[i], lo = b[k];
+      out.push({ grade: k, min: lo, max: prev, range: lo + "–" + prev, agg: AGG_MAP[k], descriptor: DESC_MAP[k] });
+      prev = Math.max(0, lo - 1);
+    }
+    return out;
+  }
+
+  function pleSlot(subjectName) {
+    var n = norm(subjectName);
+    if (!n) return null;
+    if (/\benglish\b/.test(n) && n.indexOf("literature") < 0) return "english";
+    if (/\bmath/.test(n)) return "math";
+    if (/\bscience\b/.test(n)) return "science";
+    if (/\bsocial studies\b|\bsst\b/.test(n)) return "sst";
+    return null;
+  }
+
+  function divisionFromAggregate(agg, coreCount) {
+    if (coreCount != null && coreCount < 4) return coreCount === 0 ? "—" : "Incomplete (" + coreCount + "/4)";
+    var n = Number(agg);
+    if (!isFinite(n)) return "—";
+    if (n >= 4 && n <= 12) return "Division 1";
+    if (n <= 23) return "Division 2";
+    if (n <= 29) return "Division 3";
+    if (n <= 34) return "Division 4";
+    return "Division U";
+  }
+
+  function computePleSummary(rows, classLevel, settings) {
+    var lower = isLowerPrimaryClass(classLevel);
+    var core = {};
+    var list = Array.isArray(rows) ? rows : [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i] || {};
+      var slot = pleSlot(r.subject || r.name || "");
+      var pct = r.pct != null ? Number(r.pct) : (r.score != null ? Number(r.score) : NaN);
+      if (!slot || !isFinite(pct)) continue;
+      if (!core[slot] || pct > core[slot].pct) {
+        var g = gradeFromPercent(pct, settings);
+        core[slot] = { slot: slot, subject: r.subject || r.name, pct: pct, grade: g, agg: aggregateFromGrade(g) };
+      }
+    }
+    var keys = Object.keys(core), cnt = keys.length, agg = 0;
+    for (var j = 0; j < keys.length; j++) agg += (core[keys[j]].agg || 0);
+    if (lower) {
+      return { aggregate: null, coreCount: cnt, division: "—", isLower: true, core: core };
+    }
+    return {
+      aggregate: cnt === 4 ? agg : (cnt > 0 ? agg : null),
+      coreCount: cnt,
+      division: divisionFromAggregate(agg, cnt),
+      isLower: false,
+      core: core
+    };
+  }
+
+  function inferSubjectLevel(s) {
+    if (!s) return "secondary";
+    var lvl = String(s.education_level || "").toLowerCase().trim();
+    if (lvl === "primary" || lvl === "secondary" || lvl === "both") return lvl;
+    var code = String(s.code || "").toUpperCase();
+    if (code.indexOf("P-") === 0) return "primary";
+    var n = norm(s.name || s.subject_name || s.title);
+    for (var i = 0; i < FALLBACK_SUBJECTS.length; i++) {
+      if (norm(FALLBACK_SUBJECTS[i].name) === n) return "primary";
+    }
+    return "secondary";
+  }
+
+  function inferPrimaryStage(s) {
+    var st = String((s && s.primary_stage) || "").toLowerCase().trim();
+    if (st === "lower" || st === "upper" || st === "both") return st;
+    var n = norm((s && (s.name || s.subject_name || s.title)) || "");
+    for (var i = 0; i < FALLBACK_SUBJECTS.length; i++) {
+      if (norm(FALLBACK_SUBJECTS[i].name) === n) return FALLBACK_SUBJECTS[i].primary_stage;
+    }
+    return "upper";
+  }
+
+  function filterSubjectsForType(list, schoolType) {
+    var arr = Array.isArray(list) ? list : [];
+    var st = String(schoolType || "").toLowerCase();
+    if (st.indexOf("mixed") >= 0) return arr.slice();
+    if (st.indexOf("primary") >= 0) {
+      return arr.filter(function (s) {
+        var l = inferSubjectLevel(s);
+        return l === "primary" || l === "both";
+      });
+    }
+    return arr.filter(function (s) {
+      var l = inferSubjectLevel(s);
+      return l === "secondary" || l === "both";
+    });
+  }
+
+  function classPlaceholders(schoolType) {
+    var st = String(schoolType || "").toLowerCase();
+    if (st.indexOf("primary") >= 0 && st.indexOf("mixed") < 0) {
+      return { level: "Level (e.g. P5)", stream: "Stream (e.g. East)", hint: "Example: P5 + East becomes P5 East." };
+    }
+    if (st.indexOf("mixed") >= 0) {
+      return { level: "Level (e.g. P5 or S3)", stream: "Stream (e.g. East)", hint: "Example: P5 + East becomes P5 East, or S3 + North becomes S3 North." };
+    }
+    return { level: "Level (e.g. S3)", stream: "Stream (e.g. North)", hint: "Example: S3 + North becomes S3 North." };
+  }
+
+  function groupSubjectsHtml(list, schoolType, renderItemFn) {
+    var st = String(schoolType || "").toLowerCase();
+    function hdr(label) {
+      return '<div class="ag-sub-group-hdr">' + label + '</div>';
+    }
+    if (st.indexOf("primary") >= 0 && st.indexOf("mixed") < 0) {
+      var both = [], lower = [], upper = [];
+      for (var i = 0; i < list.length; i++) {
+        var ps = inferPrimaryStage(list[i]);
+        if (ps === "both") both.push(list[i]);
+        else if (ps === "lower") lower.push(list[i]);
+        else upper.push(list[i]);
+      }
+      var out = "";
+      if (both.length) out += hdr("Core — Lower &amp; Upper Primary (P1–P7)") + both.map(renderItemFn).join("");
+      if (lower.length) out += hdr("Lower Primary (P1–P3)") + lower.map(renderItemFn).join("");
+      if (upper.length) out += hdr("Upper Primary (P4–P7)") + upper.map(renderItemFn).join("");
+      return out;
+    }
+    if (st.indexOf("mixed") >= 0) {
+      var prim = [], sec = [];
+      for (var j = 0; j < list.length; j++) {
+        if (inferSubjectLevel(list[j]) === "primary") prim.push(list[j]);
+        else sec.push(list[j]);
+      }
+      var out2 = "";
+      if (prim.length) out2 += hdr("Primary School Subjects (P1–P7 · D1–F9)") + prim.map(renderItemFn).join("");
+      if (sec.length) out2 += hdr("Secondary School Subjects (S1–S6)") + sec.map(renderItemFn).join("");
+      return out2;
+    }
+    return list.map(renderItemFn).join("");
+  }
+
+  function buildPrimaryAgrc(E, d, eot, customNote, headCommentText, sigMaxH) {
+    var sc = d.school || {}, s = d.student || {}, rows = d.rows || [], set = d.settings || null;
+    var sum = 0, n = 0, pleRows = [];
+    var body = rows.map(function (r) {
+      var a = r.a == null || r.a === "" ? null : Number(r.a), e = r.e == null || r.e === "" ? null : Number(r.e);
+      var has = a != null || e != null;
+      var total = has ? (a || 0) + (eot ? (e || 0) : 0) : null;
+      var pct = has ? (eot ? total : (a || 0) / 20 * 100) : null;
+      var info = pct == null ? null : gradeInfo(pct, set);
+      if (pct != null) { sum += pct; n++; pleRows.push({ subject: r.subject, pct: pct }); }
+      var rem = r.remark || (info ? info.comment : "");
+      return eot
+        ? "<tr><td>" + E(r.subject) + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + (e == null ? "–" : e) + "</td><td><b>" + (pct == null ? "–" : Math.round(pct) + "%") + "</b></td><td><b>" + (info ? info.grade : "–") + "</b></td><td>" + (info && info.aggregate != null ? info.aggregate : "–") + '</td><td class="l">' + E(rem) + "</td></tr>"
+        : "<tr><td>" + E(r.subject) + "</td><td>" + (a == null ? "–" : a) + "</td><td>" + (pct == null ? "–" : Math.round(pct) + "%") + "</td><td><b>" + (info ? info.grade : "–") + "</b></td><td>" + (info && info.aggregate != null ? info.aggregate : "–") + '</td><td class="l">' + E(rem) + "</td></tr>";
+    }).join("") || '<tr><td colspan="' + (eot ? 7 : 6) + '" style="text-align:center;padding:14px">No marks recorded for this term yet.</td></tr>';
+    var avg = n ? Math.round(sum / n * 10) / 10 : null;
+    var ovGrade = avg != null ? gradeFromPercent(avg, set) : "—";
+    var ple = computePleSummary(pleRows, s.cls, set);
+    var att = d.att || {}, beh = d.beh || {}, hd = d.head || {};
+    var head = eot
+      ? "<tr><th>Subject</th><th>Formative<br>(/20)</th><th>End of Term<br>(/80)</th><th>Total<br>(100%)</th><th>Grade</th><th>Agg.</th><th>Teacher's remark</th></tr>"
+      : "<tr><th>Subject</th><th>Assessment<br>(/20)</th><th>Score<br>(%)</th><th>Grade</th><th>Agg.</th><th>Teacher's remark</th></tr>";
+    var title = eot
+      ? "End of " + E(d.term || "Term") + " Pupil Progress Report Card | " + E(d.year || "")
+      : E(d.term || "Term") + " Primary Assessment Report | " + E(d.year || "");
+    var pleText = (!ple.isLower && ple.coreCount === 4)
+      ? " &nbsp;|&nbsp; <b>4-Core Aggregate: " + ple.aggregate + "</b> &nbsp;|&nbsp; <b>" + E(ple.division) + "</b>"
+      : "";
+    var ctNote = customNote || "";
+    var htNote = headCommentText || "";
+    var sh = sigMaxH || 26;
+    return '<div class="rc"><div class="hd"><div class="logo">' + (sc.logo ? '<img src="' + E(sc.logo) + '" alt="">' : "") + '</div><div class="ti"><h1>' + E(sc.name || "School") + '</h1><div class="ad">' + E([sc.address, sc.tel ? "Tel: " + sc.tel : "", sc.email ? "Email: " + sc.email : ""].filter(Boolean).join("  |  ")) + "</div>" + (sc.motto ? '<div class="motto">Motto: ' + E(sc.motto) + "</div>" : "") + '</div><div class="logo"></div></div>' +
+      '<div class="band">' + title + '</div><div class="sub">Class: ' + E(s.cls || "—") + (s.stream ? " | Stream: " + E(s.stream) : "") + " | " + E(d.term || "") + " " + E(d.year || "") + "</div>" +
+      '<div class="prof"><table class="pf"><tr><td>Pupil name</td><td><b>' + E(s.name) + "</b></td><td>Gender</td><td>" + E(s.gender || "—") + "</td></tr><tr><td>Pupil No.</td><td>" + E(s.no || "—") + "</td><td>Date of birth</td><td>" + E(s.dob || "—") + "</td></tr><tr><td>Class</td><td>" + E(s.cls || "—") + "</td><td>Stream</td><td>" + E(s.stream || "—") + "</td></tr><tr><td>Term</td><td>" + E(d.term || "—") + "</td><td>Year</td><td>" + E(d.year || "—") + '</td></tr></table><div class="ph"><div class="im">' + (s.photo ? '<img src="' + E(s.photo) + '" alt="">' : E(String(s.name || "?").split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2))) + "</div><b>" + E(s.name) + "</b></div></div>" +
+      '<div class="sec">' + (eot ? "Academic performance — end of term (UNEB D1–F9)" : "Continuous assessment performance (UNEB D1–F9)") + '</div><table class="mk">' + head + body + "</table>" +
+      '<div class="key"><b>Grading key:</b> ' + E(bandSummary(set)) + (avg != null ? "<br><b>Average: " + avg + "% (" + E(ovGrade) + ")</b>" : "") + pleText + ' &nbsp;|&nbsp; <span style="opacity:.88">Div 1 (4–12) · Div 2 (13–23) · Div 3 (24–29) · Div 4 (30–34) · Div U (35–36)</span></div>' +
+      '<div class="two"><div class="box"><h3>Attendance &amp; conduct</h3><div class="in"><b>Days present:</b> ' + (att.present == null ? "—" : att.present) + " / " + (att.total == null ? "—" : att.total) + "<br><b>Days absent:</b> " + (att.absent == null ? "—" : att.absent) + "<br><b>Behaviour points:</b> +" + (beh.pos || 0) + " / " + (beh.neg || 0) + " (net " + ((beh.pos || 0) + (beh.neg || 0)) + ")</div></div>" +
+      '<div class="box"><h3>Remarks &amp; signatures</h3><div class="in"><b>Class teacher:</b>' + (ctNote ? '<div style="margin:2px 0 4px;font-style:italic;color:#1e293b">' + E(ctNote) + "</div>" : '<div class="ln"></div><div class="ln"></div>') + '<div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="two"><div class="box"><h3>Head teacher</h3><div class="in">' + (htNote ? '<div style="margin:0 0 4px;font-style:italic;color:#1e293b">' + E(htNote) + "</div>" : "") + (hd.sig ? '<img src="' + E(hd.sig) + '" style="max-height:' + sh + 'px"><br>' : '<div class="ln"></div>') + "<b>" + E(hd.name || "Head Teacher") + '</b></div></div><div class="box"><h3>Parent / guardian</h3><div class="in"><div class="ln"></div><div class="sig"><span>Signature: ________________</span><span>Date: ________</span></div></div></div></div>' +
+      '<div class="ft">' + E(d.footer || "Generated by Access UG") + "</div></div>";
+  }
+
+  function sampleRowsPrimary() {
+    return [
+      { subject: "English", a: 18, e: 73 },
+      { subject: "Mathematics", a: 17, e: 68 },
+      { subject: "Integrated Science", a: 16, e: 60 },
+      { subject: "Social Studies (SST)", a: 18, e: 66 },
+      { subject: "Religious Education (CRE/IRE)", a: 17, e: 70 },
+      { subject: "ICT / Computer Studies", a: 16, e: 64 }
+    ];
+  }
+
+  return {
+    DEFAULT_BANDS: DEFAULT_BANDS,
+    DEFAULT_SETTINGS: DEFAULT_SETTINGS,
+    FALLBACK_SUBJECTS: FALLBACK_SUBJECTS,
+    FALLBACK_CLASSES: FALLBACK_CLASSES,
+    isValidPrimaryGrade: isValidPrimaryGrade,
+    isMixed: isMixed,
+    isPrimaryClass: isPrimaryClass,
+    isSecondaryClass: isSecondaryClass,
+    isLowerPrimaryClass: isLowerPrimaryClass,
+    isPrimary: isPrimary,
+    requiredSubjects: requiredSubjects,
+    getBands: getBands,
+    gradeFromPercent: gradeFromPercent,
+    aggregateFromGrade: aggregateFromGrade,
+    aggregateFromPercent: aggregateFromPercent,
+    descriptor: descriptor,
+    comment: comment,
+    headComment: headComment,
+    gradeInfo: gradeInfo,
+    badgeTone: badgeTone,
+    bandSummary: bandSummary,
+    bandRanges: bandRanges,
+    pleSlot: pleSlot,
+    divisionFromAggregate: divisionFromAggregate,
+    computePleSummary: computePleSummary,
+    inferSubjectLevel: inferSubjectLevel,
+    inferPrimaryStage: inferPrimaryStage,
+    filterSubjectsForType: filterSubjectsForType,
+    classPlaceholders: classPlaceholders,
+    groupSubjectsHtml: groupSubjectsHtml,
+    buildPrimaryAgrc: buildPrimaryAgrc,
+    sampleRowsPrimary: sampleRowsPrimary
+  };
+})();
+</script>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div class="app" id="appShell" style="display:flex">
 <button aria-label="Close menu" class="scrim" id="mobileScrim"></button>
@@ -5524,22 +5941,42 @@ function closeModal() { $("modal").classList.remove("show"); }
 function addClassRow(level = "", stream = "") {
   const row = document.createElement("div");
   row.className = "class-row";
-  row.innerHTML = `<input class="class-level" placeholder="Level e.g. S3" value="${safe(level)}" required><input class="class-stream" placeholder="Stream e.g. North" value="${safe(stream)}" required><button type="button" class="small-btn danger-btn">Remove</button>`;
+  const ph = window.AG_PRIMARY ? AG_PRIMARY.classPlaceholders($("schoolType")?.value || "Secondary School") : { level: "Level e.g. S3", stream: "Stream e.g. North" };
+  row.innerHTML = `<input class="class-level" placeholder="${safe(ph.level)}" value="${safe(level)}" required><input class="class-stream" placeholder="${safe(ph.stream)}" value="${safe(stream)}" required><button type="button" class="small-btn danger-btn">Remove</button>`;
   row.querySelector("button").onclick = () => row.remove();
   $("classRows").appendChild(row);
 }
 
 let schoolSubjectCatalog = [];
+function renderAdminSchoolSubjects() {
+  const st = $("schoolType")?.value || "Secondary School";
+  const prevChecked = new Set([...document.querySelectorAll(".school-subject-check:checked")].map((x) => String(x.value)));
+  const scoped = window.AG_PRIMARY ? AG_PRIMARY.filterSubjectsForType(schoolSubjectCatalog, st) : schoolSubjectCatalog;
+  const stLow = st.toLowerCase();
+  $("schoolSubjectStatus").textContent = (stLow.includes("primary") && !stLow.includes("mixed"))
+    ? `${scoped.length} UNEB primary subjects available · Graded D1–F9.`
+    : stLow.includes("mixed")
+      ? `${scoped.length} subjects available (Primary D1–F9 & Secondary).`
+      : `${scoped.length} secondary subjects available.`;
+  const itemHtml = (s) => `
+    <label class="school-subject-item"><input type="checkbox" class="school-subject-check" value="${safe(s.id)}"${prevChecked.has(String(s.id)) ? " checked" : ""}><span>${safe(s.name || s.subject_name || s.title)}</span></label>
+  `;
+  $("schoolSubjectList").innerHTML = window.AG_PRIMARY ? AG_PRIMARY.groupSubjectsHtml(scoped, st, itemHtml) : scoped.map(itemHtml).join("");
+  const ph = window.AG_PRIMARY ? AG_PRIMARY.classPlaceholders(st) : null;
+  if (ph) {
+    document.querySelectorAll("#classRows .class-level").forEach((el) => { el.placeholder = ph.level; });
+    document.querySelectorAll("#classRows .class-stream").forEach((el) => { el.placeholder = ph.stream; });
+    if ($("classHint")) $("classHint").textContent = ph.hint;
+  }
+}
 async function loadSchoolSubjectCatalog() {
   $("schoolSubjectStatus").textContent = "Loading subjects…";
   const res = await supabaseClient.from("subjects").select("*");
   if (res.error) { $("schoolSubjectStatus").textContent = res.error.message; return; }
   schoolSubjectCatalog = (res.data || []).filter((s) => s.active !== false && s.is_active !== false);
-  $("schoolSubjectStatus").textContent = `${schoolSubjectCatalog.length} subjects available.`;
-  $("schoolSubjectList").innerHTML = schoolSubjectCatalog.map((s) => `
-    <label class="school-subject-item"><input type="checkbox" class="school-subject-check" value="${safe(s.id)}"><span>${safe(s.name || s.subject_name || s.title)}</span></label>
-  `).join("");
+  renderAdminSchoolSubjects();
 }
+$("schoolType")?.addEventListener("change", renderAdminSchoolSubjects);
 $("refreshSchoolSubjectsBtn")?.addEventListener("click", loadSchoolSubjectCatalog);
 
 $("captureSchoolLocationBtn")?.addEventListener("click", () => {
@@ -5606,6 +6043,9 @@ $("schoolForm").addEventListener("submit", async (e) => {
     if (subIds.length) await supabaseClient.from("school_subjects").insert(subIds.map((subject_id) => ({ school_id: sid, subject_id })));
     await supabaseClient.from("classes").insert(classRows.map((c) => ({ ...c, school_id: sid })));
     await supabaseClient.from("academic_terms").insert([1, 2, 3].map((t) => ({ school_id: sid, academic_year: academicYear, term_number: t, name: `Term ${t}` })));
+    if (window.AG_PRIMARY && AG_PRIMARY.isPrimary({ school_type: $("schoolType").value })) {
+      try { await supabaseClient.from("school_settings").upsert({ school_id: sid, settings: AG_PRIMARY.DEFAULT_SETTINGS, updated_at: new Date().toISOString() }, { onConflict: "school_id" }); } catch (_) {}
+    }
     await invokeEdgeFunction("admin-register-school-account", { school_id: sid, email: $("email").value.trim().toLowerCase(), password: $("schoolPassword").value });
 
     logAudit("School Registered", $("name").value.trim(), `${classRows.length} classes, Terms 1–3 created`);
@@ -5645,6 +6085,7 @@ async function openSchoolDetails(id) {
   $("schoolDetailsBody").innerHTML = `
     <div class="detail-grid">
       <div class="detail-item"><small>School Code</small><strong class="font-mono">${safe(s.code || "—")}</strong></div>
+      <div class="detail-item"><small>School Type &amp; Grading</small><strong>${safe(s.school_type || "Secondary School")} · ${window.AG_PRIMARY && AG_PRIMARY.isPrimary(s) ? "D1–F9 (Primary)" : "Secondary"}</strong></div>
       <div class="detail-item"><small>District &amp; Location</small><strong>${safe(s.district || "—")} · ${safe(s.location || "—")}</strong></div>
       <div class="detail-item"><small>Head Teacher</small><strong>${safe(s.head_teacher || "—")}</strong></div>
       <div class="detail-item"><small>Email &amp; Phone</small><strong>${safe(s.email || "—")} ${s.phone ? "· " + safe(s.phone) : ""}</strong></div>
@@ -7727,9 +8168,19 @@ const TT_FALLBACK_CLASSES = ["S1", "S2", "S3", "S4", "S5", "S6"];
 const TT_DEFAULT_SUBJECTS = ["Mathematics", "English", "Physics", "Chemistry", "Biology", "History", "Geography", "Computer Science", "CRE / IRE", "Agriculture"];
 let armedClearTimetable = false;
 
+function _agTtDefaultsForSchool(schoolId) {
+  const sch = schoolsCache.find((x) => String(x.id) === String(schoolId));
+  const isP = !!(window.AG_PRIMARY && AG_PRIMARY.isPrimary(sch));
+  return {
+    isP,
+    classes: isP ? AG_PRIMARY.FALLBACK_CLASSES : TT_FALLBACK_CLASSES,
+    subjects: isP ? AG_PRIMARY.FALLBACK_SUBJECTS.map((x) => x.name) : TT_DEFAULT_SUBJECTS,
+    schoolType: sch?.school_type || ""
+  };
+}
 function getSchoolClassesForTimetable(schoolId) {
   const real = classesCache.filter((c) => String(c.school_id) === String(schoolId)).map((c) => classLabel(c)).filter(Boolean);
-  return real.length ? [...new Set(real)] : TT_FALLBACK_CLASSES;
+  return real.length ? [...new Set(real)] : _agTtDefaultsForSchool(schoolId).classes;
 }
 
 function populateTimetableClassDropdown(schoolSelectId, classSelectId) {
@@ -7761,7 +8212,9 @@ function populateTimetableFormMeta(schoolId) {
   }
   const dl = $("ttSubjectPresets");
   if (dl) {
-    const names = [...new Set([...schoolSubjectCatalog.map((s) => s.name || s.subject_name), ...TT_DEFAULT_SUBJECTS].filter(Boolean))];
+    const td = _agTtDefaultsForSchool(sid);
+    const scopedCat = (window.AG_PRIMARY && td.schoolType) ? AG_PRIMARY.filterSubjectsForType(schoolSubjectCatalog, td.schoolType) : schoolSubjectCatalog;
+    const names = [...new Set([...scopedCat.map((s) => s.name || s.subject_name), ...td.subjects].filter(Boolean))];
     dl.innerHTML = names.map((n) => `<option value="${safe(n)}"></option>`).join("");
   }
 }
@@ -7998,7 +8451,8 @@ $("ttAutoGenerateBtn")?.addEventListener("click", () => {
     TT_PERIODS.filter((p) => !p.isBreak).slice(0, 5).forEach((p) => {
       const exists = timetableSlots.some((s) => String(s.schoolId) === String(sid) && s.className === cls && (s.term || "Term 1") === term && s.day === day && s.time === p.time);
       if (!exists) {
-        const subject = TT_DEFAULT_SUBJECTS[subIdx % TT_DEFAULT_SUBJECTS.length];
+        const _ttSubPool = _agTtDefaultsForSchool(sid).subjects;
+        const subject = _ttSubPool[subIdx % _ttSubPool.length];
         const teacher = schTeachers.length ? schTeachers[subIdx % schTeachers.length] : "";
         timetableSlots.push({
           schoolId: sid, schoolName: schName, className: cls, term, day, time: p.time,
@@ -8277,6 +8731,11 @@ window.AGRC = (function () {
     var accent = d.accent || t.accent || t.color || "#0b2a5b";
     var eot = d.kind ? d.kind === "endterm" : (t.kind ? t.kind === "endterm" : true);
     var sc = d.school || {}, s = d.student || {}, rows = d.rows || [];
+    if (window.AG_PRIMARY && AG_PRIMARY.isPrimary(sc, s.cls, d.settings)) {
+      var _cn = d.classTeacherComment || d.teacherRemark || t.teacher_remark || d.defaultClassComment || "";
+      var _hc = d.headComment || d.defaultHeadComment || "";
+      return AG_PRIMARY.buildPrimaryAgrc(E, d, eot, _cn, _hc, 36);
+    }
     var sum = 0, n = 0;
     var body = rows.map(function (r) {
       var a = r.a == null || r.a === "" ? null : Number(r.a), e = r.e == null || r.e === "" ? null : Number(r.e);
@@ -8577,8 +9036,9 @@ function buildRcSampleDataForGallery(st, sch, tpl) {
   const meta = getAdminRcMeta(sid);
   const fullName = st ? (((st.first_name || "") + " " + (st.last_name || "")).trim() || st.student_name || "Sample Learner") : "Sample Student";
   const cls = rcClassesCache.find((x) => st?.class_id && String(x.id) === String(st.class_id));
-  const fullCls = cls ? (cls.name || [cls.level, cls.stream].filter(Boolean).join(" ")) : String(st?.class_level || "S1 A");
-  const lvlPart = (cls && cls.level) || fullCls.split(/\s+/)[0] || "S1";
+  const isP = !!(window.AG_PRIMARY && AG_PRIMARY.isPrimary(sch, st?.class_level));
+  const fullCls = cls ? (cls.name || [cls.level, cls.stream].filter(Boolean).join(" ")) : String(st?.class_level || (isP ? "P6 A" : "S1 A"));
+  const lvlPart = (cls && cls.level) || fullCls.split(/\s+/)[0] || (isP ? "P6" : "S1");
   const streamPart = (cls && cls.stream) || fullCls.split(/\s+/).slice(1).join(" ") || "A";
   const logo = getAdminRcLogo(sid) || sch?.logo_url || "";
   const sig = getAdminRcSig(sid);
@@ -8590,6 +9050,7 @@ function buildRcSampleDataForGallery(st, sch, tpl) {
     accent,
     school: {
       name: sch?.name || "Access UG Partner School",
+      school_type: sch?.school_type || "",
       address: sch?.address || sch?.district || "Kampala, Uganda",
       tel: sch?.phone || "",
       email: sch?.email || "",
@@ -8599,7 +9060,7 @@ function buildRcSampleDataForGallery(st, sch, tpl) {
     term: "Term 1",
     year: String(new Date().getFullYear()),
     student: {
-      name: fullName,
+      name: st ? fullName : (isP ? "Sample Pupil" : fullName),
       no: st?.student_number || "STU-1001",
       cls: lvlPart,
       stream: streamPart,
@@ -8607,7 +9068,7 @@ function buildRcSampleDataForGallery(st, sch, tpl) {
       dob: st?.date_of_birth || "—",
       photo: st && typeof window.resolveAdminLiveAvatarUrl === "function" ? window.resolveAdminLiveAvatarUrl(st) : (st?.profile_photo_url || "")
     },
-    rows: [
+    rows: isP ? AG_PRIMARY.sampleRowsPrimary() : [
       { subject: "English Language", a: 17, e: 64 },
       { subject: "Mathematics", a: 16, e: 62 },
       { subject: "Biology", a: 15, e: 58 },
@@ -8877,8 +9338,10 @@ async function buildAdminRealReportData(st, sch, tpl, termVal, kind) {
     kind: kind || tpl.kind || "endterm",
     style: tpl.style || "navy",
     accent,
+    settings: sSet,
     school: {
       name: hd.name || sch?.name || "Access UG School",
+      school_type: sch?.school_type || "",
       address: hd.address || sch?.address || sch?.district || "Uganda",
       tel: hd.tel || sch?.phone || "",
       email: hd.email || sch?.email || "",
@@ -12450,12 +12913,13 @@ window.addEventListener("accessug:reconnected", async () => {
   var clsName = function (c) { return c.name || [c.level, c.stream].filter(Boolean).join(" ") || "Class"; };
   var norm = function (t) { return String(t || "").toLowerCase().replace(/\.[a-z0-9]{2,4}$/, "").replace(/[^a-z0-9]+/g, " ").trim(); };
   var safeFile = function (t) { return String(t || "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "_").slice(0, 60); };
-  var gradeOf = function (p) { return p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "E"; };
+  var activeSchoolObj = function () { return IS_ADMIN ? (S.schools.find(function (s) { return String(s.id) === String(S.sid); }) || null) : curSchool(); };
+  var gradeOf = function (p, cls) { var sc = activeSchoolObj(); if (window.AG_PRIMARY && AG_PRIMARY.isPrimary(sc, cls)) return AG_PRIMARY.gradeFromPercent(p); return p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "E"; };
   async function uid() { try { var r = await sb().auth.getUser(); return r.data.user.id; } catch (e) { return "public"; } }
 
   async function loadSchools() {
     if (!IS_ADMIN) { S.sid = sid0(); return; }
-    if (!S.schools.length) { var r = await sb().from("schools").select("id,name").order("name"); S.schools = r.data || []; }
+    if (!S.schools.length) { var r = await sb().from("schools").select("id,name,school_type").order("name"); S.schools = r.data || []; }
     var sel = $("agSchoolSel"); if (sel && !sel.options.length) { sel.innerHTML = S.schools.map(function (s) { return '<option value="' + E(s.id) + '">' + E(s.name) + "</option>"; }).join(""); }
     S.sid = sel && sel.value || (S.schools[0] && S.schools[0].id) || null;
   }
@@ -12656,9 +13120,11 @@ window.addEventListener("accessug:reconnected", async () => {
     var d = await schoolData(S.sid); X.classes = d.classes; X.students = d.students;
     var tr = await sb().from("academic_terms").select("*").eq("school_id", S.sid).order("academic_year", { ascending: false }).order("term_number"); X.terms = tr.data || [];
     var sr = await sb().from("subjects").select("*").limit(1000); X.subjects = sr.data || [];
+    var scObj = activeSchoolObj();
+    var scopedSubs = (window.AG_PRIMARY && scObj && scObj.school_type) ? AG_PRIMARY.filterSubjectsForType(X.subjects, scObj.school_type) : X.subjects;
     $("agXlTerm").innerHTML = X.terms.length ? X.terms.map(function (t) { return '<option value="' + E(t.id) + '"' + (t.is_current ? " selected" : "") + ">" + E((t.name || "Term") + " " + (t.academic_year || "")) + "</option>"; }).join("") : '<option value="">All terms</option>';
     $("agXlClass").innerHTML = X.classes.map(function (c) { return '<option value="' + E(c.id) + '">' + E(clsName(c)) + "</option>"; }).join("") || '<option value="">No classes</option>';
-    $("agXlSubj").innerHTML = X.subjects.map(function (s) { return '<option value="' + E(s.id) + '">' + E(subjName(s.id)) + "</option>"; }).join("");
+    $("agXlSubj").innerHTML = scopedSubs.map(function (s) { return '<option value="' + E(s.id) + '">' + E(subjName(s.id)) + "</option>"; }).join("");
   };
   var subjName = function (id) { var s = X.subjects.find(function (x) { return String(x.id) === String(id); }); return s ? (s.name || s.subject_name || s.title || "Subject") : "Subject"; };
   var studentsOfClass = function (c) { var n = clsName(c).toLowerCase(); return X.students.filter(function (s) { return s.class_id ? String(s.class_id) === String(c.id) : String(s.class_level || "").toLowerCase() === n; }); };
@@ -12683,10 +13149,22 @@ window.addEventListener("accessug:reconnected", async () => {
     return { subs: subs, rows: rows };
   }
   function sheetFor(cls, bs, termLabel, schoolName) {
-    var head = ["Pos", "Student No", "Student Name"].concat(bs.subs.map(subjName), ["Total", "Average %", "Grade"]);
-    var body = bs.rows.map(function (r) { return [r.pos, stuNo(r.s), fullName(r.s)].concat(r.cells, [r.total == null ? "" : r.total, r.avg == null ? "" : Math.round(r.avg * 10) / 10, r.avg == null ? "" : gradeOf(r.avg)]); });
-    var ws = XLSX.utils.aoa_to_sheet([[schoolName + " — " + clsName(cls) + " Broadsheet"], [termLabel + "   (Subject columns are out of 100: Assessment /20 + End-of-term /80)"], [], head].concat(body));
-    ws["!cols"] = [{ wch: 6 }, { wch: 14 }, { wch: 28 }].concat(bs.subs.map(function () { return { wch: 11 }; }), [{ wch: 9 }, { wch: 11 }, { wch: 7 }]);
+    var cLbl = clsName(cls), scObj = activeSchoolObj();
+    var isPrim = !!(window.AG_PRIMARY && AG_PRIMARY.isPrimary(scObj, cLbl));
+    var subNames = bs.subs.map(subjName);
+    var head = ["Pos", isPrim ? "Pupil No" : "Student No", isPrim ? "Pupil Name" : "Student Name"].concat(subNames, isPrim ? ["Total", "Average %", "Grade", "Aggregate (4 Core)", "Division"] : ["Total", "Average %", "Grade"]);
+    var body = bs.rows.map(function (r) {
+      var tail = [r.total == null ? "" : r.total, r.avg == null ? "" : Math.round(r.avg * 10) / 10, r.avg == null ? "" : gradeOf(r.avg, cLbl)];
+      if (isPrim) {
+        var pr = subNames.map(function (nm, idx) { return { subject: nm, pct: r.cells[idx] === "" ? null : Number(r.cells[idx]) }; }).filter(function (x) { return x.pct != null; });
+        var ple = AG_PRIMARY.computePleSummary(pr, cLbl);
+        tail.push(ple.aggregate == null ? "" : ple.aggregate, ple.division || "");
+      }
+      return [r.pos, stuNo(r.s), fullName(r.s)].concat(r.cells, tail);
+    });
+    var subNote = isPrim ? termLabel + "   (UNEB D1–F9 · Subject columns out of 100: Assessment /20 + End-of-term /80)" : termLabel + "   (Subject columns are out of 100: Assessment /20 + End-of-term /80)";
+    var ws = XLSX.utils.aoa_to_sheet([[schoolName + " — " + cLbl + " Broadsheet"], [subNote], [], head].concat(body));
+    ws["!cols"] = [{ wch: 6 }, { wch: 14 }, { wch: 28 }].concat(bs.subs.map(function () { return { wch: 11 }; }), isPrim ? [{ wch: 9 }, { wch: 11 }, { wch: 7 }, { wch: 16 }, { wch: 13 }] : [{ wch: 9 }, { wch: 11 }, { wch: 7 }]);
     ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(4, head.length - 1) } }]; return ws;
   }
   var xlLabels = function () { var t = $("agXlTerm"); var sc = IS_ADMIN ? (S.schools.find(function (s) { return String(s.id) === String(S.sid); }) || {}).name : ((curSchool() || {}).name); return { term: t.options[t.selectedIndex] ? t.options[t.selectedIndex].text : "All terms", school: sc || "School" }; };
@@ -13098,7 +13576,7 @@ window.addEventListener("accessug:reconnected", async () => {
     if (type !== "teacher") return;
     var host = ov.querySelector("#agMgTeach"); host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted">Loading…</div>';
     var sid = rec.school_id, res = await Promise.all([
-      sb().from("classes").select("*").eq("school_id", sid), sb().from("subjects").select("id,name").order("name"),
+      sb().from("classes").select("*").eq("school_id", sid), sb().from("subjects").select("id,name,education_level,primary_stage,code").order("name"),
       sb().from("school_subjects").select("class_id,subject_id,active").eq("school_id", sid), sb().from("teacher_class_assignments").select("class_id,subject_id").eq("teacher_id", id),
       sb().from("school_settings").select("settings").eq("school_id", sid).maybeSingle()]);
     var classes = res[0].data || [], subs = res[1].data || [], ss = (res[2].data || []).filter(function (x) { return x.active !== false; }), rows = (res[3].data || []).map(function (x) { return { class_id: x.class_id, subject_id: x.subject_id }; });
@@ -13108,7 +13586,7 @@ window.addEventListener("accessug:reconnected", async () => {
     classes.forEach(function (c) {
       if (String(c.class_teacher_id || "") === String(id) || String(ctMap[String(c.id)] || "") === String(id)) ctSelected[String(c.id)] = true;
     });
-    var subjFor = function (cid) { var ids = ss.filter(function (x) { return String(x.class_id) === String(cid); }).map(function (x) { return String(x.subject_id); }); return ids.length ? subs.filter(function (s) { return ids.indexOf(String(s.id)) >= 0; }) : subs; };
+    var subjFor = function (cid) { var ids = ss.filter(function (x) { return String(x.class_id) === String(cid); }).map(function (x) { return String(x.subject_id); }); if (ids.length) return subs.filter(function (s) { return ids.indexOf(String(s.id)) >= 0; }); var schIds = ss.filter(function (x) { return !x.class_id; }).map(function (x) { return String(x.subject_id); }); if (schIds.length) return subs.filter(function (s) { return schIds.indexOf(String(s.id)) >= 0; }); var scObj = (typeof schoolsCache !== "undefined" ? schoolsCache.find(function (x) { return String(x.id) === String(sid); }) : null) || S.schools.find(function (x) { return String(x.id) === String(sid); }); return (window.AG_PRIMARY && scObj && scObj.school_type) ? AG_PRIMARY.filterSubjectsForType(subs, scObj.school_type) : subs; };
     var draw = function () {
       host.innerHTML = '<h4 style="margin:18px 0 6px">Class Teacher Designation</h4><div class="muted" style="margin-bottom:8px">Tick any class where ' + E(nm) + ' serves as official Class Teacher (unlocks their Class Teacher Report Remarks queue).</div>' +
         '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">' + (classes.map(function (c) {
@@ -13656,7 +14134,7 @@ A.nav({fn:"show",items:[{label:"Admin",page:"dashboard",icon:ic('<path d="M3 11l
     (ar.data||[]).forEach(function(r){if(r.mark==null||r.mark==="")return;var k=r.student_id+"|"+r.subject_id;(bySS[k]=bySS[k]||{sid:r.student_id}).a=Number(r.mark);bySS[k].amax=Number(r.max_mark||20)||20;});
     (er.data||[]).forEach(function(r){var k=r.student_id+"|"+r.subject_id;var o=bySS[k]=bySS[k]||{sid:r.student_id};if(r.end_term_mark!=null&&r.end_term_mark!==""){o.e=Number(r.end_term_mark);o.emax=Number(r.max_mark||80)||80;}if(o.a==null&&r.assessment_mark!=null&&r.assessment_mark!==""){o.a=Number(r.assessment_mark);o.amax=20;}});
     var acad={};Object.keys(bySS).forEach(function(k){var o=bySS[k],pct=o.e!=null&&o.a!=null?(o.a/Math.max(1,o.amax)*20+o.e/Math.max(1,o.emax)*80):o.e!=null?o.e/Math.max(1,o.emax)*100:o.a!=null?o.a/Math.max(1,o.amax)*100:null;if(pct==null||isNaN(pct))return;(acad[o.sid]=acad[o.sid]||{sum:0,cnt:0}).sum+=pct;acad[o.sid].cnt++;});
-    admLbData.academic=stus.filter(function(s){return acad[s.id]}).map(function(s){var d=acad[s.id],avg=d.sum/d.cnt;return{id:s.id,school_id:s.school_id,class_id:s.class_id,name:nmOf(s),photo:s.profile_photo_url||"",subLabel:labelOf(s),score:avg,mainVal:avg.toFixed(1)+"%",subVal:d.cnt+" subj"};}).sort(function(a,b){return b.score-a.score});
+    admLbData.academic=stus.filter(function(s){return acad[s.id]}).map(function(s){var d=acad[s.id],avg=d.sum/d.cnt,scObj=(typeof schoolsCache!=="undefined"?schoolsCache.find(function(x){return String(x.id)===String(s.school_id)}):null),gTag=(window.AG_PRIMARY&&AG_PRIMARY.isPrimary(scObj,s.class_level))?" · "+AG_PRIMARY.gradeFromPercent(avg):"";return{id:s.id,school_id:s.school_id,class_id:s.class_id,name:nmOf(s),photo:s.profile_photo_url||"",subLabel:labelOf(s),score:avg,mainVal:avg.toFixed(1)+"%",subVal:d.cnt+" subj"+gTag};}).sort(function(a,b){return b.score-a.score});
     var beh={};(br.data||[]).forEach(function(r){var p=Number(r.points!=null?r.points:(r.score!=null?r.score:(r.delta!=null?r.delta:(r.value!=null?r.value:0))));if(isNaN(p))p=0;(beh[r.student_id]=beh[r.student_id]||{pts:0,cnt:0}).pts+=p;beh[r.student_id].cnt++;});
     admLbData.behaviour=stus.filter(function(s){return beh[s.id]}).map(function(s){var b=beh[s.id];return{id:s.id,school_id:s.school_id,class_id:s.class_id,name:nmOf(s),photo:s.profile_photo_url||"",subLabel:labelOf(s),score:b.pts,mainVal:b.pts+" pts",subVal:b.cnt+" records"};}).sort(function(a,b){return b.score-a.score});
     var att={};(atr.data||[]).forEach(function(r){var o=att[r.student_id]=att[r.student_id]||{pr:0,tot:0};o.tot++;if(/present|late/i.test(String(r.status||"")))o.pr++;});
