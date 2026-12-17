@@ -6695,7 +6695,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
     var refreshed=false;
     var authErr="", serverErr="", netErr="";
     var userSignal=hooks&&hooks.signal?hooks.signal:null;
-    var reqBody=JSON.stringify(Object.assign({},payload,{stream:true}));
+    var reqBody=JSON.stringify(Object.assign({},payload,{stream:false}));
 
     for(var i=0;i<urls.length;i++){
       if(userSignal&&userSignal.aborted){var ae=new Error("Cancelled");ae.name="AbortError";throw ae;}
@@ -6704,7 +6704,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
       for(var attempt=0;attempt<2;attempt++){
         var ac=new AbortController();
         var timedOut=false;
-        var timer=setTimeout(function(){timedOut=true;ac.abort();},28000);
+        var timer=setTimeout(function(){timedOut=true;ac.abort();},60000);
         var onAbort=function(){ac.abort();};
         if(userSignal)userSignal.addEventListener("abort",onAbort,{once:true});
         try{
@@ -6775,6 +6775,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
           }
           if(e&&e.message&&(e.message===authErr||e.message===serverErr))throw e;
           netErr=timedOut?"Request timed out":(e&&e.message?e.message:String(e));
+          if(attempt===0&&!timedOut){await new Promise(function(r){setTimeout(r,1200);});continue;}
           break;
         }
       }
@@ -6992,7 +6993,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
         schoolName:rm.schoolName,
         currentPage:document.querySelector(".page.active")?.id||"access-ai",
         accessLevel:acc.level,
-        thinkingLevel:thinkLvl,
+        thinkingLevel:"low",
         prompt:q,
         history:prior,
         contextData:ctx
