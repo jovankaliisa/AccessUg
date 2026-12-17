@@ -1608,7 +1608,33 @@ tbody tr:hover td{background:var(--accent-soft)}
 .hw-row input[type=datetime-local]{padding:8px;border:1px solid var(--line,#d8e2ef);border-radius:10px;background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13px;max-width:100%}
 .hw-chip{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(15,159,110,.12);color:#0b7a55}
 .hw-chip.x{background:rgba(220,38,38,.1);color:#b42318}
-</style><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+/* ===== ACCESS AI ASSISTANT ===== */
+.ag-ai-shell{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.ag-ai-hero{background:linear-gradient(135deg,#061a3b 0%,#082b61 60%,#1769d2 100%);color:#fff;border-radius:18px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 14px 32px rgba(6,26,59,.16)}
+.ag-ai-hero h3{margin:0;font-size:19px;font-weight:800;color:#fff}
+.ag-ai-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.84);line-height:1.45}
+.ag-ai-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ag-ai-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.ag-ai-badge.parent{background:#f5c451;color:#061a3b;border-color:#f5c451}
+.ag-ai-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ag-ai-stat{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:14px;padding:12px 14px}
+.ag-ai-stat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-ai-stat b{display:block;margin-top:4px;font-size:17px;font-weight:800;color:var(--text,#0f172a)}
+.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:16px;display:grid;gap:12px}
+.ag-ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ag-ai-chip{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
+.ag-ai-chip:hover{border-color:#1769d2;background:rgba(23,105,210,.08);color:#1769d2}
+.ag-ai-msgs{display:grid;gap:10px;max-height:430px;overflow-y:auto;padding:10px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.ag-ai-msg.ai{justify-self:start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a)}
+.ag-ai-msg.user{justify-self:end;background:#082b61;color:#fff}
+.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.ag-ai-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ag-ai-form textarea{flex:1 1 260px;min-height:46px;max-height:130px;resize:vertical;padding:11px 13px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13.5px}
+.ag-ai-fab{position:fixed;right:18px;bottom:74px;z-index:940;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(8,43,97,.32);transition:transform .15s}
+.ag-ai-fab:hover{transform:translateY(-2px)}
+@media(min-width:901px){.ag-ai-fab{bottom:22px}}
+</style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -1626,6 +1652,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <nav class="nav" id="sidebarNav">
 <div class="nav-group-label">Command Center</div>
 <button class="active" data-page="home" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
+<button data-page="access-ai" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"></path></svg></span>Access AI</button>
 <button data-page="inbox" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge" id="inboxMenuBadge" style="display:none">0</span></button>
 <button data-page="messages" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages</button>
 <div class="nav-group-label">Learning &amp; Progress</div>
@@ -2116,8 +2143,42 @@ tbody tr:hover td{background:var(--accent-soft)}
 </div>
 </div>
 </section>
+<section class="page" id="access-ai">
+<div class="ag-ai-shell">
+  <div class="ag-ai-hero">
+    <div>
+      <h3 id="agAiTitle">Access AI Assistant</h3>
+      <p id="agAiSubtitle">Ask anything about student performance, attendance, behaviour, fees, or dashboard settings using live school data.</p>
+    </div>
+    <div class="ag-ai-badges">
+      <span class="ag-ai-badge" id="agAiModeBadge">Student Mode</span>
+      <span class="ag-ai-badge" id="agAiAccessBadge">Access Level: Standard</span>
+    </div>
+  </div>
+  <div class="notice" id="agAiLockNotice"></div>
+  <div class="ag-ai-stats" id="agAiStatsRow">
+    <div class="ag-ai-stat"><small>Latest Average</small><b id="agAiStatMarks">—</b></div>
+    <div class="ag-ai-stat"><small>Attendance Rate</small><b id="agAiStatAtt">—</b></div>
+    <div class="ag-ai-stat"><small>Behaviour Points</small><b id="agAiStatBeh">—</b></div>
+    <div class="ag-ai-stat"><small>Fee Balance</small><b id="agAiStatFees">—</b></div>
+  </div>
+  <div class="ag-ai-card" id="agAiCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <strong style="font-size:13px">Suggested Questions</strong>
+      <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
+    </div>
+    <div class="ag-ai-chips" id="agAiQuickChips"></div>
+    <div class="ag-ai-msgs" id="agAiMessages"></div>
+    <form class="ag-ai-form" id="agAiForm">
+      <textarea id="agAiInput" rows="2" placeholder="Ask Access AI (e.g., Is my child performing well? or Explain report card settings)…" required></textarea>
+      <button type="submit" class="btn" id="agAiSendBtn">Ask Access AI</button>
+    </form>
+  </div>
+</div>
+</section>
 </div>
 </main>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Open Access AI">✦ Access AI</button>
 </div>
 <!-- PROFILE QUICK MODAL -->
 <div aria-hidden="true" class="profile-modal" id="profileModal">
@@ -3611,7 +3672,8 @@ const pageTitles = {
   fees: "Fees & Payment Code",
   reports: "Report an Issue",
   profile: "My Profile & Account Security",
-  appearance: "Appearance Studio"
+  appearance: "Appearance Studio",
+  "access-ai": "Access AI Assistant"
 };
 
 function showPage(id) {
@@ -3634,6 +3696,7 @@ function showPage(id) {
   if (id === "timetable") initStudentTimetableAndCalendar().catch((e) => console.error("Timetable section:", e));
   if (id === "profile") syncProfileUI();
   if (id === "appearance") applyAppearance(getSavedAppearance());
+  if (id === "access-ai" && typeof window.agRefreshAccessAi === "function") window.agRefreshAccessAi();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 window.showPage = showPage;
@@ -3743,6 +3806,7 @@ async function renderIdentity() {
   if ($("topEmail")) $("topEmail").textContent = parentMode ? "Parent View" : (authUser?.email || student?.email || "");
   if ($("welcome")) $("welcome").textContent = parentMode ? `Hi, Parent — viewing ${nm}` : `Hi, ${nm}!`;
   if ($("studentPortalChip")) $("studentPortalChip").innerHTML = parentMode ? "<i></i> Parent View" : (isAdminStudentPreview ? "<i></i> Admin Preview" : "<i></i> Student Portal");
+  if (typeof window.agRefreshAccessAi === "function") window.agRefreshAccessAi();
   if ($("studentName")) $("studentName").textContent = nm;
   if ($("studentEmail")) $("studentEmail").textContent = "Student email: " + (student?.email || student?.student_email || authUser?.email || "—");
   if ($("studentPayCodeLine")) $("studentPayCodeLine").textContent = "Payment Code: " + pay.code;
@@ -6445,5 +6509,205 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   if(window.MutationObserver){new MutationObserver(function(){buildPills();syncActive()}).observe(navRoot,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});}
   buildPills();setClosed(isClosed());syncActive();
 })();</script>
+<script id="agAccessAiJs">
+(function(){
+  const AI_ENDPOINT = (function () {
+    if (window.ACCESSUG_AI_ENDPOINT) return window.ACCESSUG_AI_ENDPOINT;
+    if (location.protocol.startsWith("http") && (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".run.app"))) {
+      return "/api/access-ai";
+    }
+    return "https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+  })();
+  let aiHistory = [];
+  let aiBusy = false;
+
+  function resolveAiAccessLevel() {
+    const settings = (typeof governanceState !== "undefined" && governanceState && governanceState.settings) ? governanceState.settings : {};
+    const ac = settings.access_control || {};
+    const em = String((typeof student !== "undefined" && student?.email) || (typeof authUser !== "undefined" && authUser?.email) || "").trim().toLowerCase();
+    const ov = em && ac.user_overrides ? ac.user_overrides[em] : null;
+    if (ov && ov.ai_level) return String(ov.ai_level);
+    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
+    if (isP && ac.parent && ac.parent.ai_level) return String(ac.parent.ai_level);
+    if (!isP && ac.student && ac.student.ai_level) return String(ac.student.ai_level);
+    return isP ? "full" : "standard";
+  }
+
+  function formatAiHtml(text) {
+    const safe = esc(text || "");
+    return safe
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n/g, "<br>");
+  }
+
+  function buildStudentContext() {
+    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
+    const st = typeof student !== "undefined" && student ? student : {};
+    const att = Array.isArray(typeof attendance !== "undefined" ? attendance : []) ? attendance : [];
+    const beh = Array.isArray(typeof behaviour !== "undefined" ? behaviour : []) ? behaviour : [];
+    const ass = Array.isArray(typeof assessments !== "undefined" ? assessments : []) ? assessments : [];
+    const end = Array.isArray(typeof endResults !== "undefined" ? endResults : []) ? endResults : [];
+    const fees = typeof feeSummary !== "undefined" && feeSummary ? feeSummary : {};
+    const present = att.filter((a) => /present|late/i.test(String(a.status || ""))).length;
+    const totalAtt = att.length;
+    const attRate = totalAtt ? Math.round((present / totalAtt) * 100) + "%" : "No records yet";
+    const scores = [...end, ...ass].map((r) => Number(r.total_score ?? r.score ?? r.mark ?? r.percentage ?? NaN)).filter((n) => Number.isFinite(n));
+    const avgScore = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + "%" : "Pending";
+    const behTotal = beh.reduce((s, r) => s + Number(r.points ?? r.delta ?? 0), 0);
+    return {
+      isParent: isP,
+      student: {
+        name: typeof studentName === "function" ? studentName(st) : (st.full_name || "Student"),
+        class: st.class_level || st.class || "—",
+        student_number: st.student_number || "—",
+        email: st.email || "—",
+        payment_code: typeof resolveStudentPaymentCode === "function" ? resolveStudentPaymentCode().code : "—"
+      },
+      school: {
+        name: (typeof school !== "undefined" && school?.name) || st.school || "My School",
+        report_cards_blocked: !!(typeof governanceState !== "undefined" && governanceState?.report_cards_blocked)
+      },
+      summary: { avgScore, attRate, presentDays: present, totalAttendanceRecords: totalAtt, behaviourNetPoints: behTotal },
+      assessments: ass.slice(0, 20),
+      endTermResults: end.slice(0, 20),
+      recentAttendance: att.slice(0, 15),
+      recentBehaviour: beh.slice(0, 15),
+      fees: fees,
+      timetableSlots: Array.isArray(typeof timetableSlots !== "undefined" ? timetableSlots : []) ? timetableSlots.slice(0, 20) : []
+    };
+  }
+
+  function renderMessages() {
+    const box = $("agAiMessages");
+    if (!box) return;
+    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
+    if (!aiHistory.length) {
+      const nm = (typeof student !== "undefined" && student && typeof studentName === "function") ? studentName(student) : "your account";
+      aiHistory.push({
+        role: "assistant",
+        text: isP
+          ? `Hello! I detected that you are signed in as a **Parent / Guardian** viewing **${nm}**.\n\nAsk me anything — like *"Is my child performing well?"*, subject strengths, attendance, behaviour, fees, or how to view report cards — and I will explain using real school records.`
+          : `Hi! I'm **Access AI**, connected to your live school portal.\n\nAsk me about your marks, weak subjects to revise, attendance, behaviour progress, timetable, fees, or how any dashboard setting works.`
+      });
+    }
+    box.innerHTML = aiHistory.map((m) => `
+      <div class="ag-ai-msg ${m.role === "user" ? "user" : "ai"}">
+        <div class="ag-ai-msg-meta">${m.role === "user" ? (isP ? "Parent" : "You") : "Access AI"}</div>
+        <div>${formatAiHtml(m.text)}</div>
+      </div>
+    `).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function renderQuickChips(custom) {
+    const wrap = $("agAiQuickChips");
+    if (!wrap) return;
+    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
+    const list = custom && custom.length ? custom : (isP ? [
+      "Is my child performing well?",
+      "Which subjects need the most improvement?",
+      "Explain attendance & behaviour record",
+      "Check school fees balance & payment code",
+      "How do I view the official report card?"
+    ] : [
+      "How am I performing overall this term?",
+      "Which subjects should I focus on revising?",
+      "Summarize my attendance and behaviour points",
+      "What classes are on my timetable today?",
+      "Explain how report cards and settings work"
+    ]);
+    wrap.innerHTML = list.map((q) => `<button type="button" class="ag-ai-chip" data-ai-q="${esc(q)}">${esc(q)}</button>`).join("");
+  }
+
+  function refreshUi() {
+    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
+    const level = resolveAiAccessLevel();
+    const ctx = buildStudentContext();
+    const fab = $("agAiFab");
+    if (fab) fab.style.display = level === "off" ? "none" : "inline-flex";
+    if ($("agAiTitle")) $("agAiTitle").textContent = isP ? `Access AI — Parent Guide (${ctx.student.name})` : "Access AI Assistant";
+    if ($("agAiSubtitle")) $("agAiSubtitle").textContent = isP
+      ? "Parent mode detected. Ask questions about your child's marks, attendance, behaviour, fees, or portal settings."
+      : "Ask anything about your academic progress, attendance, timetable, fees, or portal settings.";
+    if ($("agAiModeBadge")) {
+      $("agAiModeBadge").textContent = isP ? "Parent Guidance Mode" : "Student Mode";
+      $("agAiModeBadge").classList.toggle("parent", isP);
+    }
+    if ($("agAiAccessBadge")) $("agAiAccessBadge").textContent = "Access Level: " + level.charAt(0).toUpperCase() + level.slice(1);
+    if ($("agAiStatMarks")) $("agAiStatMarks").textContent = ctx.summary.avgScore;
+    if ($("agAiStatAtt")) $("agAiStatAtt").textContent = ctx.summary.attRate;
+    if ($("agAiStatBeh")) $("agAiStatBeh").textContent = String(ctx.summary.behaviourNetPoints);
+    if ($("agAiStatFees")) $("agAiStatFees").textContent = ctx.fees && ctx.fees.balance != null ? ("UGX " + Number(ctx.fees.balance).toLocaleString()) : "See Fees tab";
+
+    const locked = level === "off";
+    const card = $("agAiCard");
+    if (card) card.style.display = locked ? "none" : "grid";
+    if (locked) notice("agAiLockNotice", "Access AI is currently disabled for this access level by School Administration.", "warn");
+    else clearNotice("agAiLockNotice");
+
+    renderQuickChips();
+    renderMessages();
+  }
+  window.agRefreshAccessAi = refreshUi;
+
+  async function sendQuestion(questionText) {
+    const q = String(questionText || "").trim();
+    if (!q || aiBusy) return;
+    const level = resolveAiAccessLevel();
+    if (level === "off") return;
+    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
+    const ctx = buildStudentContext();
+    aiHistory.push({ role: "user", text: q });
+    if ($("agAiInput")) $("agAiInput").value = "";
+    renderMessages();
+
+    aiBusy = true;
+    const btn = $("agAiSendBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Thinking…"; }
+    try {
+      const res = await fetch(AI_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          role: isP ? "parent" : "student",
+          isParent: isP,
+          userName: isP ? `Parent of ${ctx.student.name}` : ctx.student.name,
+          schoolName: ctx.school.name,
+          currentPage: document.querySelector(".page.active")?.id || "access-ai",
+          accessLevel: level,
+          prompt: q,
+          history: aiHistory.slice(-8),
+          contextData: ctx
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Access AI error (${res.status})`);
+      aiHistory.push({ role: "assistant", text: data.reply || "No response returned." });
+      if (Array.isArray(data.suggestedQuestions) && data.suggestedQuestions.length) {
+        renderQuickChips(data.suggestedQuestions);
+      }
+      renderMessages();
+    } catch (err) {
+      aiHistory.push({ role: "assistant", text: `Could not reach Access AI right now: ${err.message || err}` });
+      renderMessages();
+    } finally {
+      aiBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Ask Access AI"; }
+    }
+  }
+
+  $("agAiFab")?.addEventListener("click", () => { showPage("access-ai"); });
+  $("agAiClearBtn")?.addEventListener("click", () => { aiHistory = []; refreshUi(); });
+  $("agAiQuickChips")?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ai-q]");
+    if (b) void sendQuestion(b.getAttribute("data-ai-q"));
+  });
+  $("agAiForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    void sendQuestion($("agAiInput")?.value || "");
+  });
+  setTimeout(refreshUi, 900);
+})();
+</script>
 </body>
 </html>

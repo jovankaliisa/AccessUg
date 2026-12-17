@@ -1425,7 +1425,89 @@ tbody tr:hover td{background:var(--accent-soft)}
 .hw-row input[type=datetime-local]{padding:8px;border:1px solid var(--line,#d8e2ef);border-radius:10px;background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13px;max-width:100%}
 .hw-chip{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(15,159,110,.12);color:#0b7a55}
 .hw-chip.x{background:rgba(220,38,38,.1);color:#b42318}
-</style><script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+/* ===== RESPONSIVE TIMETABLE (STUDENT DASHBOARD DESIGN) ===== */
+.tt-grid-wrap{border:0;background:transparent;overflow:visible}
+.tt-desktop{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tt-desktop .tt-grid{min-width:820px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%}
+.tt-desktop .tt-grid th{position:sticky;top:0;background:var(--surface-2);padding:12px 8px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);text-align:center}
+.tt-desktop .tt-grid th:first-child{width:118px;text-align:left;padding-left:12px}
+.tt-desktop .tt-grid th.tt-today{color:var(--blue);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--blue)}
+.tt-today-dot{display:block;margin:2px auto 0;width:max-content;padding:1px 7px;border-radius:99px;background:var(--blue);color:#fff;font-size:9px;letter-spacing:.06em}
+.tt-desktop .tt-grid td{vertical-align:top;padding:7px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.tt-desktop .tt-grid td:last-child{border-right:0}
+.tt-desktop .tt-grid td.tt-today-col{background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface)}
+.tt-grid td.tt-time-cell{vertical-align:middle;padding:10px 12px;font-family:var(--font-mono)}
+.tt-time-cell b{display:block;font-size:13px;color:var(--text)}
+.tt-time-cell span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.tt-cell-stack{display:grid;gap:6px;width:100%}
+.tt-cell-empty{min-height:62px;font-size:11px;font-weight:600;letter-spacing:.04em;opacity:.35;display:grid;place-items:center}
+.tt-slot-card{--tc:var(--blue);--tb:rgba(23,105,210,.11);border-left:4px solid var(--tc);background:var(--tb);padding:8px 10px;border-radius:10px;display:grid;gap:2px;transition:transform .12s,box-shadow .12s}
+.tt-slot-card:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(6,26,56,.10)}
+.tt-slot-card strong{font-size:12.5px;line-height:1.25;display:block}
+.tt-slot-card small{display:block;font-size:11px;line-height:1.3}
+.tt-slot-card .tt-room{font-weight:700;color:var(--tc)}
+.tt-slot-card.is-now{box-shadow:0 0 0 2px var(--tc),0 8px 20px rgba(6,26,56,.14)}
+.tt-now{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--tc);color:#fff;font-size:9.5px;font-weight:800;vertical-align:middle}
+.tt-c0{--tc:#1769d2;--tb:rgba(23,105,210,.11)}.tt-c1{--tc:#0f9f6e;--tb:rgba(15,159,110,.12)}.tt-c2{--tc:#c47a00;--tb:rgba(196,122,0,.13)}.tt-c3{--tc:#7c3aed;--tb:rgba(124,58,237,.11)}.tt-c4{--tc:#0891b2;--tb:rgba(8,145,178,.12)}.tt-c5{--tc:#d64545;--tb:rgba(214,69,69,.10)}.tt-c6{--tc:#db2777;--tb:rgba(219,39,119,.10)}.tt-c7{--tc:#4d7c0f;--tb:rgba(77,124,15,.12)}
+.tt-mobile{display:none}
+.tt-day-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.tt-day-tabs::-webkit-scrollbar{display:none}
+.tt-day-tab{flex:1 0 auto;min-width:54px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:800 13px inherit;position:relative;cursor:pointer}
+.tt-day-tab.on{background:linear-gradient(135deg,var(--navy2),var(--blue));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(11,61,130,.25)}
+.tt-day-tab.is-today:not(.on)::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.tt-m-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 2px 10px}
+.tt-m-title strong{font-size:17px}.tt-m-title span{font-size:12px;color:var(--muted);font-weight:700}
+.tt-m-list{display:grid;gap:8px}
+.tt-m-row{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:start}
+.tt-m-time{text-align:right;padding-top:9px;font-family:var(--font-mono)}
+.tt-m-time b{display:block;font-size:12.5px}.tt-m-time span{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.tt-m-row.free{opacity:.55}
+.tt-m-free{padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;font-weight:600}
+.tt-m-break{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(148,163,184,.12);color:var(--muted);font-size:12px;font-weight:700}
+.tt-m-break span{font-family:var(--font-mono);font-size:11px;opacity:.85}
+@media(max-width:780px){.tt-desktop{display:none}.tt-mobile{display:block}}
+/* ===== LEADERBOARD TABS & MANAGE CARD MODAL ===== */
+.ag-lb-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:4px}
+.ag-lb-tab{border:0;background:transparent;padding:7px 12px;border-radius:8px;font:700 12.5px inherit;color:var(--muted);cursor:pointer;transition:.15s}
+.ag-lb-tab.on{background:#0b3d82;color:#fff}
+.ag-mgr-modal{position:fixed;inset:0;z-index:1250;background:rgba(4,16,38,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.ag-mgr-modal.open{display:flex}
+.ag-mgr-card{background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:20px;max-width:560px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(4,16,38,.35);display:grid;gap:14px}
+.ag-mgr-hero{display:flex;align-items:center;gap:14px}
+.ag-mgr-av{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;overflow:hidden;flex:none;border:2px solid var(--line,#d8e2ef)}
+.ag-mgr-av img{width:100%;height:100%;object-fit:cover}
+.ag-mgr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ag-mgr-kv{padding:10px 12px;border-radius:12px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-mgr-kv small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-mgr-kv strong{display:block;margin-top:3px;font-size:14px;overflow-wrap:anywhere}
+.ag-mgr-acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--line,#e2e8f0)}
+@media(max-width:520px){.ag-mgr-grid{grid-template-columns:1fr}}
+/* ===== ACCESS AI ===== */
+.ag-ai-shell{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.ag-ai-hero{background:linear-gradient(135deg,#061a3b 0%,#082b61 60%,#1769d2 100%);color:#fff;border-radius:18px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 14px 32px rgba(6,26,59,.16)}
+.ag-ai-hero h3{margin:0;font-size:19px;font-weight:800;color:#fff}
+.ag-ai-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.84);line-height:1.45}
+.ag-ai-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ag-ai-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.ag-ai-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ag-ai-stat{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:14px;padding:12px 14px}
+.ag-ai-stat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-ai-stat b{display:block;margin-top:4px;font-size:17px;font-weight:800;color:var(--text,#0f172a)}
+.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:16px;display:grid;gap:12px}
+.ag-ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ag-ai-chip{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
+.ag-ai-chip:hover{border-color:#1769d2;background:rgba(23,105,210,.08);color:#1769d2}
+.ag-ai-msgs{display:grid;gap:10px;max-height:430px;overflow-y:auto;padding:10px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.ag-ai-msg.ai{justify-self:start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a)}
+.ag-ai-msg.user{justify-self:end;background:#082b61;color:#fff}
+.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.ag-ai-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ag-ai-form textarea{flex:1 1 260px;min-height:46px;max-height:130px;resize:vertical;padding:11px 13px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13.5px}
+.ag-ai-fab{position:fixed;right:18px;bottom:74px;z-index:940;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(8,43,97,.32);transition:transform .15s}
+.ag-ai-fab:hover{transform:translateY(-2px)}
+@media(min-width:901px){.ag-ai-fab{bottom:22px}}
+</style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -1443,6 +1525,8 @@ tbody tr:hover td{background:var(--accent-soft)}
 <nav class="nav" id="sidebarNav">
 <div class="nav-group-label">Command Center</div>
 <button class="active" data-page="dashboard" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
+<button data-page="access-ai" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"></path></svg></span>Access AI</button>
+<button data-page="leaderboards" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg></span>Leaderboards</button>
 <button data-page="inbox" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge" id="inboxMenuBadge" style="display:none">0</span></button>
 <button data-page="messages" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages &amp; Broadcasts</button>
 <div class="nav-group-label">Teaching &amp; Classroom</div>
@@ -1982,8 +2066,75 @@ tbody tr:hover td{background:var(--accent-soft)}
 </div>
 </div>
 </section>
+<!-- LEADERBOARDS -->
+<section class="page" id="leaderboards">
+<div class="hero"><div><h1>Leaderboards</h1><p>Explore Academic, Behaviour, and Attendance rankings across your assigned classes based on your school access level.</p></div></div>
+<div class="card">
+  <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div class="ag-lb-tabs" id="agTchLbPageTabs" role="tablist"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="agTchLbPageClass" style="padding:7px 10px;border:1px solid var(--line,#d8e2ef);border-radius:10px;background:var(--surface,#fff);color:var(--text,#0f172a);font:700 12.5px inherit"><option value="">All My Classes</option></select>
+      <button type="button" class="ag-xlbtn" id="agTchLbPageExport">Export CSV</button>
+    </div>
+  </div>
+  <div class="notice" id="agTchLbLockNotice"></div>
+  <div id="agTchLbPageBody"><div class="empty">Loading leaderboard rankings…</div></div>
+</div>
+</section>
+<!-- ACCESS AI -->
+<section class="page" id="access-ai">
+<div class="ag-ai-shell">
+  <div class="ag-ai-hero">
+    <div>
+      <h3>Access AI — Teacher Assistant</h3>
+      <p>Analyze your classes, student performance, attendance, behaviour, timetable, or get help with any Teacher Dashboard setting.</p>
+    </div>
+    <div class="ag-ai-badges">
+      <span class="ag-ai-badge">Teacher Workspace</span>
+      <span class="ag-ai-badge" id="agAiAccessBadge">Access Level: Standard</span>
+    </div>
+  </div>
+  <div class="notice" id="agAiLockNotice"></div>
+  <div class="ag-ai-stats">
+    <div class="ag-ai-stat"><small>Assigned Classes</small><b id="agAiStatClasses">0</b></div>
+    <div class="ag-ai-stat"><small>Assigned Learners</small><b id="agAiStatStudents">0</b></div>
+    <div class="ag-ai-stat"><small>Timetable Lessons</small><b id="agAiStatLessons">0</b></div>
+    <div class="ag-ai-stat"><small>Leaderboard Access</small><b id="agAiStatLb">Full</b></div>
+  </div>
+  <div class="ag-ai-card" id="agAiCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <strong style="font-size:13px">Suggested Questions</strong>
+      <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
+    </div>
+    <div class="ag-ai-chips" id="agAiQuickChips"></div>
+    <div class="ag-ai-msgs" id="agAiMessages"></div>
+    <form class="ag-ai-form" id="agAiForm">
+      <textarea id="agAiInput" rows="2" placeholder="Ask Access AI about your classes, learners, marks entry, or settings…" required></textarea>
+      <button type="submit" class="btn" id="agAiSendBtn">Ask Access AI</button>
+    </form>
+  </div>
+</div>
+</section>
 </div>
 </main>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Open Access AI">✦ Access AI</button>
+<div class="ag-mgr-modal" id="agStuManageModal" role="dialog" aria-modal="true" aria-labelledby="agStuMgrTitle">
+  <div class="ag-mgr-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <h3 id="agStuMgrTitle" style="margin:0;font-size:17px">Learner Summary Card</h3>
+      <button type="button" class="profile-close" id="agStuMgrClose" aria-label="Close">×</button>
+    </div>
+    <div class="ag-mgr-hero">
+      <div class="ag-mgr-av" id="agStuMgrAv">S</div>
+      <div style="min-width:0">
+        <strong id="agStuMgrName" style="font-size:17px;display:block">—</strong>
+        <div class="muted" id="agStuMgrMeta" style="font-size:12.5px;margin-top:2px">—</div>
+      </div>
+    </div>
+    <div class="ag-mgr-grid" id="agStuMgrGrid"></div>
+    <div class="ag-mgr-acts" id="agStuMgrActs"></div>
+  </div>
+</div>
 </div>
 <!-- PROFILE QUICK MODAL -->
 <div aria-hidden="true" class="profile-modal" id="profileModal">
@@ -3461,7 +3612,9 @@ const pageTitles = {
   "class-teacher-remarks": "Class Teacher Remarks",
   reports: "Reports & Issues",
   profile: "My Profile & Account Security",
-  appearance: "Appearance Studio"
+  appearance: "Appearance Studio",
+  leaderboards: "Class Leaderboards",
+  "access-ai": "Access AI Assistant"
 };
 
 function showPage(page) {
@@ -3480,6 +3633,8 @@ function showPage(page) {
   if (page === "profile") syncProfilePageUI();
   if (page === "appearance") applyAppearance(getSavedAppearance());
   if (page === "inbox") renderNotifications();
+  if (page === "leaderboards" && typeof window.agRenderTeacherLeaderboardsPage === "function") window.agRenderTeacherLeaderboardsPage();
+  if (page === "access-ai" && typeof window.agRefreshAccessAi === "function") window.agRefreshAccessAi();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 window.showPage = showPage;
@@ -3795,7 +3950,10 @@ function renderTeacherStudentResets() {
   host.innerHTML = found.length ? `<div class="ms-list">${found.slice(0, 60).map((s) => `<div class="ms-stu">
       <div class="ms-av">${s.profile_photo_url ? `<img src="${esc(s.profile_photo_url)}" alt="">` : esc(initials(studentName(s)))}</div>
       <div class="ms-info"><strong>${esc(studentName(s))}</strong><span>${esc(cls(s))}${s.student_number ? ", No. " + esc(s.student_number) : ""}</span><small>${esc(s.email || "No login email")}</small></div>
-      ${s.email ? `<button class="btn small secondary" type="button" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset password</button>` : ""}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn small secondary" type="button" onclick="agManageTeacherStudent('${esc(s.id)}')">Manage</button>
+        ${s.email ? `<button class="btn small secondary" type="button" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset pw</button>` : ""}
+      </div>
     </div>`).join("")}</div>${found.length > 60 ? '<p class="muted">Showing 60. Search to find others.</p>' : ""}` : '<div class="empty">No matching students.</div>';
 }
 $("teacherStuResetSearch")?.addEventListener("input", renderTeacherStudentResets);
@@ -4921,39 +5079,117 @@ function renderTeacherOverviewPanels() {
   }
 }
 
+let teacherTtDay = "";
+const _ttPad = (n) => String(n).padStart(2, "0");
+function _ttHM(t) { const m = /(\d{1,2})[:.](\d{2})/.exec(String(t || "")); return m ? `${_ttPad(+m[1])}:${m[2]}` : ""; }
+function _ttMin(t) { const m = /(\d{1,2}):(\d{2})/.exec(_ttHM(t)); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function _ttNormDay(s) {
+  const raw = s.day_name ?? s.day ?? s.day_of_week;
+  if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  if (typeof raw === "number" || /^\d+$/.test(String(raw).trim())) return names[Number(raw) % 7] || null;
+  const t = String(raw).trim().toLowerCase();
+  return names.find((n) => n.toLowerCase() === t || n.toLowerCase().slice(0, 3) === t.slice(0, 3)) || null;
+}
+function _ttPeriodId(s) {
+  const rawP = String(s.period || "").trim().toUpperCase();
+  if (TT_PERIODS.some((p) => !p.isBreak && p.id === rawP)) return rawP;
+  const st = _ttHM(s.start_time);
+  if (st) {
+    const hit = TT_PERIODS.find((p) => !p.isBreak && p.label.startsWith(st));
+    return hit ? hit.id : "T" + st;
+  }
+  return rawP || "LESSON";
+}
+function _ttColorClass(name) {
+  let h = 0;
+  for (const ch of String(name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return "tt-c" + (h % 8);
+}
+
 function renderTeacherTimetable() {
   const wrap = $("teacherTimetableWrap");
   if (!wrap) return;
   const scope = $("ttViewFilter")?.value || "mine";
   const myName = normClass(teacherDisplayName());
-  const slots = timetableSlots.filter((s) => {
+  const rows = timetableSlots.filter((s) => {
     if (scope === "mine") {
       return (s.teacher_id && String(s.teacher_id) === String(teacher?.id)) || (s.teacher_name && normClass(s.teacher_name) === myName);
     }
     return String(s.class_id) === String(scope);
-  });
+  }).map((s) => ({ ...s, _day: _ttNormDay(s), _pid: _ttPeriodId(s) })).filter((s) => s._day);
 
-  if (!slots.length) {
+  if (!rows.length) {
     wrap.innerHTML = `<div class="empty" style="padding:30px">No timetable lessons scheduled yet for ${scope === "mine" ? "your teacher account" : "this class"}. Once your School Control Portal publishes the timetable, lessons appear here automatically.</div>`;
     return;
   }
 
   const clsMap = new Map(classes.map((c) => [String(c.id), className(c)]));
-  const bodyRows = TT_PERIODS.map((p) => {
-    if (p.isBreak) return `<tr class="tt-break-row"><td>${esc(p.label)}</td><td colspan="5">${esc(p.breakName)}</td></tr>`;
-    const cells = TT_DAYS.map((day) => {
-      const hits = slots.filter((s) => s.day === day && s.period === p.id);
-      if (!hits.length) return '<td><div class="tt-cell-empty">Free</div></td>';
-      return `<td>${hits.map((hit) => `<div class="tt-slot-card ${esc(hit.color || "")}">
-        <strong>${esc(hit.subject_name)}</strong>
-        <small>${esc(clsMap.get(String(hit.class_id)) || hit.teacher_name || "Scheduled")}</small>
-        ${hit.room ? `<small>Room ${esc(hit.room)}</small>` : ""}
-      </div>`).join("")}</td>`;
+  const todayName = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
+  const days = rows.some((s) => s._day === "Saturday") ? [...TT_DAYS, "Saturday"] : TT_DAYS.slice();
+  if (!days.includes(teacherTtDay)) teacherTtDay = days.includes(todayName) ? todayName : days[0];
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+
+  const periods = [...TT_PERIODS];
+  const known = new Set(periods.map((p) => p.id));
+  const extras = [];
+  rows.forEach((s) => {
+    if (known.has(s._pid)) return;
+    known.add(s._pid);
+    const st = _ttHM(s.start_time), en = _ttHM(s.end_time);
+    extras.push({ id: s._pid, label: st ? `${st}${en ? " – " + en : ""}` : s._pid, custom: true, sort: _ttMin(st) ?? 9999 });
+  });
+  extras.sort((a, b) => a.sort - b.sort).forEach((p) => periods.push(p));
+
+  const isNow = (s) => {
+    if (s._day !== todayName) return false;
+    const a = _ttMin(s.start_time), b = _ttMin(s.end_time);
+    return a !== null && b !== null && nowMin >= a && nowMin < b;
+  };
+  const card = (s) => {
+    const clsTxt = clsMap.get(String(s.class_id)) || s.class_name || s.teacher_name || "Scheduled";
+    const roomTxt = s.room ? (/^room\s+/i.test(String(s.room)) ? String(s.room) : "Room " + s.room) : "";
+    return `<div class="tt-slot-card ${_ttColorClass(s.subject_name)}${isNow(s) ? " is-now" : ""}">
+      <strong>${esc(s.subject_name || "Lesson")}${isNow(s) ? '<span class="tt-now">NOW</span>' : ""}</strong>
+      <small>${esc(clsTxt)}</small>
+      ${roomTxt ? `<small class="tt-room">${esc(roomTxt)}</small>` : ""}
+    </div>`;
+  };
+
+  const head = days.map((d) => `<th class="${d === todayName ? "tt-today" : ""}">${esc(d)}${d === todayName ? '<span class="tt-today-dot">Today</span>' : ""}</th>`).join("");
+  const body = periods.map((p) => {
+    if (p.isBreak) return `<tr class="tt-break-row"><td>${esc(p.label)}</td><td colspan="${days.length}">${esc(p.breakName)}</td></tr>`;
+    const cells = days.map((d) => {
+      const hits = rows.filter((s) => s._day === d && s._pid === p.id);
+      const tc = d === todayName ? " tt-today-col" : "";
+      if (!hits.length) return `<td class="${tc.trim()}"><div class="tt-cell-empty">Free</div></td>`;
+      return `<td class="${tc.trim()}"><div class="tt-cell-stack">${hits.map(card).join("")}</div></td>`;
     }).join("");
-    return `<tr><td>${esc(p.id)} · ${esc(p.label)}</td>${cells}</tr>`;
+    const lbl = p.custom ? `<b>${esc(p.label)}</b>` : `<b>${esc(p.id)}</b><span>${esc(p.label)}</span>`;
+    return `<tr><td class="tt-time-cell">${lbl}</td>${cells}</tr>`;
   }).join("");
 
-  wrap.innerHTML = `<table class="tt-grid"><thead><tr><th>Time / Period</th>${TT_DAYS.map((d) => `<th>${d}</th>`).join("")}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  const tabs = days.map((d) => `<button type="button" class="tt-day-tab${d === teacherTtDay ? " on" : ""}${d === todayName ? " is-today" : ""}" data-ttday="${esc(d)}">${esc(d.slice(0, 3))}</button>`).join("");
+  const dayRows = periods.map((p) => {
+    if (p.isBreak) return `<div class="tt-m-break"><span>${esc(p.label)}</span>${esc(p.breakName)}</div>`;
+    const hits = rows.filter((s) => s._day === teacherTtDay && s._pid === p.id);
+    const t = p.custom ? p.label : p.label.split(" – ")[0];
+    if (!hits.length) return `<div class="tt-m-row free"><div class="tt-m-time"><b>${esc(t)}</b></div><div class="tt-m-free">Free period</div></div>`;
+    return `<div class="tt-m-row"><div class="tt-m-time"><b>${esc(t)}</b><span>${esc(p.custom ? "" : p.id)}</span></div><div class="tt-cell-stack">${hits.map(card).join("")}</div></div>`;
+  }).join("");
+  const count = rows.filter((s) => s._day === teacherTtDay).length;
+
+  wrap.innerHTML = `
+    <div class="tt-desktop"><table class="tt-grid"><thead><tr><th>Time / Period</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <div class="tt-mobile">
+      <div class="tt-day-tabs">${tabs}</div>
+      <div class="tt-m-title"><strong>${esc(teacherTtDay)}</strong><span>${count} lesson${count === 1 ? "" : "s"}${teacherTtDay === todayName ? " · today" : ""}</span></div>
+      <div class="tt-m-list">${dayRows}</div>
+    </div>`;
+  wrap.querySelectorAll("[data-ttday]").forEach((b) => b.addEventListener("click", () => {
+    teacherTtDay = b.dataset.ttday;
+    renderTeacherTimetable();
+  }));
 }
 $("ttViewFilter")?.addEventListener("change", renderTeacherTimetable);
 $("ttRefreshBtn")?.addEventListener("click", initTeacherTimetableAndCalendar);
@@ -6079,10 +6315,10 @@ setInterval(function(){lock();labels()},700)})();</script>
 <script id="agSyncPages">(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var ROLE="teacher";
 async function items(kind){var r=await supabaseClient.rpc("get_accessug_sync_items",{p_kind:kind});return(r.data||[]).map(function(x){try{var p=JSON.parse(x.message);p._id=x.id;p._at=x.created_at;return p}catch(e){return null}}).filter(Boolean).filter(function(p,i,a){var k=String(p.id||p.video_url||p.course_url||p.title||p.course_title);return a.findIndex(function(q){return String(q.id||q.video_url||q.course_url||q.title||q.course_title)===k})===i})}
-function yt(u){var m=String(u||"").match(/(?:youtu\.be\/|v=|embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:""}
-function vid(v){var id=yt(v.video_url);return '<div class="hw-item"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(v.category||"Tutorial")+'</span><h4>'+E(v.title)+'</h4></div></div>'+(v.summary?'<p>'+E(v.summary)+'</p>':"")+(id?'<div class="ag-vid" data-id="'+id+'" style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b1220;cursor:pointer"><img alt="" src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.85"><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff">▶</span></div>':'')+'<div class="hw-meta">'+(v.duration?'<span>'+E(v.duration)+'</span>':"")+(v.video_url?'<a href="'+E(v.video_url)+'" target="_blank" rel="noopener">Open video ↗</a>':"")+'</div></div>'}
+function yt(u){var m=String(u||"").match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);return m?m[1]:""}
+function vid(v){var id=yt(v.video_url),u=v.video_url||"";return '<div class="hw-item"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(v.category||"Tutorial")+'</span><h4>'+E(v.title)+'</h4></div></div>'+(v.summary?'<p>'+E(v.summary)+'</p>':"")+(id?'<div class="ag-vid" data-id="'+id+'" style="position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b1220;cursor:pointer"><img alt="" src="https://img.youtube.com/vi/'+id+'/hqdefault.jpg" style="width:100%;height:100%;object-fit:cover;opacity:1"><span style="position:absolute;inset:0;display:grid;place-items:center;font-size:44px;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.5)">▶</span></div>':(u?'<video controls playsinline preload="metadata" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#041530" src="'+E(u)+'"></video>':""))+'<div class="hw-meta">'+(v.duration?'<span>'+E(v.duration)+'</span>':"")+(u?'<a href="'+E(u)+'" target="_blank" rel="noopener">Open video ↗</a>':"")+'</div></div>'}
 document.addEventListener("click",function(e){var b=e.target.closest(".ag-vid");if(!b)return;b.outerHTML='<iframe src="https://www.youtube.com/embed/'+b.dataset.id+'?autoplay=1" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'});
-async function loadTut(){var h=$("tutList");try{var all=await items("VIDEO");var list=all.filter(function(v){var r=String(v.target_role||"all").toLowerCase();return r==="all"||r===(ROLE==="student"?"students":"teachers")});h.innerHTML=list.length?list.map(vid).join(""):'<div class="empty">No tutorials have been published for you yet.</div>'}catch(e){h.innerHTML='<div class="empty">Could not load tutorials.</div>'}}
+async function loadTut(){var h=$("tutList");try{var all=await items("VIDEO");var mySid=(typeof teacherSchoolId!=="undefined"&&teacherSchoolId)?String(teacherSchoolId):"";var list=all.filter(function(v){var r=String(v.target_role||"all").toLowerCase(),sid=String(v.target_school_id||"all"),okSchool=!mySid||!sid||sid==="all"||sid===mySid;return okSchool&&(r==="all"||r==="teachers"||r==="teacher"||r==="schools_teachers"||r==="teachers_students")});h.innerHTML=list.length?list.map(vid).join(""):'<div class="empty">No tutorials have been published for you yet.</div>'}catch(e){h.innerHTML='<div class="empty">Could not load tutorials.</div>'}}
 function mine(c){var t=String(c.recipient_type||"all_students");if(t==="teachers")return false;if(t==="all_students"||t==="school")return true;if(t==="specific_students")return(c.recipient_student_ids||[]).map(String).indexOf(String(student.id))>=0;if(t==="class"){var rc=String(c.recipient_class||"").toLowerCase().trim(),a=String(student.class_level||"").toLowerCase(),b=String(student._resolvedClassName||"").toLowerCase();return !!rc&&(a.indexOf(rc)===0||b.indexOf(rc)===0||rc.indexOf(a)===0&&!!a)}return true}
 async function loadCls(){var h=$("ocList");try{var list=(await items("CLASSROOM")).filter(mine);h.innerHTML=list.length?list.map(function(c){return'<div class="hw-item"><div class="hw-top"><div style="min-width:0"><span class="hw-sub">'+E(c.subject||"Online class")+'</span><h4>'+E(c.course_title)+'</h4></div></div>'+(c.notes?'<p>'+E(c.notes)+'</p>':"")+'<div class="hw-meta">'+(c.join_code?'<span class="hw-chip">Join code: '+E(c.join_code)+'</span>':"")+(c.course_url?'<a class="btn small" style="color:#fff" href="'+E(c.course_url)+'" target="_blank" rel="noopener">Join online class →</a>':"")+(c.attachment_url?'<a href="'+E(c.attachment_url)+'" target="_blank" rel="noopener">📎 '+E(c.attachment_name||"Worksheet")+'</a>':"")+'</div></div>'}).join(""):'<div class="empty">No online classes have been shared with you yet.</div>'}catch(e){h.innerHTML='<div class="empty">Could not load online classes.</div>'}}
 try{pageTitles.tutorials="Tutorials";pageTitles.onlineclasses="Online Classes"}catch(e){}
@@ -6768,5 +7004,345 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   setClosed(isClosed());
   syncActive();
 })();</script>
+<script id="agTeacherFeaturesJs">
+(function(){
+  var g=function(n){try{return(0,eval)(n)}catch(e){return null}};
+  var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var ini=function(n){return(String(n||"?").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()};
+  var curLbCat="academic";
+  var lbData={academic:[],behaviour:[],attendance:[]};
+
+  function getAccessConfig(){
+    var gov=g("governanceState")||{};
+    var ac=(gov.settings&&gov.settings.access_control)||{};
+    var t=g("teacher")||{};
+    var u=g("authUser")||{};
+    var em=String(t.email||u.email||"").trim().toLowerCase();
+    var ov=em&&ac.user_overrides?ac.user_overrides[em]:null;
+    var cats=(ov&&Array.isArray(ov.leaderboards))?ov.leaderboards:(ac.teacher&&Array.isArray(ac.teacher.leaderboards)?ac.teacher.leaderboards:["academic","behaviour","attendance"]);
+    var aiLevel=(ov&&ov.ai_level)?String(ov.ai_level):((ac.teacher&&ac.teacher.ai_level)?String(ac.teacher.ai_level):"standard");
+    return{cats:cats,aiLevel:aiLevel};
+  }
+
+  function renderPodiumAndList(host, rows, cat, emptyMsg){
+    if(!host)return;
+    if(!rows.length){host.innerHTML='<div class="empty">'+E(emptyMsg)+'</div>';return;}
+    var ranked=rows.map(function(r,i){return Object.assign({},r,{pos:i+1})});
+    var t3=ranked.slice(0,3), rest=ranked.slice(3,20);
+    function av(x){return'<div class="lb-av">'+(x.photo?'<img src="'+E(x.photo)+'" alt="" onerror="this.remove()">':E(ini(x.name)))+"</div>"}
+    host.innerHTML='<div class="lb"><div class="lb-top">'+t3.map(function(x){
+      var medal=x.pos===1?"🥇 #1":x.pos===2?"🥈 #2":"🥉 #3";
+      return'<div class="lb-card p'+x.pos+'">'+av(x)+'<div class="lb-name">'+medal+" · "+E(x.name)+'</div><i class="lb-bar"></i><div class="lb-cls">'+E(x.clsName)+'</div><div class="lb-pts">'+E(x.mainVal)+'<small>'+E(x.subVal)+'</small></div></div>';
+    }).join("")+"</div>"+(rest.length?'<div class="lb-list">'+rest.map(function(x){
+      return'<div class="lb-row"><span class="lb-rk">#'+x.pos+'</span>'+av(x)+'<div style="min-width:0"><div class="lb-name">'+E(x.name)+'</div><div class="lb-sub">'+E(x.clsName)+'</div></div><div class="lb-p">'+E(x.mainVal)+'<small>'+E(x.subVal)+'</small></div></div>';
+    }).join("")+"</div>":"")+"</div>";
+  }
+
+  async function computeAllLeaderboards(){
+    var db=window.supabaseClient||g("supabaseClient"), sid=g("teacherSchoolId"), stus=g("teacherStudentsCache")||[], clsList=g("classes")||[], termList=g("terms")||[];
+    if(!db||!sid)return lbData;
+    var clsIds=clsList.map(function(c){return c.id}).filter(Boolean);
+    var curTerm=termList.find(function(x){return x.is_current})||termList[0]||null;
+    var clsNameMap={};
+    clsList.forEach(function(c){clsNameMap[String(c.id)]=c.name||[c.level,c.stream].filter(Boolean).join(" ")||"Class"});
+
+    var qAss=curTerm&&clsIds.length?db.from("assessments").select("student_id,subject_id,class_id,mark,max_mark").eq("school_id",sid).eq("term_id",curTerm.id).in("class_id",clsIds).limit(5000):Promise.resolve({data:[]});
+    var qEot=curTerm&&clsIds.length?db.from("end_term_results").select("student_id,subject_id,class_id,assessment_mark,end_term_mark,max_mark").eq("school_id",sid).eq("term_id",curTerm.id).in("class_id",clsIds).limit(5000):Promise.resolve({data:[]});
+    var qBeh=clsIds.length?db.from("behaviour_logs").select("student_id,points,delta").eq("school_id",sid).limit(5000):Promise.resolve({data:[]});
+    var qAtt=clsIds.length?db.from("student_attendance").select("student_id,status").eq("school_id",sid).in("class_id",clsIds).limit(5000):Promise.resolve({data:[]});
+    var res=await Promise.allSettled([qAss,qEot,qBeh,qAtt]);
+    var assR=(res[0].status==="fulfilled"&&!res[0].value.error)?(res[0].value.data||[]):[];
+    var eotR=(res[1].status==="fulfilled"&&!res[1].value.error)?(res[1].value.data||[]):[];
+    var behR=(res[2].status==="fulfilled"&&!res[2].value.error)?(res[2].value.data||[]):[];
+    var attR=(res[3].status==="fulfilled"&&!res[3].value.error)?(res[3].value.data||[]):[];
+
+    function meta(s){
+      var m=(s._matchedClassIds||[]).map(String);
+      if(s.class_id&&m.indexOf(String(s.class_id))<0)m.push(String(s.class_id));
+      return{
+        id:s.id,
+        name:([s.first_name,s.last_name].filter(Boolean).join(" ")||s.student_name||"Learner").trim(),
+        photo:s.profile_photo_url||"",
+        clsName:(s.class_id&&clsNameMap[String(s.class_id)])||s.class_level||(m[0]&&clsNameMap[m[0]])||"Class",
+        classIds:m
+      };
+    }
+
+    var bySS={};
+    assR.forEach(function(r){if(r.mark==null||r.mark==="")return;var k=r.student_id+"|"+r.subject_id;(bySS[k]=bySS[k]||{sid:r.student_id}).a=Number(r.mark);bySS[k].amax=Number(r.max_mark||20)||20;});
+    eotR.forEach(function(r){var k=r.student_id+"|"+r.subject_id;var o=bySS[k]=bySS[k]||{sid:r.student_id};if(r.end_term_mark!=null&&r.end_term_mark!==""){o.e=Number(r.end_term_mark);o.emax=Number(r.max_mark||80)||80;}if(o.a==null&&r.assessment_mark!=null&&r.assessment_mark!==""){o.a=Number(r.assessment_mark);o.amax=20;}});
+    var acadMap={};
+    Object.keys(bySS).forEach(function(k){var o=bySS[k];var pct=null;if(o.e!=null&&o.a!=null)pct=((o.a/Math.max(1,o.amax))*20)+((o.e/Math.max(1,o.emax))*80);else if(o.e!=null)pct=(o.e/Math.max(1,o.emax))*100;else if(o.a!=null)pct=(o.a/Math.max(1,o.amax))*100;if(pct==null||isNaN(pct))return;(acadMap[o.sid]=acadMap[o.sid]||{sum:0,cnt:0}).sum+=pct;acadMap[o.sid].cnt++;});
+    var gradeFn=function(p){return p>=80?"A":p>=65?"B":p>=50?"C":p>=35?"D":"E"};
+    lbData.academic=stus.filter(function(s){return acadMap[s.id]}).map(function(s){
+      var d=acadMap[s.id], avg=d.sum/d.cnt, m=meta(s);
+      return Object.assign(m,{score:avg,mainVal:avg.toFixed(1)+"%",subVal:d.cnt+" subj · Grade "+gradeFn(avg)});
+    }).sort(function(a,b){return b.score-a.score});
+
+    var behMap={};
+    behR.forEach(function(r){
+      var p=Number(r.points!=null?r.points:(r.delta!=null?r.delta:0));
+      (behMap[r.student_id]=behMap[r.student_id]||{pts:0,cnt:0}).pts+=p;
+      behMap[r.student_id].cnt++;
+    });
+    lbData.behaviour=stus.filter(function(s){return behMap[s.id]||s.behaviour_points!=null}).map(function(s){
+      var b=behMap[s.id]||{pts:Number(s.behaviour_points||0),cnt:0}, m=meta(s);
+      return Object.assign(m,{score:b.pts,mainVal:b.pts+" pts",subVal:b.cnt?b.cnt+" log"+(b.cnt===1?"":"s"):"Conduct score"});
+    }).sort(function(a,b){return b.score-a.score});
+
+    var attMap={};
+    attR.forEach(function(r){
+      var o=attMap[r.student_id]=attMap[r.student_id]||{pr:0,tot:0};
+      o.tot++;
+      if(/present|late/i.test(String(r.status||"")))o.pr++;
+    });
+    lbData.attendance=stus.filter(function(s){return attMap[s.id]}).map(function(s){
+      var a=attMap[s.id], rate=a.tot?Math.round(a.pr/a.tot*100):0, m=meta(s);
+      return Object.assign(m,{score:rate,mainVal:rate+"%",subVal:a.pr+" / "+a.tot+" days present"});
+    }).sort(function(a,b){return b.score-a.score});
+
+    return lbData;
+  }
+
+  function renderLbPage(){
+    var cfg=getAccessConfig(), cats=cfg.cats||[];
+    var tabs=$("agTchLbPageTabs"), body=$("agTchLbPageBody"), lockEl=$("agTchLbLockNotice"), sel=$("agTchLbPageClass");
+    var clsList=g("classes")||[];
+    if(sel&&clsList.length){
+      var prev=sel.value;
+      sel.innerHTML='<option value="">All My Classes ('+clsList.length+')</option>'+clsList.map(function(c){
+        return'<option value="'+E(c.id)+'">'+E(c.name||[c.level,c.stream].filter(Boolean).join(" ")||"Class")+'</option>';
+      }).join("");
+      if(prev&&clsList.some(function(c){return String(c.id)===String(prev)}))sel.value=prev;
+    }
+    var labels={academic:"Academic Leaders",behaviour:"Behaviour Leaders",attendance:"Attendance Leaders"};
+    if(!cats.length){
+      if(tabs)tabs.innerHTML="";
+      if(lockEl){lockEl.textContent="Leaderboard access is currently restricted by School Administration.";lockEl.className="notice show warn";}
+      if(body)body.innerHTML='<div class="empty">No leaderboard categories are enabled for your teacher access level.</div>';
+      return;
+    }
+    if(lockEl){lockEl.className="notice";lockEl.textContent="";}
+    if(cats.indexOf(curLbCat)<0)curLbCat=cats[0];
+    if(tabs){
+      tabs.innerHTML=cats.map(function(c){
+        return'<button type="button" class="ag-lb-tab'+(c===curLbCat?" on":"")+'" data-lbcat="'+E(c)+'">'+E(labels[c]||c)+'</button>';
+      }).join("");
+    }
+    var clsFilter=sel?sel.value:"";
+    var rows=(lbData[curLbCat]||[]).filter(function(r){return !clsFilter||r.classIds.indexOf(String(clsFilter))>=0});
+    renderPodiumAndList(body,rows,curLbCat,"No "+curLbCat+" records found for your assigned classes yet.");
+  }
+
+  window.agRenderTeacherLeaderboardsPage=async function(){
+    await computeAllLeaderboards();
+    renderLbPage();
+  };
+
+  $("agTchLbPageTabs")?.addEventListener("click",function(e){
+    var b=e.target.closest("[data-lbcat]");if(!b)return;
+    curLbCat=b.getAttribute("data-lbcat");renderLbPage();
+  });
+  $("agTchLbPageClass")?.addEventListener("change",renderLbPage);
+  $("agTchLbPageExport")?.addEventListener("click",function(){
+    var sel=$("agTchLbPageClass"), clsFilter=sel?sel.value:"";
+    var rows=(lbData[curLbCat]||[]).filter(function(r){return !clsFilter||r.classIds.indexOf(String(clsFilter))>=0});
+    if(!rows.length){try{toast("No leaderboard records to export.")}catch(e){}return;}
+    var csv=["Position,Student Name,Class,Category,Primary Metric,Details"].concat(rows.map(function(r,i){
+      return[i+1,'"'+(r.name||"").replace(/"/g,'""')+'"','"'+(r.clsName||"").replace(/"/g,'""')+'"',curLbCat,'"'+(r.mainVal||"")+'"','"'+(r.subVal||"")+'"'].join(",");
+    })).join("\n");
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="teacher_"+curLbCat+"_leaderboard.csv";a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},1200);
+  });
+
+  // Gate Overview Leaderboard by access levels too
+  var ovLb=$("agTeacherLb");
+  if(ovLb){
+    var headDiv=ovLb.querySelector(".card-head");
+    if(headDiv&&!$("agOvLbCatTabs")){
+      var tabWrap=document.createElement("div");
+      tabWrap.id="agOvLbCatTabs";
+      tabWrap.className="ag-lb-tabs";
+      tabWrap.style.marginTop="8px";
+      ovLb.insertBefore(tabWrap, $("agTeacherLbBody"));
+    }
+    var syncOvTabs=function(){
+      var cfg=getAccessConfig(), cats=cfg.cats||[];
+      var wrap=$("agOvLbCatTabs");
+      if(!wrap)return;
+      if(!cats.length){ovLb.style.display="none";return;}
+      ovLb.style.display="";
+      wrap.innerHTML=cats.map(function(c){
+        var nm=c==="academic"?"Academic":c==="behaviour"?"Behaviour":"Attendance";
+        return'<button type="button" class="ag-lb-tab'+(c===curLbCat?" on":"")+'" data-ovlb="'+E(c)+'">'+nm+'</button>';
+      }).join("")+'<button type="button" class="ag-lb-tab" data-go="leaderboards">Full View →</button>';
+    };
+    $("agOvLbCatTabs")?.addEventListener("click",async function(e){
+      var b=e.target.closest("[data-ovlb]");
+      if(!b)return;
+      curLbCat=b.getAttribute("data-ovlb");
+      syncOvTabs();
+      await computeAllLeaderboards();
+      var clsFilter=$("agTeacherLbClass")?$("agTeacherLbClass").value:"";
+      var rows=(lbData[curLbCat]||[]).filter(function(r){return !clsFilter||r.classIds.indexOf(String(clsFilter))>=0});
+      renderPodiumAndList($("agTeacherLbBody"),rows,curLbCat,"No "+curLbCat+" records recorded yet.");
+    });
+    setTimeout(syncOvTabs,1000);
+  }
+
+  // Manage Student Summary Card Modal
+  window.agManageTeacherStudent=async function(studentId){
+    var stus=g("teacherStudentsCache")||[], clsList=g("classes")||[];
+    var s=stus.find(function(x){return String(x.id)===String(studentId)});
+    if(!s)return;
+    var modal=$("agStuManageModal");
+    if(!modal)return;
+    var nm=([s.first_name,s.last_name].filter(Boolean).join(" ")||s.student_name||"Learner").trim();
+    var clsTxt=clsList.filter(function(c){return (s._matchedClassIds||[]).includes(String(c.id))||String(s.class_id)===String(c.id)}).map(function(c){return c.name||[c.level,c.stream].filter(Boolean).join(" ")}).join(", ")||s.class_level||"Class";
+    var av=$("agStuMgrAv");
+    if(av)av.innerHTML=s.profile_photo_url?'<img src="'+E(s.profile_photo_url)+'" alt="">':E(ini(nm));
+    if($("agStuMgrName"))$("agStuMgrName").textContent=nm;
+    if($("agStuMgrMeta"))$("agStuMgrMeta").textContent=clsTxt+(s.student_number?" · No. "+s.student_number:"")+(s.email?" · "+s.email:"");
+    var grid=$("agStuMgrGrid"), acts=$("agStuMgrActs");
+    if(grid)grid.innerHTML='<div class="ag-mgr-kv"><small>Attendance</small><strong>Loading…</strong></div><div class="ag-mgr-kv"><small>Behaviour</small><strong>Loading…</strong></div><div class="ag-mgr-kv"><small>Academic Avg</small><strong>Loading…</strong></div><div class="ag-mgr-kv"><small>Account Status</small><strong>'+E(s.status||"Active")+'</strong></div>';
+    if(acts){
+      acts.innerHTML=
+        '<button type="button" class="btn small" data-stu-act="attendance">Record Attendance</button>'+
+        '<button type="button" class="btn small secondary" data-stu-act="behaviour">Log Behaviour</button>'+
+        '<button type="button" class="btn small secondary" data-stu-act="assessments">Enter Marks</button>'+
+        (s.email?'<button type="button" class="btn small secondary" data-stu-act="reset">Reset Password</button>':'')+
+        '<button type="button" class="btn small secondary" data-stu-act="close">Close</button>';
+      acts.onclick=function(ev){
+        var b=ev.target.closest("[data-stu-act]");if(!b)return;
+        var a=b.getAttribute("data-stu-act");
+        if(a==="close"){modal.classList.remove("open");return;}
+        if(a==="reset"&&s.email&&typeof window.resetMyStudentPw==="function"){window.resetMyStudentPw(s.id,s.email);return;}
+        modal.classList.remove("open");
+        if(typeof window.showPage==="function")window.showPage(a);
+      };
+    }
+    modal.classList.add("open");
+
+    try{
+      var db=window.supabaseClient||g("supabaseClient"), sid=g("teacherSchoolId");
+      if(db&&sid){
+        var [ar,br,er]=await Promise.all([
+          db.from("student_attendance").select("status").eq("school_id",sid).eq("student_id",s.id).limit(200),
+          db.from("behaviour_logs").select("points,delta").eq("school_id",sid).eq("student_id",s.id).limit(100),
+          db.from("end_term_results").select("assessment_mark,end_term_mark").eq("school_id",sid).eq("student_id",s.id).limit(50)
+        ]);
+        var att=ar.data||[], pr=att.filter(function(x){return/present|late/i.test(String(x.status||""))}).length;
+        var attTxt=att.length?(Math.round(pr/att.length*100)+"% ("+pr+"/"+att.length+")"):"No roll yet";
+        var beh=br.data||[], behPts=beh.reduce(function(acc,x){return acc+Number(x.points!=null?x.points:(x.delta||0))},0);
+        var res=er.data||[], scores=res.map(function(x){return Number(x.assessment_mark||0)+Number(x.end_term_mark||0)}).filter(function(n){return n>0});
+        var avgTxt=scores.length?(Math.round(scores.reduce(function(a,b){return a+b},0)/scores.length)+"%"):"Pending";
+        if(grid)grid.innerHTML=
+          '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>'+E(attTxt)+'</strong></div>'+
+          '<div class="ag-mgr-kv"><small>Behaviour Ledger</small><strong>'+E(String(behPts))+' pts ('+beh.length+' events)</strong></div>'+
+          '<div class="ag-mgr-kv"><small>Academic Average</small><strong>'+E(avgTxt)+'</strong></div>'+
+          '<div class="ag-mgr-kv"><small>Guardian / Contact</small><strong>'+E(s.parent_phone||s.parent_email||s.email||"Not linked")+'</strong></div>';
+      }
+    }catch(e){}
+  };
+  $("agStuManageModal")?.addEventListener("click",function(e){if(e.target===this||e.target.id==="agStuMgrClose")this.classList.remove("open");});
+})();
+</script>
+<script id="agAccessAiJs">
+(function(){
+  var g=function(n){try{return(0,eval)(n)}catch(e){return null}};
+  var $=function(i){return document.getElementById(i)};
+  var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var AI_ENDPOINT=(function(){
+    if(window.ACCESSUG_AI_ENDPOINT)return window.ACCESSUG_AI_ENDPOINT;
+    if(location.protocol.startsWith("http")&&(location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.hostname.endsWith(".run.app")))return"/api/access-ai";
+    return"https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+  })();
+  var aiHistory=[], aiBusy=false;
+
+  function resolveAiAccess(){
+    var gov=g("governanceState")||{};
+    var ac=(gov.settings&&gov.settings.access_control)||{};
+    var t=g("teacher")||{}, u=g("authUser")||{};
+    var em=String(t.email||u.email||"").trim().toLowerCase();
+    var ov=em&&ac.user_overrides?ac.user_overrides[em]:null;
+    var level=(ov&&ov.ai_level)?String(ov.ai_level):((ac.teacher&&ac.teacher.ai_level)?String(ac.teacher.ai_level):"standard");
+    var lbs=(ov&&Array.isArray(ov.leaderboards))?ov.leaderboards:((ac.teacher&&Array.isArray(ac.teacher.leaderboards))?ac.teacher.leaderboards:["academic","behaviour","attendance"]);
+    return{level:level,leaderboards:lbs};
+  }
+  function formatHtml(txt){return E(txt||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");}
+  function buildCtx(){
+    var t=g("teacher")||{}, sch=g("school")||{}, cls=g("classes")||[], stus=g("teacherStudentsCache")||[], tt=g("timetableSlots")||[];
+    return{
+      teacher:{name:typeof teacherDisplayName==="function"?teacherDisplayName():(t.full_name||"Teacher"),email:t.email||""},
+      school:{name:sch.name||"School"},
+      classes:cls.map(function(c){return c.name||[c.level,c.stream].filter(Boolean).join(" ")}),
+      studentCount:stus.length,
+      timetableCount:tt.length,
+      sampleStudents:stus.slice(0,20).map(function(s){return{name:([s.first_name,s.last_name].filter(Boolean).join(" ")||s.student_name),class:s.class_level}}),
+      governancePausedFlags:g("governanceState")||{}
+    };
+  }
+  function renderMsgs(){
+    var box=$("agAiMessages");if(!box)return;
+    if(!aiHistory.length){
+      aiHistory.push({role:"assistant",text:"Hello! I'm **Access AI** for your Teacher Workspace. Ask me to analyze your class progress, explain marks conversion (/20 and /80), guide Class Teacher remarks, check today's timetable, or explain any setting."});
+    }
+    box.innerHTML=aiHistory.map(function(m){
+      return'<div class="ag-ai-msg '+(m.role==="user"?"user":"ai")+'"><div class="ag-ai-msg-meta">'+(m.role==="user"?"Teacher":"Access AI")+'</div><div>'+formatHtml(m.text)+'</div></div>';
+    }).join("");
+    box.scrollTop=box.scrollHeight;
+  }
+  function renderChips(list){
+    var wrap=$("agAiQuickChips");if(!wrap)return;
+    var chips=list&&list.length?list:["Summarize my assigned classes and timetable","How does 20/80 mark conversion work?","How do I submit Class Teacher Remarks?","Which learners need attendance follow-up?"];
+    wrap.innerHTML=chips.map(function(q){return'<button type="button" class="ag-ai-chip" data-ai-q="'+E(q)+'">'+E(q)+'</button>';}).join("");
+  }
+  function refresh(){
+    var acc=resolveAiAccess(), cls=g("classes")||[], stus=g("teacherStudentsCache")||[], tt=g("timetableSlots")||[];
+    var fab=$("agAiFab");if(fab)fab.style.display=acc.level==="off"?"none":"inline-flex";
+    if($("agAiAccessBadge"))$("agAiAccessBadge").textContent="Access Level: "+acc.level.charAt(0).toUpperCase()+acc.level.slice(1);
+    if($("agAiStatClasses"))$("agAiStatClasses").textContent=String(cls.length);
+    if($("agAiStatStudents"))$("agAiStatStudents").textContent=String(stus.length);
+    if($("agAiStatLessons"))$("agAiStatLessons").textContent=String(tt.length);
+    if($("agAiStatLb"))$("agAiStatLb").textContent=acc.leaderboards.length?acc.leaderboards.join(", "):"Restricted";
+    var card=$("agAiCard"), lock=$("agAiLockNotice");
+    if(card)card.style.display=acc.level==="off"?"none":"grid";
+    if(lock){if(acc.level==="off"){lock.className="notice show warn";lock.textContent="Access AI is disabled for your access level by School Administration.";}else{lock.className="notice";lock.textContent="";}}
+    renderChips();renderMsgs();
+  }
+  window.agRefreshAccessAi=refresh;
+
+  async function sendQ(text){
+    var q=String(text||"").trim(), acc=resolveAiAccess();
+    if(!q||aiBusy||acc.level==="off")return;
+    aiHistory.push({role:"user",text:q});
+    if($("agAiInput"))$("agAiInput").value="";
+    renderMsgs();
+    aiBusy=true;
+    var btn=$("agAiSendBtn");if(btn){btn.disabled=true;btn.textContent="Thinking…";}
+    try{
+      var ctx=buildCtx();
+      var res=await fetch(AI_ENDPOINT,{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({role:"teacher",isParent:false,userName:ctx.teacher.name,schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:acc.level,prompt:q,history:aiHistory.slice(-8),contextData:ctx})
+      });
+      var data=await res.json().catch(function(){return{}});
+      if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+      aiHistory.push({role:"assistant",text:data.reply||"No response returned."});
+      if(Array.isArray(data.suggestedQuestions)&&data.suggestedQuestions.length)renderChips(data.suggestedQuestions);
+      renderMsgs();
+    }catch(err){
+      aiHistory.push({role:"assistant",text:"Could not reach Access AI: "+(err.message||err)});
+      renderMsgs();
+    }finally{aiBusy=false;if(btn){btn.disabled=false;btn.textContent="Ask Access AI";}}
+  }
+  $("agAiFab")?.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("access-ai");});
+  $("agAiClearBtn")?.addEventListener("click",function(){aiHistory=[];refresh();});
+  $("agAiQuickChips")?.addEventListener("click",function(e){var b=e.target.closest("[data-ai-q]");if(b)void sendQ(b.getAttribute("data-ai-q"));});
+  $("agAiForm")?.addEventListener("submit",function(e){e.preventDefault();void sendQ($("agAiInput")?.value||"");});
+  setTimeout(refresh,1000);
+})();
+</script>
 </body>
 </html>

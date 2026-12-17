@@ -1609,8 +1609,55 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
   .user-dir-actions{width:100%;padding-top:10px;border-top:1px dashed var(--line)}
   .user-dir-actions .btn{flex:1 1 calc(50% - 4px);min-height:36px;justify-content:center}
 }
-
-</style><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+/* ===== ADMIN-STYLE SWITCH CARDS, SUBSCRIPTIONS, MANAGE SUMMARY, LEADERBOARDS & ACCESS AI ===== */
+.sys-ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.sys-ctrl-card{border:1px solid var(--line,#d8e2ef);border-radius:12px;padding:14px;background:var(--surface-2,#f8fafd);display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0}
+.sys-ctrl-card.paused{border-color:rgba(214,69,69,.45);background:rgba(214,69,69,.06)}
+.switch{position:relative;width:42px;height:23px;border-radius:999px;border:0;background:rgba(148,163,184,.38);padding:0;flex-shrink:0;cursor:pointer}
+.switch[aria-checked="true"]{background:var(--blue,#1769d2)}
+.switch span{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch[aria-checked="true"] span{transform:translateX(19px)}
+.ag-lb-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--surface-2,#f1f5f9);border:1px solid var(--line,#d8e2ef);border-radius:11px;padding:4px}
+.ag-lb-tab{border:0;background:transparent;padding:7px 12px;border-radius:8px;font:700 12.5px inherit;color:var(--muted,#64748b);cursor:pointer;transition:.15s}
+.ag-lb-tab.on{background:#0b3d82;color:#fff}
+.ag-mgr-hero{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0);margin:10px 0}
+.ag-mgr-av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:21px;display:grid;place-items:center;overflow:hidden;flex:none;border:2px solid var(--line,#d8e2ef)}
+.ag-mgr-av img{width:100%;height:100%;object-fit:cover}
+.ag-mgr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.ag-mgr-kv{padding:10px 12px;border-radius:12px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-mgr-kv small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-mgr-kv strong{display:block;margin-top:3px;font-size:13.5px;overflow-wrap:anywhere}
+@media(max-width:520px){.ag-mgr-grid{grid-template-columns:1fr}}
+.ag-sub-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;text-transform:uppercase}
+.ag-sub-pill.active{background:rgba(15,159,110,.14);color:#0b7a55}
+.ag-sub-pill.trial{background:rgba(23,105,210,.14);color:#1769d2}
+.ag-sub-pill.pending{background:rgba(245,158,11,.16);color:#b45309}
+.ag-sub-pill.suspended{background:rgba(220,38,38,.14);color:#b42318}
+.ag-ai-shell{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.ag-ai-hero{background:linear-gradient(135deg,#061a3b 0%,#082b61 60%,#1769d2 100%);color:#fff;border-radius:18px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 14px 32px rgba(6,26,59,.16)}
+.ag-ai-hero h3{margin:0;font-size:19px;font-weight:800;color:#fff}
+.ag-ai-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.84);line-height:1.45}
+.ag-ai-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ag-ai-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.ag-ai-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ag-ai-stat{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:14px;padding:12px 14px}
+.ag-ai-stat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-ai-stat b{display:block;margin-top:4px;font-size:17px;font-weight:800;color:var(--text,#0f172a)}
+.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:16px;display:grid;gap:12px}
+.ag-ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ag-ai-chip{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
+.ag-ai-chip:hover{border-color:#1769d2;background:rgba(23,105,210,.08);color:#1769d2}
+.ag-ai-msgs{display:grid;gap:10px;max-height:430px;overflow-y:auto;padding:10px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.ag-ai-msg.ai{justify-self:start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a)}
+.ag-ai-msg.user{justify-self:end;background:#082b61;color:#fff}
+.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.ag-ai-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ag-ai-form textarea{flex:1 1 260px;min-height:46px;max-height:130px;resize:vertical;padding:11px 13px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13.5px}
+.ag-ai-fab{position:fixed;right:18px;bottom:84px;z-index:940;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(8,43,97,.32);transition:transform .15s}
+.ag-ai-fab:hover{transform:translateY(-2px)}
+@media(min-width:1100px){.ag-ai-fab{bottom:22px}}
+</style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -1628,6 +1675,8 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <nav class="nav" id="sidebarNav">
 <div class="nav-group-label">Command Center</div>
 <button class="active" data-page="dashboard" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
+<button data-page="access-ai" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"></path></svg></span>Access AI</button>
+<button data-page="leaderboards" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z"></path></svg></span>Leaderboards</button>
 <button data-page="inbox" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge" id="navUnread" style="display:none">0</span></button>
 <button data-page="messages" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages &amp; Broadcasts</button>
 <div class="nav-group-label">People &amp; Directory</div>
@@ -2249,22 +2298,176 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
 <div class="card-head"><h3>Governance &amp; System Locks</h3>
 <div style="display:flex;gap:6px"><button class="btn small danger" id="govPauseAllBtn" type="button">Pause All</button><button class="btn small success" id="govResumeAllBtn" type="button">Resume All</button></div>
 </div>
-<div class="sys-ctrl-card">
-<label class="checkline"><input id="govSystemPaused" type="checkbox"/> Freeze Entire School System</label>
-<label class="checkline"><input id="pauseAttendance" type="checkbox"/> Pause Teacher &amp; Student Attendance</label>
-<label class="checkline"><input id="pauseResults" type="checkbox"/> Pause Result &amp; Assessment Entry</label>
-<label class="checkline"><input id="govBehaviourPaused" type="checkbox"/> Pause Behaviour Recording</label>
-<label class="checkline"><input id="govReportCardsPaused" type="checkbox"/> Block Report Card Access for Students &amp; Parents</label>
-<label class="checkline"><input id="govFeesPaused" type="checkbox"/> Pause Fees Updates</label>
-<label class="checkline"><input id="govReportsPaused" type="checkbox"/> Pause Issue Submissions</label>
-<label class="checkline"><input checked="" id="schoolMessagingEnabled" type="checkbox"/> Enable Messaging</label>
-<label class="checkline"><input checked="" id="schoolNotificationsEnabled" type="checkbox"/> Enable Notifications</label>
-<div class="field" style="margin-top:6px"><label for="govBannerText">Governance Banner Message</label><input id="govBannerText" placeholder="Notice shown to teachers and students when locked"/></div>
-<button class="btn" id="saveWorkflowSettings" type="button">Save Governance Controls</button>
+<div class="sys-ctrl-grid" id="govSwitchGrid">
+  <div class="sys-ctrl-card" data-sw-wrap="govSystemPaused">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Freeze Entire School System</strong><span class="badge ok" data-sw-badge="govSystemPaused">ACTIVE</span></div>
+    <div class="muted" style="font-size:12px">Lock all teacher, student, and parent portal write actions across your school.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="govSystemPaused">Running Normally</span>
+      <input id="govSystemPaused" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="govSystemPaused" aria-checked="false" aria-label="Freeze Entire School System"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="pauseAttendance">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Pause Teacher &amp; Student Attendance</strong><span class="badge ok" data-sw-badge="pauseAttendance">ACTIVE</span></div>
+    <div class="muted" style="font-size:12px">Suspend QR and manual attendance check-ins temporarily.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="pauseAttendance">Running Normally</span>
+      <input id="pauseAttendance" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="pauseAttendance" aria-checked="false" aria-label="Pause Attendance"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="pauseResults">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Pause Result &amp; Assessment Entry</strong><span class="badge ok" data-sw-badge="pauseResults">ACTIVE</span></div>
+    <div class="muted" style="font-size:12px">Freeze teacher marks entry during moderation or term closing.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="pauseResults">Running Normally</span>
+      <input id="pauseResults" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="pauseResults" aria-checked="false" aria-label="Pause Results"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="govBehaviourPaused">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Pause Behaviour Recording</strong><span class="badge ok" data-sw-badge="govBehaviourPaused">ACTIVE</span></div>
+    <div class="muted" style="font-size:12px">Prevent teachers from adding new conduct merits or demerits.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="govBehaviourPaused">Running Normally</span>
+      <input id="govBehaviourPaused" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="govBehaviourPaused" aria-checked="false" aria-label="Pause Behaviour Recording"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="govReportCardsPaused">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Block Report Card Access</strong><span class="badge ok" data-sw-badge="govReportCardsPaused">OPEN</span></div>
+    <div class="muted" style="font-size:12px">Hide report cards from Students &amp; Parents until official release.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="govReportCardsPaused">Released to Families</span>
+      <input id="govReportCardsPaused" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="govReportCardsPaused" aria-checked="false" aria-label="Block Report Card Access"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="govFeesPaused">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Pause Fees Updates</strong><span class="badge ok" data-sw-badge="govFeesPaused">ACTIVE</span></div>
+    <div class="muted" style="font-size:12px">Lock school bursar fee posting while reconciling accounts.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="govFeesPaused">Running Normally</span>
+      <input id="govFeesPaused" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="govFeesPaused" aria-checked="false" aria-label="Pause Fees Updates"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="govReportsPaused">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Pause Issue Submissions</strong><span class="badge ok" data-sw-badge="govReportsPaused">ACTIVE</span></div>
+    <div class="muted" style="font-size:12px">Temporarily disable new student or staff incident tickets.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="govReportsPaused">Running Normally</span>
+      <input id="govReportsPaused" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="govReportsPaused" aria-checked="false" aria-label="Pause Issue Submissions"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="schoolMessagingEnabled">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Enable Messaging</strong><span class="badge ok" data-sw-badge="schoolMessagingEnabled">ENABLED</span></div>
+    <div class="muted" style="font-size:12px">Allow direct messaging &amp; broadcasts across your school portals.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="schoolMessagingEnabled">Active</span>
+      <input checked="" id="schoolMessagingEnabled" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="schoolMessagingEnabled" data-on-means-active="1" aria-checked="true" aria-label="Enable Messaging"><span></span></button>
+    </div>
+  </div>
+  <div class="sys-ctrl-card" data-sw-wrap="schoolNotificationsEnabled">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Enable Notifications</strong><span class="badge ok" data-sw-badge="schoolNotificationsEnabled">ENABLED</span></div>
+    <div class="muted" style="font-size:12px">Deliver real-time inbox notifications to teachers, students, and parents.</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto">
+      <span style="font-size:11px;font-weight:700" data-sw-state="schoolNotificationsEnabled">Active</span>
+      <input checked="" id="schoolNotificationsEnabled" type="checkbox" hidden/>
+      <button type="button" class="switch" data-sw-for="schoolNotificationsEnabled" data-on-means-active="1" aria-checked="true" aria-label="Enable Notifications"><span></span></button>
+    </div>
+  </div>
 </div>
+<div class="field" style="margin-top:12px"><label for="govBannerText">Governance Banner Message</label><input id="govBannerText" placeholder="Notice shown to teachers and students when locked"/></div>
+<button class="btn" id="saveWorkflowSettings" type="button" style="margin-top:10px">Save Governance Controls</button>
 </div>
-<div class="card"><div class="card-head"><h3>Subscription</h3></div><div id="subscriptionSummary">Loading subscription…</div></div>
+<div class="card">
+  <div class="card-head"><h3>Subscription &amp; Billing Plan</h3><button class="btn small secondary" id="agSubRefreshBtn" type="button">Check Updates</button></div>
+  <div id="subscriptionSummary">Loading subscription…</div>
+</div>
+<div class="card">
+  <div class="card-head"><h3>Dashboard &amp; Access Levels</h3><span class="badge active">Role Permissions</span></div>
+  <p class="muted" style="font-size:12.5px;margin-bottom:12px">Control Access AI depth and which Leaderboards (Academic, Behaviour, Attendance) each portal role can access.</p>
+  <div id="agAccessControlForm" class="sys-ctrl-grid">
+    <div class="sys-ctrl-card">
+      <strong>Teacher Portal Access</strong>
+      <div class="field"><label for="acTeacherAi">Access AI Level</label><select id="acTeacherAi"><option value="full">Full Access</option><option value="standard" selected>Standard</option><option value="restricted">Restricted (Help Only)</option><option value="off">Disabled</option></select></div>
+      <div style="display:grid;gap:6px;margin-top:6px">
+        <label class="checkline"><input type="checkbox" id="acTeacherLbAcad" checked> Academic Leaderboard</label>
+        <label class="checkline"><input type="checkbox" id="acTeacherLbBeh" checked> Behaviour Leaderboard</label>
+        <label class="checkline"><input type="checkbox" id="acTeacherLbAtt" checked> Attendance Leaderboard</label>
+      </div>
+    </div>
+    <div class="sys-ctrl-card">
+      <strong>Student &amp; Parent AI Access</strong>
+      <div class="field"><label for="acStudentAi">Student Access AI</label><select id="acStudentAi"><option value="full">Full Access</option><option value="standard" selected>Standard</option><option value="restricted">Restricted</option><option value="off">Disabled</option></select></div>
+      <div class="field" style="margin-top:8px"><label for="acParentAi">Parent Guidance AI</label><select id="acParentAi"><option value="full" selected>Full Parent Guidance</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Disabled</option></select></div>
+    </div>
+    <div class="sys-ctrl-card">
+      <strong>School Staff Leaderboards &amp; AI</strong>
+      <div class="field"><label for="acSchoolAi">School Staff AI</label><select id="acSchoolAi"><option value="full" selected>Full School Analysis</option><option value="standard">Standard</option><option value="off">Disabled</option></select></div>
+      <div style="display:grid;gap:6px;margin-top:6px">
+        <label class="checkline"><input type="checkbox" id="acSchoolLbAcad" checked> Academic Leaderboard</label>
+        <label class="checkline"><input type="checkbox" id="acSchoolLbBeh" checked> Behaviour Leaderboard</label>
+        <label class="checkline"><input type="checkbox" id="acSchoolLbAtt" checked> Attendance Leaderboard</label>
+      </div>
+    </div>
+  </div>
+  <button class="btn" id="agSaveAccessControlBtn" type="button" style="margin-top:12px">Save Access Levels</button>
+</div>
 <div class="card"><div class="card-head"><h3>Account Security</h3></div><p class="muted" style="margin-bottom:14px">Request a password reset email or end your current administrative session.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn secondary" id="selfPasswordReset" type="button">Send Password Reset Email</button><button class="btn danger" id="settingsSignOut" type="button">Sign Out</button></div></div>
+</div>
+</section>
+<!-- LEADERBOARDS -->
+<section class="page" id="leaderboards">
+<div class="hero"><div><h1>School Leaderboards</h1><p>Track Academic, Behaviour, and Attendance leaders across every class, filtered by role access levels.</p></div></div>
+<div class="card">
+  <div class="card-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div class="ag-lb-tabs" id="agSchLbTabs" role="tablist"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="agSchLbClass" style="padding:7px 10px;border:1px solid var(--line,#d8e2ef);border-radius:10px;background:var(--surface,#fff);color:var(--text,#0f172a);font:700 12.5px inherit"><option value="">All Classes</option></select>
+      <button type="button" class="ag-xlbtn" id="agSchLbExport">Export CSV</button>
+    </div>
+  </div>
+  <div class="notice" id="agSchLbNotice"></div>
+  <div id="agSchLbBody"><div class="empty">Loading school leaderboard…</div></div>
+</div>
+</section>
+<!-- ACCESS AI -->
+<section class="page" id="access-ai">
+<div class="ag-ai-shell">
+  <div class="ag-ai-hero">
+    <div>
+      <h3>Access AI — School Control Assistant</h3>
+      <p>Ask for help with every setting, subscription status, governance switch, attendance, marks, behaviour, fees, or student analysis.</p>
+    </div>
+    <div class="ag-ai-badges">
+      <span class="ag-ai-badge">School Admin</span>
+      <span class="ag-ai-badge" id="agAiAccessBadge">Access Level: Full</span>
+    </div>
+  </div>
+  <div class="notice" id="agAiLockNotice"></div>
+  <div class="ag-ai-stats">
+    <div class="ag-ai-stat"><small>Students</small><b id="agAiStatStudents">0</b></div>
+    <div class="ag-ai-stat"><small>Teachers</small><b id="agAiStatTeachers">0</b></div>
+    <div class="ag-ai-stat"><small>Attendance Today</small><b id="agAiStatAtt">—</b></div>
+    <div class="ag-ai-stat"><small>Subscription</small><b id="agAiStatSub">—</b></div>
+  </div>
+  <div class="ag-ai-card" id="agAiCard">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <strong style="font-size:13px">Suggested Questions</strong>
+      <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
+    </div>
+    <div class="ag-ai-chips" id="agAiQuickChips"></div>
+    <div class="ag-ai-msgs" id="agAiMessages"></div>
+    <form class="ag-ai-form" id="agAiForm">
+      <textarea id="agAiInput" rows="2" placeholder="Ask Access AI about any school setting, subscription, or learner analytics…" required></textarea>
+      <button type="submit" class="btn" id="agAiSendBtn">Ask Access AI</button>
+    </form>
+  </div>
 </div>
 </section>
     <!-- LIVE CHECK-IN PORTAL -->
@@ -4328,7 +4531,9 @@ const titles = {
   "homework-settings": "Homework & Assignments",
   "sms-broadcast": "SMS Broadcast Center",
   appearance: "Appearance Studio",
-  settings: "School Settings & Governance"
+  settings: "School Settings & Governance",
+  leaderboards: "School Leaderboards",
+  "access-ai": "Access AI Assistant"
 };
 
 function showPage(p) {
@@ -4376,6 +4581,8 @@ function showPage(p) {
   if (p === "sms-broadcast" && typeof window.renderSmsBroadcastPage === "function") { window.renderSmsBroadcastPage(); if (window.loadAccessUgSyncItems) void window.loadAccessUgSyncItems(); }
 
   if (p === "settings" && window.loadSchoolSettingsModule) window.loadSchoolSettingsModule();
+  if (p === "leaderboards" && typeof window.agRenderSchoolLeaderboards === "function") window.agRenderSchoolLeaderboards();
+  if (p === "access-ai" && typeof window.agRefreshAccessAi === "function") window.agRefreshAccessAi();
   if (p === "appearance") applyAppearance(getSavedAppearance());
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -5508,6 +5715,7 @@ function renderStaffTable() {
       <td>${esc(s.phone || "—")}</td>
       <td><span class="badge active">${esc(s.status || "Active")}</span></td>
       <td><div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn small secondary" type="button" onclick="agManage('staff','${esc(s.id)}')">Manage</button>
         <button class="btn small secondary" type="button" onclick="openStaffModal('${esc(s.id)}')">Edit</button>
         <button class="btn small danger" type="button" onclick="deleteStaffMember('${esc(s.id)}')">Remove</button>
       </div></td>
@@ -7479,6 +7687,7 @@ function renderSchoolUsers() {
         </div>
       </div>
       <div class="user-dir-actions">
+        <button class="btn small secondary" type="button" onclick="agManageUserIndex(${idx})">Manage</button>
         ${hasLogin ? `<button class="btn small secondary" type="button" onclick="replyFromInbox('${esc(u.id)}')">Message</button>` : ""}
         ${hasEmail ? `<button class="btn small secondary" type="button" onclick="sendSchoolResetLinkByIndex(${idx}, this)">Send Reset Link</button>` : ""}
         ${(hasEmail || hasLogin) ? `<button class="btn small" type="button" onclick="openSchoolResetModal(${idx})">Reset Password</button>` : ""}
@@ -8243,7 +8452,9 @@ async function loadSchoolSettingsModule() {
   if ($("settingPhone")) $("settingPhone").value = school?.phone || "";
   if ($("settingRadius")) $("settingRadius").value = school?.attendance_radius_meters || 500;
   if ($("settingGeofence")) $("settingGeofence").checked = school?.geofence_enabled !== false;
-  if ($("subscriptionSummary")) {
+  if (typeof window.agRenderSchoolSubscription === "function") {
+    await window.agRenderSchoolSubscription();
+  } else if ($("subscriptionSummary")) {
     $("subscriptionSummary").innerHTML = `<strong>${esc(school?.subscription_plan || "Standard")}</strong><p class="muted">Status: ${esc(school?.subscription_status || "Active")}</p>`;
   }
 
@@ -8253,8 +8464,43 @@ async function loadSchoolSettingsModule() {
     if (!r.error && r.data) row = { ...row, ...r.data };
   } catch {}
   applyGovernanceToUI(row);
+  if (typeof window.agSyncAccessControlUI === "function") window.agSyncAccessControlUI(row);
 }
 window.loadSchoolSettingsModule = loadSchoolSettingsModule;
+
+function syncSwitchVisuals() {
+  document.querySelectorAll("[data-sw-for]").forEach((btn) => {
+    const id = btn.getAttribute("data-sw-for");
+    const chk = $(id);
+    if (!chk) return;
+    const checked = !!chk.checked;
+    const onMeansActive = btn.getAttribute("data-on-means-active") === "1";
+    const isPaused = onMeansActive ? !checked : checked;
+    btn.setAttribute("aria-checked", String(checked));
+    const wrap = btn.closest("[data-sw-wrap]");
+    if (wrap) wrap.classList.toggle("paused", isPaused);
+    const badge = document.querySelector(`[data-sw-badge="${id}"]`);
+    if (badge) {
+      badge.className = "badge " + (isPaused ? "err" : "ok");
+      badge.textContent = onMeansActive ? (checked ? "ENABLED" : "OFF") : (checked ? (id === "govReportCardsPaused" || id === "asBlockRc" ? "BLOCKED" : "PAUSED") : (id === "govReportCardsPaused" || id === "asBlockRc" ? "OPEN" : "ACTIVE"));
+    }
+    const st = document.querySelector(`[data-sw-state="${id}"]`);
+    if (st) {
+      st.style.color = isPaused ? "var(--red,#b42318)" : "var(--green,#0b7a55)";
+      st.textContent = onMeansActive ? (checked ? "Active" : "Disabled") : (checked ? "Blocked / Paused" : "Running Normally");
+    }
+  });
+}
+window.agSyncSwitchVisuals = syncSwitchVisuals;
+
+document.addEventListener("click", (e) => {
+  const sw = e.target.closest("[data-sw-for]");
+  if (!sw) return;
+  const chk = $(sw.getAttribute("data-sw-for"));
+  if (!chk) return;
+  chk.checked = !chk.checked;
+  syncSwitchVisuals();
+});
 
 function applyGovernanceToUI(row) {
   const s = (row && row.settings && typeof row.settings === "object") ? row.settings : {};
@@ -8271,6 +8517,7 @@ function applyGovernanceToUI(row) {
   if ($("govReportCardsPaused")) $("govReportCardsPaused").checked = rcBlocked;
   if ($("govFeesPaused")) $("govFeesPaused").checked = !!row.fees_paused;
   if ($("govBannerText")) $("govBannerText").value = row.maintenance_banner || "";
+  syncSwitchVisuals();
 
   const banner = $("systemLockBanner");
   if (banner) {
@@ -11295,20 +11542,113 @@ initSchoolReportCards();
   window.deactivateTeacher = async function (id) { if (!confirm("Remove this teacher? They will no longer be able to sign in. You can reactivate them from Manage.")) return; try { await callManage({ action: "remove", type: "teacher", id: id }); say("Teacher removed"); refreshLists("teacher"); } catch (e) { say(e.message || e); } };
 
   window.agManage = async function (type, id) {
-    var tbl = type === "teacher" ? "teachers" : "students", q = await sb().from(tbl).select("*").eq("id", id).maybeSingle();
-    if (!q.data) return say("Record not found");
-    var rec = q.data, st = String(rec.status || "active").toLowerCase(), nm = fullName(rec) || "this person";
+    var rec = null, roleLabel = "Student", attTable = "student_attendance", attCol = "student_id";
+    if (type === "teacher") {
+      roleLabel = "Teacher"; attTable = "teacher_attendance"; attCol = "teacher_id";
+      var q = await sb().from("teachers").select("*").eq("id", id).maybeSingle();
+      rec = q.data;
+    } else if (type === "student") {
+      roleLabel = "Student"; attTable = "student_attendance"; attCol = "student_id";
+      var q = await sb().from("students").select("*").eq("id", id).maybeSingle();
+      rec = q.data;
+    } else if (type === "staff") {
+      roleLabel = "Staff / Co-Admin";
+      rec = (typeof staffCache !== "undefined" ? staffCache : []).find(function (x) { return String(x.id) === String(id); }) || null;
+      if (!rec) { var q = await sb().from("staff_members").select("*").eq("id", id).maybeSingle().catch(function(){return{data:null}}); rec = q.data; }
+    } else if (type === "user") {
+      rec = (typeof renderedSchoolUsers !== "undefined" ? renderedSchoolUsers : []).find(function (x) { return String(x.id) === String(id) || String(x.email) === String(id); }) || null;
+      roleLabel = (rec && (rec.roleLabel || rec.role)) || "User";
+    }
+    if (!rec) return say("Record not found");
+
+    var st = String(rec.status || "active").toLowerCase();
+    var nm = rec.full_name || fullName(rec) || rec.username || "this user";
+    var emailTxt = rec.email || rec.student_email || rec.username || "—";
+    var phoneTxt = rec.phone || rec.parent_phone || "—";
+    var photoUrl = rec.profile_photo_url || "";
+    var iniTxt = (nm.trim().split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2) || "?").toUpperCase();
     var ov = document.createElement("div"); ov.className = "ag-gate"; ov.style.zIndex = 9997;
     var badge = '<span style="padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:' + (st === "active" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(220,38,38,.12);color:#b42318") + '">' + E(st) + "</span>";
-    ov.innerHTML = '<div class="ag-gate-box" style="max-width:600px;text-align:left;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">' + E(nm) + '</h2><div class="muted">' + (type === "teacher" ? "Teacher" : "Student") + " " + badge + '</div></div><button class="btn secondary" type="button" id="agMgX">Close</button></div>' +
-      '<h4 style="margin:16px 0 6px">Account access</h4><div class="muted" style="margin-bottom:8px">Pausing or blocking locks the login immediately for new sign-ins. You can reactivate at any time.</div><div class="toolbar" style="margin-bottom:6px">' +
-      (st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Pause account</button>' : "") + (st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block</button>' : "") +
-      (st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") + (st !== "inactive" ? '<button class="btn secondary" type="button" data-a="remove" style="color:#b42318">🗑 Remove from school</button>' : "") +
+    ov.innerHTML = '<div class="ag-gate-box" style="max-width:640px;text-align:left;max-height:92vh;overflow:auto">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+        '<div><h2 style="margin:0">User Summary &amp; Manage</h2><div class="muted">' + E(roleLabel) + ' ' + badge + '</div></div>' +
+        '<button class="btn secondary" type="button" id="agMgX">Close</button>' +
+      '</div>' +
+      '<div class="ag-mgr-hero">' +
+        '<div class="ag-mgr-av">' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="">' : E(iniTxt)) + '</div>' +
+        '<div style="min-width:0">' +
+          '<strong style="font-size:17px;display:block">' + E(nm) + '</strong>' +
+          '<div class="muted" style="font-size:12.5px;margin-top:2px">' + E(emailTxt) + (phoneTxt !== "—" ? " · " + E(phoneTxt) : "") + '</div>' +
+          (rec.class_level || rec.department ? '<div class="muted" style="font-size:12px;margin-top:2px">' + E(rec.class_level || rec.department) + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="ag-mgr-grid" id="agMgSummaryGrid">' +
+        '<div class="ag-mgr-kv"><small>Attendance</small><strong>Checking…</strong></div>' +
+        '<div class="ag-mgr-kv"><small>' + (type === "student" ? "Behaviour &amp; Pay Code" : "Identifier") + '</small><strong>' + (type === "student" ? E(rec.payment_code || rec.pay_code || "Pending") : E(rec.employee_number || rec.student_number || roleLabel)) + '</strong></div>' +
+      '</div>' +
+      '<div class="sys-ctrl-card" style="margin-bottom:12px">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+          '<div><strong>Dashboard &amp; AI Access Level</strong><div class="muted" style="font-size:12px">Override Access AI depth for this specific account</div></div>' +
+          '<select id="agMgUserAiLvl" style="padding:7px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;font:700 12.5px inherit"><option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">AI Disabled</option></select>' +
+        '</div>' +
+      '</div>' +
+      '<h4 style="margin:10px 0 6px">Account Actions</h4>' +
+      '<div class="toolbar" style="margin-bottom:6px;flex-wrap:wrap">' +
+      ((type === "teacher" || type === "student") && st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Pause account</button>' : "") +
+      ((type === "teacher" || type === "student") && st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block</button>' : "") +
+      ((type === "teacher" || type === "student") && st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") +
+      ((type === "teacher" || type === "student") && st !== "inactive" ? '<button class="btn secondary" type="button" data-a="remove" style="color:#b42318">🗑 Remove from school</button>' : "") +
+      (emailTxt !== "—" ? '<button class="btn secondary" type="button" data-a="resetpw">🔑 Reset Password</button>' : "") +
+      (type === "staff" ? '<button class="btn secondary" type="button" data-a="editstaff">✏️ Edit Staff</button>' : "") +
       '</div><div class="notice" id="agMgMsg"></div><div id="agMgTeach"></div></div>';
     document.body.appendChild(ov);
     var close = function () { ov.remove(); }; ov.querySelector("#agMgX").onclick = close;
+
+    // Fetch live attendance & details for summary card
+    (async function () {
+      try {
+        var grid = ov.querySelector("#agMgSummaryGrid");
+        if (!grid) return;
+        var attSummary = "No attendance records";
+        if (type === "teacher" || type === "student") {
+          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).limit(120);
+          var list = ar.data || [];
+          var pr = list.filter(function (x) { return /present|late/i.test(String(x.status || "")); }).length;
+          if (list.length) attSummary = Math.round((pr / list.length) * 100) + "% (" + pr + "/" + list.length + " days)";
+        }
+        var extraLabel = type === "student" ? "Behaviour / Payment Code" : "Employee / Role";
+        var extraVal = type === "student"
+          ? ((typeof behaviour !== "undefined" ? behaviour.filter(function (b) { return String(b.student_id) === String(rec.id); }).reduce(function (n, b) { return n + Number(b.points ?? b.score ?? 0); }, 0) : 0) + " pts · " + (rec.payment_code || rec.pay_code || "No code"))
+          : (rec.employee_number || rec.employee_no || roleLabel);
+        grid.innerHTML =
+          '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>' + E(attSummary) + '</strong></div>' +
+          '<div class="ag-mgr-kv"><small>' + extraLabel + '</small><strong>' + E(extraVal) + '</strong></div>';
+
+        var sres = await sb().from("school_settings").select("settings").eq("school_id", schoolId).maybeSingle();
+        var setObj = (sres.data && sres.data.settings) || {};
+        var emKey = String(emailTxt || "").trim().toLowerCase();
+        var sel = ov.querySelector("#agMgUserAiLvl");
+        if (sel && emKey && setObj.access_control && setObj.access_control.user_overrides && setObj.access_control.user_overrides[emKey]) {
+          sel.value = setObj.access_control.user_overrides[emKey].ai_level || "";
+        }
+        if (sel) sel.onchange = async function () {
+          if (!emKey || emKey === "—") return msg("agMgMsg", "Account needs an email for per-user overrides.", "err");
+          var nextSet = Object.assign({}, setObj);
+          nextSet.access_control = Object.assign({}, nextSet.access_control);
+          nextSet.access_control.user_overrides = Object.assign({}, nextSet.access_control.user_overrides);
+          if (sel.value) nextSet.access_control.user_overrides[emKey] = Object.assign({}, nextSet.access_control.user_overrides[emKey], { ai_level: sel.value });
+          else delete nextSet.access_control.user_overrides[emKey];
+          await sb().from("school_settings").upsert({ school_id: schoolId, settings: nextSet, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+          msg("agMgMsg", "Saved Access AI override for " + nm + ".", "ok");
+        };
+      } catch (e) {}
+    })();
+
     ov.querySelector(".toolbar").onclick = async function (e) {
-      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a, label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
+      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a;
+      if (a === "editstaff") { close(); if (typeof window.openStaffModal === "function") window.openStaffModal(id); return; }
+      if (a === "resetpw") { close(); if (typeof window.openSchoolResetModal === "function") window.openSchoolResetModal({ id: rec.user_id || rec.id, email: emailTxt, role: roleLabel, full_name: nm }); return; }
+      var label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
       if (!confirm(label + " " + nm + "?")) return; b.disabled = true; msg("agMgMsg", "Working…", "info");
       try { var r = await callManage({ action: a, type: type, id: id }); say(label + " done"); await refreshLists(type); close(); if (r.note) say(r.note); if (a !== "remove") window.agManage(type, id); }
       catch (err) { msg("agMgMsg", E(err.message || err), "err"); b.disabled = false; }
@@ -11590,7 +11930,13 @@ pg.innerHTML='<div class="hero"><div><h1>Academic Settings</h1><p>Control the cu
 '<div class="notice" id="asNotice"></div>'+
 '<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>1. Current term</h3><div class="muted">Teachers cannot choose a term — assessments, end-of-term marks and behaviour always go to this term.</div></div></div><div class="toolbar"><div class="field"><label>Current term</label><select id="asTerm"></select></div><button class="btn" id="asTermBtn" type="button">Set as current term</button></div></div>'+
 '<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>2. Pause or resume teacher entry</h3><div class="muted">Switch a section off to stop teachers recording it (for example while you review marks). Switch it on again any time.</div></div></div>'+
-'<div style="display:grid;gap:10px"><label class="checkline"><input type="checkbox" id="asPauseA"> Pause continuous assessments</label><label class="checkline"><input type="checkbox" id="asPauseE"> Pause end-of-term exam marks</label><label class="checkline"><input type="checkbox" id="asPauseB"> Pause behaviour recording</label><label class="checkline"><input type="checkbox" id="asPauseT"> Pause attendance</label><label class="checkline"><input type="checkbox" id="asBlockRc"> Block Report Card Access for Students &amp; Parents</label></div></div>'+
+'<div class="sys-ctrl-grid">'+
+  '<div class="sys-ctrl-card" data-sw-wrap="asPauseA"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Continuous Assessments</strong><span class="badge ok" data-sw-badge="asPauseA">ACTIVE</span></div><div class="muted" style="font-size:12px">Pause or resume continuous assessment mark entry</div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto"><span style="font-size:11px;font-weight:700" data-sw-state="asPauseA">Running Normally</span><input type="checkbox" id="asPauseA" hidden><button type="button" class="switch" data-sw-for="asPauseA" aria-checked="false" aria-label="Pause continuous assessments"><span></span></button></div></div>'+
+  '<div class="sys-ctrl-card" data-sw-wrap="asPauseE"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>End-of-Term Exams</strong><span class="badge ok" data-sw-badge="asPauseE">ACTIVE</span></div><div class="muted" style="font-size:12px">Pause or resume final exam score entry</div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto"><span style="font-size:11px;font-weight:700" data-sw-state="asPauseE">Running Normally</span><input type="checkbox" id="asPauseE" hidden><button type="button" class="switch" data-sw-for="asPauseE" aria-checked="false" aria-label="Pause end-of-term exams"><span></span></button></div></div>'+
+  '<div class="sys-ctrl-card" data-sw-wrap="asPauseB"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Behaviour Recording</strong><span class="badge ok" data-sw-badge="asPauseB">ACTIVE</span></div><div class="muted" style="font-size:12px">Pause or resume student behaviour entries</div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto"><span style="font-size:11px;font-weight:700" data-sw-state="asPauseB">Running Normally</span><input type="checkbox" id="asPauseB" hidden><button type="button" class="switch" data-sw-for="asPauseB" aria-checked="false" aria-label="Pause behaviour recording"><span></span></button></div></div>'+
+  '<div class="sys-ctrl-card" data-sw-wrap="asPauseT"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Attendance Rolls</strong><span class="badge ok" data-sw-badge="asPauseT">ACTIVE</span></div><div class="muted" style="font-size:12px">Pause or resume attendance marking</div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto"><span style="font-size:11px;font-weight:700" data-sw-state="asPauseT">Running Normally</span><input type="checkbox" id="asPauseT" hidden><button type="button" class="switch" data-sw-for="asPauseT" aria-checked="false" aria-label="Pause attendance"><span></span></button></div></div>'+
+  '<div class="sys-ctrl-card" data-sw-wrap="asBlockRc"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>Report Card Access</strong><span class="badge ok" data-sw-badge="asBlockRc">OPEN</span></div><div class="muted" style="font-size:12px">Block Students &amp; Parents from viewing report cards</div><div style="display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px solid var(--line);margin-top:auto"><span style="font-size:11px;font-weight:700" data-sw-state="asBlockRc">Released to Families</span><input type="checkbox" id="asBlockRc" hidden><button type="button" class="switch" data-sw-for="asBlockRc" aria-checked="false" aria-label="Block Report Card Access"><span></span></button></div></div>'+
+'</div></div>'+
 '<div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>3. How marks are entered</h3><div class="muted">Teachers enter marks out of the values below. The system converts them automatically so every final result is out of 100 (assessment counts for 20, end-of-term for 80).</div></div></div><div class="toolbar"><div class="field"><label>Assessment entered out of</label><input id="asAMax" type="number" min="5" max="1000" value="20"></div><div class="field"><label>End-of-term entered out of</label><input id="asEMax" type="number" min="5" max="1000" value="80"></div></div><div class="muted" id="asExample" style="margin-top:6px"></div></div>'+
 '<div><button class="btn" id="asSave" type="button">Save settings</button></div>';
 host.appendChild(pg);
@@ -11599,7 +11945,7 @@ var SET={},TERMS=[];
 function ex(){var a=Number($("asAMax").value)||20,e=Number($("asEMax").value)||80;$("asExample").textContent="Example: "+Math.round(a*0.8)+"/"+a+" for assessment is saved as "+Math.round(a*0.8/a*20*10)/10+"/20, and "+Math.round(e*0.75)+"/"+e+" for the exam is saved as "+Math.round(e*0.75/e*80*10)/10+"/80 — total out of 100."}
 $("asAMax").oninput=ex;$("asEMax").oninput=ex;
 async function load(){try{TERMS=await window.ensureSchoolTerms();$("asTerm").innerHTML=TERMS.map(function(x){return'<option value="'+E(x.id)+'"'+(x.is_current?" selected":"")+'>'+E((x.name||"Term")+" "+(x.academic_year||""))+(x.is_current?" (current)":"")+'</option>'}).join("")||'<option value="">No terms yet — add them in Academic &amp; Terms</option>';
-var r=await supabaseClient.from("school_settings").select("*").eq("school_id",schoolId).maybeSingle();var d=r.data||{};SET=d.settings||{};$("asPauseA").checked=!!(SET.assessments_paused||d.results_updates_paused);$("asPauseE").checked=!!(SET.exams_paused||d.results_updates_paused);$("asPauseB").checked=!!(SET.behaviour_paused||d.behaviour_paused);$("asPauseT").checked=!!d.attendance_paused;$("asBlockRc").checked=!!(d.report_cards_paused||SET.report_cards_blocked);$("asAMax").value=SET.assessment_entry_max||20;$("asEMax").value=SET.endterm_entry_max||80;ex()}catch(e){note("Could not load settings: "+(e.message||e),"err")}}
+var r=await supabaseClient.from("school_settings").select("*").eq("school_id",schoolId).maybeSingle();var d=r.data||{};SET=d.settings||{};$("asPauseA").checked=!!(SET.assessments_paused||d.results_updates_paused);$("asPauseE").checked=!!(SET.exams_paused||d.results_updates_paused);$("asPauseB").checked=!!(SET.behaviour_paused||d.behaviour_paused);$("asPauseT").checked=!!d.attendance_paused;$("asBlockRc").checked=!!(d.report_cards_paused||SET.report_cards_blocked);$("asAMax").value=SET.assessment_entry_max||20;$("asEMax").value=SET.endterm_entry_max||80;ex();if(typeof window.agSyncSwitchVisuals==="function")window.agSyncSwitchVisuals();}catch(e){note("Could not load settings: "+(e.message||e),"err")}}
 $("asTermBtn").onclick=async function(){var id=$("asTerm").value;if(!id)return note("Add a term first.","err");this.disabled=true;try{var a=await supabaseClient.from("academic_terms").update({is_current:false}).eq("school_id",schoolId);if(a.error)throw a.error;var b=await supabaseClient.from("academic_terms").update({is_current:true}).eq("id",id);if(b.error)throw b.error;note("Current term updated. Teachers now record into this term.","ok");await load()}catch(e){note("Could not set term: "+(e.message||e),"err")}this.disabled=false};
 $("asSave").onclick=async function(){var a=Number($("asAMax").value),e=Number($("asEMax").value);if(!(a>=5)||!(e>=5))return note("Enter valid maximum marks (at least 5).","err");this.disabled=true;
 var cur=await supabaseClient.from("school_settings").select("settings").eq("school_id",schoolId).maybeSingle().catch(function(){return{data:null}});
@@ -12033,5 +12379,252 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   setClosed(isClosed());
   syncActive();
 })();</script>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Open Access AI">✦ Access AI</button>
+<script id="agSchoolFeaturesJs">
+(function(){
+  var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var $=function(i){return document.getElementById(i)};
+  var ini=function(n){return(String(n||"?").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()};
+
+  window.agManageUserIndex=function(idx){
+    var u=(typeof renderedSchoolUsers!=="undefined"&&renderedSchoolUsers[idx])?renderedSchoolUsers[idx]:null;
+    if(u&&typeof window.agManage==="function")window.agManage("user",u.id||u.email);
+  };
+
+  /* ---- Access Control Manager ---- */
+  window.agSyncAccessControlUI=function(row){
+    var s=(row&&row.settings)||{}, ac=s.access_control||{};
+    var t=ac.teacher||{}, st=ac.student||{}, pa=ac.parent||{}, sc=ac.school||{};
+    if($("acTeacherAi"))$("acTeacherAi").value=t.ai_level||"standard";
+    if($("acStudentAi"))$("acStudentAi").value=st.ai_level||"standard";
+    if($("acParentAi"))$("acParentAi").value=pa.ai_level||"full";
+    if($("acSchoolAi"))$("acSchoolAi").value=sc.ai_level||"full";
+    var tLb=Array.isArray(t.leaderboards)?t.leaderboards:["academic","behaviour","attendance"];
+    if($("acTeacherLbAcad"))$("acTeacherLbAcad").checked=tLb.indexOf("academic")>=0;
+    if($("acTeacherLbBeh"))$("acTeacherLbBeh").checked=tLb.indexOf("behaviour")>=0;
+    if($("acTeacherLbAtt"))$("acTeacherLbAtt").checked=tLb.indexOf("attendance")>=0;
+    var sLb=Array.isArray(sc.leaderboards)?sc.leaderboards:["academic","behaviour","attendance"];
+    if($("acSchoolLbAcad"))$("acSchoolLbAcad").checked=sLb.indexOf("academic")>=0;
+    if($("acSchoolLbBeh"))$("acSchoolLbBeh").checked=sLb.indexOf("behaviour")>=0;
+    if($("acSchoolLbAtt"))$("acSchoolLbAtt").checked=sLb.indexOf("attendance")>=0;
+  };
+
+  $("agSaveAccessControlBtn")?.addEventListener("click",async function(){
+    if(!schoolId)return;
+    var btn=this;btn.disabled=true;
+    try{
+      var cur=await supabaseClient.from("school_settings").select("settings").eq("school_id",schoolId).maybeSingle();
+      var baseSet=(cur.data&&cur.data.settings&&typeof cur.data.settings==="object")?cur.data.settings:{};
+      var prevOverrides=(baseSet.access_control&&baseSet.access_control.user_overrides)||{};
+      var tLbs=[$("acTeacherLbAcad")?.checked&&"academic",$("acTeacherLbBeh")?.checked&&"behaviour",$("acTeacherLbAtt")?.checked&&"attendance"].filter(Boolean);
+      var sLbs=[$("acSchoolLbAcad")?.checked&&"academic",$("acSchoolLbBeh")?.checked&&"behaviour",$("acSchoolLbAtt")?.checked&&"attendance"].filter(Boolean);
+      var nextSet=Object.assign({},baseSet,{
+        access_control:{
+          school:{ai_level:$("acSchoolAi")?.value||"full",leaderboards:sLbs},
+          teacher:{ai_level:$("acTeacherAi")?.value||"standard",leaderboards:tLbs},
+          student:{ai_level:$("acStudentAi")?.value||"standard",leaderboards:[]},
+          parent:{ai_level:$("acParentAi")?.value||"full",leaderboards:[]},
+          user_overrides:prevOverrides
+        }
+      });
+      var r=await supabaseClient.from("school_settings").upsert({school_id:schoolId,settings:nextSet,updated_at:new Date().toISOString()},{onConflict:"school_id"});
+      if(r.error)throw r.error;
+      if(typeof notice==="function")notice("settingsNotice","Dashboard & Access AI permissions saved across portals.","ok");
+      if(typeof toast==="function")toast("Access levels updated.");
+      if(typeof window.agRefreshAccessAi==="function")window.agRefreshAccessAi();
+    }catch(e){
+      if(typeof notice==="function")notice("settingsNotice","Could not save access levels: "+(e.message||e),"err");
+    }finally{btn.disabled=false;}
+  });
+
+  /* ---- School Subscription Control & Admin Updates ---- */
+  window.agRenderSchoolSubscription=async function(){
+    var host=$("subscriptionSummary");if(!host||!schoolId)return;
+    var schR=await supabaseClient.from("schools").select("*").eq("id",schoolId).maybeSingle().catch(function(){return{data:null}});
+    var setR=await supabaseClient.from("school_settings").select("settings").eq("school_id",schoolId).maybeSingle().catch(function(){return{data:null}});
+    if(schR.data)school=Object.assign({},school||{},schR.data);
+    var settings=(setR.data&&setR.data.settings)||{};
+    var sub=settings.subscription||{};
+    var plan=sub.plan||(school&&school.subscription_plan)||"Standard";
+    var status=String(sub.status||(school&&school.subscription_status)||"trial").toLowerCase();
+    var trialEnd=sub.trial_ends_at||(school&&school.trial_ends_at)||"";
+    var pillCls=status==="active"?"active":status==="trial"?"trial":status.includes("pend")||status==="past_due"?"pending":"suspended";
+    var pending=sub.pending_request&&sub.pending_request.status==="pending"?sub.pending_request:null;
+    var adminNote=sub.admin_note||"";
+
+    host.innerHTML=
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">'+
+        '<div><strong style="font-size:17px">'+E(plan)+'</strong>'+(trialEnd?'<div class="muted" style="font-size:12px">Cycle / Trial Ends: '+E(trialEnd)+'</div>':'')+'</div>'+
+        '<span class="ag-sub-pill '+pillCls+'">'+E(status.replace(/_/g," "))+'</span>'+
+      '</div>'+
+      (adminNote?'<div class="notice show info" style="margin-bottom:10px">Admin Update: '+E(adminNote)+'</div>':'')+
+      (pending?'<div class="notice show warn" style="margin-bottom:10px">Pending Request: Upgrade to <strong>'+E(pending.requested_plan)+'</strong> sent ('+E(pending.requested_at.slice(0,10))+'). Awaiting Admin confirmation.</div>':'')+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0">'+
+        '<div class="field"><label for="agSubPlanSel">Plan Tier</label><select id="agSubPlanSel"><option value="Free Trial (14 Days)">Free Trial (14 Days)</option><option value="Standard School">Standard School (UGX 150,000/term)</option><option value="Large School">Large School (UGX 300,000/term)</option><option value="Annual Enterprise">Annual Enterprise</option></select></div>'+
+        '<div class="field"><label for="agSubMethodSel">Payment Method</label><select id="agSubMethodSel"><option value="MTN Mobile Money">MTN Mobile Money</option><option value="Airtel Money">Airtel Money</option><option value="Bank Transfer">Bank Transfer</option></select></div>'+
+        '<div class="field"><label for="agSubRef">Payment / Momo Ref (Optional)</label><input id="agSubRef" placeholder="e.g. MOMO-982341"></div>'+
+      '</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+
+        '<button type="button" class="btn" id="agSubSubmitBtn">Subscribe / Send Upgrade Update to Admin</button>'+
+      '</div>'+
+      '<div class="notice" id="agSubNotice" style="margin-top:8px"></div>';
+
+    if($("agSubPlanSel")){
+      var found=[].slice.call($("agSubPlanSel").options).find(function(o){return o.value.toLowerCase().includes(String(plan).toLowerCase())});
+      if(found)$("agSubPlanSel").value=found.value;
+    }
+    if($("agSubMethodSel")&&sub.payment_method)$("agSubMethodSel").value=sub.payment_method;
+
+    $("agSubSubmitBtn")?.addEventListener("click",async function(){
+      var b=this;b.disabled=true;
+      try{
+        var reqPlan=$("agSubPlanSel")?.value||"Standard School";
+        var method=$("agSubMethodSel")?.value||"MTN Mobile Money";
+        var ref=($("agSubRef")?.value||"").trim();
+        var cur=await supabaseClient.from("school_settings").select("settings").eq("school_id",schoolId).maybeSingle();
+        var baseSet=(cur.data&&cur.data.settings)||{};
+        var nextSub=Object.assign({},baseSet.subscription||{},{
+          plan:plan,
+          status:status,
+          payment_method:method,
+          pending_request:{requested_plan:reqPlan,requested_status:"active",payment_method:method,payment_reference:ref,requested_at:new Date().toISOString(),status:"pending"}
+        });
+        var nextSet=Object.assign({},baseSet,{subscription:nextSub});
+        await supabaseClient.from("school_settings").upsert({school_id:schoolId,settings:nextSet,updated_at:new Date().toISOString()},{onConflict:"school_id"});
+        await supabaseClient.from("notifications").insert({school_id:schoolId,title:"Subscription Update Request: "+(school?.name||"School"),body:"Requested "+reqPlan+" via "+method+(ref?" (Ref: "+ref+")":""),recipient_role:"admin"}).then(function(){}).catch(function(){});
+        await window.agRenderSchoolSubscription();
+        if($("agSubNotice")){$("agSubNotice").className="notice show ok";$("agSubNotice").textContent="Subscription request sent to Access UG Admin for instant activation.";}
+      }catch(err){
+        if($("agSubNotice")){$("agSubNotice").className="notice show err";$("agSubNotice").textContent="Could not submit request: "+(err.message||err);}
+      }finally{b.disabled=false;}
+    });
+  };
+  $("agSubRefreshBtn")?.addEventListener("click",function(){void window.agRenderSchoolSubscription();});
+
+  /* ---- School Multi-Category Leaderboards ---- */
+  var schLbCat="academic", schLbData={academic:[],behaviour:[],attendance:[]};
+  function renderSchLb(){
+    var tabs=$("agSchLbTabs"), body=$("agSchLbBody"), sel=$("agSchLbClass"), noteEl=$("agSchLbNotice");
+    if(sel&&typeof classes!=="undefined"&&classes.length){
+      var p=sel.value;
+      sel.innerHTML='<option value="">All Classes ('+classes.length+')</option>'+classes.map(function(c){return'<option value="'+E(c.id)+'">'+E(c.name||[c.level,c.stream].filter(Boolean).join(" "))+'</option>';}).join("");
+      if(p)sel.value=p;
+    }
+    var labels={academic:"Academic Leaders",behaviour:"Behaviour Leaders",attendance:"Attendance Leaders"};
+    var cats=["academic","behaviour","attendance"];
+    if(tabs)tabs.innerHTML=cats.map(function(c){return'<button type="button" class="ag-lb-tab'+(c===schLbCat?" on":"")+'" data-slb="'+c+'">'+labels[c]+'</button>';}).join("");
+    if(noteEl){noteEl.className="notice";noteEl.textContent="";}
+    var clsF=sel?sel.value:"";
+    var rows=(schLbData[schLbCat]||[]).filter(function(r){return !clsF||String(r.class_id)===String(clsF)});
+    if(!body)return;
+    if(!rows.length){body.innerHTML='<div class="empty">No '+schLbCat+' records available for this filter yet.</div>';return;}
+    var ranked=rows.map(function(r,i){return Object.assign({},r,{pos:i+1})});
+    var t3=ranked.slice(0,3), rest=ranked.slice(3,25);
+    function av(x){return'<div class="lb-av">'+(x.photo?'<img src="'+E(x.photo)+'" alt="" onerror="this.remove()">':E(ini(x.name)))+"</div>"}
+    body.innerHTML='<div class="lb"><div class="lb-top">'+t3.map(function(x){
+      var medal=x.pos===1?"🥇 #1":x.pos===2?"🥈 #2":"🥉 #3";
+      return'<div class="lb-card p'+x.pos+'">'+av(x)+'<div class="lb-name">'+medal+" · "+E(x.name)+'</div><i class="lb-bar"></i><div class="lb-cls">'+E(x.clsName)+'</div><div class="lb-pts">'+E(x.mainVal)+'<small>'+E(x.subVal)+'</small></div></div>';
+    }).join("")+"</div>"+(rest.length?'<div class="lb-list">'+rest.map(function(x){
+      return'<div class="lb-row"><span class="lb-rk">#'+x.pos+'</span>'+av(x)+'<div style="min-width:0"><div class="lb-name">'+E(x.name)+'</div><div class="lb-sub">'+E(x.clsName)+'</div></div><div class="lb-p">'+E(x.mainVal)+'<small>'+E(x.subVal)+'</small></div></div>';
+    }).join("")+"</div>":"")+"</div>";
+  }
+  window.agRenderSchoolLeaderboards=async function(){
+    if(!schoolId)return;
+    var stus=typeof students!=="undefined"?students:[];
+    var clsList=typeof classes!=="undefined"?classes:[];
+    var clsMap={};clsList.forEach(function(c){clsMap[String(c.id)]=c.name||[c.level,c.stream].filter(Boolean).join(" ")||"Class"});
+    var [ar,er,br,atr]=await Promise.all([
+      supabaseClient.from("assessments").select("student_id,subject_id,mark,max_mark").eq("school_id",schoolId).limit(5000),
+      supabaseClient.from("end_term_results").select("student_id,subject_id,assessment_mark,end_term_mark,max_mark").eq("school_id",schoolId).limit(5000),
+      supabaseClient.from("behaviour_logs").select("student_id,points,delta").eq("school_id",schoolId).limit(5000),
+      supabaseClient.from("student_attendance").select("student_id,status").eq("school_id",schoolId).limit(5000)
+    ]);
+    var bySS={};
+    (ar.data||[]).forEach(function(r){if(r.mark==null||r.mark==="")return;var k=r.student_id+"|"+r.subject_id;(bySS[k]=bySS[k]||{sid:r.student_id}).a=Number(r.mark);bySS[k].amax=Number(r.max_mark||20)||20;});
+    (er.data||[]).forEach(function(r){var k=r.student_id+"|"+r.subject_id;var o=bySS[k]=bySS[k]||{sid:r.student_id};if(r.end_term_mark!=null&&r.end_term_mark!==""){o.e=Number(r.end_term_mark);o.emax=Number(r.max_mark||80)||80;}if(o.a==null&&r.assessment_mark!=null&&r.assessment_mark!==""){o.a=Number(r.assessment_mark);o.amax=20;}});
+    var acad={};Object.keys(bySS).forEach(function(k){var o=bySS[k],pct=o.e!=null&&o.a!=null?(o.a/Math.max(1,o.amax)*20+o.e/Math.max(1,o.emax)*80):o.e!=null?o.e/Math.max(1,o.emax)*100:o.a!=null?o.a/Math.max(1,o.amax)*100:null;if(pct==null||isNaN(pct))return;(acad[o.sid]=acad[o.sid]||{sum:0,cnt:0}).sum+=pct;acad[o.sid].cnt++;});
+    schLbData.academic=stus.filter(function(s){return acad[s.id]}).map(function(s){var d=acad[s.id],avg=d.sum/d.cnt;return{id:s.id,class_id:s.class_id,name:nameOf(s),photo:s.profile_photo_url||"",clsName:clsMap[String(s.class_id)]||s.class_level||"Class",score:avg,mainVal:avg.toFixed(1)+"%",subVal:d.cnt+" subj"};}).sort(function(a,b){return b.score-a.score});
+    var beh={};(br.data||[]).forEach(function(r){var p=Number(r.points!=null?r.points:(r.delta||0));(beh[r.student_id]=beh[r.student_id]||{pts:0,cnt:0}).pts+=p;beh[r.student_id].cnt++;});
+    schLbData.behaviour=stus.filter(function(s){return beh[s.id]}).map(function(s){var b=beh[s.id];return{id:s.id,class_id:s.class_id,name:nameOf(s),photo:s.profile_photo_url||"",clsName:clsMap[String(s.class_id)]||s.class_level||"Class",score:b.pts,mainVal:b.pts+" pts",subVal:b.cnt+" events"};}).sort(function(a,b){return b.score-a.score});
+    var att={};(atr.data||[]).forEach(function(r){var o=att[r.student_id]=att[r.student_id]||{pr:0,tot:0};o.tot++;if(/present|late/i.test(String(r.status||"")))o.pr++;});
+    schLbData.attendance=stus.filter(function(s){return att[s.id]}).map(function(s){var a=att[s.id],rt=a.tot?Math.round(a.pr/a.tot*100):0;return{id:s.id,class_id:s.class_id,name:nameOf(s),photo:s.profile_photo_url||"",clsName:clsMap[String(s.class_id)]||s.class_level||"Class",score:rt,mainVal:rt+"%",subVal:a.pr+"/"+a.tot+" days"};}).sort(function(a,b){return b.score-a.score});
+    renderSchLb();
+  };
+  $("agSchLbTabs")?.addEventListener("click",function(e){var b=e.target.closest("[data-slb]");if(!b)return;schLbCat=b.getAttribute("data-slb");renderSchLb();});
+  $("agSchLbClass")?.addEventListener("change",renderSchLb);
+  $("agSchLbExport")?.addEventListener("click",function(){
+    var clsF=$("agSchLbClass")?$("agSchLbClass").value:"";
+    var rows=(schLbData[schLbCat]||[]).filter(function(r){return !clsF||String(r.class_id)===String(clsF)});
+    if(!rows.length)return;
+    var csv=["Position,Student Name,Class,Category,Value,Details"].concat(rows.map(function(r,i){return[i+1,'"'+(r.name||"").replace(/"/g,'""')+'"','"'+(r.clsName||"").replace(/"/g,'""')+'"',schLbCat,'"'+(r.mainVal||"")+'"','"'+(r.subVal||"")+'"'].join(",");})).join("\n");
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="school_"+schLbCat+"_leaderboard.csv";a.click();
+  });
+})();
+</script>
+<script id="agAccessAiJs">
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var AI_ENDPOINT=(function(){
+    if(window.ACCESSUG_AI_ENDPOINT)return window.ACCESSUG_AI_ENDPOINT;
+    if(location.protocol.startsWith("http")&&(location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.hostname.endsWith(".run.app")))return"/api/access-ai";
+    return"https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+  })();
+  var aiHistory=[], aiBusy=false;
+  function formatHtml(txt){return E(txt||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");}
+  function buildCtx(){
+    var stus=typeof students!=="undefined"?students:[], tchs=typeof teachers!=="undefined"?teachers:[], cls=typeof classes!=="undefined"?classes:[];
+    return{
+      school:{name:school?.name||"School",district:school?.district||"",subscription_plan:school?.subscription_plan||"Standard",subscription_status:school?.subscription_status||"trial"},
+      counts:{students:stus.length,teachers:tchs.length,classes:cls.length},
+      sampleStudents:stus.slice(0,25).map(function(s){return{name:nameOf(s),class:s.class_level,payment_code:s.payment_code}}),
+      sampleTeachers:tchs.slice(0,20).map(function(t){return{name:nameOf(t),email:t.email,status:t.status}})
+    };
+  }
+  function renderMsgs(){
+    var box=$("agAiMessages");if(!box)return;
+    if(!aiHistory.length){
+      aiHistory.push({role:"assistant",text:"Welcome to **Access AI** for School Administration! Ask me to explain any governance or academic setting switch, check subscription status, review learner or teacher performance, or guide you through leaderboards and Manage cards."});
+    }
+    box.innerHTML=aiHistory.map(function(m){
+      return'<div class="ag-ai-msg '+(m.role==="user"?"user":"ai")+'"><div class="ag-ai-msg-meta">'+(m.role==="user"?"School Admin":"Access AI")+'</div><div>'+formatHtml(m.text)+'</div></div>';
+    }).join("");
+    box.scrollTop=box.scrollHeight;
+  }
+  function renderChips(list){
+    var wrap=$("agAiQuickChips");if(!wrap)return;
+    var chips=list&&list.length?list:["How do Governance & Academic switches work?","Explain Subscription trial & upgrade requests","How do I configure Teacher & Parent AI access levels?","Summarize our school enrolment and classes"];
+    wrap.innerHTML=chips.map(function(q){return'<button type="button" class="ag-ai-chip" data-ai-q="'+E(q)+'">'+E(q)+'</button>';}).join("");
+  }
+  window.agRefreshAccessAi=function(){
+    var stus=typeof students!=="undefined"?students:[], tchs=typeof teachers!=="undefined"?teachers:[];
+    if($("agAiStatStudents"))$("agAiStatStudents").textContent=String(stus.length);
+    if($("agAiStatTeachers"))$("agAiStatTeachers").textContent=String(tchs.length);
+    if($("agAiStatSub"))$("agAiStatSub").textContent=String((school&&school.subscription_status)||"trial").toUpperCase();
+    renderChips();renderMsgs();
+  };
+  async function sendQ(text){
+    var q=String(text||"").trim();if(!q||aiBusy)return;
+    aiHistory.push({role:"user",text:q});if($("agAiInput"))$("agAiInput").value="";renderMsgs();
+    aiBusy=true;var btn=$("agAiSendBtn");if(btn){btn.disabled=true;btn.textContent="Thinking…";}
+    try{
+      var ctx=buildCtx();
+      var res=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:"school",isParent:false,userName:school?.name||"School Admin",schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:"full",prompt:q,history:aiHistory.slice(-8),contextData:ctx})});
+      var data=await res.json().catch(function(){return{}});
+      if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+      aiHistory.push({role:"assistant",text:data.reply||"No response returned."});
+      if(Array.isArray(data.suggestedQuestions)&&data.suggestedQuestions.length)renderChips(data.suggestedQuestions);
+      renderMsgs();
+    }catch(err){
+      aiHistory.push({role:"assistant",text:"Could not reach Access AI: "+(err.message||err)});renderMsgs();
+    }finally{aiBusy=false;if(btn){btn.disabled=false;btn.textContent="Ask Access AI";}}
+  }
+  $("agAiFab")?.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("access-ai");});
+  $("agAiClearBtn")?.addEventListener("click",function(){aiHistory=[];window.agRefreshAccessAi();});
+  $("agAiQuickChips")?.addEventListener("click",function(e){var b=e.target.closest("[data-ai-q]");if(b)void sendQ(b.getAttribute("data-ai-q"));});
+  $("agAiForm")?.addEventListener("submit",function(e){e.preventDefault();void sendQ($("agAiInput")?.value||"");});
+  setTimeout(function(){if(typeof window.agRefreshAccessAi==="function")window.agRefreshAccessAi();},1000);
+})();
+</script>
 </body>
 </html>

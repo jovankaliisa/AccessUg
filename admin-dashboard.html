@@ -2499,19 +2499,31 @@ tbody tr:hover{background:var(--accent-soft)}
 .rc-tpl-card{cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .rc-tpl-card:hover,.rc-tpl-card.active{border-color:var(--blue);box-shadow:0 8px 22px rgba(23,105,210,.10)}
 
-.tut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.tut-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px}
 .tut-card{
-  border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);
-  display:flex;flex-direction:column;transition:border-color .15s,transform .15s,box-shadow .15s;
+  border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);
+  display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s,box-shadow .15s;
 }
 .tut-card:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 12px 28px rgba(6,26,56,.08)}
-.tut-thumb{
-  height:148px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;
-  background:linear-gradient(135deg,#041530,#0b3d82 58%,#1769d2);position:relative;cursor:pointer;
+.tut-media{
+  position:relative;aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;
+  background:#0b1220;cursor:pointer;border:1px solid var(--line);
+}
+.tut-media img,.tut-media video{width:100%;height:100%;object-fit:cover;display:block;opacity:1}
+.tut-media-fallback{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:700;font-size:13px;padding:16px;text-align:center;
+}
+.tut-play-overlay{
+  position:absolute;inset:0;display:grid;place-items:center;background:transparent;pointer-events:none;
 }
 .tut-play-pill{
-  width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);border:1.5px solid rgba(255,255,255,.65);
-  display:grid;place-items:center;font-size:14px;color:#fff;flex:none;
+  width:52px;height:52px;border-radius:50%;background:rgba(6,26,59,.78);border:2px solid rgba(255,255,255,.92);
+  display:grid;place-items:center;font-size:18px;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.35);padding-left:3px;
+}
+.tut-cat-badge{
+  display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800;
+  letter-spacing:.04em;text-transform:uppercase;background:#eff6ff;color:#1769d2;border:1px solid #bfdbfe;
 }
 .studio-split{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
 .recipient-picker-box{
@@ -2728,8 +2740,50 @@ tbody tr:hover{background:var(--accent-soft)}
 .aug-drop-text span{font-weight:700}
 .aug-drop-text small{font-size:12px;color:var(--muted)}
 .aug-drop-file{margin-top:6px;font-size:12px;color:var(--muted);font-family:var(--font-mono)}
+.ag-lb-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--surface-2,#f1f5f9);border:1px solid var(--line,#d8e2ef);border-radius:11px;padding:4px}
+.ag-lb-tab{border:0;background:transparent;padding:7px 12px;border-radius:8px;font:700 12.5px inherit;color:var(--muted,#64748b);cursor:pointer;transition:.15s}
+.ag-lb-tab.on{background:#0b3d82;color:#fff}
+.ag-mgr-hero{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0);margin:10px 0}
+.ag-mgr-av{width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:21px;display:grid;place-items:center;overflow:hidden;flex:none;border:2px solid var(--line,#d8e2ef)}
+.ag-mgr-av img{width:100%;height:100%;object-fit:cover}
+.ag-mgr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+.ag-mgr-kv{padding:10px 12px;border-radius:12px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-mgr-kv small{display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-mgr-kv strong{display:block;margin-top:3px;font-size:13.5px;overflow-wrap:anywhere}
+@media(max-width:520px){.ag-mgr-grid{grid-template-columns:1fr}}
+.ag-sub-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;text-transform:uppercase}
+.ag-sub-pill.active{background:rgba(15,159,110,.14);color:#0b7a55}
+.ag-sub-pill.trial{background:rgba(23,105,210,.14);color:#1769d2}
+.ag-sub-pill.pending{background:rgba(245,158,11,.16);color:#b45309}
+.ag-sub-pill.suspended{background:rgba(220,38,38,.14);color:#b42318}
+.ag-ai-shell{display:grid;gap:14px;max-width:980px;margin:0 auto}
+.ag-ai-hero{background:linear-gradient(135deg,#061a3b 0%,#082b61 60%,#1769d2 100%);color:#fff;border-radius:18px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 14px 32px rgba(6,26,59,.16)}
+.ag-ai-hero h3{margin:0;font-size:19px;font-weight:800;color:#fff}
+.ag-ai-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.84);line-height:1.45}
+.ag-ai-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ag-ai-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24)}
+.ag-ai-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.ag-ai-stat{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:14px;padding:12px 14px}
+.ag-ai-stat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
+.ag-ai-stat b{display:block;margin-top:4px;font-size:17px;font-weight:800;color:var(--text,#0f172a)}
+.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:16px;display:grid;gap:12px}
+.ag-ai-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ag-ai-chip{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
+.ag-ai-chip:hover{border-color:#1769d2;background:rgba(23,105,210,.08);color:#1769d2}
+.ag-ai-msgs{display:grid;gap:10px;max-height:430px;overflow-y:auto;padding:10px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.ag-ai-msg.ai{justify-self:start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a)}
+.ag-ai-msg.user{justify-self:end;background:#082b61;color:#fff}
+.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.ag-ai-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.ag-ai-form textarea{flex:1 1 260px;min-height:46px;max-height:130px;resize:vertical;padding:11px 13px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13.5px}
+.ag-ai-fab{position:fixed;right:18px;bottom:84px;z-index:940;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(8,43,97,.32);transition:transform .15s}
+.ag-ai-fab:hover{transform:translateY(-2px)}
+@media(min-width:1100px){.ag-ai-fab{bottom:22px}}
+.ag-gate{position:fixed;inset:0;z-index:9997;background:rgba(4,16,38,.66);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
+.ag-gate-box{width:min(660px,100%);background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
 </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <div class="app" id="appShell" style="display:flex">
 <button aria-label="Close menu" class="scrim" id="mobileScrim"></button>
@@ -2748,6 +2802,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <nav class="nav" id="sidebarNav">
 <div class="nav-group-label">Command Center</div>
 <button class="active" data-page="dashboard"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
+<button data-page="access-ai"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"></path></svg></span>Access AI</button>
 <button data-page="messages"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages &amp; Inbox <span class="nav-badge" id="navMsgBadge">0</span></button>
 <div class="nav-group-label">Academics &amp; People</div>
 <button data-page="schools"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"></path></svg></span>Schools <span class="nav-badge" id="navSchoolCount">0</span></button>
@@ -2757,11 +2812,13 @@ tbody tr:hover{background:var(--accent-soft)}
 <button data-page="staff"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span>Staff &amp; Admins <span class="nav-badge" id="navStaffCount">0</span></button>
 <button data-page="attendance"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>Attendance</button>
 <button data-page="behaviour"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01z"></path></svg></span>Behaviour System</button>
+<button data-page="leaderboards"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M8 21V11M16 21V7M12 21V3"></path></svg></span>Leaderboards &amp; Levels</button>
 <button data-page="academics"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></span>Academics &amp; Terms</button>
 <button data-page="report-cards"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M9 15l2 2 4-4"></path></svg></span>Report Card Studio</button>
 <button data-page="live-checkin"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></span>Live Check-In</button>
 <button data-page="timetable"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>Timetable &amp; Calendar</button>
 <div class="nav-group-label">Finance &amp; Billing</div>
+<button data-page="subscriptions"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>Subscriptions &amp; Plans <span class="nav-badge" id="navSubReqCount">0</span></button>
 <button data-page="fees-update"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><path d="M2 10h20"></path></svg></span>Fees &amp; Structures</button>
 <div class="nav-sub">
 <button data-page="fees-update">Update Fees</button>
@@ -3035,7 +3092,7 @@ tbody tr:hover{background:var(--accent-soft)}
 <input class="search" id="search" oninput="filterSchools()" placeholder="Search schools by name, code, or district…" style="margin-bottom:14px"/>
 <div class="table-wrap">
 <table>
-<thead><tr><th>School</th><th>Code</th><th>District</th><th>Head Teacher</th><th>Status</th></tr></thead>
+<thead><tr><th>School</th><th>Code</th><th>District</th><th>Head Teacher</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody id="schoolsTable"></tbody>
 </table>
 </div>
@@ -3818,6 +3875,134 @@ tbody tr:hover{background:var(--accent-soft)}
 </div>
 </div>
 </div>
+<!-- 28. SUBSCRIPTIONS & BILLING CONTROL -->
+<div class="page" id="subscriptions">
+  <div class="pagecard" style="margin-bottom:18px">
+    <div class="title">
+      <div><h3>School Subscriptions &amp; Billing Control</h3><p class="muted">Manage Free Trials, Active Paid Subscriptions, Past Due / Suspended statuses, and incoming upgrade requests from schools.</p></div>
+      <button class="btn" id="agAdmSubRefresh" type="button">↻ Refresh Subscriptions</button>
+    </div>
+    <div class="cards" style="margin-bottom:16px">
+      <div class="card"><span class="muted">Registered Schools</span><h3 id="agSubTotCount">0</h3></div>
+      <div class="card"><span class="muted">Active Paid Plans</span><h3 id="agSubActCount" style="color:var(--green)">0</h3></div>
+      <div class="card"><span class="muted">On Trial</span><h3 id="agSubTrialCount" style="color:var(--blue)">0</h3></div>
+      <div class="card"><span class="muted">Pending Upgrade Updates</span><h3 id="agSubPendCount" style="color:var(--amber)">0</h3></div>
+    </div>
+    <div class="toolbar">
+      <div class="field"><label>Search School</label><input id="agSubSearch" placeholder="Name, code, plan, or reference…" type="search"/></div>
+      <div class="field"><label>Filter Status</label>
+        <select id="agSubStatusFilter">
+          <option value="">All Statuses</option>
+          <option value="pending_request">Pending School Requests Only</option>
+          <option value="trial">On Trial</option>
+          <option value="active">Active Paid</option>
+          <option value="past_due">Past Due</option>
+          <option value="suspended">Suspended</option>
+        </select>
+      </div>
+    </div>
+    <div class="notice" id="agAdmSubNotice"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>School</th><th>Plan &amp; Cycle</th><th>Status</th><th>School Request Update</th><th>Admin Note</th><th>Actions</th></tr></thead>
+        <tbody id="agAdmSubTable"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 29. LEADERBOARDS & ROLE ACCESS LEVELS -->
+<div class="page" id="leaderboards">
+  <div class="pagecard" style="margin-bottom:18px">
+    <div class="title">
+      <div><h3>Platform Leaderboards</h3><p class="muted">Compare top learners across schools by Academic Average, Behaviour Points, or Attendance Rate.</p></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="ag-lb-tabs" id="agAdmLbTabs" role="tablist"></div>
+        <select id="agAdmLbSchool" style="width:auto;min-width:170px"><option value="">All Schools</option></select>
+        <select id="agAdmLbClass" style="width:auto;min-width:140px"><option value="">All Classes</option></select>
+        <button class="ag-xlbtn" id="agAdmLbExport" type="button">Export CSV</button>
+      </div>
+    </div>
+    <div id="agAdmLbBody"><div class="empty">Loading leaderboards…</div></div>
+  </div>
+
+  <div class="pagecard">
+    <div class="title">
+      <div><h3>Role &amp; User Access Levels Controller</h3><p class="muted">Configure which dashboards &amp; Access AI capabilities each role (School, Teacher, Student, Parent) can access per school.</p></div>
+      <button class="btn" id="agAdmSaveAccessBtn" type="button">Save Role Access Levels</button>
+    </div>
+    <div class="toolbar">
+      <div class="field"><label>Select Target School</label><select id="agAdmAccessSchool"><option value="">Choose a school…</option></select></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h4 style="margin-bottom:10px">Access AI Visibility by Role</h4>
+        <div class="formgrid">
+          <div class="field"><label>School Admin</label><select id="admAcSchoolAi"><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option></select></div>
+          <div class="field"><label>Teachers</label><select id="admAcTeacherAi"><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option></select></div>
+          <div class="field"><label>Students</label><select id="admAcStudentAi"><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option></select></div>
+          <div class="field"><label>Parents / Guardians</label><select id="admAcParentAi"><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="margin-bottom:10px">Leaderboard Categories Allowed</h4>
+        <div style="display:grid;gap:10px">
+          <div>
+            <strong style="font-size:12.5px">Teacher Dashboard Leaderboards</strong>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+              <label style="display:inline-flex;align-items:center;gap:6px"><input id="admAcTchAcad" type="checkbox" checked/> Academic</label>
+              <label style="display:inline-flex;align-items:center;gap:6px"><input id="admAcTchBeh" type="checkbox" checked/> Behaviour</label>
+              <label style="display:inline-flex;align-items:center;gap:6px"><input id="admAcTchAtt" type="checkbox" checked/> Attendance</label>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:12.5px">School Dashboard Leaderboards</strong>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+              <label style="display:inline-flex;align-items:center;gap:6px"><input id="admAcSchAcad" type="checkbox" checked/> Academic</label>
+              <label style="display:inline-flex;align-items:center;gap:6px"><input id="admAcSchBeh" type="checkbox" checked/> Behaviour</label>
+              <label style="display:inline-flex;align-items:center;gap:6px"><input id="admAcSchAtt" type="checkbox" checked/> Attendance</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="notice" id="agAdmAccessNotice" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- 30. ACCESS AI ASSISTANT -->
+<div class="page" id="access-ai">
+  <div class="ag-ai-shell">
+    <div class="ag-ai-hero">
+      <div>
+        <h3>Access AI — Platform Administration Copilot</h3>
+        <p>Ask for insights across registered schools, subscriptions, student performance, attendance anomalies, governance locks, and settings guidance.</p>
+      </div>
+      <div class="ag-ai-badges">
+        <span class="ag-ai-badge">Platform Admin</span>
+        <span class="ag-ai-badge">Access Level: Full</span>
+      </div>
+    </div>
+    <div class="ag-ai-stats">
+      <div class="ag-ai-stat"><small>Schools</small><b id="agAiStatSchools">0</b></div>
+      <div class="ag-ai-stat"><small>Students</small><b id="agAiStatStudents">0</b></div>
+      <div class="ag-ai-stat"><small>Teachers</small><b id="agAiStatTeachers">0</b></div>
+      <div class="ag-ai-stat"><small>Pending Sub Updates</small><b id="agAiStatSubs">0</b></div>
+    </div>
+    <div class="ag-ai-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong style="font-size:13px">Suggested Admin Queries</strong>
+        <button type="button" class="secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
+      </div>
+      <div class="ag-ai-chips" id="agAiQuickChips"></div>
+      <div class="ag-ai-msgs" id="agAiMessages"></div>
+      <form class="ag-ai-form" id="agAiForm">
+        <textarea id="agAiInput" rows="2" placeholder="Ask Access AI about any school, subscription, user account, or platform setting…" required></textarea>
+        <button type="submit" class="btn" id="agAiSendBtn">Ask Access AI</button>
+      </form>
+    </div>
+  </div>
+</div>
 
 <!-- LIVE CHECK-IN PORTAL -->
 <div class="page" id="live-checkin">
@@ -3898,8 +4083,8 @@ tbody tr:hover{background:var(--accent-soft)}
           <div class="field"><label for="admTutDuration">Duration</label><input id="admTutDuration" placeholder="e.g. 04:15"/></div>
         </div>
         <div class="formgrid">
-          <div class="field"><label for="admTutTargetRole">Sync Target Audience</label><select id="admTutTargetRole"><option value="all">All Schools &amp; Roles</option><option value="schools">All School Dashboards</option><option value="specific_school">Specific School Only</option><option value="teachers">Teachers</option><option value="students">Students</option></select></div>
-          <div class="field" id="admTutSchoolWrap" style="display:none"><label for="admTutTargetSchool">Select School</label><select id="admTutTargetSchool"><option value="">Choose school…</option></select></div>
+          <div class="field"><label for="admTutTargetRole">Send Tutorial To *</label><select id="admTutTargetRole"><option value="all">All Schools &amp; Roles (Everyone)</option><option value="schools">School Dashboard Only (All Schools)</option><option value="specific_school">Specific School Dashboard Only</option><option value="teachers">Teachers Only</option><option value="students">Students Only</option><option value="schools_teachers">Schools &amp; Teachers Only</option><option value="teachers_students">Teachers &amp; Students Only</option></select></div>
+          <div class="field" id="admTutSchoolWrap" style="display:none"><label for="admTutTargetSchool" id="admTutSchoolLabel">Target School</label><select id="admTutTargetSchool"><option value="all">All Registered Schools</option></select></div>
         </div>
         <div class="formgrid">
           <div class="field">
@@ -4882,6 +5067,9 @@ const titles = {
   "proca-filtering": "PROCA Web Content Filtering",
   "proca-monitoring": "PROCA Live Lab Telemetry",
   "proca-branding": "PROCA Device Lock-Screen Branding",
+  "access-ai": "Access AI — Platform Copilot",
+  leaderboards: "Leaderboards & Role Access Levels",
+  subscriptions: "School Subscriptions & Billing Control",
   users: "Users & Login Management",
   "password-manager": "Password Manager",
   "qr-management": "QR Code Attendance",
@@ -4908,6 +5096,9 @@ function show(page) {
   if (page === "teachers") loadTeachers();
   if (page === "staff") loadStaff();
   if (page === "behaviour") { loadScaleSettings(); loadBehaviourRecords(); }
+  if (page === "leaderboards" && typeof window.agRenderAdminLeaderboards === "function") window.agRenderAdminLeaderboards();
+  if (page === "subscriptions" && typeof window.agRefreshAdminSubscriptions === "function") window.agRefreshAdminSubscriptions();
+  if (page === "access-ai" && typeof window.agRefreshAccessAi === "function") window.agRefreshAccessAi();
   if (page === "reports") loadAdminReports();
   if (page === "messages") { loadMessagesDirectory(); loadNotifications(); renderBroadcastHistory(); }
   if (page === "academics") { loadAcademicTerms(); loadAcademicsView(); }
@@ -5222,8 +5413,9 @@ async function loadSchools() {
       <td>${safe(s.district || "—")}</td>
       <td>${safe(s.head_teacher || "Not provided")}</td>
       <td><span class="badge ok">${safe(s.status || "Active")}</span></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small-btn" type="button" onclick="openSchoolDetails('${safe(s.id)}')">View</button><button class="small-btn" type="button" onclick="agManage('school','${safe(s.id)}')">Manage</button></div></td>
     </tr>
-  `).join("") : '<tr><td colspan="5" class="empty">No schools registered yet.</td></tr>';
+  `).join("") : '<tr><td colspan="6" class="empty">No schools registered yet.</td></tr>';
 
   $("recent").innerHTML = schoolsCache.slice(0, 6).map((s) => `
     <tr><td>${safe(s.name)}</td><td>${safe(s.district || "—")}</td><td><span class="badge ok">${safe(s.status || "Active")}</span></td></tr>
@@ -6181,6 +6373,7 @@ function renderStaffTable() {
           <td><span class="badge ${stCls}">${safe(st)}</span></td>
           <td>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="small-btn" type="button" onclick="agManage('staff','${safe(m.id)}')">Manage</button>
               <button class="small-btn" type="button" onclick="openStaffModal('${safe(m.id)}')">Edit</button>
               <button class="small-btn" type="button" onclick="messageStaffMember('${safe(m.id)}')">Message</button>
               <button class="small-btn danger-btn" type="button" onclick="deleteStaffMember('${safe(m.id)}')">Remove</button>
@@ -9223,12 +9416,13 @@ $("adminAttendanceRefresh")?.addEventListener("click", loadAdminAttendanceRecord
     const { data, error } = await invokeEdgeFunction("admin-user-management", { action: "list" });
     if (error || data?.error) { $("adminUsersTable").innerHTML = `<div class="empty">${safe(data?.error || error?.message)}</div>`; return; }
     users = data?.users || [];
+    window._adminUsersList = users;
     renderUsers();
   }
   function renderUsers() {
     const q = ($("adminUsersSearch")?.value || "").toLowerCase(), role = $("adminUsersRole")?.value || "";
     const rows = users.filter((u) => (!role || u.role === role) && (!q || [u.name, u.email, u.role].some((v) => String(v || "").toLowerCase().includes(q))));
-    $("adminUsersTable").innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.map((u) => `<tr><td><strong>${safe(u.name)}</strong></td><td>${safe(u.email)}</td><td><span class="badge">${safe(u.role)}</span></td><td>${safe(u.status || "Active")}</td><td><button class="small-btn" onclick="openReset('${safe(u.id)}')">Reset Login</button></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">No matching users.</div>';
+    $("adminUsersTable").innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody>${rows.map((u) => `<tr><td><strong>${safe(u.name)}</strong></td><td>${safe(u.email)}</td><td><span class="badge">${safe(u.role)}</span></td><td>${safe(u.status || "Active")}</td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small-btn" onclick="agManage('user','${safe(u.id)}')">Manage</button><button class="small-btn" onclick="openReset('${safe(u.id)}')">Reset Login</button></div></td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">No matching users.</div>';
   }
   window.openReset = (id) => {
     selected = users.find((u) => String(u.id) === String(id));
@@ -11100,10 +11294,10 @@ function populateAdminTargetSchoolSelects() {
     const el = $(id);
     if (!el) return;
     const prev = el.value;
-    const allowAll = id !== "admTutTargetSchool";
-    el.innerHTML = (allowAll ? `<option value="all">All Registered Schools</option>` : `<option value="">Choose school…</option>`) +
+    const needChoice = id === "admTutTargetSchool" && $("admTutTargetRole")?.value === "specific_school";
+    el.innerHTML = (needChoice ? `<option value="">Choose specific school…</option>` : `<option value="all">All Registered Schools</option>`) +
       list.map((s) => `<option value="${safe(s.id)}">${safe(s.name)}</option>`).join("");
-    if (prev) el.value = prev;
+    if (prev && Array.from(el.options).some((o) => o.value === prev)) el.value = prev;
   });
 }
 
@@ -11285,17 +11479,31 @@ $("admReportUploadForm")?.addEventListener("submit", async (e) => {
 
 /* ================= ADMIN TUTORIAL VIDEO STUDIO (REAL UPLOAD & SYNC) ================= */
 let adminTutCat = "all";
-function getAdminEmbedVideoUrl(url) {
+function getAdminYoutubeId(url) {
   const u = normalizeAdminExternalUrl(url);
-  const yt = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
-  if (yt) return `https://www.youtube.com/embed/${yt[1]}?rel=0`;
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+  return yt ? yt[1] : "";
+}
+function getAdminEmbedVideoUrl(url) {
+  const ytId = getAdminYoutubeId(url);
+  if (ytId) return `https://www.youtube.com/embed/${ytId}?rel=0`;
+  const u = normalizeAdminExternalUrl(url);
   const vm = u.match(/vimeo\.com\/(\d+)/);
   if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
   return "";
 }
-$("admTutTargetRole")?.addEventListener("change", () => {
-  if ($("admTutSchoolWrap")) $("admTutSchoolWrap").style.display = $("admTutTargetRole").value === "specific_school" ? "" : "none";
-});
+function syncAdminTutScopeUi() {
+  const roleChoice = $("admTutTargetRole")?.value || "all";
+  const wrap = $("admTutSchoolWrap");
+  const lbl = $("admTutSchoolLabel");
+  if (wrap) {
+    const show = ["specific_school", "teachers", "students", "schools_teachers", "teachers_students"].includes(roleChoice);
+    wrap.style.display = show ? "" : "none";
+  }
+  if (lbl) lbl.textContent = roleChoice === "specific_school" ? "Select Specific School *" : "School Scope (All or One School)";
+  populateAdminTargetSchoolSelects();
+}
+$("admTutTargetRole")?.addEventListener("change", syncAdminTutScopeUi);
 
 window.openTutorialModal = (id) => {
   const t = (adminSyncStore.videos || []).find((x) => String(x.id) === String(id)); if (!t) return;
@@ -11304,7 +11512,7 @@ window.openTutorialModal = (id) => {
   if ($("tutModalBody")) {
     const embed = getAdminEmbedVideoUrl(t.video_url);
     const playerHtml = embed
-      ? `<div style="aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:14px"><iframe src="${safe(embed)}" style="width:100%;height:100%;border:0" allowfullscreen></iframe></div>`
+      ? `<div style="aspect-ratio:16/9;width:100%;border-radius:12px;overflow:hidden;background:#000;margin-bottom:14px"><iframe src="${safe(embed)}" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
       : (t.video_url
           ? `<video controls playsinline style="width:100%;max-height:380px;border-radius:12px;background:#041530;margin-bottom:14px" src="${safe(t.video_url)}"></video>`
           : `<div class="empty" style="margin-bottom:14px">No video URL uploaded for this item.</div>`);
@@ -11313,7 +11521,7 @@ window.openTutorialModal = (id) => {
       ${t.summary ? `<p class="muted" style="font-size:13px;line-height:1.55;margin:0 0 12px">${safe(t.summary)}</p>` : ""}
       ${t.code_snippet ? `<pre style="padding:12px;border-radius:10px;background:#0f172a;color:#e2e8f0;font-size:12px;overflow:auto;white-space:pre-wrap;margin:0 0 12px">${safe(t.code_snippet)}</pre>` : ""}
       <div class="actions">
-        ${t.video_url ? `<a class="secondary" href="${safe(t.video_url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Open Video Link</a>` : ""}
+        ${t.video_url ? `<a class="secondary" href="${safe(t.video_url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">Open Video ↗</a>` : ""}
         <button class="btn" type="button" onclick="closeTutorialModal()">Close Player</button>
       </div>`;
   }
@@ -11321,7 +11529,11 @@ window.openTutorialModal = (id) => {
 };
 window.closeTutorialModal = () => {
   const m = $("tutorialPlayerModal");
-  if (m) { m.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch {} }); m.classList.remove("show"); }
+  if (m) {
+    m.querySelectorAll("iframe").forEach((f) => { const s = f.src; f.src = ""; f.src = s; });
+    m.querySelectorAll("video").forEach((v) => { try { v.pause(); } catch {} });
+    m.classList.remove("show");
+  }
 };
 $("tutorialPlayerModal")?.addEventListener("click", (e) => { if (e.target === $("tutorialPlayerModal")) window.closeTutorialModal(); });
 
@@ -11331,32 +11543,38 @@ function renderAdminTutorials() {
   const q = ($("tutSearchInput")?.value || "").trim().toLowerCase();
   const list = (adminSyncStore.videos || []).filter((t) =>
     (adminTutCat === "all" || String(t.category || "") === adminTutCat) &&
-    (!q || [t.title, t.summary, t.category, t.code_snippet].some((v) => String(v || "").toLowerCase().includes(q)))
+    (!q || [t.title, t.summary, t.category, t.code_snippet, t.target_label, t.target_role].some((v) => String(v || "").toLowerCase().includes(q)))
   );
   if (!list.length) {
     grid.innerHTML = `<div class="empty" style="grid-column:1/-1">No tutorial videos uploaded yet. Upload a real video file or URL on the left to sync it to schools.</div>`;
     return;
   }
-  grid.innerHTML = list.map((t) => `<div class="tut-card">
-    <div class="tut-thumb" onclick="openTutorialModal('${safe(t.id)}')">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span class="status-chip" style="background:rgba(255,255,255,.18);color:#fff">${safe(t.category || "Video")}</span>
-        <span style="font-size:11px;font-weight:700">${safe(t.duration || "HD Video")}</span>
+  grid.innerHTML = list.map((t) => {
+    const ytId = getAdminYoutubeId(t.video_url);
+    const vUrl = normalizeAdminExternalUrl(t.video_url);
+    const mediaHtml = ytId
+      ? `<img src="https://img.youtube.com/vi/${safe(ytId)}/hqdefault.jpg" alt="${safe(t.title)}" loading="lazy"><div class="tut-play-overlay"><div class="tut-play-pill">▶</div></div>`
+      : (vUrl && /\.(mp4|webm|mov|m4v)(\?|$)/i.test(vUrl)
+          ? `<video preload="metadata" muted playsinline src="${safe(vUrl)}#t=0.5"></video><div class="tut-play-overlay"><div class="tut-play-pill">▶</div></div>`
+          : `<div class="tut-media-fallback"><span>${safe(t.title || "Tutorial Video")}</span></div><div class="tut-play-overlay"><div class="tut-play-pill">▶</div></div>`);
+    return `<div class="tut-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <span class="tut-cat-badge">${safe(t.category || "Tutorial")}</span>
+        <span class="status-chip" style="font-size:11px;background:#f1f5f9;color:#082b61">${safe(t.target_label || t.target_role || "All Schools")}</span>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
-        <strong style="font-size:14px;line-height:1.3">${safe(t.title)}</strong>
-        <div class="tut-play-pill">▶</div>
+      <div>
+        <h4 style="margin:0 0 4px;font-size:15px;line-height:1.3">${safe(t.title)}</h4>
+        ${t.summary ? `<p class="muted" style="font-size:12.5px;margin:0;line-height:1.45">${safe(t.summary)}</p>` : ""}
       </div>
-    </div>
-    <div style="padding:14px;display:flex;flex-direction:column;gap:8px;flex:1">
-      <div class="muted" style="font-size:11.5px;font-weight:700">Synced To: ${safe(t.target_label || t.target_role || "All Schools")}</div>
-      <p class="muted" style="font-size:12.5px;margin:0;flex:1">${safe(t.summary || "Synced video training.")}</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="tut-media" onclick="openTutorialModal('${safe(t.id)}')" title="Click to play video">${mediaHtml}</div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto">
+        ${t.duration ? `<span class="muted" style="font-size:12px;font-weight:600">${safe(t.duration)}</span>` : ""}
         <button class="btn small" type="button" onclick="openTutorialModal('${safe(t.id)}')">▶ Watch</button>
+        ${vUrl ? `<a href="${safe(vUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;font-weight:700;color:var(--blue);text-decoration:none">Open video ↗</a>` : ""}
         ${t._notifId ? `<button class="small-btn danger-btn" type="button" style="margin-left:auto" onclick="deleteAdminSyncItem('${safe(t._notifId)}','${safe(t.id || "")}')">Delete</button>` : ""}
       </div>
-    </div>
-  </div>`).join("");
+    </div>`;
+  }).join("");
 }
 window.renderAdminTutorials = renderAdminTutorials;
 document.querySelectorAll("#tutFilterBar [data-tut-cat]").forEach((b) => b.addEventListener("click", () => {
@@ -11372,7 +11590,10 @@ $("adminTutUploadForm")?.addEventListener("submit", async (e) => {
   let videoUrl = normalizeAdminExternalUrl($("admTutVideoUrl")?.value || "");
   if (!file && !videoUrl) { showAdminSyncNotice("adminTutNotice", "Upload a video file or enter a Video / YouTube URL.", "err"); return; }
   const roleChoice = $("admTutTargetRole")?.value || "all";
-  const targetSid = roleChoice === "specific_school" ? ($("admTutTargetSchool")?.value || "") : "";
+  const rawSid = $("admTutTargetSchool")?.value || "all";
+  const targetSid = roleChoice === "specific_school"
+    ? (rawSid && rawSid !== "all" ? rawSid : "")
+    : (["teachers", "students", "schools_teachers", "teachers_students"].includes(roleChoice) && rawSid && rawSid !== "all" ? rawSid : "");
   if (roleChoice === "specific_school" && !targetSid) { showAdminSyncNotice("adminTutNotice", "Choose a specific school to sync this video to.", "err"); return; }
   const btn = $("admTutSubmitBtn");
   if (btn) { btn.disabled = true; btn.textContent = "Uploading & Syncing…"; }
@@ -11382,7 +11603,17 @@ $("adminTutUploadForm")?.addEventListener("submit", async (e) => {
       videoUrl = up.url;
     }
     const schName = targetSid ? ((schoolsCache || []).find((s) => String(s.id) === String(targetSid))?.name || "Selected School") : "";
-    const targetLabel = roleChoice === "specific_school" ? schName : roleChoice === "schools" ? "All Schools" : roleChoice === "teachers" ? "Teachers" : roleChoice === "students" ? "Students" : "All Schools & Roles";
+    const roleNames = {
+      all: "All Schools & Roles",
+      schools: "School Dashboards Only",
+      specific_school: schName || "Specific School Only",
+      teachers: "Teachers Only",
+      students: "Students Only",
+      schools_teachers: "Schools & Teachers Only",
+      teachers_students: "Teachers & Students Only"
+    };
+    const baseRoleLabel = roleNames[roleChoice] || "All Schools & Roles";
+    const targetLabel = (targetSid && roleChoice !== "specific_school") ? `${baseRoleLabel} · ${schName}` : baseRoleLabel;
     const payload = {
       id: "vid_" + Date.now(),
       title: $("admTutTitle").value.trim(),
@@ -11399,7 +11630,7 @@ $("adminTutUploadForm")?.addEventListener("submit", async (e) => {
     };
     await publishAdminSyncPayload("VIDEO", payload);
     $("adminTutUploadForm").reset();
-    if ($("admTutSchoolWrap")) $("admTutSchoolWrap").style.display = "none";
+    syncAdminTutScopeUi();
     showAdminSyncNotice("adminTutNotice", "Tutorial video uploaded & synced live to " + targetLabel + ".", "ok");
     logAudit("Tutorial Video Synced", payload.title, targetLabel);
     await window.loadAdminSyncItems();
@@ -12711,20 +12942,118 @@ window.addEventListener("accessug:reconnected", async () => {
   window.deactivateTeacher = async function (id) { if (!confirm("Remove this teacher? They will no longer be able to sign in. You can reactivate them from Manage.")) return; try { await callManage({ action: "remove", type: "teacher", id: id }); say("Teacher removed"); refreshLists("teacher"); } catch (e) { say(e.message || e); } };
 
   window.agManage = async function (type, id) {
-    var tbl = type === "teacher" ? "teachers" : "students", q = await sb().from(tbl).select("*").eq("id", id).maybeSingle();
-    if (!q.data) return say("Record not found");
-    var rec = q.data, st = String(rec.status || "active").toLowerCase(), nm = fullName(rec) || "this person";
+    if (type === "school") {
+      var s = (typeof schoolsCache !== "undefined" ? schoolsCache : []).find(function (x) { return String(x.id) === String(id); });
+      if (!s) { var sq = await sb().from("schools").select("*").eq("id", id).maybeSingle(); s = sq.data; }
+      if (!s) return say("School not found");
+      var sOv = document.createElement("div"); sOv.className = "ag-gate"; sOv.style.zIndex = 9997;
+      var logo = s.logo_url || "";
+      var sIni = (String(s.name || "S").trim().split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2) || "S").toUpperCase();
+      sOv.innerHTML = '<div class="ag-gate-box" style="max-width:640px;text-align:left;max-height:92vh;overflow:auto">' +
+        '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
+          '<div><h2 style="margin:0">School Summary &amp; Manage</h2><div class="muted">' + E(s.code || "School") + ' · ' + E(s.status || "Active") + '</div></div>' +
+          '<button class="btn secondary" type="button" id="agMgX">Close</button>' +
+        '</div>' +
+        '<div class="ag-mgr-hero"><div class="ag-mgr-av">' + (logo ? '<img src="' + E(logo) + '" alt="">' : E(sIni)) + '</div><div style="min-width:0"><strong style="font-size:17px;display:block">' + E(s.name || "School") + '</strong><div class="muted" style="font-size:12.5px">' + E(s.email || "—") + (s.phone ? " · " + E(s.phone) : "") + '</div><div class="muted" style="font-size:12px">' + E([s.district, s.location].filter(Boolean).join(" · ")) + '</div></div></div>' +
+        '<div class="ag-mgr-grid" id="agMgSchGrid"><div class="ag-mgr-kv"><small>Subscription</small><strong>' + E((s.subscription_plan || "Standard") + " (" + (s.subscription_status || "trial") + ")") + '</strong></div><div class="ag-mgr-kv"><small>Head Teacher</small><strong>' + E(s.head_teacher || "Not set") + '</strong></div></div>' +
+        '<div class="toolbar" style="flex-wrap:wrap;gap:8px">' +
+          '<button class="btn" type="button" id="agMgSchSubBtn">Manage Subscription</button>' +
+          '<button class="btn secondary" type="button" id="agMgSchAccessBtn">Role Access Levels</button>' +
+          '<button class="btn secondary" type="button" id="agMgSchViewBtn">Full School Details</button>' +
+          '<button class="btn secondary" type="button" id="agMgSchLocksBtn">Governance Switches</button>' +
+        '</div>' +
+      '</div>';
+      document.body.appendChild(sOv);
+      sOv.querySelector("#agMgX").onclick = function () { sOv.remove(); };
+      sOv.querySelector("#agMgSchViewBtn").onclick = function () { sOv.remove(); if (typeof openSchoolDetails === "function") openSchoolDetails(s.id); };
+      sOv.querySelector("#agMgSchSubBtn").onclick = function () { sOv.remove(); if (typeof window.agOpenAdminSubModal === "function") window.agOpenAdminSubModal(s.id); else show("subscriptions"); };
+      sOv.querySelector("#agMgSchAccessBtn").onclick = function () { sOv.remove(); show("leaderboards"); if ($("agAdmAccessSchool")) { $("agAdmAccessSchool").value = s.id; $("agAdmAccessSchool").dispatchEvent(new Event("change")); } };
+      sOv.querySelector("#agMgSchLocksBtn").onclick = function () { sOv.remove(); show("settings"); if ($("sysSchoolSelect")) { $("sysSchoolSelect").value = s.id; $("sysSchoolSelect").dispatchEvent(new Event("change")); } };
+      return;
+    }
+
+    var rec = null, roleLabel = "Student", attTable = "student_attendance", attCol = "student_id";
+    if (type === "teacher") {
+      roleLabel = "Teacher"; attTable = "teacher_attendance"; attCol = "teacher_id";
+      var q = await sb().from("teachers").select("*").eq("id", id).maybeSingle();
+      rec = q.data;
+    } else if (type === "student") {
+      roleLabel = "Student"; attTable = "student_attendance"; attCol = "student_id";
+      var q = await sb().from("students").select("*").eq("id", id).maybeSingle();
+      rec = q.data;
+    } else if (type === "staff") {
+      roleLabel = "Staff / Co-Admin";
+      rec = (typeof staffCache !== "undefined" ? staffCache : []).find(function (x) { return String(x.id) === String(id); }) || null;
+      if (!rec) { var sq2 = await sb().from("staff_members").select("*").eq("id", id).maybeSingle().catch(function () { return { data: null }; }); rec = sq2.data; }
+    } else if (type === "user") {
+      rec = (window._adminUsersList || []).find(function (x) { return String(x.id) === String(id) || String(x.email) === String(id); }) || null;
+      roleLabel = (rec && rec.role) || "User";
+    }
+    if (!rec) return say("Record not found");
+    var st = String(rec.status || "active").toLowerCase(), nm = rec.full_name || rec.name || fullName(rec) || rec.username || "this person";
+    var emailTxt = rec.email || rec.student_email || rec.username || "—";
+    var phoneTxt = rec.phone || rec.parent_phone || "—";
+    var photoUrl = rec.profile_photo_url || "";
+    var iniTxt = (nm.trim().split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2) || "?").toUpperCase();
+    var schRec = (typeof schoolsCache !== "undefined" ? schoolsCache : []).find(function (x) { return String(x.id) === String(rec.school_id); });
+    var schName = (rec.schools && rec.schools.name) || (schRec && schRec.name) || "Access UG Network";
     var ov = document.createElement("div"); ov.className = "ag-gate"; ov.style.zIndex = 9997;
     var badge = '<span style="padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:' + (st === "active" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(220,38,38,.12);color:#b42318") + '">' + E(st) + "</span>";
-    ov.innerHTML = '<div class="ag-gate-box" style="max-width:600px;text-align:left;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">' + E(nm) + '</h2><div class="muted">' + (type === "teacher" ? "Teacher" : "Student") + " " + badge + '</div></div><button class="btn secondary" type="button" id="agMgX">Close</button></div>' +
-      '<h4 style="margin:16px 0 6px">Account access</h4><div class="muted" style="margin-bottom:8px">Pausing or blocking locks the login immediately for new sign-ins. You can reactivate at any time.</div><div class="toolbar" style="margin-bottom:6px">' +
-      (st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Pause account</button>' : "") + (st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block</button>' : "") +
-      (st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") + (st !== "inactive" ? '<button class="btn secondary" type="button" data-a="remove" style="color:#b42318">🗑 Remove from school</button>' : "") +
+    ov.innerHTML = '<div class="ag-gate-box" style="max-width:640px;text-align:left;max-height:92vh;overflow:auto">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h2 style="margin:0">User Summary &amp; Manage</h2><div class="muted">' + E(roleLabel) + " · " + E(schName) + " " + badge + '</div></div><button class="btn secondary" type="button" id="agMgX">Close</button></div>' +
+      '<div class="ag-mgr-hero"><div class="ag-mgr-av">' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="">' : E(iniTxt)) + '</div><div style="min-width:0"><strong style="font-size:17px;display:block">' + E(nm) + '</strong><div class="muted" style="font-size:12.5px">' + E(emailTxt) + (phoneTxt !== "—" ? " · " + E(phoneTxt) : "") + '</div>' + (rec.class_level || rec.department ? '<div class="muted" style="font-size:12px">' + E(rec.class_level || rec.department) + '</div>' : '') + '</div></div>' +
+      '<div class="ag-mgr-grid" id="agMgSummaryGrid"><div class="ag-mgr-kv"><small>Attendance</small><strong>Checking…</strong></div><div class="ag-mgr-kv"><small>' + (type === "student" ? "Behaviour &amp; Pay Code" : "Identifier") + '</small><strong>' + (type === "student" ? E(rec.payment_code || "Pending") : E(rec.employee_number || rec.student_number || roleLabel)) + '</strong></div></div>' +
+      (rec.school_id && emailTxt !== "—" ? '<div class="sys-ctrl-card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><strong>Dashboard &amp; AI Access Level</strong><div class="muted" style="font-size:12px">Override Access AI depth for this account</div></div><select id="agMgUserAiLvl" style="width:auto;min-width:150px"><option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">AI Disabled</option></select></div></div>' : '') +
+      '<h4 style="margin:12px 0 6px">Account actions</h4><div class="muted" style="margin-bottom:8px">Pausing or blocking locks login immediately. You can reactivate at any time.</div><div class="toolbar" style="margin-bottom:6px;flex-wrap:wrap">' +
+      ((type === "teacher" || type === "student") && st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Pause account</button>' : "") +
+      ((type === "teacher" || type === "student") && st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block</button>' : "") +
+      ((type === "teacher" || type === "student") && st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") +
+      ((type === "teacher" || type === "student") && st !== "inactive" ? '<button class="btn secondary" type="button" data-a="remove" style="color:#b42318">🗑 Remove from school</button>' : "") +
+      (type === "staff" ? '<button class="btn secondary" type="button" data-a="editstaff">✏️ Edit Staff</button>' : "") +
+      (type === "user" ? '<button class="btn secondary" type="button" data-a="resetpw">🔑 Reset Login</button>' : "") +
       '</div><div class="notice" id="agMgMsg"></div><div id="agMgTeach"></div></div>';
     document.body.appendChild(ov);
     var close = function () { ov.remove(); }; ov.querySelector("#agMgX").onclick = close;
+    (async function () {
+      try {
+        var grid = ov.querySelector("#agMgSummaryGrid"); if (!grid) return;
+        var attSum = "No records yet";
+        if (type === "teacher" || type === "student") {
+          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).limit(120);
+          var list = ar.data || [], pr = list.filter(function (x) { return /present|late/i.test(String(x.status || "")); }).length;
+          if (list.length) attSum = Math.round(pr / list.length * 100) + "% (" + pr + "/" + list.length + " days)";
+        }
+        var extra = type === "student" ? (rec.payment_code || "No pay code") : (rec.employee_number || roleLabel);
+        if (type === "student") {
+          var br = await sb().from("behaviour_records").select("points").eq("student_id", rec.id).limit(200);
+          var pts = (br.data || []).reduce(function (n, b) { return n + Number(b.points || 0); }, 0);
+          extra = pts + " behaviour pts · " + (rec.payment_code || "No code");
+        }
+        grid.innerHTML = '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>' + E(attSum) + '</strong></div><div class="ag-mgr-kv"><small>' + (type === "student" ? "Behaviour &amp; Pay Code" : "Identifier / Role") + '</small><strong>' + E(extra) + '</strong></div>';
+        if (rec.school_id && emailTxt !== "—") {
+          var sr = await sb().from("school_settings").select("settings").eq("school_id", rec.school_id).maybeSingle();
+          var baseSet = (sr.data && sr.data.settings) || {};
+          var emKey = String(emailTxt).trim().toLowerCase(), sel = ov.querySelector("#agMgUserAiLvl");
+          if (sel && baseSet.access_control && baseSet.access_control.user_overrides && baseSet.access_control.user_overrides[emKey]) {
+            sel.value = baseSet.access_control.user_overrides[emKey].ai_level || "";
+          }
+          if (sel) sel.onchange = async function () {
+            var nextSet = Object.assign({}, baseSet);
+            nextSet.access_control = Object.assign({}, nextSet.access_control);
+            nextSet.access_control.user_overrides = Object.assign({}, nextSet.access_control.user_overrides);
+            if (sel.value) nextSet.access_control.user_overrides[emKey] = Object.assign({}, nextSet.access_control.user_overrides[emKey], { ai_level: sel.value });
+            else delete nextSet.access_control.user_overrides[emKey];
+            await sb().from("school_settings").upsert({ school_id: rec.school_id, settings: nextSet, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+            msg("agMgMsg", "Saved Access AI level override for " + nm + ".", "ok");
+          };
+        }
+      } catch (e) {}
+    })();
     ov.querySelector(".toolbar").onclick = async function (e) {
-      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a, label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
+      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a;
+      if (a === "editstaff") { close(); if (typeof openStaffModal === "function") openStaffModal(id); return; }
+      if (a === "resetpw") { close(); if (typeof openReset === "function") openReset(id); return; }
+      var label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
       if (!confirm(label + " " + nm + "?")) return; b.disabled = true; msg("agMgMsg", "Working…", "info");
       try { var r = await callManage({ action: a, type: type, id: id }); say(label + " done"); await refreshLists(type); close(); if (r.note) say(r.note); if (a !== "remove") window.agManage(type, id); }
       catch (err) { msg("agMgMsg", E(err.message || err), "err"); b.disabled = false; }
@@ -12881,16 +13210,43 @@ var a=$("agProfAv");if(a){var key=av||ini(name);if(a.dataset.k!==key){a.dataset.
 $("agProfLbl").textContent=lbl;$("agProfNm").textContent=name||"—"}
 sync();setInterval(sync,2000)})();</script>
 <script id="agAdminLb">(function(){var $=function(i){return document.getElementById(i)},E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var dash=$("dashboard");if(!dash||$("agLbCard"))return;var c=document.createElement("div");c.className="pagecard";c.id="agLbCard";c.style.marginTop="18px";c.innerHTML='<div class="title"><h3>Behaviour leaders</h3></div><div class="muted" style="margin:-6px 0 12px">Top learners across all schools by behaviour points</div><div id="agLbBody"><div class="empty">Loading…</div></div>';dash.appendChild(c);
-async function run(){try{var b=await window.supabaseClient.from("behaviour_records").select("student_id,points").limit(20000);var sum={},cnt={};(b.data||[]).forEach(function(r){var v=Number(r.points||0);sum[r.student_id]=(sum[r.student_id]||0)+v;cnt[r.student_id]=1});var top=Object.keys(sum).filter(function(k){return sum[k]>0}).sort(function(a,b){return sum[b]-sum[a]}).slice(0,8);
-if(!top.length){$("agLbBody").innerHTML='<div class="empty">No positive behaviour points recorded yet.</div>';return}
-var st=(await window.supabaseClient.from("students").select("id,first_name,last_name,class_level,class_id,school_id,profile_photo_url").in("id",top)).data||[];var sc=(await window.supabaseClient.from("schools").select("id,name").in("id",st.map(function(x){return x.school_id}))).data||[];var cl=(await window.supabaseClient.from("classes").select("*").in("id",st.map(function(x){return x.class_id}).filter(Boolean))).data||[];
-var sm={};sc.forEach(function(x){sm[x.id]=x.name});var cm={};cl.forEach(function(x){cm[x.id]=x});var by={};st.forEach(function(x){by[x.id]=x});
-function sub(s){var k=cm[s.class_id],full=k?(k.name||[k.level,k.stream].filter(Boolean).join(" ")):String(s.class_level||""),lv=(k&&k.level)||full.split(/\s+/)[0]||"—",sr=(k&&k.stream)||full.split(/\s+/).slice(1).join(" ");return(sr?lv+" · Stream "+sr:lv)+(sm[s.school_id]?" — "+sm[s.school_id]:"")}
+var dash=$("dashboard");if(!dash||$("agLbCard"))return;var c=document.createElement("div");c.className="pagecard";c.id="agLbCard";c.style.marginTop="18px";c.innerHTML='<div class="title" style="gap:10px;flex-wrap:wrap"><div><h3>School Network Leaderboards</h3><div class="muted">Top learners across all schools by Academic, Behaviour, or Attendance</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><div class="ag-lb-tabs" id="agOvAdmLbTabs"><button type="button" class="ag-lb-tab on" data-olb="academic">Academic</button><button type="button" class="ag-lb-tab" data-olb="behaviour">Behaviour</button><button type="button" class="ag-lb-tab" data-olb="attendance">Attendance</button></div><button type="button" class="small-btn" onclick="show(\'leaderboards\')">Full Leaderboard ↗</button></div></div><div id="agLbBody"><div class="empty">Loading…</div></div>';dash.appendChild(c);
+var cat="behaviour", cache={academic:[],behaviour:[],attendance:[]};
 function ini(n){return(String(n).trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()}
-function av(s){var n=[s.first_name,s.last_name].join(" ");return'<div class="lb-av">'+(s.profile_photo_url?'<img src="'+E(s.profile_photo_url)+'" alt="" onerror="this.remove()">':E(ini(n)))+"</div>"}
-var rows=top.map(function(id){return{s:by[id],p:sum[id]}}).filter(function(x){return x.s});var t3=rows.slice(0,3),rest=rows.slice(3);
-$("agLbBody").innerHTML='<div class="lb"><div class="lb-top">'+t3.map(function(x,i){return'<div class="lb-card">'+av(x.s)+'<div class="lb-name">'+(i+1)+". "+E([x.s.first_name,x.s.last_name].join(" "))+'</div><i class="lb-bar"></i><div class="lb-cls">'+E(sub(x.s))+'</div><div class="lb-pts">'+x.p+"<small>points</small></div></div>"}).join("")+"</div>"+(rest.length?'<div class="lb-list">'+rest.map(function(x,i){return'<div class="lb-row"><span class="lb-rk">'+(i+4)+".</span>"+av(x.s)+'<div style="min-width:0"><div class="lb-name">'+E([x.s.first_name,x.s.last_name].join(" "))+'</div><div class="lb-sub">'+E(sub(x.s))+'</div></div><div class="lb-p">'+x.p+"<small>pts</small></div></div>"}).join("")+"</div>":"")+"</div>"}catch(e){$("agLbBody").innerHTML='<div class="empty">Could not load the leaderboard.</div>'}}
+function draw(){
+  var body=$("agLbBody");if(!body)return;
+  var tabs=$("agOvAdmLbTabs");if(tabs)tabs.querySelectorAll("[data-olb]").forEach(function(b){b.classList.toggle("on",b.dataset.olb===cat)});
+  var rows=cache[cat]||[];if(!rows.length){body.innerHTML='<div class="empty">No '+cat+' records recorded yet.</div>';return;}
+  var t3=rows.slice(0,3),rest=rows.slice(3,8);
+  function av(x){return'<div class="lb-av">'+(x.photo?'<img src="'+E(x.photo)+'" alt="" onerror="this.remove()">':E(ini(x.name)))+"</div>"}
+  body.innerHTML='<div class="lb"><div class="lb-top">'+t3.map(function(x,i){return'<div class="lb-card">'+av(x)+'<div class="lb-name">'+(i+1)+". "+E(x.name)+'</div><i class="lb-bar"></i><div class="lb-cls">'+E(x.sub)+'</div><div class="lb-pts">'+E(x.val)+"<small>"+E(x.unit)+"</small></div></div>"}).join("")+"</div>"+(rest.length?'<div class="lb-list">'+rest.map(function(x,i){return'<div class="lb-row"><span class="lb-rk">'+(i+4)+".</span>"+av(x)+'<div style="min-width:0"><div class="lb-name">'+E(x.name)+'</div><div class="lb-sub">'+E(x.sub)+'</div></div><div class="lb-p">'+E(x.val)+"<small>"+E(x.unit)+"</small></div></div>"}).join("")+"</div>":"")+"</div>";
+}
+$("agOvAdmLbTabs")?.addEventListener("click",function(e){var b=e.target.closest("[data-olb]");if(!b)return;cat=b.dataset.olb;draw();});
+async function run(){try{
+  var sb=window.supabaseClient;
+  var [b,aR,eR,atR,stR,scR,clR]=await Promise.all([
+    sb.from("behaviour_records").select("student_id,points").limit(20000),
+    sb.from("assessments").select("student_id,subject_id,mark,max_mark").limit(10000),
+    sb.from("end_term_results").select("student_id,subject_id,assessment_mark,end_term_mark,max_mark").limit(10000),
+    sb.from("student_attendance").select("student_id,status").limit(10000),
+    sb.from("students").select("id,first_name,last_name,class_level,class_id,school_id,profile_photo_url").limit(8000),
+    sb.from("schools").select("id,name"),
+    sb.from("classes").select("*")
+  ]);
+  var sm={},cm={},by={};(scR.data||[]).forEach(function(x){sm[x.id]=x.name});(clR.data||[]).forEach(function(x){cm[x.id]=x});(stR.data||[]).forEach(function(x){by[x.id]=x});
+  function sub(s){var k=cm[s.class_id],full=k?(k.name||[k.level,k.stream].filter(Boolean).join(" ")):String(s.class_level||""),lv=(k&&k.level)||full.split(/\s+/)[0]||"—",sr=(k&&k.stream)||full.split(/\s+/).slice(1).join(" ");return(sr?lv+" · Stream "+sr:lv)+(sm[s.school_id]?" — "+sm[s.school_id]:"")}
+  function nm(s){return[s.first_name,s.last_name].filter(Boolean).join(" ")||"Student"}
+  var bSum={};(b.data||[]).forEach(function(r){bSum[r.student_id]=(bSum[r.student_id]||0)+Number(r.points||0)});
+  cache.behaviour=Object.keys(bSum).filter(function(k){return bSum[k]>0&&by[k]}).sort(function(x,y){return bSum[y]-bSum[x]}).slice(0,10).map(function(id){var s=by[id];return{name:nm(s),photo:s.profile_photo_url||"",sub:sub(s),val:String(bSum[id]),unit:"points"}});
+  var bySS={};(aR.data||[]).forEach(function(r){if(r.mark==null||r.mark==="")return;var k=r.student_id+"|"+r.subject_id;(bySS[k]=bySS[k]||{sid:r.student_id}).a=Number(r.mark);bySS[k].amax=Number(r.max_mark||20)||20});
+  (eR.data||[]).forEach(function(r){var k=r.student_id+"|"+r.subject_id;var o=bySS[k]=bySS[k]||{sid:r.student_id};if(r.end_term_mark!=null&&r.end_term_mark!==""){o.e=Number(r.end_term_mark);o.emax=Number(r.max_mark||80)||80;}if(o.a==null&&r.assessment_mark!=null&&r.assessment_mark!==""){o.a=Number(r.assessment_mark);o.amax=20}});
+  var acad={};Object.keys(bySS).forEach(function(k){var o=bySS[k],pct=o.e!=null&&o.a!=null?(o.a/Math.max(1,o.amax)*20+o.e/Math.max(1,o.emax)*80):o.e!=null?o.e/Math.max(1,o.emax)*100:o.a!=null?o.a/Math.max(1,o.amax)*100:null;if(pct==null||isNaN(pct))return;(acad[o.sid]=acad[o.sid]||{sum:0,cnt:0}).sum+=pct;acad[o.sid].cnt++});
+  cache.academic=Object.keys(acad).filter(function(k){return by[k]}).map(function(id){var s=by[id],d=acad[id],av=d.sum/d.cnt;return{s:av,name:nm(s),photo:s.profile_photo_url||"",sub:sub(s),val:av.toFixed(1)+"%",unit:d.cnt+" subj"}}).sort(function(x,y){return y.s-x.s}).slice(0,10);
+  var att={};(atR.data||[]).forEach(function(r){var o=att[r.student_id]=att[r.student_id]||{pr:0,tot:0};o.tot++;if(/present|late/i.test(String(r.status||"")))o.pr++});
+  cache.attendance=Object.keys(att).filter(function(k){return by[k]&&att[k].tot>0}).map(function(id){var s=by[id],a=att[id],rt=Math.round(a.pr/a.tot*100);return{s:rt,name:nm(s),photo:s.profile_photo_url||"",sub:sub(s),val:rt+"%",unit:a.pr+"/"+a.tot+" days"}}).sort(function(x,y){return y.s-x.s}).slice(0,10);
+  cat=cache.academic.length?"academic":"behaviour";
+  draw();
+}catch(e){$("agLbBody").innerHTML='<div class="empty">Could not load the leaderboard.</div>'}}
 var n=0,t=setInterval(async function(){if(++n>40)return clearInterval(t);try{var u=await window.supabaseClient.auth.getUser();if(u.data&&u.data.user){clearInterval(t);run()}}catch(e){}},1500)})();</script>
 <script id="agOvJs">var AGOV=(function(){
   var $=function(i){return document.getElementById(i)};
@@ -13115,5 +13471,252 @@ A.nav({fn:"show",items:[{label:"Admin",page:"dashboard",icon:ic('<path d="M3 11l
   setClosed(isClosed());
   syncActive();
 })();</script>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Open Access AI">✦ Access AI</button>
+<script id="agAdminFeaturesJs">
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var ini=function(n){return(String(n||"?").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()};
+  var sb=function(){return window.supabaseClient||(typeof supabaseClient!=="undefined"?supabaseClient:null)};
+
+  /* ---- 1. Subscriptions & Billing Control + School Updates ---- */
+  var subRows=[];
+  function renderSubTable(){
+    var q=($("agSubSearch")?.value||"").toLowerCase(), sf=$("agSubStatusFilter")?.value||"";
+    var filtered=subRows.filter(function(r){
+      if(sf==="pending_request"&&!r.pending)return false;
+      else if(sf&&sf!=="pending_request"&&r.status!==sf)return false;
+      return !q||[r.name,r.code,r.plan,r.status,r.adminNote,r.pending&&r.pending.requested_plan,r.pending&&r.pending.payment_reference].some(function(v){return String(v||"").toLowerCase().includes(q)});
+    });
+    if($("agSubTotCount"))$("agSubTotCount").textContent=String(subRows.length);
+    if($("agSubActCount"))$("agSubActCount").textContent=String(subRows.filter(function(r){return r.status==="active"}).length);
+    if($("agSubTrialCount"))$("agSubTrialCount").textContent=String(subRows.filter(function(r){return r.status==="trial"}).length);
+    var pCount=subRows.filter(function(r){return!!r.pending}).length;
+    if($("agSubPendCount"))$("agSubPendCount").textContent=String(pCount);
+    if($("navSubReqCount")){$("navSubReqCount").textContent=String(pCount);$("navSubReqCount").style.display=pCount?"":"none";}
+    var tb=$("agAdmSubTable");if(!tb)return;
+    tb.innerHTML=filtered.length?filtered.map(function(r){
+      var cls=r.status==="active"?"active":r.status==="trial"?"trial":(r.status==="suspended"||r.status==="cancelled")?"suspended":"pending";
+      var reqHtml=r.pending?'<div style="font-size:12px"><span class="ag-sub-pill pending">Update Request</span><div style="margin-top:4px"><strong>'+E(r.pending.requested_plan)+'</strong> · '+E(r.pending.payment_method||"")+(r.pending.payment_reference?' ('+E(r.pending.payment_reference)+')':'')+'</div></div>':'<span class="muted">No pending request</span>';
+      return'<tr><td><strong>'+E(r.name)+'</strong><div class="muted font-mono">'+E(r.code||"—")+'</div></td><td><strong>'+E(r.plan)+'</strong><div class="muted">'+(r.trialEnd?'Ends: '+E(r.trialEnd):'No expiry set')+'</div></td><td><span class="ag-sub-pill '+cls+'">'+E(r.status)+'</span></td><td>'+reqHtml+'</td><td style="max-width:220px"><div class="muted" style="font-size:12px">'+E(r.adminNote||"—")+'</div></td><td><button type="button" class="small-btn" onclick="agOpenAdminSubModal(\''+E(r.id)+'\')">Manage Plan</button></td></tr>';
+    }).join(""):'<tr><td colspan="6" class="empty">No matching schools found.</td></tr>';
+  }
+  window.agRefreshAdminSubscriptions=async function(){
+    if(!sb())return;
+    var [scR,ssR]=await Promise.all([sb().from("schools").select("*").order("name"),sb().from("school_settings").select("school_id,settings")]);
+    var setBy={};(ssR.data||[]).forEach(function(row){setBy[String(row.school_id)]=row.settings||{}});
+    subRows=(scR.data||[]).map(function(s){
+      var stObj=setBy[String(s.id)]||{}, sub=stObj.subscription||{};
+      var pend=sub.pending_request&&sub.pending_request.status==="pending"?sub.pending_request:null;
+      return{
+        id:s.id,name:s.name||"School",code:s.code||"",email:s.email||"",
+        plan:sub.plan||s.subscription_plan||"Standard",
+        status:String(sub.status||s.subscription_status||"trial").toLowerCase(),
+        trialEnd:sub.trial_ends_at||s.trial_ends_at||"",
+        adminNote:sub.admin_note||"",
+        pending:pend,rawSettings:stObj
+      };
+    });
+    window._admSubRows=subRows;
+    renderSubTable();
+  };
+  window.agOpenAdminSubModal=function(sid){
+    var r=subRows.find(function(x){return String(x.id)===String(sid)});if(!r)return;
+    var ov=document.createElement("div");ov.className="ag-gate";ov.style.zIndex=9998;
+    ov.innerHTML='<div class="ag-gate-box" style="max-width:560px;text-align:left"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px"><h3 style="margin:0">Manage Subscription · '+E(r.name)+'</h3><button class="btn secondary" type="button" id="agSubClose">Close</button></div>'+
+      (r.pending?'<div class="notice show info" style="margin-bottom:10px">School Upgrade Request: <strong>'+E(r.pending.requested_plan)+'</strong> via '+E(r.pending.payment_method||"MoMo")+(r.pending.payment_reference?' (Ref: '+E(r.pending.payment_reference)+')':'')+'</div>':'')+
+      '<div class="formgrid"><div class="field"><label>Plan Tier</label><select id="agEditPlan"><option value="Free Trial (14 Days)">Free Trial (14 Days)</option><option value="Standard School">Standard School</option><option value="Large School">Large School</option><option value="Annual Enterprise">Annual Enterprise</option></select></div><div class="field"><label>Subscription Status</label><select id="agEditStatus"><option value="trial">Trial</option><option value="active">Active (Paid)</option><option value="past_due">Past Due</option><option value="suspended">Suspended</option><option value="cancelled">Cancelled</option></select></div><div class="field" style="grid-column:1/-1"><label>Trial / Term Cycle End Date</label><input id="agEditEnd" type="date" value="'+E((r.trialEnd||"").slice(0,10))+'"></div><div class="field" style="grid-column:1/-1"><label>Update Note Sent to School Dashboard</label><textarea id="agEditNote" rows="2" placeholder="e.g. Payment confirmed. Pro features active until end of Term 2.">'+E(r.adminNote)+'</textarea></div></div>'+
+      '<div class="actions" style="margin-top:12px">'+(r.pending?'<button class="secondary danger-btn" type="button" id="agSubDecline">Decline Request</button>':'')+'<button class="btn" type="button" id="agSubSave">Save &amp; Notify School</button></div><div class="notice" id="agSubModalMsg"></div></div>';
+    document.body.appendChild(ov);
+    var pSel=ov.querySelector("#agEditPlan"), sSel=ov.querySelector("#agEditStatus");
+    var optFound=[].slice.call(pSel.options).find(function(o){return o.value.toLowerCase().includes(String(r.pending?r.pending.requested_plan:r.plan).toLowerCase())});
+    if(optFound)pSel.value=optFound.value;
+    if(r.pending&&sSel)sSel.value="active";else if(sSel)sSel.value=r.status||"trial";
+    ov.querySelector("#agSubClose").onclick=function(){ov.remove()};
+    async function saveSub(reqDecision){
+      var plan=pSel.value, st=sSel.value, endD=ov.querySelector("#agEditEnd").value||null, note=ov.querySelector("#agEditNote").value.trim();
+      var baseSet=Object.assign({},r.rawSettings);
+      var subObj=Object.assign({},baseSet.subscription||{},{plan:plan,status:st,trial_ends_at:endD,admin_note:note,updated_at:new Date().toISOString()});
+      if(r.pending){subObj.pending_request=Object.assign({},r.pending,{status:reqDecision||"approved",reviewed_at:new Date().toISOString()});}
+      baseSet.subscription=subObj;
+      await sb().from("school_settings").upsert({school_id:r.id,settings:baseSet,updated_at:new Date().toISOString()},{onConflict:"school_id"});
+      await sb().from("schools").update({subscription_plan:plan,subscription_status:st,trial_ends_at:endD,subscription_updated_at:new Date().toISOString()}).eq("id",r.id).then(function(){}).catch(function(){});
+      await sb().from("notifications").insert({school_id:r.id,recipient_role:"school",title:"Subscription Updated: "+plan+" ("+st.toUpperCase()+")",body:note||("Access UG Admin updated your plan to "+plan+" ("+st+").")}).then(function(){}).catch(function(){});
+      await window.agRefreshAdminSubscriptions();
+      ov.remove();
+      if(typeof toast==="function")toast("Subscription updated and school notified.");
+    }
+    ov.querySelector("#agSubSave").onclick=function(){this.disabled=true;saveSub("approved").catch(function(err){var m=ov.querySelector("#agSubModalMsg");if(m){m.className="notice show err";m.textContent=err.message||err;}});};
+    ov.querySelector("#agSubDecline")?.addEventListener("click",function(){this.disabled=true;if(sSel)sSel.value=r.status||"trial";saveSub("declined").catch(function(){});});
+  };
+  $("agAdmSubRefresh")?.addEventListener("click",window.agRefreshAdminSubscriptions);
+  $("agSubSearch")?.addEventListener("input",renderSubTable);
+  $("agSubStatusFilter")?.addEventListener("change",renderSubTable);
+
+  /* ---- 2. Multi-Category Leaderboards + Role Access Control ---- */
+  var admLbCat="academic", admLbData={academic:[],behaviour:[],attendance:[]};
+  function renderAdmLb(){
+    var tabs=$("agAdmLbTabs"), body=$("agAdmLbBody"), sSel=$("agAdmLbSchool"), cSel=$("agAdmLbClass");
+    if(sSel&&typeof schoolsCache!=="undefined"&&schoolsCache.length){
+      var p=sSel.value;sSel.innerHTML='<option value="">All Schools ('+schoolsCache.length+')</option>'+schoolsCache.map(function(s){return'<option value="'+E(s.id)+'">'+E(s.name)+'</option>';}).join("");if(p)sSel.value=p;
+    }
+    if($("agAdmAccessSchool")&&typeof schoolsCache!=="undefined"&&schoolsCache.length){
+      var ap=$("agAdmAccessSchool").value;$("agAdmAccessSchool").innerHTML='<option value="">Select school…</option>'+schoolsCache.map(function(s){return'<option value="'+E(s.id)+'">'+E(s.name)+'</option>';}).join("");if(ap)$("agAdmAccessSchool").value=ap;else if(schoolsCache[0])$("agAdmAccessSchool").value=schoolsCache[0].id;
+    }
+    var sf=sSel?sSel.value:"";
+    if(cSel&&typeof classesCache!=="undefined"){
+      var cp=cSel.value, clsSub=classesCache.filter(function(c){return !sf||String(c.school_id)===String(sf)});
+      cSel.innerHTML='<option value="">All Classes</option>'+clsSub.map(function(c){return'<option value="'+E(c.id)+'">'+E(c.name||[c.level,c.stream].filter(Boolean).join(" "))+'</option>';}).join("");
+      if(cp&&clsSub.some(function(c){return String(c.id)===String(cp)}))cSel.value=cp;
+    }
+    var cf=cSel?cSel.value:"";
+    if(tabs){
+      var labels={academic:"Academic Leaders",behaviour:"Behaviour Leaders",attendance:"Attendance Leaders"};
+      tabs.innerHTML=["academic","behaviour","attendance"].map(function(c){return'<button type="button" class="ag-lb-tab'+(c===admLbCat?" on":"")+'" data-alb="'+c+'">'+labels[c]+'</button>';}).join("");
+    }
+    var rows=(admLbData[admLbCat]||[]).filter(function(r){return(!sf||String(r.school_id)===String(sf))&&(!cf||String(r.class_id)===String(cf))});
+    if(!body)return;
+    if(!rows.length){body.innerHTML='<div class="empty">No '+admLbCat+' data available for this selection.</div>';return;}
+    var ranked=rows.map(function(r,i){return Object.assign({},r,{pos:i+1})}), t3=ranked.slice(0,3), rest=ranked.slice(3,30);
+    function av(x){return'<div class="lb-av">'+(x.photo?'<img src="'+E(x.photo)+'" alt="" onerror="this.remove()">':E(ini(x.name)))+"</div>"}
+    body.innerHTML='<div class="lb"><div class="lb-top">'+t3.map(function(x){var medal=x.pos===1?"🥇 #1":x.pos===2?"🥈 #2":"🥉 #3";return'<div class="lb-card p'+x.pos+'">'+av(x)+'<div class="lb-name">'+medal+" · "+E(x.name)+'</div><i class="lb-bar"></i><div class="lb-cls">'+E(x.subLabel)+'</div><div class="lb-pts">'+E(x.mainVal)+'<small>'+E(x.subVal)+'</small></div></div>';}).join("")+"</div>"+(rest.length?'<div class="lb-list">'+rest.map(function(x){return'<div class="lb-row"><span class="lb-rk">#'+x.pos+'</span>'+av(x)+'<div style="min-width:0"><div class="lb-name">'+E(x.name)+'</div><div class="lb-sub">'+E(x.subLabel)+'</div></div><div class="lb-p">'+E(x.mainVal)+'<small>'+E(x.subVal)+'</small></div></div>';}).join("")+"</div>":"")+"</div>";
+  }
+  async function loadSchoolAccessUI(sid){
+    if(!sid||!sb())return;
+    var r=await sb().from("school_settings").select("settings").eq("school_id",sid).maybeSingle();
+    var ac=((r.data&&r.data.settings)||{}).access_control||{};
+    var s=ac.school||{}, t=ac.teacher||{}, st=ac.student||{}, p=ac.parent||{};
+    if($("admAcSchoolAi"))$("admAcSchoolAi").value=s.ai_level||"full";
+    if($("admAcTeacherAi"))$("admAcTeacherAi").value=t.ai_level||"standard";
+    if($("admAcStudentAi"))$("admAcStudentAi").value=st.ai_level||"standard";
+    if($("admAcParentAi"))$("admAcParentAi").value=p.ai_level||"full";
+    var tLbs=Array.isArray(t.leaderboards)?t.leaderboards:["academic","behaviour","attendance"];
+    if($("admAcTchAcad"))$("admAcTchAcad").checked=tLbs.indexOf("academic")>=0;
+    if($("admAcTchBeh"))$("admAcTchBeh").checked=tLbs.indexOf("behaviour")>=0;
+    if($("admAcTchAtt"))$("admAcTchAtt").checked=tLbs.indexOf("attendance")>=0;
+    var sLbs=Array.isArray(s.leaderboards)?s.leaderboards:["academic","behaviour","attendance"];
+    if($("admAcSchAcad"))$("admAcSchAcad").checked=sLbs.indexOf("academic")>=0;
+    if($("admAcSchBeh"))$("admAcSchBeh").checked=sLbs.indexOf("behaviour")>=0;
+    if($("admAcSchAtt"))$("admAcSchAtt").checked=sLbs.indexOf("attendance")>=0;
+  }
+  window.agRenderAdminLeaderboards=async function(){
+    if(!sb())return;
+    var [stR,scR,clR,ar,er,br,atr]=await Promise.all([
+      sb().from("students").select("id,school_id,class_id,class_level,first_name,last_name,profile_photo_url").limit(8000),
+      sb().from("schools").select("id,name"),
+      sb().from("classes").select("id,school_id,name,level,stream"),
+      sb().from("assessments").select("student_id,subject_id,mark,max_mark").limit(10000),
+      sb().from("end_term_results").select("student_id,subject_id,assessment_mark,end_term_mark,max_mark").limit(10000),
+      sb().from("behaviour_records").select("student_id,points").limit(10000),
+      sb().from("student_attendance").select("student_id,status").limit(10000)
+    ]);
+    var stus=stR.data||[], scMap={}, clMap={};
+    (scR.data||[]).forEach(function(s){scMap[String(s.id)]=s.name});
+    (clR.data||[]).forEach(function(c){clMap[String(c.id)]=c.name||[c.level,c.stream].filter(Boolean).join(" ")||"Class"});
+    var labelOf=function(s){var cls=clMap[String(s.class_id)]||s.class_level||"Class";return scMap[String(s.school_id)]?(cls+" — "+scMap[String(s.school_id)]):cls};
+    var nmOf=function(s){return[s.first_name,s.last_name].filter(Boolean).join(" ")||"Student"};
+    var bySS={};
+    (ar.data||[]).forEach(function(r){if(r.mark==null||r.mark==="")return;var k=r.student_id+"|"+r.subject_id;(bySS[k]=bySS[k]||{sid:r.student_id}).a=Number(r.mark);bySS[k].amax=Number(r.max_mark||20)||20;});
+    (er.data||[]).forEach(function(r){var k=r.student_id+"|"+r.subject_id;var o=bySS[k]=bySS[k]||{sid:r.student_id};if(r.end_term_mark!=null&&r.end_term_mark!==""){o.e=Number(r.end_term_mark);o.emax=Number(r.max_mark||80)||80;}if(o.a==null&&r.assessment_mark!=null&&r.assessment_mark!==""){o.a=Number(r.assessment_mark);o.amax=20;}});
+    var acad={};Object.keys(bySS).forEach(function(k){var o=bySS[k],pct=o.e!=null&&o.a!=null?(o.a/Math.max(1,o.amax)*20+o.e/Math.max(1,o.emax)*80):o.e!=null?o.e/Math.max(1,o.emax)*100:o.a!=null?o.a/Math.max(1,o.amax)*100:null;if(pct==null||isNaN(pct))return;(acad[o.sid]=acad[o.sid]||{sum:0,cnt:0}).sum+=pct;acad[o.sid].cnt++;});
+    admLbData.academic=stus.filter(function(s){return acad[s.id]}).map(function(s){var d=acad[s.id],avg=d.sum/d.cnt;return{id:s.id,school_id:s.school_id,class_id:s.class_id,name:nmOf(s),photo:s.profile_photo_url||"",subLabel:labelOf(s),score:avg,mainVal:avg.toFixed(1)+"%",subVal:d.cnt+" subj"};}).sort(function(a,b){return b.score-a.score});
+    var beh={};(br.data||[]).forEach(function(r){(beh[r.student_id]=beh[r.student_id]||{pts:0,cnt:0}).pts+=Number(r.points||0);beh[r.student_id].cnt++;});
+    admLbData.behaviour=stus.filter(function(s){return beh[s.id]}).map(function(s){var b=beh[s.id];return{id:s.id,school_id:s.school_id,class_id:s.class_id,name:nmOf(s),photo:s.profile_photo_url||"",subLabel:labelOf(s),score:b.pts,mainVal:b.pts+" pts",subVal:b.cnt+" records"};}).sort(function(a,b){return b.score-a.score});
+    var att={};(atr.data||[]).forEach(function(r){var o=att[r.student_id]=att[r.student_id]||{pr:0,tot:0};o.tot++;if(/present|late/i.test(String(r.status||"")))o.pr++;});
+    admLbData.attendance=stus.filter(function(s){return att[s.id]}).map(function(s){var a=att[s.id],rt=a.tot?Math.round(a.pr/a.tot*100):0;return{id:s.id,school_id:s.school_id,class_id:s.class_id,name:nmOf(s),photo:s.profile_photo_url||"",subLabel:labelOf(s),score:rt,mainVal:rt+"%",subVal:a.pr+"/"+a.tot+" days"};}).sort(function(a,b){return b.score-a.score});
+    renderAdmLb();
+    if($("agAdmAccessSchool")?.value)await loadSchoolAccessUI($("agAdmAccessSchool").value);
+  };
+  $("agAdmLbTabs")?.addEventListener("click",function(e){var b=e.target.closest("[data-alb]");if(!b)return;admLbCat=b.getAttribute("data-alb");renderAdmLb();});
+  $("agAdmLbSchool")?.addEventListener("change",renderAdmLb);
+  $("agAdmLbClass")?.addEventListener("change",renderAdmLb);
+  $("agAdmAccessSchool")?.addEventListener("change",function(){void loadSchoolAccessUI(this.value);});
+  $("agAdmSaveAccessBtn")?.addEventListener("click",async function(){
+    var sid=$("agAdmAccessSchool")?.value;if(!sid)return;
+    var btn=this;btn.disabled=true;
+    try{
+      var cur=await sb().from("school_settings").select("settings").eq("school_id",sid).maybeSingle();
+      var baseSet=(cur.data&&cur.data.settings)||{};
+      var prevOverrides=(baseSet.access_control&&baseSet.access_control.user_overrides)||{};
+      var nextSet=Object.assign({},baseSet,{
+        access_control:{
+          school:{ai_level:$("admAcSchoolAi").value,leaderboards:[$("admAcSchAcad").checked&&"academic",$("admAcSchBeh").checked&&"behaviour",$("admAcSchAtt").checked&&"attendance"].filter(Boolean)},
+          teacher:{ai_level:$("admAcTeacherAi").value,leaderboards:[$("admAcTchAcad").checked&&"academic",$("admAcTchBeh").checked&&"behaviour",$("admAcTchAtt").checked&&"attendance"].filter(Boolean)},
+          student:{ai_level:$("admAcStudentAi").value,leaderboards:[]},
+          parent:{ai_level:$("admAcParentAi").value,leaderboards:[]},
+          user_overrides:prevOverrides
+        }
+      });
+      await sb().from("school_settings").upsert({school_id:sid,settings:nextSet,updated_at:new Date().toISOString()},{onConflict:"school_id"});
+      if($("agAdmAccessNotice")){$("agAdmAccessNotice").className="notice show ok";$("agAdmAccessNotice").textContent="Saved dashboard & Access AI role permissions for the selected school.";}
+    }catch(err){
+      if($("agAdmAccessNotice")){$("agAdmAccessNotice").className="notice show err";$("agAdmAccessNotice").textContent="Could not save: "+(err.message||err);}
+    }finally{btn.disabled=false;}
+  });
+  $("agAdmLbExport")?.addEventListener("click",function(){
+    var sf=$("agAdmLbSchool")?.value||"", cf=$("agAdmLbClass")?.value||"";
+    var rows=(admLbData[admLbCat]||[]).filter(function(r){return(!sf||String(r.school_id)===String(sf))&&(!cf||String(r.class_id)===String(cf))});
+    if(!rows.length)return;
+    var csv=["Position,Student Name,Class & School,Category,Value,Details"].concat(rows.map(function(r,i){return[i+1,'"'+(r.name||"").replace(/"/g,'""')+'"','"'+(r.subLabel||"").replace(/"/g,'""')+'"',admLbCat,'"'+(r.mainVal||"")+'"','"'+(r.subVal||"")+'"'].join(",");})).join("\n");
+    var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="admin_"+admLbCat+"_leaderboard.csv";a.click();
+  });
+
+  /* ---- 3. Access AI (Platform Admin Copilot) ---- */
+  var AI_ENDPOINT=(function(){
+    if(window.ACCESSUG_AI_ENDPOINT)return window.ACCESSUG_AI_ENDPOINT;
+    if(location.protocol.startsWith("http")&&(location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.hostname.endsWith(".run.app")))return"/api/access-ai";
+    return"https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+  })();
+  var aiHistory=[], aiBusy=false;
+  function formatAiHtml(txt){return E(txt||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");}
+  function renderAiMsgs(){
+    var box=$("agAiMessages");if(!box)return;
+    if(!aiHistory.length){
+      aiHistory.push({role:"assistant",text:"Hello Platform Administrator! I am **Access AI**. Ask me to audit school subscriptions & trial renewals, explain any system governance switch, check student/teacher metrics across schools, or adjust role access levels."});
+    }
+    box.innerHTML=aiHistory.map(function(m){return'<div class="ag-ai-msg '+(m.role==="user"?"user":"ai")+'"><div class="ag-ai-msg-meta">'+(m.role==="user"?"Platform Admin":"Access AI")+'</div><div>'+formatAiHtml(m.text)+'</div></div>';}).join("");
+    box.scrollTop=box.scrollHeight;
+  }
+  function renderAiChips(list){
+    var wrap=$("agAiQuickChips");if(!wrap)return;
+    var chips=list&&list.length?list:["Which schools have pending subscription requests or trials?","How do Governance Pause switches & Role Access Levels work?","Summarize student enrolment & top leaderboard insights","How do I reset a user account or pause a teacher?"];
+    wrap.innerHTML=chips.map(function(q){return'<button type="button" class="ag-ai-chip" data-ai-q="'+E(q)+'">'+E(q)+'</button>';}).join("");
+  }
+  window.agRefreshAccessAi=function(){
+    var scs=typeof schoolsCache!=="undefined"?schoolsCache:[], stus=typeof studentsCache!=="undefined"?studentsCache:[], tchs=typeof teachersCache!=="undefined"?teachersCache:[];
+    if($("agAiStatSchools"))$("agAiStatSchools").textContent=String(scs.length);
+    if($("agAiStatStudents"))$("agAiStatStudents").textContent=String(stus.length);
+    if($("agAiStatTeachers"))$("agAiStatTeachers").textContent=String(tchs.length);
+    if($("agAiStatSubs"))$("agAiStatSubs").textContent=String(subRows.filter(function(r){return!!r.pending}).length);
+    renderAiChips();renderAiMsgs();
+  };
+  async function sendAiQ(text){
+    var q=String(text||"").trim();if(!q||aiBusy)return;
+    aiHistory.push({role:"user",text:q});if($("agAiInput"))$("agAiInput").value="";renderAiMsgs();
+    aiBusy=true;var btn=$("agAiSendBtn");if(btn){btn.disabled=true;btn.textContent="Thinking…";}
+    try{
+      var scs=typeof schoolsCache!=="undefined"?schoolsCache:[], stus=typeof studentsCache!=="undefined"?studentsCache:[], tchs=typeof teachersCache!=="undefined"?teachersCache:[];
+      var ctx={
+        totals:{schools:scs.length,students:stus.length,teachers:tchs.length},
+        schools:scs.slice(0,25).map(function(s){return{name:s.name,code:s.code,district:s.district,status:s.status,plan:s.subscription_plan,sub_status:s.subscription_status}}),
+        subscriptions:subRows.slice(0,25).map(function(r){return{school:r.name,plan:r.plan,status:r.status,trialEnd:r.trialEnd,pendingRequest:r.pending}})
+      };
+      var res=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:"admin",isParent:false,userName:"Platform Admin",schoolName:"Access UG Network",currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:"full",prompt:q,history:aiHistory.slice(-8),contextData:ctx})});
+      var data=await res.json().catch(function(){return{}});
+      if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+      aiHistory.push({role:"assistant",text:data.reply||"No response returned."});
+      if(Array.isArray(data.suggestedQuestions)&&data.suggestedQuestions.length)renderAiChips(data.suggestedQuestions);
+      renderAiMsgs();
+    }catch(err){
+      aiHistory.push({role:"assistant",text:"Could not reach Access AI: "+(err.message||err)});renderAiMsgs();
+    }finally{aiBusy=false;if(btn){btn.disabled=false;btn.textContent="Ask Access AI";}}
+  }
+  $("agAiFab")?.addEventListener("click",function(){if(typeof window.show==="function")window.show("access-ai");});
+  $("agAiClearBtn")?.addEventListener("click",function(){aiHistory=[];window.agRefreshAccessAi();});
+  $("agAiQuickChips")?.addEventListener("click",function(e){var b=e.target.closest("[data-ai-q]");if(b)void sendAiQ(b.getAttribute("data-ai-q"));});
+  $("agAiForm")?.addEventListener("submit",function(e){e.preventDefault();void sendAiQ($("agAiInput")?.value||"");});
+  setTimeout(function(){void window.agRefreshAdminSubscriptions();window.agRefreshAccessAi();},1400);
+})();
+</script>
 </body>
 </html>
