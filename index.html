@@ -18,7 +18,7 @@
 <meta name="description" content="Smart school management platform uniting School Administration, Teachers, Students, and Parents in one secure workspace.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
 /* Access UG — Offline layer v2
@@ -667,9 +667,9 @@ html.dark{
   --shadow:0 24px 60px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;font-family:"DM Sans",system-ui,-apple-system,sans-serif}
+html{scroll-behavior:smooth;font-family:"Inter",system-ui,-apple-system,sans-serif}
 body{background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;transition:background .15s,color .15s}
-h1,h2,h3,h4,.font-display{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+h1,h2,h3,h4,.font-display{font-family:"Manrope",system-ui,sans-serif}
 .font-mono{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -682,7 +682,7 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 html.dark .topbar{background:rgba(2,6,23,.94)}
 .topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:14px 24px;max-width:1380px;margin:0 auto}
-.brand-wordmark{font-family:"Plus Jakarta Sans",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--navy);white-space:nowrap;flex-shrink:0}
+.brand-wordmark{font-family:"Manrope",sans-serif;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--navy);white-space:nowrap;flex-shrink:0}
 html.dark .brand-wordmark{color:#fff}
 .nav-links{display:flex;align-items:center;gap:26px}
 .nav-link{background:none;border:0;font-size:14px;font-weight:600;color:var(--muted);padding:4px 0;white-space:nowrap;flex-shrink:0;transition:color .15s}
@@ -853,6 +853,39 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 .footer-inner{max-width:1380px;margin:0 auto;padding:22px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;font-size:12px;color:var(--muted)}
 .footer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 
+
+/* ---- Responsive registration fixes (root-cause: grid/flex items with min-width:auto) ---- */
+.card,.field,.reg-grid>*,.split-2>*,.payment-grid>*,.plan-grid>*,.method-cards>*,.subject-grid>*,.class-row>*{min-width:0}
+.field input,.field select,.class-row input{max-width:100%}
+.reg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split-2{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.plan-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.payment-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr)}
+.method-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card-head-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-head-row h3{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.btn-add-class{flex:0 0 auto;padding:7px 14px;font-size:12.5px;white-space:nowrap;margin-left:auto}
+.class-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;align-items:center}
+.class-row input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13.5px;outline:none}
+.class-row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,95,233,.12)}
+.cls-del{width:40px;height:40px;padding:0!important;display:grid;place-items:center}
+@media(max-width:640px){
+  .wrap,.footer-inner{padding-left:14px;padding-right:14px}
+  .reg-grid,.subject-grid,.method-cards{grid-template-columns:minmax(0,1fr)}
+  .card{padding-left:16px;padding-right:16px}
+  .class-row{grid-template-columns:minmax(0,1fr) 40px;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .class-row .cls-lvl,.class-row .cls-str{grid-column:1}
+  .class-row .cls-del{grid-column:2;grid-row:1 / span 2;align-self:stretch;height:auto}
+  .btn-add-class{margin-left:0}
+  .otp-input{font-size:18px;letter-spacing:.2em}
+}
+
+@media(max-width:1060px){
+  .nav-links{display:none}
+  .menu-btn{display:inline-flex}
+  .topbar-inner{gap:12px}
+}
 @media(max-width:960px){
   .hero-grid,.split-2,.payment-grid{grid-template-columns:1fr}
   .kpi-strip,.cap-grid{grid-template-columns:repeat(2,1fr)}
@@ -865,7 +898,140 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
   .hero-pillars,.kpi-strip,.cap-grid,.reg-grid,.subject-grid,.method-cards,.dash-highlights{grid-template-columns:1fr}
   .role-tabs{grid-template-columns:repeat(2,1fr)}
 }
-.card,.field,.reg-grid>*,.split-2>*,.payment-grid>*,.plan-grid>*,.method-cards>*,.subject-grid>*,.class-row>*{min-width:0}
+
+/* ================= HOMEPAGE REDESIGN (brand navy/blue preserved) ================= */
+html{font-family:"Inter",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:"Manrope",system-ui,sans-serif;letter-spacing:-.02em}
+main{gap:72px;padding-top:20px}
+#overviewSection{gap:72px!important}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7db2ff;margin-bottom:14px}
+.eyebrow.dark{color:var(--blue);margin-bottom:8px}
+.section-sub{font-size:15px;color:var(--muted);margin-top:8px;max-width:560px}
+.section-head{margin-bottom:28px}
+.section-head h2{font-size:clamp(26px,3vw,36px);line-height:1.15}
+/* nav */
+.topbar-inner{padding:12px 24px;gap:32px}
+.brand-wordmark{font-size:19px}
+.nav-links{gap:22px;margin-right:auto}
+.nav-link{font-size:13.5px;font-weight:600;padding:6px 0}
+.nav-link:hover,.nav-link.active{text-decoration:none;color:var(--blue)}
+.nav-register{background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.nav-register:hover,.nav-register.active{border-color:var(--blue);color:var(--blue)}
+.top-right-actions{gap:10px;margin-left:0}
+.top-cta{border-radius:9px}
+/* hero */
+.hero{border-radius:20px;padding:56px 48px;box-shadow:none;background:linear-gradient(160deg,#061a3b 0%,#082b61 100%)}
+.hero-orb,.hero-curve{display:none}
+.hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.hero h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.035em;margin-bottom:18px}
+.hero-desc{font-size:17px;line-height:1.65;max-width:520px}
+.hero-actions{margin-top:30px}
+.btn-hero-white,.btn-hero-blue,.btn-hero-ghost{border-radius:10px;padding:12px 20px;box-shadow:none;transition:background .15s}
+.hero-pillars{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px;padding-top:26px}
+.pillar strong{font-size:13px;margin-bottom:6px;color:#fff}
+.pillar span{font-size:12.5px;line-height:1.55}
+.desktop-login-box,.preview-card{border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.1),0 24px 48px rgba(2,10,30,.35)}
+/* getapp */
+.getapp{margin:0;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.getapp .ga-ic{box-shadow:none;border-radius:14px}
+.getapp .ga-btn{box-shadow:none;border-radius:10px;font-size:14px;padding:12px 20px}
+html.dark .getapp h2{color:#fff}
+html.dark .getapp p{color:var(--muted)}
+/* portals */
+.dash-grid{gap:18px}
+.card{border-radius:14px}
+/* features */
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.feat{padding:28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.feat:nth-child(3n){border-right:0}
+.feat:nth-last-child(-n+3){border-bottom:0}
+.feat-n{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--blue)}
+.feat h3{font-size:17px;margin:12px 0 8px;color:var(--navy)}
+html.dark .feat h3,html.dark .steps h3,html.dark .price h3,html.dark .price .amt{color:#fff}
+.feat p,.steps p,.price p{font-size:14px;color:var(--muted);line-height:1.6}
+/* steps */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;counter-reset:s}
+.steps li{position:relative;padding-top:22px;border-top:2px solid var(--line);min-width:0}
+.steps li:first-child{border-top-color:var(--blue)}
+.steps li span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:700;margin-bottom:14px}
+html.dark .steps li span{background:var(--blue)}
+.steps h3{font-size:17px;margin-bottom:8px;color:var(--navy)}
+/* pricing */
+.price-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.price{display:flex;flex-direction:column;gap:12px;padding:28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.price.trial{border:2px solid var(--blue);background:var(--blue-soft)}
+.price h3{font-size:16px;color:var(--navy)}
+.price .amt{font-family:"Manrope",sans-serif;font-size:40px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.price .amt small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+.price p{flex:1}
+.price button{width:100%;justify-content:center;padding:12px}
+/* contact */
+.support-banner{display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;border-radius:20px;padding:44px 48px;background:linear-gradient(160deg,#061a3b,#082b61);color:#fff}
+.support-copy{max-width:600px;min-width:0}
+.support-copy h2{font-size:clamp(24px,3vw,34px);margin-bottom:10px}
+.support-copy p:not(.eyebrow){font-size:15px;color:rgba(226,232,240,.88);line-height:1.65}
+.support-copy a{color:#7db2ff;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+.support-actions{display:flex;gap:12px;flex-wrap:wrap}
+/* footer */
+footer{margin-top:0;background:var(--surface)}
+.footer-inner{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px;align-items:start;padding:48px 24px 28px;font-size:13px}
+.foot-brand strong{font-family:"Manrope",sans-serif;font-size:18px;color:var(--navy)}
+html.dark .foot-brand strong{color:#fff}
+.foot-brand p{margin-top:8px;max-width:300px;line-height:1.6}
+.foot-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.foot-col h4{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:2px}
+.foot-col .nav-link{font-size:13px;font-weight:500;padding:0;text-align:left;overflow-wrap:anywhere}
+.foot-base{max-width:1380px;margin:0 auto;padding:18px 24px 28px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+@media(max-width:1060px){.nav-register{display:none}.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feat,.feat:nth-child(3n){border-right:1px solid var(--line)}.feat:nth-child(2n){border-right:0}.feat:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.feat:nth-last-child(-n+2){border-bottom:0}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:960px){.hero-grid{gap:32px}.price-grid{grid-template-columns:minmax(0,1fr)}.footer-inner{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-brand{grid-column:1/-1}}
+@media(max-width:640px){
+  main{gap:52px;padding:14px 14px 40px}#overviewSection{gap:52px!important}
+  .hero{padding:32px 20px;border-radius:16px}
+  .hero-desc{font-size:15.5px}
+  .hero-pillars{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
+  .feat-grid{grid-template-columns:minmax(0,1fr)}
+  .feat,.feat:nth-child(n){border-right:0;border-bottom:1px solid var(--line);padding:22px}
+  .feat:last-child{border-bottom:0}
+  .steps{grid-template-columns:minmax(0,1fr);gap:20px}
+  .support-banner{padding:32px 22px;border-radius:16px}
+  .support-actions,.support-actions button{width:100%}
+  .support-actions button{justify-content:center}
+  .footer-inner{grid-template-columns:minmax(0,1fr);gap:24px;padding:36px 16px 20px}
+  .foot-base{padding:16px}
+  .section-head .btn-secondary,.filter-group{width:100%}
+  .filter-group .filter-btn{flex:1 1 auto}
+}
+
+/* hero grid + preview card: allow shrinking on small phones */
+.hero-grid>*,.preview-card>*,.desktop-login-box>*{min-width:0}
+@media(max-width:960px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .preview-card{padding:18px}
+  .role-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .preview-foot{flex-direction:column;align-items:stretch;text-align:center}
+  .preview-foot .btn-primary{width:100%;justify-content:center;white-space:normal}
+}
+
+/* ---- Rounded hero card matching screenshot ---- */
+main{padding-top:20px}
+.hero{
+  margin-left:0;margin-right:0;border-radius:20px;
+  padding:52px 44px;
+  background:
+    radial-gradient(640px 520px at 70% -5%,#2a6eff 0%,rgba(29,95,233,.7) 40%,rgba(22,76,196,0) 100%),
+    radial-gradient(520px 420px at 22% 100%,rgba(29,95,233,.4),rgba(29,95,233,0) 100%),
+    #0a2a63;
+  box-shadow:0 18px 42px rgba(6,26,59,.14);
+}
+.hero-brand{display:flex}
+.hero-brand+.hero-rule{display:block}
+@media(max-width:640px){
+  .hero{margin-left:0;margin-right:0;padding:30px 20px;border-radius:16px;background:
+    radial-gradient(520px 420px at 100% 0%,#2a6eff 0%,rgba(29,95,233,.7) 45%,rgba(22,76,196,0) 80%),
+    linear-gradient(180deg,#0f3a8a 0%,#082b61 55%,#061a3b 100%)}
+}
+#verifyBannerHost:empty{display:none}
+#verifyBannerHost:not(:empty){margin-top:20px}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
@@ -875,27 +1041,31 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
   <div class="topbar-inner">
     <a href="#welcome" class="brand-wordmark" id="navBrandBtn">Access UG</a>
     <nav class="nav-links" aria-label="Main navigation">
-      <button type="button" class="nav-link active" data-go-overview="welcome">Welcome</button>
-      <button type="button" class="nav-link" data-go-overview="dashboards">Dashboards</button>
-      <button type="button" class="nav-link" data-go-overview="capabilities">Capabilities</button>
-      <button type="button" class="nav-link" id="navCreateAccountBtn">Create Account</button>
-      <button type="button" class="nav-link" data-go-overview="support">Support</button>
-      <a href="https://github.com/jovankaliisa/AccessUg/releases/latest" class="nav-link app-link" id="navGetAppLink">Get the App</a>
+      <button type="button" class="nav-link active" data-go-overview="welcome">Home</button>
+      <button type="button" class="nav-link" data-go-overview="dashboards">Portals</button>
+      <button type="button" class="nav-link" data-go-overview="capabilities">Features</button>
+      <button type="button" class="nav-link" data-go-overview="how-it-works">How it works</button>
+      <button type="button" class="nav-link" data-go-overview="pricing">Pricing</button>
+      <button type="button" class="nav-link" data-go-overview="support">Contact</button>
+      <a href="https://github.com/jovankaliisa/AccessUg/releases/latest" class="nav-link app-link" id="navGetAppLink" hidden>Get the App</a>
     </nav>
     <div class="top-right-actions">
+      <button type="button" class="nav-register" id="navCreateAccountBtn">Register school</button>
       <button type="button" class="top-cta" id="topSignInBtn">Sign In</button>
       <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
       <a class="top-getapp-btn" id="topGetAppBtn" href="https://github.com/jovankaliisa/AccessUg/releases/latest" title="Download the Access UG Android App">⬇ Get App</a>
     </div>
   </div>
   <div class="mobile-drawer" id="mobileDrawer">
-    <button type="button" class="nav-link" data-go-overview="welcome">Welcome</button>
-    <button type="button" class="nav-link" data-go-overview="dashboards">Dashboards</button>
-    <button type="button" class="nav-link" data-go-overview="capabilities">Capabilities</button>
-    <button type="button" class="nav-link" id="mobileCreateBtn">Create Account</button>
-    <button type="button" class="nav-link" data-go-overview="support">Support</button>
-    <a href="https://github.com/jovankaliisa/AccessUg/releases/latest" class="nav-link app-link" id="mobileGetAppLink">⬇ Download Android App</a>
-    <button type="button" class="btn-primary" id="mobileSignInBtn" style="justify-content:center;padding:12px">Sign In to Portal →</button>
+    <button type="button" class="nav-link" data-go-overview="welcome">Home</button>
+    <button type="button" class="nav-link" data-go-overview="dashboards">Portals</button>
+    <button type="button" class="nav-link" data-go-overview="capabilities">Features</button>
+    <button type="button" class="nav-link" data-go-overview="how-it-works">How it works</button>
+    <button type="button" class="nav-link" data-go-overview="pricing">Pricing</button>
+    <button type="button" class="nav-link" data-go-overview="support">Contact</button>
+    <button type="button" class="nav-link" id="mobileCreateBtn">Register your school</button>
+    <a href="https://github.com/jovankaliisa/AccessUg/releases/latest" class="nav-link app-link" id="mobileGetAppLink">⬇ Download Android app</a>
+    <button type="button" class="btn-primary" id="mobileSignInBtn" style="justify-content:center;padding:12px">Sign in to portal →</button>
   </div>
 </header>
 
@@ -915,8 +1085,8 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
                 <svg viewBox="0 0 24 24"><path d="M4 9.5 12 5l8 4.5-8 4.5-8-4.5Z"/><path d="M7 12.2V17l5 2.7 5-2.7v-4.8"/><path d="M20 10v5"/></svg>
               </div>
               <div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px">Access UG</div>
-                <div style="font-size:12px;color:#bae6fd">Access. Choose. Succeed.</div>
+                <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:18px">Access UG</div>
+                <div style="font-size:12.5px;color:#bae6fd">Access. Choose. Succeed.</div>
               </div>
             </div>
             <div class="hero-rule"></div>
@@ -936,8 +1106,8 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
         </div>
 
         <div class="desktop-login-box" id="desktopLoginBox">
-          <h2>Sign in to your portal</h2>
-          <div class="dl-sub">School, teacher, student and parent accounts all sign in here.</div>
+          <h2>Sign in</h2>
+          <div class="dl-sub">School, teacher, student and parent accounts use the same form.</div>
           <div class="dl-err" id="dlErr" role="alert"></div>
           <form id="dlForm" autocomplete="on">
             <div class="field"><label for="dlUser">Email</label><input id="dlUser" type="text" required placeholder="Your email (or username / parent phone)" autocomplete="username"></div>
@@ -945,8 +1115,8 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
             <div class="dl-row"><label style="display:flex;gap:6px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="dlRemember" checked> Remember me</label><button type="button" id="dlForgot">Forgot password?</button></div>
             <button type="submit" class="btn-primary" id="dlSubmit" style="width:100%;justify-content:center;padding:13px;font-size:14px">Sign In to Portal →</button>
           </form>
-          <div class="dl-or">New school registering?</div>
-          <button type="button" class="btn-hero-blue" id="dlCreate" style="width:100%;justify-content:center">Create School Account</button>
+          <div class="dl-or">New to Access UG?</div>
+          <button type="button" class="btn-hero-blue" id="dlCreate" style="width:100%;justify-content:center">Register your school</button>
           <div class="dl-roles"><span>School</span><span>Teacher</span><span>Student</span><span>Parent</span></div>
         </div>
         <div class="preview-card mobile-preview-card">
@@ -974,61 +1144,71 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
       </div>
     </section>
 
-    <section class="kpi-strip" aria-label="Included portal workspaces">
-      <div class="card"><div style="font-size:12px;color:var(--muted);font-weight:600">School Control</div><div class="kpi-val">All-in-One</div><div style="font-size:12px;color:var(--muted)">Admissions, fees, timetables, QR check-in, and report cards</div></div>
-      <div class="card"><div style="font-size:12px;color:var(--muted);font-weight:600">Teacher Command</div><div class="kpi-val">06 Quick Tiles</div><div style="font-size:12px;color:var(--muted)">Class attendance, gradebook entry, and parent broadcasts</div></div>
-      <div class="card"><div style="font-size:12px;color:var(--muted);font-weight:600">Student Hub</div><div class="kpi-val">Live Schedule</div><div style="font-size:12px;color:var(--muted)">Daily lessons, marks history, report readiness, and inbox</div></div>
-      <div class="card"><div style="font-size:12px;color:var(--muted);font-weight:600">Parent &amp; Guardian</div><div class="kpi-val">Direct Updates</div><div style="font-size:12px;color:var(--muted)">Fee balances, payment codes, attendance alerts, and chat</div></div>
-    </section>
+    
 
     <section class="getapp" id="get-app">
       <div class="ga-l"><div class="ga-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.97 5.97 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.98 5.98 0 0 0 6 7h12c0-2.04-1.02-3.84-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg></div>
-      <div><h2>Get the Access UG Android App</h2><p id="gaText">Install Access UG on your phone for faster sign-in, attendance, homework, marks and school messages — the same account as the website.</p></div></div>
+      <div><h2>Access UG for Android</h2><p id="gaText">Sign in faster and get attendance, marks and school messages on your phone. It uses the same account as the website.</p></div></div>
       <div class="ga-r"><a class="ga-btn" id="gaBtn" href="https://github.com/jovankaliisa/AccessUg/releases" target="_blank" rel="noopener">⬇ Download APK</a><span class="ga-note" id="gaNote">Android 8+ · allow “install unknown apps” when asked</span></div>
     </section>
 
     <section id="dashboards">
       <div class="section-head">
         <div>
-          <h2>What You Can Do in Every Dashboard</h2>
-          <p style="font-size:14px;color:var(--muted);margin-top:6px">Every member of your school community gets a dedicated workspace tailored to their daily responsibilities.</p>
+          <p class="eyebrow dark">Portals</p>
+          <h2>A dedicated workspace for each role</h2>
+          <p style="font-size:14px;color:var(--muted);margin-top:6px">School administration, teachers, students and parents each see only what they need.</p>
         </div>
         <div class="filter-group" id="dashFilters">
-          <button type="button" class="filter-btn active" data-filter="all">All Dashboards</button>
-          <button type="button" class="filter-btn" data-filter="school">School</button>
-          <button type="button" class="filter-btn" data-filter="teacher">Teacher</button>
-          <button type="button" class="filter-btn" data-filter="student">Student</button>
-          <button type="button" class="filter-btn" data-filter="parent">Parent</button>
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="school">Administration</button>
+          <button type="button" class="filter-btn" data-filter="teacher">Teachers</button>
+          <button type="button" class="filter-btn" data-filter="student">Students</button>
+          <button type="button" class="filter-btn" data-filter="parent">Parents</button>
         </div>
       </div>
       <div class="dash-grid" id="dashCardsGrid"></div>
     </section>
 
-    <section class="card" id="capabilities">
-      <div class="section-head" style="margin-bottom:0">
-        <div>
-          <h2>Designed to Keep Every School Connected</h2>
-          <p style="font-size:14px;color:var(--muted);margin-top:6px">From morning attendance to term-end report cards, every workflow shares reliable live data across portals.</p>
-        </div>
-        <button type="button" class="btn-secondary" id="autoDetectLoginBtn">Auto-Detect My Portal</button>
+    <section id="capabilities">
+      <div class="section-head">
+        <div><p class="eyebrow dark">Features</p><h2>Everything a school runs on, in one place</h2>
+        <p class="section-sub">From morning attendance to term-end report cards, every workflow shares the same live data.</p></div>
+        <button type="button" class="btn-secondary" id="autoDetectLoginBtn">Find my portal</button>
       </div>
-      <div class="cap-grid">
-        <div class="cap-item"><span class="font-mono" style="font-size:12px;font-weight:700;color:var(--blue)">01.</span><h3 style="margin:8px 0 6px;font-size:16px">Real-Time Cross-Portal Messaging</h3><p style="font-size:12.5px;color:var(--muted)">Announcements and direct replies flow reliably between School Leadership, Teachers, Students, and Parents.</p></div>
-        <div class="cap-item"><span class="font-mono" style="font-size:12px;font-weight:700;color:var(--blue)">02.</span><h3 style="margin:8px 0 6px;font-size:16px">Attendance, QR Check-In &amp; Timetables</h3><p style="font-size:12.5px;color:var(--muted)">Daily roll calls, scannable school QR attendance, class timetables, and term calendars keep every campus synchronized.</p></div>
-        <div class="cap-item"><span class="font-mono" style="font-size:12px;font-weight:700;color:var(--blue)">03.</span><h3 style="margin:8px 0 6px;font-size:16px">Transparent Fee Structures</h3><p style="font-size:12.5px;color:var(--muted)">Schools configure clear fee schedules and payment codes while families track exact balances without confusion.</p></div>
-        <div class="cap-item"><span class="font-mono" style="font-size:12px;font-weight:700;color:var(--blue)">04.</span><h3 style="margin:8px 0 6px;font-size:16px">Guided First-Login Protection</h3><p style="font-size:12.5px;color:var(--muted)">New teachers, students, and parents activate their account on first sign in by setting a private username and password.</p></div>
-      </div>
+      <div class="feat-grid"><article class="feat"><span class="feat-n">01</span><h3>Messaging</h3><p>Announcements and direct replies between school leadership, teachers, students and parents.</p></article><article class="feat"><span class="feat-n">02</span><h3>Attendance and QR check-in</h3><p>Daily roll calls and scannable school QR attendance, with absences visible to parents.</p></article><article class="feat"><span class="feat-n">03</span><h3>Marks and report cards</h3><p>Teachers enter assessment and end-of-term marks. The school reviews and releases report cards each term.</p></article><article class="feat"><span class="feat-n">04</span><h3>Fees and payment codes</h3><p>Schools set fee schedules and payment codes. Families see exact balances.</p></article><article class="feat"><span class="feat-n">05</span><h3>Timetables and calendar</h3><p>Class timetables and the term calendar stay in sync across every portal.</p></article><article class="feat"><span class="feat-n">06</span><h3>Protected first login</h3><p>New teachers, students and parents set a private username and password the first time they sign in.</p></article></div>
     </section>
 
-    <section class="support-banner" id="support">
-      <div style="max-width:680px">
-        <div style="font-size:12px;font-weight:700;color:#7dd3fc;margin-bottom:6px">Dedicated School &amp; Family Support</div>
-        <h2 style="font-size:clamp(22px,2.8vw,30px);margin-bottom:8px">Start your school’s 1-month free trial or sign in to your account.</h2>
-        <p style="font-size:14px;color:rgba(226,232,240,.88)">Create a school account with email verification, choose your classes and subjects, and explore Mobile Money &amp; Card options. Support: <a href="mailto:jkaliisa256@outlook.com" style="color:#7dd3fc;text-decoration:underline;font-weight:700">jkaliisa256@outlook.com</a></p>
+    <section id="how-it-works">
+      <div class="section-head"><div><p class="eyebrow dark">How it works</p><h2>Up and running in four steps</h2></div></div>
+      <ol class="steps">
+        <li><span>1</span><h3>Register your school</h3><p>Enter your school details and verify your school email with a code.</p></li>
+        <li><span>2</span><h3>Set up classes and subjects</h3><p>Add your classes and streams, then choose the subjects you offer.</p></li>
+        <li><span>3</span><h3>Add your people</h3><p>Teachers, students and parents activate their accounts on first sign-in.</p></li>
+        <li><span>4</span><h3>Run the term</h3><p>Take attendance, record marks, collect fees and release report cards.</p></li>
+      </ol>
+    </section>
+
+    <section id="pricing">
+      <div class="section-head"><div><p class="eyebrow dark">Pricing</p><h2>Start free, then pay per term</h2>
+      <p class="section-sub">Card and Mobile Money are accepted. Mobile Money settles in UGX.</p></div></div>
+      <div class="price-grid">
+        <article class="price trial"><h3>1-month free trial</h3><div class="amt">Free</div><p>Full access for 30 days. No payment required to start.</p><button type="button" class="btn-primary" data-start-reg>Start free trial</button></article>
+        <article class="price"><h3>Standard</h3><div class="amt">£9.99<small> / term</small></div><p>For schools with fewer than 1,000 total users (up to 999).</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
+        <article class="price"><h3>Large school</h3><div class="amt">£19.99<small> / term</small></div><p>For schools with 1,000 or more learners and staff.</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
       </div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap">
-        <button type="button" class="btn-hero-white" id="supportCreateBtn">Create School Account →</button>
-        <button type="button" class="btn-hero-ghost" id="supportSignInBtn">Sign In Now</button>
+    </section>
+    
+
+    <section class="support-banner" id="support">
+      <div class="support-copy">
+        <p class="eyebrow">Contact</p>
+        <h2>Ready to start your free trial?</h2>
+        <p>Register with a school email, choose your classes and subjects, and sign in the same day. Questions? Write to <a href="mailto:jkaliisa256@outlook.com">jkaliisa256@outlook.com</a>.</p>
+      </div>
+      <div class="support-actions">
+        <button type="button" class="btn-hero-white" id="supportCreateBtn">Register your school →</button>
+        <button type="button" class="btn-hero-ghost" id="supportSignInBtn">Sign in</button>
       </div>
     </section>
   </div>
@@ -1086,9 +1266,9 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 
       <div class="split-2">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-head-row">
             <h3 style="font-size:16px">02. Classes &amp; Streams</h3>
-            <button type="button" class="btn-secondary" id="addClassBtn" style="padding:6px 11px;font-size:12px">+ Add Class</button>
+            <button type="button" class="btn-secondary btn-add-class" id="addClassBtn">+ Add Class</button>
           </div>
           <div class="field"><label for="regYear">Academic Year *</label><input id="regYear" type="number" min="2000" max="2100" required></div>
           <div id="classRowsWrap"></div>
@@ -1189,17 +1369,23 @@ footer{border-top:1px solid var(--line);background:var(--surface);margin-top:24p
 
 <footer>
   <div class="footer-inner">
-    <div><strong>Access UG</strong> · Access. Choose. Succeed. · Designed and developed by Jovan Kaliisa</div>
-    <div class="footer-actions">
-      <button type="button" class="nav-link" data-go-overview="welcome" style="font-size:12px">Welcome</button>
-      <button type="button" class="nav-link" data-go-overview="dashboards" style="font-size:12px">Dashboards</button>
-      <button type="button" class="nav-link" id="footCreateBtn" style="font-size:12px">Create Account</button>
-      <a href="./privacy-policy.html" class="nav-link" style="font-size:12px">Privacy Policy</a>
-      <a href="./terms-and-conditions.html" class="nav-link" style="font-size:12px">Terms &amp; Conditions</a>
-      <button type="button" class="nav-link" id="footSignInBtn" style="font-size:12px;color:var(--blue)">Sign In</button>
-      <button type="button" class="btn-secondary" id="themeToggleBtn" style="padding:6px 11px;font-size:12px">Dark</button>
+    <div class="foot-brand"><strong>Access UG</strong><p>Access. Choose. Succeed.</p><p>School management for administrators, teachers, students and parents.</p></div>
+    <div class="foot-col"><h4>Platform</h4>
+      <button type="button" class="nav-link" data-go-overview="dashboards">Portals</button>
+      <button type="button" class="nav-link" data-go-overview="capabilities">Features</button>
+      <button type="button" class="nav-link" data-go-overview="pricing">Pricing</button>
+    </div>
+    <div class="foot-col"><h4>Account</h4>
+      <button type="button" class="nav-link" id="footSignInBtn">Sign in</button>
+      <button type="button" class="nav-link" id="footCreateBtn">Register your school</button>
+    </div>
+    <div class="foot-col"><h4>Support</h4>
+      <a href="mailto:jkaliisa256@outlook.com" class="nav-link">jkaliisa256@outlook.com</a>
+      <a href="./privacy-policy.html" class="nav-link">Privacy policy</a>
+      <a href="./terms-and-conditions.html" class="nav-link">Terms &amp; conditions</a>
     </div>
   </div>
+  <div class="foot-base"><span>Designed and developed by Jovan Kaliisa</span><button type="button" class="btn-secondary" id="themeToggleBtn" style="padding:6px 11px;font-size:12px">Dark</button></div>
 </footer>
 
 <!-- SIGN IN MODAL -->
@@ -1457,6 +1643,7 @@ function showPage(mode, sectionId){
   }
 }
 $("navBrandBtn")?.addEventListener("click",e=>{e.preventDefault();showPage("overview","welcome");});
+document.querySelectorAll("[data-start-reg]").forEach(b=>b.addEventListener("click",()=>showPage("create")));
 document.querySelectorAll("[data-go-overview]").forEach(btn=>btn.addEventListener("click",()=>showPage("overview",btn.dataset.goOverview)));
 ["navCreateAccountBtn","mobileCreateBtn","heroCreateBtn","previewRegisterLink","supportCreateBtn","footCreateBtn"].forEach(id=>{
   $(id)?.addEventListener("click",()=>showPage("create"));
@@ -2003,7 +2190,7 @@ $("regYear").value = String(new Date().getFullYear());
 function addClassRow(){
   const wrap=$("classRowsWrap"), div=document.createElement("div");
   div.className="class-row";
-  div.innerHTML='<input class="cls-lvl" placeholder="Level (e.g. S3)" required><input class="cls-str" placeholder="Stream (e.g. North)" required><button type="button" class="btn-secondary cls-del" style="padding:8px 10px">✕</button>';
+  div.innerHTML='<input class="cls-lvl" placeholder="Level (e.g. S3)" required><input class="cls-str" placeholder="Stream (e.g. North)" required><button type="button" class="btn-secondary cls-del" aria-label="Remove class" title="Remove class">✕</button>';
   div.querySelector(".cls-del").addEventListener("click",()=>{if(wrap.children.length>1)div.remove();});
   wrap.appendChild(div);
 }
@@ -3020,7 +3207,7 @@ $("regResetBtn").addEventListener("click",()=>{
       }
     }
   }
-  ["heroTestSystemBtn"].forEach(function(id){
+  ["heroTestSystemBtn","dlTestSystemBtn","modalTestSystemBtn"].forEach(function(id){
     $(id)?.addEventListener("click",openModal);
   });
   $("closeTestSystemBtn")?.addEventListener("click",function(){modal.classList.remove("show");});

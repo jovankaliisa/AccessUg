@@ -1137,23 +1137,17 @@ tbody tr:hover td{background:var(--accent-soft)}
 .school-qr-image img{display:block;width:100%;height:100%;object-fit:contain}
 .school-qr-token{font-family:var(--font-mono);word-break:break-all;background:var(--surface-2);border:1px dashed var(--line);border-radius:11px;padding:12px;font-size:12px}
 
-/* TIMETABLE GRID */
-.tt-grid-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.tt-grid{width:100%;min-width:860px;border-collapse:collapse}
-.tt-grid th{background:var(--surface-2);padding:11px 10px;text-align:center;font-size:11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
-.tt-grid th:first-child{width:125px;text-align:left;padding-left:14px}
-.tt-grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px;vertical-align:top;min-height:82px;height:84px;background:var(--surface)}
-.tt-grid td:first-child{background:var(--surface-2);font-family:var(--font-mono);font-size:11px;font-weight:700;vertical-align:middle;padding:10px 12px;color:var(--muted)}
-.tt-break-row td{height:38px!important;min-height:38px!important;background:rgba(148,163,184,.09)!important;text-align:center;font-size:11px;font-weight:700;color:var(--muted);vertical-align:middle!important}
-.tt-cell-empty{width:100%;height:100%;min-height:68px;border:1.5px dashed transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:11px;display:grid;place-items:center;opacity:.45}
-.tt-grid td:hover .tt-cell-empty{border-color:var(--line);opacity:1;background:var(--surface-2)}
-.tt-slot-card{padding:8px 10px;border-radius:9px;border-left:4px solid var(--blue);background:var(--accent-soft);text-align:left;width:100%;display:grid;gap:3px;border-top:0;border-right:0;border-bottom:0}
-.tt-slot-card strong{font-size:12px;color:var(--text)}
-.tt-slot-card small{font-size:10.5px;color:var(--muted)}
-.tt-slot-card.c-green{border-left-color:var(--green);background:rgba(15,159,110,.11)}
-.tt-slot-card.c-amber{border-left-color:var(--amber);background:rgba(196,122,0,.11)}
-.tt-slot-card.c-cyan{border-left-color:#0891b2;background:rgba(18,199,245,.12)}
-.tt-slot-card.c-violet{border-left-color:#7c3aed;background:rgba(124,58,237,.11)}
+/* OVERVIEW: TODAY'S LESSONS (MATCHES STUDENT DASHBOARD) */
+#dashTodaySchedule .schedule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--blue);background:var(--surface-2)}
+#dashTodaySchedule .schedule-row strong{display:block;font-size:13.5px;color:var(--text)}
+#dashTodaySchedule .schedule-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+#dashTodaySchedule .schedule-time{font-family:var(--font-mono);font-size:11.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+#dashTodaySchedule .schedule-row.ag-row-now{background:var(--accent-soft);box-shadow:0 0 0 1px var(--blue)}
+.ag-now{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#1457a6;color:#fff;font-size:10px;font-weight:800;vertical-align:middle}
+.ag-wk{padding:10px 12px;border-radius:10px;background:rgba(100,116,139,.10);font-size:13px;margin-bottom:8px}
+.mini-cal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:9px;border:1px solid var(--line);background:var(--surface-2);font-size:12.5px}
+.mini-cal-row strong{display:block;font-size:13px;color:var(--text)}
+.mini-cal-row small{display:block;font-size:11.5px;color:var(--muted)}
 
 /* OFFICIAL CALENDAR */
 .cal-header-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -1917,7 +1911,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 <div class="card-head">
 <div><h3>Weekly Teaching Schedule</h3><div class="muted">Lessons assigned to your account or filtered by class</div></div>
 <div class="toolbar" style="margin-bottom:0">
-<div class="field" style="min-width:190px"><label for="ttViewFilter">View Scope</label><select id="ttViewFilter"><option value="mine">My Lessons Only</option></select></div>
+<div class="field" style="min-width:190px"><label for="ttViewFilter">View Scope</label><select id="ttViewFilter"><option value="mine">My Lessons Only</option><option value="assigned">All My Assigned Classes</option></select></div>
 <button class="btn secondary" id="ttRefreshBtn" type="button">Refresh</button>
 </div>
 </div>
@@ -2095,18 +2089,10 @@ tbody tr:hover td{background:var(--accent-soft)}
     </div>
   </div>
   <div class="notice" id="agAiLockNotice"></div>
-  <div class="ag-ai-stats">
-    <div class="ag-ai-stat"><small>Assigned Classes</small><b id="agAiStatClasses">0</b></div>
-    <div class="ag-ai-stat"><small>Assigned Learners</small><b id="agAiStatStudents">0</b></div>
-    <div class="ag-ai-stat"><small>Timetable Lessons</small><b id="agAiStatLessons">0</b></div>
-    <div class="ag-ai-stat"><small>Leaderboard Access</small><b id="agAiStatLb">Full</b></div>
-  </div>
   <div class="ag-ai-card" id="agAiCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <strong style="font-size:13px">Suggested Questions</strong>
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap">
       <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
     </div>
-    <div class="ag-ai-chips" id="agAiQuickChips"></div>
     <div class="ag-ai-msgs" id="agAiMessages"></div>
     <form class="ag-ai-form" id="agAiForm">
       <textarea id="agAiInput" rows="2" placeholder="Ask Access AI about your classes, learners, marks entry, or settings…" required></textarea>
@@ -3834,7 +3820,7 @@ function populateClassSelectors() {
       : '<option value="">No assigned classes</option>';
   }
   if ($("ttViewFilter")) {
-    $("ttViewFilter").innerHTML = '<option value="mine">My Lessons Only</option>' + classes.map((c) => `<option value="${esc(c.id)}">Class: ${esc(className(c))}</option>`).join("");
+    $("ttViewFilter").innerHTML = '<option value="mine">My Lessons Only</option><option value="assigned">All My Assigned Classes</option>' + classes.map((c) => `<option value="${esc(c.id)}">Class: ${esc(className(c))}</option>`).join("");
   }
 }
 
@@ -5031,36 +5017,82 @@ async function initTeacherTimetableAndCalendar() {
   renderTeacherOverviewPanels();
 }
 
+function _isTeacherAssignedLesson(s, clsMap, myName) {
+  const isMine = (s.teacher_id && teacher?.id && String(s.teacher_id) === String(teacher.id))
+    || (s.teacher_name && myName && normClass(s.teacher_name) === myName);
+  if (isMine) return true;
+  if (isAdminTeacherPreview && clsMap.has(String(s.class_id))) return true;
+  const subName = normClass(s.subject_name || "");
+  if (clsMap.has(String(s.class_id)) && subName && Array.isArray(assignments) && assignments.length) {
+    return assignments.some((a) => {
+      if (String(a.class_id) !== String(s.class_id)) return false;
+      const subj = subjects.find((x) => String(x.id) === String(a.subject_id));
+      return subj && normClass(subj.name) === subName;
+    });
+  }
+  return false;
+}
+
 function renderTeacherOverviewPanels() {
   const schedEl = $("dashTodaySchedule");
   if (schedEl) {
     const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const todayName = dayNames[new Date().getDay()];
-    const activeDay = TT_DAYS.includes(todayName) ? todayName : "Monday";
+    const now = new Date(), dow = now.getDay(), todayName = dayNames[dow];
+    const nowMin = now.getHours() * 60 + now.getMinutes();
     const myName = normClass(teacherDisplayName());
     const periodOrder = new Map(TT_PERIODS.filter((p) => !p.isBreak).map((p, idx) => [p.id, idx]));
     const periodLabel = new Map(TT_PERIODS.filter((p) => !p.isBreak).map((p) => [p.id, p.label]));
     const clsMap = new Map(classes.map((c) => [String(c.id), className(c)]));
 
-    let todayLessons = timetableSlots.filter((s) => {
-      const slotDay = String(s.day_name || s.day || "");
-      if (slotDay.toLowerCase() !== activeDay.toLowerCase()) return false;
-      const isMine = (s.teacher_id && teacher?.id && String(s.teacher_id) === String(teacher.id))
-        || (s.teacher_name && normClass(s.teacher_name) === myName);
-      if (isMine) return true;
-      return isAdminTeacherPreview && clsMap.has(String(s.class_id));
-    });
-    todayLessons.sort((a, b) => (periodOrder.get(a.period) ?? 99) - (periodOrder.get(b.period) ?? 99));
+    function forDay(day) {
+      let matches = timetableSlots.filter((s) => {
+        const slotDay = _ttNormDay(s) || String(s.day_name || s.day || "");
+        if (slotDay.toLowerCase() !== day.toLowerCase()) return false;
+        return _isTeacherAssignedLesson(s, clsMap, myName);
+      });
+      if (!matches.length && clsMap.size) {
+        matches = timetableSlots.filter((s) => {
+          const slotDay = _ttNormDay(s) || String(s.day_name || s.day || "");
+          return slotDay.toLowerCase() === day.toLowerCase() && clsMap.has(String(s.class_id));
+        });
+      }
+      return matches.sort((a, b) => (periodOrder.get(_ttPeriodId(a)) ?? 99) - (periodOrder.get(_ttPeriodId(b)) ?? 99));
+    }
 
-    schedEl.innerHTML = todayLessons.length
-      ? todayLessons.slice(0, 5).map((s) => `<div class="schedule-row">
-          <div>
-            <strong>${esc(s.subject_name || "Lesson")}</strong>
-            <small>${esc(clsMap.get(String(s.class_id)) || s.class_name || "Class")}${s.room ? " · Room " + esc(s.room) : ""}</small>
-          </div>
-          <span class="schedule-time">${esc(s.period || "")} · ${esc(periodLabel.get(s.period) || (s.start_time ? `${s.start_time}–${s.end_time || ""}` : activeDay))}</span>
-        </div>`).join("")
-      : `<div class="empty">No lessons scheduled for ${esc(activeDay)} yet.</div>`;
+    function row(s, live) {
+      const pid = _ttPeriodId(s);
+      const pSpan = periodLabel.get(pid) || "";
+      const st = s.start_time || (pSpan ? pSpan.split(" – ")[0] : "");
+      const en = s.end_time || (pSpan ? pSpan.split(" – ")[1] : "");
+      const a = _ttMin(st), b = _ttMin(en);
+      const isNow = live && a !== null && b !== null && nowMin >= a && nowMin < b;
+      const clsTxt = clsMap.get(String(s.class_id)) || s.class_name || "Class";
+      const roomTxt = s.room ? (/^room\s+/i.test(String(s.room)) ? String(s.room) : "Room " + s.room) : "";
+      const timeTxt = st ? `${st}${en ? "–" + en : ""}` : (s.period || todayName);
+      return `<div class="schedule-row${isNow ? " ag-row-now" : ""}">
+        <div>
+          <strong>${esc(s.subject_name || "Lesson")}${isNow ? '<span class="ag-now">NOW</span>' : ""}</strong>
+          <small>${esc(clsTxt)}${roomTxt ? " · " + esc(roomTxt) : ""}</small>
+        </div>
+        <span class="schedule-time">${esc(timeTxt)}</span>
+      </div>`;
+    }
+
+    const list = forDay(todayName);
+    const weekend = dow === 0 || (dow === 6 && !list.length);
+    const cardH3 = schedEl.closest(".card")?.querySelector("h3");
+    if (weekend) {
+      const nextDay = "Monday";
+      const nx = forDay(nextDay);
+      if (cardH3) cardH3.textContent = "Next School Day";
+      schedEl.innerHTML = `<div class="ag-wk">🌿 No lessons today — it’s the weekend. Here is ${nextDay}’s timetable.</div>`
+        + (nx.length ? nx.slice(0, 5).map((s) => row(s, false)).join("") : `<div class="empty">No lessons published for ${nextDay} yet.</div>`);
+    } else {
+      if (cardH3) cardH3.textContent = "Today's Teaching Schedule & Dates";
+      schedEl.innerHTML = list.length
+        ? list.slice(0, 6).map((s) => row(s, true)).join("")
+        : `<div class="empty">No timetable lessons published for ${esc(todayName)} yet.</div>`;
+    }
   }
 
   const calEl = $("dashUpcomingCalendar");
@@ -5070,7 +5102,7 @@ function renderTeacherOverviewPanels() {
       .filter((e) => String(e.event_date || e.date || "") >= todayStr && e.visible_to_all !== false)
       .sort((a, b) => String(a.event_date || a.date || "").localeCompare(String(b.event_date || b.date || "")))
       .slice(0, 3);
-    calEl.innerHTML = `<div class="dash-alloc-title" style="margin-bottom:8px">Upcoming School Calendar</div>` + (upcoming.length
+    calEl.innerHTML = `<div class="dash-alloc-title" style="margin-bottom:8px">Upcoming School Dates</div>` + (upcoming.length
       ? upcoming.map((ev) => `<div class="mini-cal-row">
           <div style="min-width:0"><strong>${esc(ev.title)}</strong><small>${esc(ev.category || "Official Day")}</small></div>
           <span class="badge neutral font-mono">${esc(String(ev.event_date || ev.date || "").slice(0, 10))}</span>
@@ -5112,19 +5144,22 @@ function renderTeacherTimetable() {
   if (!wrap) return;
   const scope = $("ttViewFilter")?.value || "mine";
   const myName = normClass(teacherDisplayName());
-  const rows = timetableSlots.filter((s) => {
-    if (scope === "mine") {
-      return (s.teacher_id && String(s.teacher_id) === String(teacher?.id)) || (s.teacher_name && normClass(s.teacher_name) === myName);
-    }
+  const clsMap = new Map(classes.map((c) => [String(c.id), className(c)]));
+  let filtered = timetableSlots.filter((s) => {
+    if (scope === "mine") return _isTeacherAssignedLesson(s, clsMap, myName);
+    if (scope === "assigned") return clsMap.has(String(s.class_id));
     return String(s.class_id) === String(scope);
-  }).map((s) => ({ ...s, _day: _ttNormDay(s), _pid: _ttPeriodId(s) })).filter((s) => s._day);
+  });
+  if (scope === "mine" && !filtered.length && clsMap.size) {
+    filtered = timetableSlots.filter((s) => clsMap.has(String(s.class_id)));
+  }
+  const rows = filtered.map((s) => ({ ...s, _day: _ttNormDay(s), _pid: _ttPeriodId(s) })).filter((s) => s._day);
 
   if (!rows.length) {
     wrap.innerHTML = `<div class="empty" style="padding:30px">No timetable lessons scheduled yet for ${scope === "mine" ? "your teacher account" : "this class"}. Once your School Control Portal publishes the timetable, lessons appear here automatically.</div>`;
     return;
   }
 
-  const clsMap = new Map(classes.map((c) => [String(c.id), className(c)]));
   const todayName = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
   const days = rows.some((s) => s._day === "Saturday") ? [...TT_DAYS, "Saturday"] : TT_DAYS.slice();
   if (!days.includes(teacherTtDay)) teacherTtDay = days.includes(todayName) ? todayName : days[0];
@@ -5143,7 +5178,9 @@ function renderTeacherTimetable() {
 
   const isNow = (s) => {
     if (s._day !== todayName) return false;
-    const a = _ttMin(s.start_time), b = _ttMin(s.end_time);
+    const pSpan = TT_PERIODS.find((p) => !p.isBreak && p.id === s._pid)?.label || "";
+    const a = _ttMin(s.start_time || (pSpan ? pSpan.split(" – ")[0] : ""));
+    const b = _ttMin(s.end_time || (pSpan ? pSpan.split(" – ")[1] : ""));
     return a !== null && b !== null && nowMin >= a && nowMin < b;
   };
   const card = (s) => {
@@ -7048,7 +7085,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 
     var qAss=curTerm&&clsIds.length?db.from("assessments").select("student_id,subject_id,class_id,mark,max_mark").eq("school_id",sid).eq("term_id",curTerm.id).in("class_id",clsIds).limit(5000):Promise.resolve({data:[]});
     var qEot=curTerm&&clsIds.length?db.from("end_term_results").select("student_id,subject_id,class_id,assessment_mark,end_term_mark,max_mark").eq("school_id",sid).eq("term_id",curTerm.id).in("class_id",clsIds).limit(5000):Promise.resolve({data:[]});
-    var qBeh=clsIds.length?db.from("behaviour_logs").select("student_id,points,delta").eq("school_id",sid).limit(5000):Promise.resolve({data:[]});
+    var qBeh=clsIds.length?db.from("behaviour_records").select("*").eq("school_id",sid).limit(5000):Promise.resolve({data:[]});
     var qAtt=clsIds.length?db.from("student_attendance").select("student_id,status").eq("school_id",sid).in("class_id",clsIds).limit(5000):Promise.resolve({data:[]});
     var res=await Promise.allSettled([qAss,qEot,qBeh,qAtt]);
     var assR=(res[0].status==="fulfilled"&&!res[0].value.error)?(res[0].value.data||[]):[];
@@ -7081,7 +7118,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 
     var behMap={};
     behR.forEach(function(r){
-      var p=Number(r.points!=null?r.points:(r.delta!=null?r.delta:0));
+      var p=Number(r.points!=null?r.points:(r.score!=null?r.score:(r.delta!=null?r.delta:(r.value!=null?r.value:0))));
       (behMap[r.student_id]=behMap[r.student_id]||{pts:0,cnt:0}).pts+=p;
       behMap[r.student_id].cnt++;
     });
@@ -7229,12 +7266,12 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
       if(db&&sid){
         var [ar,br,er]=await Promise.all([
           db.from("student_attendance").select("status").eq("school_id",sid).eq("student_id",s.id).limit(200),
-          db.from("behaviour_logs").select("points,delta").eq("school_id",sid).eq("student_id",s.id).limit(100),
+          db.from("behaviour_records").select("*").eq("school_id",sid).eq("student_id",s.id).limit(100),
           db.from("end_term_results").select("assessment_mark,end_term_mark").eq("school_id",sid).eq("student_id",s.id).limit(50)
         ]);
         var att=ar.data||[], pr=att.filter(function(x){return/present|late/i.test(String(x.status||""))}).length;
         var attTxt=att.length?(Math.round(pr/att.length*100)+"% ("+pr+"/"+att.length+")"):"No roll yet";
-        var beh=br.data||[], behPts=beh.reduce(function(acc,x){return acc+Number(x.points!=null?x.points:(x.delta||0))},0);
+        var beh=br.data||[], behPts=beh.reduce(function(acc,x){return acc+Number(x.points!=null?x.points:(x.score!=null?x.score:(x.delta!=null?x.delta:(x.value||0))))},0);
         var res=er.data||[], scores=res.map(function(x){return Number(x.assessment_mark||0)+Number(x.end_term_mark||0)}).filter(function(n){return n>0});
         var avgTxt=scores.length?(Math.round(scores.reduce(function(a,b){return a+b},0)/scores.length)+"%"):"Pending";
         if(grid)grid.innerHTML=
@@ -7253,11 +7290,32 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   var g=function(n){try{return(0,eval)(n)}catch(e){return null}};
   var $=function(i){return document.getElementById(i)};
   var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-  var AI_ENDPOINT=(function(){
-    if(window.ACCESSUG_AI_ENDPOINT)return window.ACCESSUG_AI_ENDPOINT;
-    if(location.protocol.startsWith("http")&&(location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.hostname.endsWith(".run.app")))return"/api/access-ai";
-    return"https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+  var AI_URLS=(function(){
+    var u=[];
+    if(window.ACCESSUG_AI_ENDPOINT)u.push(window.ACCESSUG_AI_ENDPOINT);
+    try{var saved=localStorage.getItem("accessug_ai_endpoint");if(saved)u.push(saved);}catch(e){}
+    if(location.protocol.startsWith("http")&&(location.hostname.endsWith(".run.app")||((location.hostname==="localhost"||location.hostname==="127.0.0.1")&&location.port==="3000"))){
+      u.push("/api/access-ai");
+    }
+    u.push("https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
+    u.push("https://ais-dev-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
+    return u.filter(function(x,i,a){return x&&a.indexOf(x)===i;});
   })();
+  async function postAi(payload){
+    var lastErr="";
+    for(var i=0;i<AI_URLS.length;i++){
+      try{
+        var res=await fetch(AI_URLS[i],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        var ct=(res.headers.get("content-type")||"").toLowerCase();
+        if(!ct.includes("application/json")){lastErr="HTTP "+res.status;continue;}
+        var data=await res.json().catch(function(){return{}});
+        if(res.status===404){lastErr=data.error||"HTTP 404";continue;}
+        if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+        return data;
+      }catch(e){lastErr=e&&e.message?e.message:String(e);}
+    }
+    throw new Error("Access AI is not reachable from this standalone preview ("+lastErr+"). Open the dashboard from your live Access UG app or publish the app in AI Studio to activate cloud Access AI.");
+  }
   var aiHistory=[], aiBusy=false;
 
   function resolveAiAccess(){
@@ -7293,23 +7351,14 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     }).join("");
     box.scrollTop=box.scrollHeight;
   }
-  function renderChips(list){
-    var wrap=$("agAiQuickChips");if(!wrap)return;
-    var chips=list&&list.length?list:["Summarize my assigned classes and timetable","How does 20/80 mark conversion work?","How do I submit Class Teacher Remarks?","Which learners need attendance follow-up?"];
-    wrap.innerHTML=chips.map(function(q){return'<button type="button" class="ag-ai-chip" data-ai-q="'+E(q)+'">'+E(q)+'</button>';}).join("");
-  }
   function refresh(){
-    var acc=resolveAiAccess(), cls=g("classes")||[], stus=g("teacherStudentsCache")||[], tt=g("timetableSlots")||[];
+    var acc=resolveAiAccess();
     var fab=$("agAiFab");if(fab)fab.style.display=acc.level==="off"?"none":"inline-flex";
     if($("agAiAccessBadge"))$("agAiAccessBadge").textContent="Access Level: "+acc.level.charAt(0).toUpperCase()+acc.level.slice(1);
-    if($("agAiStatClasses"))$("agAiStatClasses").textContent=String(cls.length);
-    if($("agAiStatStudents"))$("agAiStatStudents").textContent=String(stus.length);
-    if($("agAiStatLessons"))$("agAiStatLessons").textContent=String(tt.length);
-    if($("agAiStatLb"))$("agAiStatLb").textContent=acc.leaderboards.length?acc.leaderboards.join(", "):"Restricted";
     var card=$("agAiCard"), lock=$("agAiLockNotice");
     if(card)card.style.display=acc.level==="off"?"none":"grid";
     if(lock){if(acc.level==="off"){lock.className="notice show warn";lock.textContent="Access AI is disabled for your access level by School Administration.";}else{lock.className="notice";lock.textContent="";}}
-    renderChips();renderMsgs();
+    renderMsgs();
   }
   window.agRefreshAccessAi=refresh;
 
@@ -7323,14 +7372,8 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     var btn=$("agAiSendBtn");if(btn){btn.disabled=true;btn.textContent="Thinking…";}
     try{
       var ctx=buildCtx();
-      var res=await fetch(AI_ENDPOINT,{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({role:"teacher",isParent:false,userName:ctx.teacher.name,schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:acc.level,prompt:q,history:aiHistory.slice(-8),contextData:ctx})
-      });
-      var data=await res.json().catch(function(){return{}});
-      if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+      var data=await postAi({role:"teacher",isParent:false,userName:ctx.teacher.name,schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:acc.level,prompt:q,history:aiHistory.slice(-6),contextData:ctx});
       aiHistory.push({role:"assistant",text:data.reply||"No response returned."});
-      if(Array.isArray(data.suggestedQuestions)&&data.suggestedQuestions.length)renderChips(data.suggestedQuestions);
       renderMsgs();
     }catch(err){
       aiHistory.push({role:"assistant",text:"Could not reach Access AI: "+(err.message||err)});
@@ -7339,9 +7382,8 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   }
   $("agAiFab")?.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("access-ai");});
   $("agAiClearBtn")?.addEventListener("click",function(){aiHistory=[];refresh();});
-  $("agAiQuickChips")?.addEventListener("click",function(e){var b=e.target.closest("[data-ai-q]");if(b)void sendQ(b.getAttribute("data-ai-q"));});
   $("agAiForm")?.addEventListener("submit",function(e){e.preventDefault();void sendQ($("agAiInput")?.value||"");});
-  setTimeout(refresh,1000);
+  setTimeout(refresh,600);
 })();
 </script>
 </body>

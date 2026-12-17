@@ -2450,18 +2450,10 @@ html.theme-dark .lci-role-subpill,html.theme-dark .lci-pill-tag,html.theme-dark 
     </div>
   </div>
   <div class="notice" id="agAiLockNotice"></div>
-  <div class="ag-ai-stats">
-    <div class="ag-ai-stat"><small>Students</small><b id="agAiStatStudents">0</b></div>
-    <div class="ag-ai-stat"><small>Teachers</small><b id="agAiStatTeachers">0</b></div>
-    <div class="ag-ai-stat"><small>Attendance Today</small><b id="agAiStatAtt">—</b></div>
-    <div class="ag-ai-stat"><small>Subscription</small><b id="agAiStatSub">—</b></div>
-  </div>
   <div class="ag-ai-card" id="agAiCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <strong style="font-size:13px">Suggested Questions</strong>
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px">
       <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
     </div>
-    <div class="ag-ai-chips" id="agAiQuickChips"></div>
     <div class="ag-ai-msgs" id="agAiMessages"></div>
     <form class="ag-ai-form" id="agAiForm">
       <textarea id="agAiInput" rows="2" placeholder="Ask Access AI about any school setting, subscription, or learner analytics…" required></textarea>
@@ -12536,7 +12528,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     var [ar,er,br,atr]=await Promise.all([
       supabaseClient.from("assessments").select("student_id,subject_id,mark,max_mark").eq("school_id",schoolId).limit(5000),
       supabaseClient.from("end_term_results").select("student_id,subject_id,assessment_mark,end_term_mark,max_mark").eq("school_id",schoolId).limit(5000),
-      supabaseClient.from("behaviour_logs").select("student_id,points,delta").eq("school_id",schoolId).limit(5000),
+      supabaseClient.from("behaviour_records").select("*").eq("school_id",schoolId).limit(5000),
       supabaseClient.from("student_attendance").select("student_id,status").eq("school_id",schoolId).limit(5000)
     ]);
     var bySS={};
@@ -12544,7 +12536,8 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     (er.data||[]).forEach(function(r){var k=r.student_id+"|"+r.subject_id;var o=bySS[k]=bySS[k]||{sid:r.student_id};if(r.end_term_mark!=null&&r.end_term_mark!==""){o.e=Number(r.end_term_mark);o.emax=Number(r.max_mark||80)||80;}if(o.a==null&&r.assessment_mark!=null&&r.assessment_mark!==""){o.a=Number(r.assessment_mark);o.amax=20;}});
     var acad={};Object.keys(bySS).forEach(function(k){var o=bySS[k],pct=o.e!=null&&o.a!=null?(o.a/Math.max(1,o.amax)*20+o.e/Math.max(1,o.emax)*80):o.e!=null?o.e/Math.max(1,o.emax)*100:o.a!=null?o.a/Math.max(1,o.amax)*100:null;if(pct==null||isNaN(pct))return;(acad[o.sid]=acad[o.sid]||{sum:0,cnt:0}).sum+=pct;acad[o.sid].cnt++;});
     schLbData.academic=stus.filter(function(s){return acad[s.id]}).map(function(s){var d=acad[s.id],avg=d.sum/d.cnt;return{id:s.id,class_id:s.class_id,name:nameOf(s),photo:s.profile_photo_url||"",clsName:clsMap[String(s.class_id)]||s.class_level||"Class",score:avg,mainVal:avg.toFixed(1)+"%",subVal:d.cnt+" subj"};}).sort(function(a,b){return b.score-a.score});
-    var beh={};(br.data||[]).forEach(function(r){var p=Number(r.points!=null?r.points:(r.delta||0));(beh[r.student_id]=beh[r.student_id]||{pts:0,cnt:0}).pts+=p;beh[r.student_id].cnt++;});
+    var behRows=(br&&Array.isArray(br.data)&&br.data.length)?br.data:(typeof behaviour!=="undefined"&&Array.isArray(behaviour)?behaviour:[]);
+    var beh={};behRows.forEach(function(r){if(!r||!r.student_id)return;var p=Number(r.points!=null?r.points:(r.score!=null?r.score:(r.delta!=null?r.delta:(r.value!=null?r.value:0))));if(isNaN(p))p=0;(beh[r.student_id]=beh[r.student_id]||{pts:0,cnt:0}).pts+=p;beh[r.student_id].cnt++;});
     schLbData.behaviour=stus.filter(function(s){return beh[s.id]}).map(function(s){var b=beh[s.id];return{id:s.id,class_id:s.class_id,name:nameOf(s),photo:s.profile_photo_url||"",clsName:clsMap[String(s.class_id)]||s.class_level||"Class",score:b.pts,mainVal:b.pts+" pts",subVal:b.cnt+" events"};}).sort(function(a,b){return b.score-a.score});
     var att={};(atr.data||[]).forEach(function(r){var o=att[r.student_id]=att[r.student_id]||{pr:0,tot:0};o.tot++;if(/present|late/i.test(String(r.status||"")))o.pr++;});
     schLbData.attendance=stus.filter(function(s){return att[s.id]}).map(function(s){var a=att[s.id],rt=a.tot?Math.round(a.pr/a.tot*100):0;return{id:s.id,class_id:s.class_id,name:nameOf(s),photo:s.profile_photo_url||"",clsName:clsMap[String(s.class_id)]||s.class_level||"Class",score:rt,mainVal:rt+"%",subVal:a.pr+"/"+a.tot+" days"};}).sort(function(a,b){return b.score-a.score});
@@ -12565,11 +12558,32 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 (function(){
   var $=function(i){return document.getElementById(i)};
   var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-  var AI_ENDPOINT=(function(){
-    if(window.ACCESSUG_AI_ENDPOINT)return window.ACCESSUG_AI_ENDPOINT;
-    if(location.protocol.startsWith("http")&&(location.hostname==="localhost"||location.hostname==="127.0.0.1"||location.hostname.endsWith(".run.app")))return"/api/access-ai";
-    return"https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+  var AI_URLS=(function(){
+    var u=[];
+    if(window.ACCESSUG_AI_ENDPOINT)u.push(window.ACCESSUG_AI_ENDPOINT);
+    try{var saved=localStorage.getItem("accessug_ai_endpoint");if(saved)u.push(saved);}catch(e){}
+    if(location.protocol.startsWith("http")&&(location.hostname.endsWith(".run.app")||((location.hostname==="localhost"||location.hostname==="127.0.0.1")&&location.port==="3000"))){
+      u.push("/api/access-ai");
+    }
+    u.push("https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
+    u.push("https://ais-dev-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
+    return u.filter(function(x,i,a){return x&&a.indexOf(x)===i;});
   })();
+  async function postAi(payload){
+    var lastErr="";
+    for(var i=0;i<AI_URLS.length;i++){
+      try{
+        var res=await fetch(AI_URLS[i],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        var ct=(res.headers.get("content-type")||"").toLowerCase();
+        if(!ct.includes("application/json")){lastErr="HTTP "+res.status;continue;}
+        var data=await res.json().catch(function(){return{}});
+        if(res.status===404){lastErr=data.error||"HTTP 404";continue;}
+        if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+        return data;
+      }catch(e){lastErr=e&&e.message?e.message:String(e);}
+    }
+    throw new Error("Access AI is not reachable from this standalone preview ("+lastErr+"). Open the dashboard from your live Access UG app or publish the app in AI Studio to activate cloud Access AI.");
+  }
   var aiHistory=[], aiBusy=false;
   function formatHtml(txt){return E(txt||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");}
   function buildCtx(){
@@ -12591,29 +12605,15 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     }).join("");
     box.scrollTop=box.scrollHeight;
   }
-  function renderChips(list){
-    var wrap=$("agAiQuickChips");if(!wrap)return;
-    var chips=list&&list.length?list:["How do Governance & Academic switches work?","Explain Subscription trial & upgrade requests","How do I configure Teacher & Parent AI access levels?","Summarize our school enrolment and classes"];
-    wrap.innerHTML=chips.map(function(q){return'<button type="button" class="ag-ai-chip" data-ai-q="'+E(q)+'">'+E(q)+'</button>';}).join("");
-  }
-  window.agRefreshAccessAi=function(){
-    var stus=typeof students!=="undefined"?students:[], tchs=typeof teachers!=="undefined"?teachers:[];
-    if($("agAiStatStudents"))$("agAiStatStudents").textContent=String(stus.length);
-    if($("agAiStatTeachers"))$("agAiStatTeachers").textContent=String(tchs.length);
-    if($("agAiStatSub"))$("agAiStatSub").textContent=String((school&&school.subscription_status)||"trial").toUpperCase();
-    renderChips();renderMsgs();
-  };
+  window.agRefreshAccessAi=function(){renderMsgs();};
   async function sendQ(text){
     var q=String(text||"").trim();if(!q||aiBusy)return;
     aiHistory.push({role:"user",text:q});if($("agAiInput"))$("agAiInput").value="";renderMsgs();
     aiBusy=true;var btn=$("agAiSendBtn");if(btn){btn.disabled=true;btn.textContent="Thinking…";}
     try{
       var ctx=buildCtx();
-      var res=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:"school",isParent:false,userName:school?.name||"School Admin",schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:"full",prompt:q,history:aiHistory.slice(-8),contextData:ctx})});
-      var data=await res.json().catch(function(){return{}});
-      if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
+      var data=await postAi({role:"school",isParent:false,userName:school?.name||"School Admin",schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:"full",prompt:q,history:aiHistory.slice(-6),contextData:ctx});
       aiHistory.push({role:"assistant",text:data.reply||"No response returned."});
-      if(Array.isArray(data.suggestedQuestions)&&data.suggestedQuestions.length)renderChips(data.suggestedQuestions);
       renderMsgs();
     }catch(err){
       aiHistory.push({role:"assistant",text:"Could not reach Access AI: "+(err.message||err)});renderMsgs();
@@ -12621,9 +12621,8 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   }
   $("agAiFab")?.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("access-ai");});
   $("agAiClearBtn")?.addEventListener("click",function(){aiHistory=[];window.agRefreshAccessAi();});
-  $("agAiQuickChips")?.addEventListener("click",function(e){var b=e.target.closest("[data-ai-q]");if(b)void sendQ(b.getAttribute("data-ai-q"));});
   $("agAiForm")?.addEventListener("submit",function(e){e.preventDefault();void sendQ($("agAiInput")?.value||"");});
-  setTimeout(function(){if(typeof window.agRefreshAccessAi==="function")window.agRefreshAccessAi();},1000);
+  setTimeout(function(){if(typeof window.agRefreshAccessAi==="function")window.agRefreshAccessAi();},600);
 })();
 </script>
 </body>

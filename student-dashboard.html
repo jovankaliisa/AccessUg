@@ -2156,18 +2156,10 @@ tbody tr:hover td{background:var(--accent-soft)}
     </div>
   </div>
   <div class="notice" id="agAiLockNotice"></div>
-  <div class="ag-ai-stats" id="agAiStatsRow">
-    <div class="ag-ai-stat"><small>Latest Average</small><b id="agAiStatMarks">—</b></div>
-    <div class="ag-ai-stat"><small>Attendance Rate</small><b id="agAiStatAtt">—</b></div>
-    <div class="ag-ai-stat"><small>Behaviour Points</small><b id="agAiStatBeh">—</b></div>
-    <div class="ag-ai-stat"><small>Fee Balance</small><b id="agAiStatFees">—</b></div>
-  </div>
   <div class="ag-ai-card" id="agAiCard">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <strong style="font-size:13px">Suggested Questions</strong>
+    <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap">
       <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
     </div>
-    <div class="ag-ai-chips" id="agAiQuickChips"></div>
     <div class="ag-ai-msgs" id="agAiMessages"></div>
     <form class="ag-ai-form" id="agAiForm">
       <textarea id="agAiInput" rows="2" placeholder="Ask Access AI (e.g., Is my child performing well? or Explain report card settings)…" required></textarea>
@@ -6511,13 +6503,32 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
 })();</script>
 <script id="agAccessAiJs">
 (function(){
-  const AI_ENDPOINT = (function () {
-    if (window.ACCESSUG_AI_ENDPOINT) return window.ACCESSUG_AI_ENDPOINT;
-    if (location.protocol.startsWith("http") && (location.hostname === "localhost" || location.hostname === "127.0.0.1" || location.hostname.endsWith(".run.app"))) {
-      return "/api/access-ai";
+  const AI_URLS = (function () {
+    const u = [];
+    if (window.ACCESSUG_AI_ENDPOINT) u.push(window.ACCESSUG_AI_ENDPOINT);
+    try { const saved = localStorage.getItem("accessug_ai_endpoint"); if (saved) u.push(saved); } catch (e) {}
+    if (location.protocol.startsWith("http") && (location.hostname.endsWith(".run.app") || ((location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port === "3000"))) {
+      u.push("/api/access-ai");
     }
-    return "https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai";
+    u.push("https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
+    u.push("https://ais-dev-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
+    return u.filter(function (x, i, a) { return x && a.indexOf(x) === i; });
   })();
+  async function postAi(payload) {
+    let lastErr = "";
+    for (let i = 0; i < AI_URLS.length; i++) {
+      try {
+        const res = await fetch(AI_URLS[i], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const ct = (res.headers.get("content-type") || "").toLowerCase();
+        if (!ct.includes("application/json")) { lastErr = "HTTP " + res.status; continue; }
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 404) { lastErr = data.error || "HTTP 404"; continue; }
+        if (!res.ok) throw new Error(data.error || `Access AI error (${res.status})`);
+        return data;
+      } catch (e) { lastErr = e && e.message ? e.message : String(e); }
+    }
+    throw new Error(`Access AI is not reachable from this standalone preview (${lastErr}). Open the dashboard from your live Access UG app or publish the app in AI Studio to activate cloud Access AI.`);
+  }
   let aiHistory = [];
   let aiBusy = false;
 
@@ -6599,26 +6610,6 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
     box.scrollTop = box.scrollHeight;
   }
 
-  function renderQuickChips(custom) {
-    const wrap = $("agAiQuickChips");
-    if (!wrap) return;
-    const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
-    const list = custom && custom.length ? custom : (isP ? [
-      "Is my child performing well?",
-      "Which subjects need the most improvement?",
-      "Explain attendance & behaviour record",
-      "Check school fees balance & payment code",
-      "How do I view the official report card?"
-    ] : [
-      "How am I performing overall this term?",
-      "Which subjects should I focus on revising?",
-      "Summarize my attendance and behaviour points",
-      "What classes are on my timetable today?",
-      "Explain how report cards and settings work"
-    ]);
-    wrap.innerHTML = list.map((q) => `<button type="button" class="ag-ai-chip" data-ai-q="${esc(q)}">${esc(q)}</button>`).join("");
-  }
-
   function refreshUi() {
     const isP = typeof parentMode !== "undefined" && Boolean(parentMode);
     const level = resolveAiAccessLevel();
@@ -6634,10 +6625,6 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
       $("agAiModeBadge").classList.toggle("parent", isP);
     }
     if ($("agAiAccessBadge")) $("agAiAccessBadge").textContent = "Access Level: " + level.charAt(0).toUpperCase() + level.slice(1);
-    if ($("agAiStatMarks")) $("agAiStatMarks").textContent = ctx.summary.avgScore;
-    if ($("agAiStatAtt")) $("agAiStatAtt").textContent = ctx.summary.attRate;
-    if ($("agAiStatBeh")) $("agAiStatBeh").textContent = String(ctx.summary.behaviourNetPoints);
-    if ($("agAiStatFees")) $("agAiStatFees").textContent = ctx.fees && ctx.fees.balance != null ? ("UGX " + Number(ctx.fees.balance).toLocaleString()) : "See Fees tab";
 
     const locked = level === "off";
     const card = $("agAiCard");
@@ -6645,7 +6632,6 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
     if (locked) notice("agAiLockNotice", "Access AI is currently disabled for this access level by School Administration.", "warn");
     else clearNotice("agAiLockNotice");
 
-    renderQuickChips();
     renderMessages();
   }
   window.agRefreshAccessAi = refreshUi;
@@ -6665,27 +6651,18 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
     const btn = $("agAiSendBtn");
     if (btn) { btn.disabled = true; btn.textContent = "Thinking…"; }
     try {
-      const res = await fetch(AI_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          role: isP ? "parent" : "student",
-          isParent: isP,
-          userName: isP ? `Parent of ${ctx.student.name}` : ctx.student.name,
-          schoolName: ctx.school.name,
-          currentPage: document.querySelector(".page.active")?.id || "access-ai",
-          accessLevel: level,
-          prompt: q,
-          history: aiHistory.slice(-8),
-          contextData: ctx
-        })
+      const data = await postAi({
+        role: isP ? "parent" : "student",
+        isParent: isP,
+        userName: isP ? `Parent of ${ctx.student.name}` : ctx.student.name,
+        schoolName: ctx.school.name,
+        currentPage: document.querySelector(".page.active")?.id || "access-ai",
+        accessLevel: level,
+        prompt: q,
+        history: aiHistory.slice(-6),
+        contextData: ctx
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || `Access AI error (${res.status})`);
       aiHistory.push({ role: "assistant", text: data.reply || "No response returned." });
-      if (Array.isArray(data.suggestedQuestions) && data.suggestedQuestions.length) {
-        renderQuickChips(data.suggestedQuestions);
-      }
       renderMessages();
     } catch (err) {
       aiHistory.push({ role: "assistant", text: `Could not reach Access AI right now: ${err.message || err}` });
@@ -6698,15 +6675,11 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
 
   $("agAiFab")?.addEventListener("click", () => { showPage("access-ai"); });
   $("agAiClearBtn")?.addEventListener("click", () => { aiHistory = []; refreshUi(); });
-  $("agAiQuickChips")?.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-ai-q]");
-    if (b) void sendQuestion(b.getAttribute("data-ai-q"));
-  });
   $("agAiForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     void sendQuestion($("agAiInput")?.value || "");
   });
-  setTimeout(refreshUi, 900);
+  setTimeout(refreshUi, 600);
 })();
 </script>
 </body>
