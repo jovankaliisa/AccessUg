@@ -7297,15 +7297,18 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     if(location.protocol.startsWith("http")&&(location.hostname.endsWith(".run.app")||((location.hostname==="localhost"||location.hostname==="127.0.0.1")&&location.port==="3000"))){
       u.push("/api/access-ai");
     }
+    u.push("https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai");
     u.push("https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
     u.push("https://ais-dev-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
     return u.filter(function(x,i,a){return x&&a.indexOf(x)===i;});
   })();
   async function postAi(payload){
     var lastErr="";
+    var __tok="";try{if(typeof supabaseClient!=="undefined"){var __ss=await supabaseClient.auth.getSession();__tok=(__ss&&__ss.data&&__ss.data.session&&__ss.data.session.access_token)||"";}}catch(e){}
+    var __hdr={"Content-Type":"application/json"};if(__tok)__hdr["Authorization"]="Bearer "+__tok;
     for(var i=0;i<AI_URLS.length;i++){
       try{
-        var res=await fetch(AI_URLS[i],{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        var res=await fetch(AI_URLS[i],{method:"POST",headers:__hdr,body:JSON.stringify(payload)});
         var ct=(res.headers.get("content-type")||"").toLowerCase();
         if(!ct.includes("application/json")){lastErr="HTTP "+res.status;continue;}
         var data=await res.json().catch(function(){return{}});
@@ -7314,7 +7317,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
         return data;
       }catch(e){lastErr=e&&e.message?e.message:String(e);}
     }
-    throw new Error("Access AI is not reachable from this standalone preview ("+lastErr+"). Open the dashboard from your live Access UG app or publish the app in AI Studio to activate cloud Access AI.");
+    throw new Error("Access AI is not reachable right now ("+lastErr+"). Check your internet connection and try again.");
   }
   var aiHistory=[], aiBusy=false;
 
