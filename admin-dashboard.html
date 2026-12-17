@@ -2756,72 +2756,172 @@ tbody tr:hover{background:var(--accent-soft)}
 .ag-sub-pill.trial{background:rgba(23,105,210,.14);color:#1769d2}
 .ag-sub-pill.pending{background:rgba(245,158,11,.16);color:#b45309}
 .ag-sub-pill.suspended{background:rgba(220,38,38,.14);color:#b42318}
-.ag-ai-shell{display:grid;gap:14px;max-width:980px;margin:0 auto}
-.ag-ai-hero{background:linear-gradient(135deg,#061a3b 0%,#082b61 60%,#1769d2 100%);color:#fff;border-radius:18px;padding:20px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 14px 32px rgba(6,26,59,.16)}
-.ag-ai-hero h3{margin:0;font-size:19px;font-weight:800;color:#fff}
-.ag-ai-hero p{margin:4px 0 0;font-size:13px;color:rgba(255,255,255,.84);line-height:1.45}
-.ag-ai-badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ag-ai-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.24)}
-.ag-ai-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
-.ag-ai-stat{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:14px;padding:12px 14px}
-.ag-ai-stat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
-.ag-ai-stat b{display:block;margin-top:4px;font-size:17px;font-weight:800;color:var(--text,#0f172a)}
-.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:14px;display:grid;gap:10px}
-.ag-ai-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.ag-ai-think-wrap{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.ag-ai-think-caption{font-size:11.5px;font-weight:700;color:var(--muted,#64748b)}
-.ag-ai-think-seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:var(--surface-2,#f1f5f9);border:1px solid var(--line,#dbe3ef)}
-.ag-ai-think-btn{appearance:none;border:0!important;background:transparent!important;color:var(--muted,#475569)!important;font:inherit!important;font-size:11.5px!important;font-weight:700!important;padding:5px 10px!important;min-height:28px!important;border-radius:7px!important;cursor:pointer!important;line-height:1.1!important;box-shadow:none!important;transition:background .14s,color .14s}
+/* ===== ACCESS AI ASSISTANT (UNIFIED WORKSPACE + QUICK CHAT) ===== */
+html.ag-ai-page-open,body.ag-ai-page-open{overflow:hidden!important;height:100%!important}
+body.ag-ai-page-open .app{height:100dvh;height:var(--ag-ai-doc-h,100dvh);min-height:0!important;overflow:hidden}
+body.ag-ai-page-open .main{height:100%;min-height:0!important;overflow:hidden}
+body.ag-ai-page-open .content{padding:0!important;max-width:100%!important;flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#access-ai{padding:0!important;margin:0!important;min-height:0}
+#access-ai.active{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;height:var(--ag-ai-vh,calc(100dvh - 118px));min-height:280px;max-height:100%;width:100%;overflow:hidden!important;background:var(--bg,#f2f5fa);animation:none!important}
+.ag-ai-shell{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;overflow:hidden}
+.ag-ai-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d8e2ef);padding:0 16px;height:48px;z-index:4}
+.ag-ai-bar-inner{width:100%;max-width:860px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ag-ai-bar-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+.ag-ai-spark{width:26px;height:26px;border-radius:8px;flex:0 0 26px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,var(--blue,#0b3d82)));color:#fff}
+.ag-ai-spark svg{width:14px;height:14px;display:block}
+.ag-ai-bar-title{font-family:var(--font-display,inherit);font-size:14px;font-weight:800;color:var(--text,#0f172a);white-space:nowrap;letter-spacing:-.01em}
+.ag-ai-bar-sep{color:var(--muted,#64748b);opacity:.5;font-size:12px;flex:0 0 auto}
+.ag-ai-bar-sub{font-size:12px;font-weight:600;color:var(--muted,#475569);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-ai-bar-sub.parent{color:var(--navy2,var(--accent,#0b3d82));font-weight:700}
+.ag-ai-bar-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ag-ai-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ag-ai-think-seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:var(--surface-2,#f1f5f9);border:1px solid var(--line,#d8e2ef)}
+.ag-ai-think-btn{appearance:none;border:0!important;background:transparent!important;color:var(--muted,#475569)!important;font:inherit!important;font-size:11px!important;font-weight:700!important;padding:4px 8px!important;min-height:24px!important;border-radius:6px!important;cursor:pointer!important;line-height:1.1!important;box-shadow:none!important;white-space:nowrap;transition:background .14s,color .14s}
 .ag-ai-think-btn:hover{color:var(--text,#0f172a)!important}
-.ag-ai-think-btn.active{background:var(--surface,#fff)!important;color:#082b61!important;box-shadow:0 1px 3px rgba(6,26,59,.14)!important}
-.ag-ai-chips{display:flex;flex-wrap:wrap;gap:8px}
-.ag-ai-chip{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
-.ag-ai-chip:hover{border-color:#1769d2;background:rgba(23,105,210,.08);color:#1769d2}
-.ag-ai-msgs{position:relative;display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:min(58vh,470px);overflow-y:auto;padding:12px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0);scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
-.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:13.5px;line-height:1.56;overflow-wrap:anywhere;word-break:break-word;flex:0 0 auto}
-.ag-ai-msg.ai{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a);border-bottom-left-radius:5px}
-.ag-ai-msg.user{align-self:flex-end;background:linear-gradient(135deg,#082b61,#124999);color:#fff;border-bottom-right-radius:5px}
-.ag-ai-msg.error{border-color:rgba(220,38,38,.35);background:rgba(220,38,38,.05)}
-.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.ag-ai-msg-body p{margin:0 0 7px}.ag-ai-msg-body p:last-child{margin-bottom:0}
-.ag-ai-msg-body ul,.ag-ai-msg-body ol{margin:4px 0 8px 18px;padding:0}.ag-ai-msg-body li{margin:2px 0}
+.ag-ai-think-btn.active{background:var(--surface,#fff)!important;color:var(--navy2,var(--accent,#0b3d82))!important;box-shadow:0 1px 2px rgba(6,26,59,.12)!important}
+.ag-ai-icon-act{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line,#d8e2ef)!important;background:var(--surface,#fff)!important;color:var(--text,#0f172a)!important;font:inherit!important;font-size:12px!important;font-weight:700!important;cursor:pointer!important;white-space:nowrap;box-shadow:none!important;transition:border-color .14s,background .14s,color .14s}
+.ag-ai-icon-act:hover{border-color:var(--navy2,var(--blue,#0b3d82))!important;background:var(--accent-soft,#edf4fd)!important;color:var(--navy2,var(--accent,#0b3d82))!important}
+.ag-ai-icon-act svg{width:14px;height:14px;display:block;flex:0 0 auto}
+.ag-ai-icon-act.sq{width:30px;padding:0}
+#agAiLockNotice{margin:10px 16px 0;max-width:828px;align-self:center;width:calc(100% - 32px);box-sizing:border-box}
+#agAiLockNotice:empty{display:none!important}
+.ag-ai-stage{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
+.ag-ai-msgs{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px 16px 14px}
+.ag-ai-thread{width:100%;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-height:100%}
+.ag-ai-welcome{margin:auto 0;padding:18px 4px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
+.ag-ai-welcome-mark{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,var(--blue,#0b3d82)));color:#fff;box-shadow:0 8px 20px rgba(6,26,59,.18)}
+.ag-ai-welcome-mark svg{width:21px;height:21px}
+.ag-ai-welcome h4{margin:0;font-family:var(--font-display,inherit);font-size:19px;font-weight:800;color:var(--text,#0f172a);letter-spacing:-.02em}
+.ag-ai-welcome p{margin:0;max-width:500px;font-size:13.5px;line-height:1.5;color:var(--muted,#475569)}
+.ag-ai-starters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:680px;margin-top:4px}
+.ag-ai-starter{appearance:none;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:var(--text,#0f172a);border-radius:10px;padding:8px 12px;font:inherit;font-size:12.5px;font-weight:600;line-height:1.3;cursor:pointer;text-align:left;transition:border-color .14s,background .14s,color .14s,transform .12s}
+.ag-ai-starter:hover{border-color:var(--navy2,var(--blue,#0b3d82));background:var(--accent-soft,#edf4fd);color:var(--navy2,var(--accent,#0b3d82));transform:translateY(-1px)}
+.ag-ai-msg{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;min-width:0;max-width:100%}
+.ag-ai-msg.user{align-items:flex-end}
+.ag-ai-msg.user .ag-ai-bubble{max-width:min(82%,640px);padding:10px 14px;border-radius:16px;border-bottom-right-radius:4px;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,var(--blue,#0b3d82)));color:#fff;font-size:14px;line-height:1.52;overflow-wrap:anywhere;word-break:break-word;box-shadow:0 4px 12px rgba(6,26,59,.14)}
+.ag-ai-msg.ai{align-items:stretch}
+.ag-ai-ai-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ag-ai-ai-who{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--text,#0f172a)}
+.ag-ai-ai-dot{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-soft,#edf4fd);color:var(--navy2,var(--accent,#0b3d82));border:1px solid var(--line,#d8e2ef);flex:0 0 20px}
+.ag-ai-ai-dot svg{width:11px;height:11px}
+.ag-ai-ai-mode{font-size:11px;font-weight:600;color:var(--muted,#64748b)}
+.ag-ai-copy-btn{appearance:none;border:0;background:transparent;color:var(--muted,#64748b);font:inherit;font-size:11px;font-weight:600;padding:3px 6px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;opacity:.75;transition:opacity .12s,background .12s,color .12s}
+.ag-ai-copy-btn:hover{opacity:1;background:var(--surface-2,#f1f5f9);color:var(--text,#0f172a)}
+.ag-ai-copy-btn svg{width:12px;height:12px}
+.ag-ai-msg.ai .ag-ai-msg-body{padding-left:27px;font-size:14px;line-height:1.62;color:var(--text,#0f172a);overflow-wrap:anywhere;word-break:break-word}
+.ag-ai-msg.error .ag-ai-msg-body{padding:10px 12px;margin-left:27px;border-radius:10px;border:1px solid rgba(220,38,38,.32);background:rgba(220,38,38,.06);color:#b91c1c;font-size:13.5px}
+.ag-ai-msg-body p{margin:0 0 8px}.ag-ai-msg-body p:last-child{margin-bottom:0}
+.ag-ai-msg-body h5{margin:10px 0 4px;font-family:var(--font-display,inherit);font-size:13.5px;font-weight:800;color:var(--text,#0f172a)}
+.ag-ai-msg-body h5:first-child{margin-top:0}
+.ag-ai-msg-body ul,.ag-ai-msg-body ol{margin:4px 0 9px 18px;padding:0}.ag-ai-msg-body li{margin:3px 0}
 .ag-ai-msg-body ul:last-child,.ag-ai-msg-body ol:last-child{margin-bottom:0}
-.ag-ai-msg-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;padding:1px 5px;border-radius:5px;background:rgba(15,23,42,.08)}
-.ag-ai-msg.user .ag-ai-msg-body code{background:rgba(255,255,255,.18)}
-.ag-ai-thinking{display:inline-flex;align-items:center;gap:8px;color:var(--muted,#475569);font-size:12.5px;font-weight:600;padding:2px 0}
+.ag-ai-msg-body code{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:.88em;padding:1px 5px;border-radius:5px;background:var(--accent-soft,#edf4fd);color:var(--navy2,var(--accent,#0b3d82))}
+.ag-ai-msg.user .ag-ai-bubble code{background:rgba(255,255,255,.18);color:#fff}
+.ag-ai-msg-body a{color:var(--navy2,var(--accent,#0b3d82));text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.ag-ai-sources{margin:4px 0 0 27px;padding-top:6px;border-top:1px solid var(--line,#e2e8f0);display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11.5px;color:var(--muted,#64748b)}
+.ag-ai-sources-lbl{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+.ag-ai-sources a{color:var(--navy2,var(--accent,#0b3d82));text-decoration:none;font-weight:600;max-width:240px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.ag-ai-sources a:hover{text-decoration:underline}
+.ag-ai-thinking{display:inline-flex;align-items:center;gap:8px;padding:2px 0 2px 27px;color:var(--muted,#475569);font-size:13px;font-weight:600}
 .ag-ai-dots{display:inline-flex;align-items:center;gap:4px}
-.ag-ai-dots span{width:6px;height:6px;border-radius:50%;background:#1769d2;opacity:.35;animation:agAiDot 1.15s infinite ease-in-out}
+.ag-ai-dots span{width:6px;height:6px;border-radius:50%;background:var(--navy2,var(--accent,#0b3d82));opacity:.35;animation:agAiDot 1.1s infinite ease-in-out}
 .ag-ai-dots span:nth-child(2){animation-delay:.16s}.ag-ai-dots span:nth-child(3){animation-delay:.32s}
-@keyframes agAiDot{0%,80%,100%{transform:scale(.78);opacity:.3}40%{transform:scale(1.12);opacity:1}}
-.ag-ai-thought{margin:0 0 8px;border:1px solid var(--line,#e2e8f0);background:var(--surface-2,#f8fafd);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--muted,#475569)}
+@keyframes agAiDot{0%,80%,100%{transform:scale(.76);opacity:.3}40%{transform:scale(1.12);opacity:1}}
+.ag-ai-thought{margin:0 0 6px 27px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);border-radius:9px;padding:6px 10px;font-size:12px;color:var(--muted,#475569)}
 .ag-ai-thought summary{cursor:pointer;font-weight:700;user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
 .ag-ai-thought summary::-webkit-details-marker{display:none}
-.ag-ai-thought summary::before{content:"▸";font-size:11px;transition:transform .14s}
+.ag-ai-thought summary::before{content:"\25B8";font-size:10px;transition:transform .14s}
 .ag-ai-thought[open] summary::before{transform:rotate(90deg)}
 .ag-ai-thought-body{margin-top:6px;padding-top:6px;border-top:1px solid var(--line,#e2e8f0);line-height:1.45;white-space:pre-wrap}
-.ag-ai-spacer{flex:0 0 auto;height:0;pointer-events:none;transition:height .18s ease-out}
-.ag-ai-form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-end!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;background:var(--surface-2,#f8fafd)!important;border:1.5px solid var(--line,#cbd5e1)!important;border-radius:26px!important;padding:5px 6px 5px 15px!important;transition:border-color .15s,box-shadow .15s}
-.ag-ai-form:focus-within{border-color:#1769d2!important;box-shadow:0 0 0 3px rgba(23,105,210,.14)!important}
-#agAiForm #agAiInput{flex:1 1 auto!important;min-width:0!important;width:auto!important;min-height:40px!important;height:40px;max-height:132px!important;margin:0!important;padding:9px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;resize:none!important;color:var(--text,#0f172a)!important;font:inherit!important;font-size:14px!important;line-height:1.45!important;overflow-y:auto!important;box-sizing:border-box!important}
-#agAiForm #agAiSendBtn{flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(135deg,#082b61,#1769d2)!important;color:#fff!important;cursor:pointer!important;box-shadow:0 4px 12px rgba(8,43,97,.26)!important;transition:transform .14s,opacity .14s!important}
-#agAiForm #agAiSendBtn svg{display:block;width:20px;height:20px;transform:translateX(1px)}
-#agAiForm #agAiSendBtn[data-busy="1"]{background:#0f172a!important}
-#agAiForm #agAiSendBtn[data-busy="1"] svg{width:15px;height:15px;transform:none}
-#agAiForm #agAiSendBtn:hover:not(:disabled){transform:scale(1.05)}
-#agAiForm #agAiSendBtn:active:not(:disabled){transform:scale(.95)}
-#agAiForm #agAiSendBtn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none!important}
-@media(max-width:600px){.ag-ai-card{padding:11px;border-radius:16px}.ag-ai-msgs{padding:10px;max-height:min(54vh,430px)}.ag-ai-msg{max-width:92%}.ag-ai-hero{padding:16px}}
-.ag-ai-fab{position:fixed;right:18px;bottom:84px;z-index:940;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(8,43,97,.32);transition:transform .15s}
-.ag-ai-fab:hover{transform:translateY(-2px)}
+.ag-ai-scroll-btn{position:absolute;left:50%;bottom:84px;transform:translateX(-50%) translateY(8px);z-index:8;width:32px;height:32px;border-radius:50%;border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:var(--text,#0f172a);box-shadow:0 4px 14px rgba(6,26,59,.14);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .16s,transform .16s,border-color .14s}
+.ag-ai-scroll-btn.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.ag-ai-scroll-btn:hover{border-color:var(--navy2,var(--blue,#0b3d82));color:var(--navy2,var(--accent,#0b3d82))}
+.ag-ai-scroll-btn svg{width:16px;height:16px}
+.ag-ai-composer-wrap{flex:0 0 auto;background:var(--bg,#f2f5fa);padding:8px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line,#d8e2ef)}
+.ag-ai-composer-inner{width:100%;max-width:820px;margin:0 auto}
+.ag-ai-form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-end!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;background:var(--surface,#fff)!important;border:1.5px solid var(--line,#cbd5e1)!important;border-radius:16px!important;padding:6px 6px 6px 14px!important;box-shadow:0 2px 10px rgba(6,26,59,.05);transition:border-color .15s,box-shadow .15s}
+.ag-ai-form:focus-within{border-color:var(--navy2,var(--blue,#0b3d82))!important;box-shadow:0 0 0 3px var(--accent-soft,rgba(11,61,130,.12))!important}
+.ag-ai-form textarea{flex:1 1 auto!important;min-width:0!important;width:auto!important;min-height:38px!important;height:38px;max-height:132px!important;margin:0!important;padding:8px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;resize:none!important;color:var(--text,#0f172a)!important;font:inherit!important;font-size:14px!important;line-height:1.45!important;overflow-y:auto!important;box-sizing:border-box!important}
+.ag-ai-form textarea::placeholder{color:var(--muted,#64748b);opacity:.78}
+.ag-ai-send-btn{flex:0 0 38px!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;max-width:38px!important;margin:0!important;padding:0!important;border:0!important;border-radius:11px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,var(--blue,#0b3d82)))!important;color:#fff!important;cursor:pointer!important;box-shadow:0 3px 10px rgba(6,26,59,.22)!important;transition:transform .12s,opacity .12s!important}
+.ag-ai-send-btn svg{display:block;width:17px;height:17px}
+.ag-ai-send-btn[data-busy="1"]{background:var(--text,#0f172a)!important;color:var(--surface,#fff)!important}
+.ag-ai-send-btn[data-busy="1"] svg{width:13px;height:13px}
+.ag-ai-send-btn:hover:not(:disabled){transform:scale(1.04)}
+.ag-ai-send-btn:active:not(:disabled){transform:scale(.95)}
+.ag-ai-send-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none!important}
+/* Floating Action Button (matches active dashboard theme) */
+.ag-ai-fab{position:fixed;right:18px;bottom:20px;z-index:940;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--navy,#061a38) 0%,var(--navy2,var(--blue,#0b3d82)) 100%);color:#fff;font-family:var(--font-display,inherit);font-weight:700;font-size:13px;letter-spacing:-.01em;cursor:pointer;box-shadow:0 8px 24px rgba(6,26,59,.28),0 2px 6px rgba(6,26,59,.16);transition:transform .15s,box-shadow .15s,opacity .15s}
+.ag-ai-fab-ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff;flex:0 0 22px}
+.ag-ai-fab-ico svg{width:13px;height:13px;display:block}
+.ag-ai-fab:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(6,26,59,.34)}
+.ag-ai-fab:active{transform:translateY(0)}
 .ag-ai-fab.ag-ai-fab-hidden{display:none!important}
-body:has(#access-ai.active) #agAiFab{display:none!important}
-@media(min-width:1100px){.ag-ai-fab{bottom:22px}}
-@media(prefers-reduced-motion:reduce){.ag-ai-msgs{scroll-behavior:auto}.ag-ai-dots span{animation:none;opacity:.75}}
+body.ag-ai-page-open #agAiFab,body:has(#access-ai.active) #agAiFab{display:none!important}
+/* Direct-type Quick Access AI Floating Panel */
+.ag-ai-qdrop{position:fixed;inset:0;z-index:955;background:rgba(4,16,38,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .18s}
+.ag-ai-qdrop.open{opacity:1;pointer-events:auto}
+@media(min-width:641px){.ag-ai-qdrop{display:none!important}}
+.ag-ai-qpanel{position:fixed;right:18px;bottom:20px;z-index:960;width:min(410px,calc(100vw - 28px));height:min(590px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg,#f2f5fa);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:16px;box-shadow:0 20px 54px rgba(4,16,38,.26),0 4px 14px rgba(4,16,38,.1);overflow:hidden;opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+.ag-ai-qpanel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.ag-ai-qhead{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 10px 0 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d8e2ef)}
+.ag-ai-qhead-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+.ag-ai-qhead-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.ag-ai-qbar-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e2e8f0);font-size:11px;color:var(--muted,#64748b);flex:0 0 auto}
+.ag-ai-qpanel .ag-ai-msgs{padding:12px 12px 10px}
+.ag-ai-qpanel .ag-ai-thread{gap:14px;max-width:none}
+.ag-ai-qpanel .ag-ai-msg.user .ag-ai-bubble{max-width:88%;font-size:13.5px;padding:9px 12px}
+.ag-ai-qpanel .ag-ai-msg.ai .ag-ai-msg-body{font-size:13.5px;line-height:1.56;padding-left:24px}
+.ag-ai-qpanel .ag-ai-sources,.ag-ai-qpanel .ag-ai-thinking,.ag-ai-qpanel .ag-ai-thought{margin-left:24px;padding-left:0}
+.ag-ai-qpanel .ag-ai-welcome{padding:12px 2px 6px}
+.ag-ai-qpanel .ag-ai-welcome h4{font-size:16px}
+.ag-ai-qpanel .ag-ai-welcome p{font-size:12.5px}
+.ag-ai-qpanel .ag-ai-starters{gap:6px}
+.ag-ai-qpanel .ag-ai-starter{font-size:12px;padding:6px 10px;width:100%}
+.ag-ai-qpanel .ag-ai-composer-wrap{padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--surface,#fff)}
+.ag-ai-qpanel .ag-ai-form{border-radius:14px!important;padding:5px 5px 5px 12px!important;background:var(--surface-2,#f8fafd)!important;box-shadow:none}
+.ag-ai-qpanel .ag-ai-form textarea{min-height:36px!important;height:36px;max-height:110px!important;font-size:13.5px!important;padding:7px 2px!important}
+.ag-ai-qpanel .ag-ai-send-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;border-radius:9px!important}
+.ag-ai-qpanel .ag-ai-scroll-btn{bottom:70px}
+/* Dark mode refinements */
+html.theme-dark .ag-ai-fab{border-color:rgba(255,255,255,.18);box-shadow:0 10px 28px rgba(0,0,0,.48)}
+html.theme-dark .ag-ai-fab-ico{background:rgba(18,199,245,.18);color:var(--accent,#12c7f5)}
+html.theme-dark .ag-ai-spark,html.theme-dark .ag-ai-welcome-mark{border:1px solid rgba(255,255,255,.14);color:var(--accent,#12c7f5)}
+html.theme-dark .ag-ai-think-btn.active{background:var(--surface,#0c162d)!important;color:var(--accent,#12c7f5)!important;border:1px solid var(--line,rgba(148,163,184,.22))!important}
+html.theme-dark .ag-ai-msg.user .ag-ai-bubble{border:1px solid rgba(255,255,255,.1)}
+html.theme-dark .ag-ai-msg.error .ag-ai-msg-body{color:#fca5a5;background:rgba(220,38,38,.12);border-color:rgba(248,113,113,.3)}
+html.theme-dark .ag-ai-msg-body code{color:var(--accent,#12c7f5)}
+html.theme-dark .ag-ai-msg-body a,html.theme-dark .ag-ai-sources a{color:var(--accent,#12c7f5)}
+html.theme-dark .ag-ai-ai-dot{color:var(--accent,#12c7f5)}
+html.theme-dark .ag-ai-dots span{background:var(--accent,#12c7f5)}
+html.theme-dark .ag-ai-qpanel{box-shadow:0 24px 64px rgba(0,0,0,.58)}
+html.theme-dark .ag-ai-icon-act:hover,html.theme-dark .ag-ai-starter:hover{border-color:var(--accent,#12c7f5)!important;color:var(--accent,#12c7f5)!important}
+html.theme-dark .ag-ai-form:focus-within{border-color:var(--accent,#12c7f5)!important}
+html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;color:#0f172a!important}
+/* Mobile responsive */
+@media(max-width:640px){
+  .ag-ai-bar{padding:0 10px;height:44px}
+  .ag-ai-bar-sep,.ag-ai-bar-sub{display:none}
+  .ag-ai-icon-act span{display:none}
+  .ag-ai-icon-act{width:30px;padding:0}
+  .ag-ai-think-btn{padding:4px 7px!important;font-size:10.5px!important}
+  .ag-ai-msgs{padding:12px 12px 10px}
+  .ag-ai-msg.user .ag-ai-bubble{max-width:90%;font-size:13.5px}
+  .ag-ai-msg.ai .ag-ai-msg-body{padding-left:0;font-size:13.5px}
+  .ag-ai-sources,.ag-ai-thinking,.ag-ai-thought,.ag-ai-msg.error .ag-ai-msg-body{margin-left:0;padding-left:0}
+  .ag-ai-msg.error .ag-ai-msg-body{padding:10px 12px}
+  .ag-ai-composer-wrap{padding:6px 10px max(10px,env(safe-area-inset-bottom))}
+  .ag-ai-fab{right:14px;bottom:16px;height:42px;padding:0 13px 0 10px;font-size:12.5px}
+  .ag-ai-qpanel{left:0;right:0;bottom:0;width:100%;height:82dvh;max-height:calc(100dvh - 12px);border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(100%)}
+  .ag-ai-qpanel.open{transform:translateY(0)}
+}
+@media(min-width:1100px){.ag-ai-fab{bottom:22px;right:22px}}
+@media(prefers-reduced-motion:reduce){.ag-ai-dots span{animation:none;opacity:.75}.ag-ai-qpanel,.ag-ai-qdrop,.ag-ai-fab,.ag-ai-scroll-btn{transition:none}}
 .ag-gate{position:fixed;inset:0;z-index:9997;background:rgba(4,16,38,.66);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:16px}
 .ag-gate-box{width:min(660px,100%);background:var(--surface,#fff);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:22px;box-shadow:0 24px 64px rgba(0,0,0,.35)}
 </style>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script><script>window.__agIsAdmin=true;</script>
-<style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#64748b);padding:6px 2px 3px;margin-top:4px;border-bottom:1px solid var(--line,#d8e2ef)}.ag-sub-group-hdr:first-child{margin-top:0}</style>
+<script>window.__agIsAdmin=true;</script>
+<style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--navy,#061a38);background:var(--accent-soft,#edf4fd);border-left:3px solid var(--blue,#1769d2);padding:6px 10px;border-radius:6px;margin-top:6px}.ag-sub-group-hdr:first-child{margin-top:0}html.dark .ag-sub-group-hdr{color:#dbeafe;background:#0c234d;border-left-color:#3b82f6}</style>
 <script id="agPrimaryGradingJs">
 /* Access UG — UNEB / NCDC Primary School Curriculum & D1–F9 Grading Helper */
 window.AG_PRIMARY = (function () {
@@ -3237,7 +3337,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 <div class="app" id="appShell" style="display:flex">
 <button aria-label="Close menu" class="scrim" id="mobileScrim"></button>
@@ -4426,36 +4526,41 @@ window.AG_PRIMARY = (function () {
 
 <!-- 30. ACCESS AI ASSISTANT -->
 <div class="page" id="access-ai">
-  <div class="ag-ai-shell">
-    <div class="ag-ai-hero">
-      <div>
-        <h3>Access AI — Platform Administration Copilot</h3>
-        <p>Ask for insights across registered schools, subscriptions, student performance, attendance anomalies, governance locks, and settings guidance.</p>
+<div class="ag-ai-shell">
+  <div class="ag-ai-bar">
+    <div class="ag-ai-bar-inner">
+      <div class="ag-ai-bar-left">
+        <span class="ag-ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span>
+        <span class="ag-ai-bar-title" id="agAiTitle">Access AI</span>
+        <span class="ag-ai-bar-sep" aria-hidden="true">·</span>
+        <span class="ag-ai-bar-sub" id="agAiModeBadge">Platform Admin</span>
+        <span class="ag-ai-sr-only" id="agAiSubtitle">Insights across schools, subscriptions, and platform governance.</span>
+        <span class="ag-ai-sr-only" id="agAiAccessBadge">Access Level: Full</span>
       </div>
-      <div class="ag-ai-badges">
-        <span class="ag-ai-badge">Platform Admin</span>
-        <span class="ag-ai-badge">Access Level: Full</span>
-      </div>
-    </div>
-    <div class="ag-ai-card">
-      <div class="ag-ai-toolbar">
-        <div class="ag-ai-think-wrap">
-          <span class="ag-ai-think-caption">Thinking</span>
-          <div class="ag-ai-think-seg" id="agAiThinkGroup" role="group" aria-label="Thinking level">
-            <button type="button" class="ag-ai-think-btn active" data-ai-think="low" aria-pressed="true">Fast</button>
-            <button type="button" class="ag-ai-think-btn" data-ai-think="medium" aria-pressed="false">Balanced</button>
-            <button type="button" class="ag-ai-think-btn" data-ai-think="high" aria-pressed="false">Deep</button>
-          </div>
+      <div class="ag-ai-bar-right">
+        <div class="ag-ai-think-seg" id="agAiThinkGroup" role="group" aria-label="Response speed">
+          <button type="button" class="ag-ai-think-btn active" data-ai-think="low" aria-pressed="true">Fast</button>
+          <button type="button" class="ag-ai-think-btn" data-ai-think="medium" aria-pressed="false">Balanced</button>
+          <button type="button" class="ag-ai-think-btn" data-ai-think="high" aria-pressed="false">Deep</button>
         </div>
-        <button type="button" class="secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
+        <button type="button" class="ag-ai-icon-act" id="agAiClearBtn" title="New conversation" aria-label="New conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
       </div>
-      <div class="ag-ai-msgs" id="agAiMessages"></div>
-      <form class="ag-ai-form" id="agAiForm" novalidate>
-        <textarea id="agAiInput" rows="1" placeholder="Ask Access AI about any school, subscription, user account, or platform setting…" aria-label="Message Access AI"></textarea>
-        <button type="submit" id="agAiSendBtn" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
-      </form>
     </div>
   </div>
+  <div class="notice" id="agAiLockNotice"></div>
+  <div class="ag-ai-stage" id="agAiCard">
+    <div class="ag-ai-msgs" id="agAiMessages" aria-live="polite"></div>
+    <button type="button" class="ag-ai-scroll-btn" id="agAiScrollBtn" aria-label="Scroll to latest message" title="Scroll to bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>
+    <div class="ag-ai-composer-wrap">
+      <div class="ag-ai-composer-inner">
+        <form class="ag-ai-form" id="agAiForm" novalidate>
+          <textarea id="agAiInput" rows="1" placeholder="Ask Access AI about schools, subscriptions, users, or any topic…" aria-label="Message Access AI"></textarea>
+          <button type="submit" class="ag-ai-send-btn" id="agAiSendBtn" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 </div>
 
 <!-- LIVE CHECK-IN PORTAL -->
@@ -13986,7 +14091,41 @@ A.nav({fn:"show",items:[{label:"Admin",page:"dashboard",icon:ic('<path d="M3 11l
   setClosed(isClosed());
   syncActive();
 })();</script>
-<button type="button" class="ag-ai-fab" id="agAiFab" title="Open Access AI">✦ Access AI</button>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Ask Access AI" aria-haspopup="dialog" aria-controls="agAiQuickPanel"><span class="ag-ai-fab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span>Access AI</span></button>
+<div class="ag-ai-qdrop" id="agAiQuickBackdrop" aria-hidden="true"></div>
+<div class="ag-ai-qpanel" id="agAiQuickPanel" role="dialog" aria-modal="false" aria-label="Access AI" aria-hidden="true">
+  <div class="ag-ai-qhead">
+    <div class="ag-ai-qhead-left">
+      <span class="ag-ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span>
+      <span class="ag-ai-bar-title">Access AI</span>
+      <span class="ag-ai-bar-sep" aria-hidden="true">·</span>
+      <span class="ag-ai-bar-sub" id="agAiQuickMode">Platform Admin</span>
+    </div>
+    <div class="ag-ai-qhead-acts">
+      <button type="button" class="ag-ai-icon-act sq" id="agAiQuickClearBtn" title="New conversation" aria-label="New conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="ag-ai-icon-act sq" id="agAiQuickExpandBtn" title="Open full view" aria-label="Open full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+      <button type="button" class="ag-ai-icon-act sq" id="agAiQuickCloseBtn" title="Close" aria-label="Close Access AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+  </div>
+  <div class="ag-ai-qbar-sub">
+    <div class="ag-ai-think-seg" id="agAiQuickThinkGroup" role="group" aria-label="Response speed">
+      <button type="button" class="ag-ai-think-btn active" data-ai-think="low" aria-pressed="true">Fast</button>
+      <button type="button" class="ag-ai-think-btn" data-ai-think="medium" aria-pressed="false">Balanced</button>
+      <button type="button" class="ag-ai-think-btn" data-ai-think="high" aria-pressed="false">Deep</button>
+    </div>
+  </div>
+  <div class="notice" id="agAiQuickLockNotice"></div>
+  <div class="ag-ai-stage" id="agAiQuickCard">
+    <div class="ag-ai-msgs" id="agAiQuickMessages" aria-live="polite"></div>
+    <button type="button" class="ag-ai-scroll-btn" id="agAiQuickScrollBtn" aria-label="Scroll to latest message" title="Scroll to bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button>
+    <div class="ag-ai-composer-wrap">
+      <form class="ag-ai-form" id="agAiQuickForm" novalidate>
+        <textarea id="agAiQuickInput" rows="1" placeholder="Ask Access AI anything…" aria-label="Quick message to Access AI"></textarea>
+        <button type="submit" class="ag-ai-send-btn" id="agAiQuickSendBtn" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+      </form>
+    </div>
+  </div>
+</div>
 <script id="agAdminFeaturesJs">
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -14177,509 +14316,1056 @@ A.nav({fn:"show",items:[{label:"Admin",page:"dashboard",icon:ic('<path d="M3 11l
   });
 
   /* ---- 3. Access AI (Platform Admin Copilot) ---- */
-  var __AG_SB_KEY="sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
-  var __AG_SB_URL="https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai";
-  var __AG_PRE_URL="https://ais-pre-suobjuzdiu7gwojqcg2j3u-759040626115.europe-west1.run.app/api/access-ai";
-  var __AG_SEND_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
-  var __AG_STOP_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
-  var __AG_THINK_LABELS={low:"Fast",medium:"Balanced",high:"Deep"};
-  var __agThinking="low";
-  try{
-    var __savedTh=localStorage.getItem("accessug_ai_thinking");
-    if(__savedTh==="low"||__savedTh==="medium"||__savedTh==="high")__agThinking=__savedTh;
-  }catch(e){}
+(function(){
+  var __AG_SB_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
+  var __AG_SB_URL = "https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai";
+  var __AG_PRE_URL = "https://ais-pre-66y42moej32xh6664gmomi-759040626115.europe-west1.run.app/api/access-ai";
+  var __AG_THINK_LABELS = { low: "Fast", medium: "Balanced", high: "Deep" };
+  var __AG_SVG_NS = "http://www.w3.org/2000/svg";
+  var __agThinking = "low";
+  try {
+    var __svTh = localStorage.getItem("accessug_ai_thinking");
+    if (__svTh === "low" || __svTh === "medium" || __svTh === "high") __agThinking = __svTh;
+  } catch (e) {}
+
+  function __agOrdinal(n){
+    var m = n % 100;
+    if (m >= 11 && m <= 13) return n + "th";
+    if (n % 10 === 1) return n + "st";
+    if (n % 10 === 2) return n + "nd";
+    if (n % 10 === 3) return n + "rd";
+    return n + "th";
+  }
+  function __agNameOf(x){
+    if (!x) return "Student";
+    var full = [x.first_name, x.last_name].filter(Boolean).join(" ").trim();
+    return full || x.full_name || x.student_name || x.name || "Student";
+  }
+  function __agCombineScore(o){
+    if (!o) return null;
+    if (o.f != null && Number.isFinite(o.f)) return o.f;
+    if (o.e != null && o.a != null) return (o.a / Math.max(1, o.amax || 20)) * 20 + (o.e / Math.max(1, o.emax || 80)) * 80;
+    if (o.e != null) return (o.e / Math.max(1, o.emax || 80)) * 100;
+    if (o.a != null) return (o.a / Math.max(1, o.amax || 20)) * 100;
+    return null;
+  }
+  function __agRankFromRows(aRows, eRows){
+    var bySS = {};
+    (aRows || []).forEach(function(r){
+      if (r.mark == null || r.mark === "") return;
+      var k = String(r.student_id) + "|" + String(r.subject_id);
+      var o = bySS[k] = bySS[k] || { sid: r.student_id };
+      o.a = Number(r.mark); o.amax = Number(r.max_mark || 20) || 20;
+    });
+    (eRows || []).forEach(function(r){
+      var k = String(r.student_id) + "|" + String(r.subject_id);
+      var o = bySS[k] = bySS[k] || { sid: r.student_id };
+      if (r.final_mark != null && r.final_mark !== "") o.f = Number(r.final_mark);
+      if (r.end_term_mark != null && r.end_term_mark !== "") { o.e = Number(r.end_term_mark); o.emax = Number(r.max_mark || 80) || 80; }
+      if (o.a == null && r.assessment_mark != null && r.assessment_mark !== "") { o.a = Number(r.assessment_mark); o.amax = 20; }
+    });
+    var totals = {};
+    Object.keys(bySS).forEach(function(k){
+      var o = bySS[k];
+      var pct = __agCombineScore(o);
+      if (pct == null || !Number.isFinite(pct)) return;
+      var t = totals[o.sid] = totals[o.sid] || { sum: 0, cnt: 0 };
+      t.sum += pct; t.cnt += 1;
+    });
+    var list = Object.keys(totals).map(function(sid){
+      return { sid: sid, avg: Math.round((totals[sid].sum / totals[sid].cnt) * 100) / 100 };
+    }).sort(function(a, b){ return b.avg - a.avg; });
+    for (var i = 0; i < list.length; i++) {
+      var higher = 0, tied = 0;
+      for (var j = 0; j < list.length; j++) {
+        if (list[j].avg > list[i].avg) higher++;
+        else if (list[j].avg === list[i].avg) tied++;
+      }
+      list[i].rank = higher + 1;
+      list[i].tiedCount = tied;
+    }
+    return list;
+  }
+  function __agNeedsRanking(q){
+    return /\b(rank|ranks|ranking|rankings|position|positions|pos|top|best|first|last|bottom|1st|2nd|3rd|lead|leader|leaderboard|standing|average|score|scores|marks|grade|grades|result|results|performing|performance|how is)\b/i.test(String(q || ""));
+  }
+  async function __agComputeStaffRankings(cl, sid, clsList, stus, promptText){
+    try {
+      var tr = await cl.from("academic_terms").select("id,academic_year,term_number,name,is_current").eq("school_id", sid).order("is_current", { ascending: false }).order("academic_year", { ascending: false }).order("term_number", { ascending: false }).limit(5);
+      var curTerm = (!tr.error && Array.isArray(tr.data) && tr.data.length) ? (tr.data.find(function(x){ return x.is_current; }) || tr.data[0]) : null;
+      var termLabel = curTerm ? [curTerm.academic_year, curTerm.name || (curTerm.term_number ? "Term " + curTerm.term_number : "")].filter(Boolean).join(" ") : "Current records";
+      var clsMap = {};
+      (clsList || []).forEach(function(c){ clsMap[String(c.id)] = c.name || [c.level, c.stream].filter(Boolean).join(" ") || "Class"; });
+      var groups = {};
+      (stus || []).forEach(function(s){
+        var cname = (s.class_id && clsMap[String(s.class_id)]) || String(s.class_level || "Unassigned").trim() || "Unassigned";
+        var key = s.class_id ? String(s.class_id) : "lbl:" + cname.toLowerCase();
+        if (!groups[key]) groups[key] = { name: cname, students: [] };
+        groups[key].students.push(s);
+      });
+      var lowQ = String(promptText || "").toLowerCase();
+      var keys = Object.keys(groups);
+      var matchedKeys = keys.filter(function(k){
+        var g = groups[k];
+        if (g.name && lowQ.indexOf(g.name.toLowerCase()) >= 0) return true;
+        return g.students.some(function(s){ var nm = __agNameOf(s).toLowerCase(); return nm.length > 3 && lowQ.indexOf(nm) >= 0; });
+      });
+      var targetKeys = matchedKeys.length ? matchedKeys.slice(0, 6) : keys.slice(0, 6);
+      var out = [];
+      for (var ti = 0; ti < targetKeys.length; ti++) {
+        var grp = groups[targetKeys[ti]];
+        var ids = grp.students.map(function(s){ return s.id; }).filter(Boolean);
+        if (!ids.length) continue;
+        var eQ = cl.from("end_term_results").select("student_id,subject_id,assessment_mark,end_term_mark,final_mark,max_mark").eq("school_id", sid).in("student_id", ids).limit(10000);
+        var aQ = cl.from("assessments").select("student_id,subject_id,mark,max_mark").eq("school_id", sid).in("student_id", ids).limit(10000);
+        if (curTerm) { eQ = eQ.eq("term_id", curTerm.id); aQ = aQ.eq("term_id", curTerm.id); }
+        var pair = await Promise.all([eQ, aQ]);
+        var ranked = __agRankFromRows((!pair[1].error ? pair[1].data : []), (!pair[0].error ? pair[0].data : []));
+        var stuById = {};
+        grp.students.forEach(function(s){ stuById[String(s.id)] = __agNameOf(s); });
+        var fullRows = ranked.map(function(r){ return { rank: r.rank, ordinal: __agOrdinal(r.rank), tiedCount: r.tiedCount, name: stuById[String(r.sid)] || "Student", avg: r.avg }; });
+        var matchedStudents = fullRows.filter(function(r){ return lowQ.indexOf(r.name.toLowerCase()) >= 0 || r.name.toLowerCase().split(/\s+/).some(function(w){ return w.length > 3 && lowQ.indexOf(w) >= 0; }); });
+        out.push({
+          verified: true,
+          className: grp.name,
+          termName: termLabel,
+          enrolledCount: grp.students.length,
+          rankedCount: fullRows.length,
+          classAverage: fullRows.length ? Math.round((fullRows.reduce(function(s, r){ return s + r.avg; }, 0) / fullRows.length) * 100) / 100 : null,
+          matchedStudents: matchedStudents.slice(0, 15),
+          standings: fullRows.slice(0, 40)
+        });
+      }
+      return out;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function __agGetRoleMeta(){
+    return { role: "admin", isParent: false, userName: "Platform Admin", schoolName: "Access UG Network", userLabel: "Admin", modeText: "Platform Admin" };
+  }
+  function __agGetAccess(){
+    return { level: "full", modeText: "Platform Admin", isParent: false, lockText: "" };
+  }
+  function __agGetWelcome(){
+    return {
+      heading: "Platform Administration Copilot",
+      body: "Audit registered schools, subscriptions, trials, learner rankings, governance locks, role access levels, or look up current information online.",
+      starters: [
+        "Summarize registered schools and subscriptions",
+        "Which schools are on trial or pending renewal?",
+        "How do I adjust Access AI role permissions?",
+        "Explain Primary vs Secondary school setup"
+      ]
+    };
+  }
+  function __agOpenFullPage(){
+    if (typeof window.show === "function") window.show("access-ai");
+  }
+  async function __agBuildCtxAsync(promptText){
+    var scs = typeof schoolsCache !== "undefined" ? schoolsCache : [];
+    var stus = typeof studentsCache !== "undefined" ? studentsCache : [];
+    var tchs = typeof teachersCache !== "undefined" ? teachersCache : [];
+    var subs = typeof subRows !== "undefined" ? subRows : [];
+    var ctx = {
+      totals: { schools: scs.length, students: stus.length, teachers: tchs.length },
+      schools: scs.slice(0, 30).map(function(s){ return { name: s.name, code: s.code, district: s.district, school_type: s.school_type, status: s.status, plan: s.subscription_plan, sub_status: s.subscription_status }; }),
+      subscriptions: subs.slice(0, 30).map(function(r){ return { school: r.name, plan: r.plan, status: r.status, trialEnd: r.trialEnd, pendingRequest: r.pending }; })
+    };
+    var cl = window.supabaseClient || (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+    if (cl && stus.length && __agNeedsRanking(promptText)) {
+      var lowQ = String(promptText || "").toLowerCase();
+      var matched = stus.filter(function(s){
+        var nm = __agNameOf(s).toLowerCase();
+        return nm.length > 3 && lowQ.indexOf(nm) >= 0;
+      });
+      if (matched.length === 1 && matched[0].school_id) {
+        var targetSid = matched[0].school_id;
+        var scStus = stus.filter(function(s){ return String(s.school_id) === String(targetSid); });
+        var scCls = typeof classesCache !== "undefined" ? classesCache.filter(function(c){ return String(c.school_id) === String(targetSid); }) : [];
+        ctx.classRankings = await __agComputeStaffRankings(cl, targetSid, scCls, scStus, promptText);
+      }
+    }
+    return ctx;
+  }
 
   function __agGetUrls(){
-    var u=[];
-    if(window.ACCESSUG_AI_ENDPOINT)u.push(String(window.ACCESSUG_AI_ENDPOINT));
-    try{var sv=localStorage.getItem("accessug_ai_endpoint");if(sv)u.push(String(sv));}catch(e){}
-    var host=location.hostname||"";
-    var isLocal=location.protocol.startsWith("http")&&(host.endsWith(".run.app")||((host==="localhost"||host==="127.0.0.1")&&(location.port==="3000"||!location.port)));
-    if(isLocal){
+    var u = [];
+    if (window.ACCESSUG_AI_ENDPOINT) u.push(String(window.ACCESSUG_AI_ENDPOINT));
+    try { var sv = localStorage.getItem("accessug_ai_endpoint"); if (sv) u.push(String(sv)); } catch (e) {}
+    var host = location.hostname || "";
+    var isLocal = location.protocol.indexOf("http") === 0 && (host.slice(-8) === ".run.app" || ((host === "localhost" || host === "127.0.0.1") && (location.port === "3000" || !location.port)));
+    if (isLocal) {
       u.push("/api/access-ai");
       u.push(__AG_SB_URL);
-    }else{
+    } else {
       u.push(__AG_SB_URL);
       u.push(__AG_PRE_URL);
     }
-    return u.filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+    return u.filter(function(x, i, a){ return x && a.indexOf(x) === i; });
   }
 
   async function __agGetToken(forceRefresh){
-    var cl=window.supabaseClient||(typeof supabaseClient!=="undefined"?supabaseClient:null);
-    if(!cl||!cl.auth)return"";
-    try{
-      if(forceRefresh&&typeof cl.auth.refreshSession==="function"){
-        var rr=await cl.auth.refreshSession();
-        var rs=rr&&rr.data&&rr.data.session;
-        if(rs&&!rs.offline&&rs.access_token&&rs.access_token!=="offline")return rs.access_token;
+    var cl = window.supabaseClient || (typeof supabaseClient !== "undefined" ? supabaseClient : null);
+    if (!cl || !cl.auth) return "";
+    try {
+      if (forceRefresh && typeof cl.auth.refreshSession === "function") {
+        var rr = await cl.auth.refreshSession();
+        var rs = rr && rr.data && rr.data.session;
+        if (rs && !rs.offline && rs.access_token && rs.access_token !== "offline") return rs.access_token;
       }
-      var ss=await cl.auth.getSession();
-      var sess=ss&&ss.data&&ss.data.session;
-      if(sess&&!sess.offline&&sess.access_token&&sess.access_token!=="offline"){
-        if(sess.expires_at&&sess.expires_at*1000-Date.now()<30000&&typeof cl.auth.refreshSession==="function"){
-          var rf=await cl.auth.refreshSession().catch(function(){return null;});
-          if(rf&&rf.data&&rf.data.session&&rf.data.session.access_token&&rf.data.session.access_token!=="offline")return rf.data.session.access_token;
+      var ss = await cl.auth.getSession();
+      var sess = ss && ss.data && ss.data.session;
+      if (sess && !sess.offline && sess.access_token && sess.access_token !== "offline") {
+        if (sess.expires_at && sess.expires_at * 1000 - Date.now() < 30000 && typeof cl.auth.refreshSession === "function") {
+          var rf = await cl.auth.refreshSession().catch(function(){ return null; });
+          if (rf && rf.data && rf.data.session && rf.data.session.access_token && rf.data.session.access_token !== "offline") return rf.data.session.access_token;
         }
         return sess.access_token;
       }
-    }catch(e){}
-    return"";
+    } catch (e) {}
+    return "";
   }
 
-  function __agBuildHeaders(url,tok){
-    var h={"Content-Type":"application/json","Accept":"text/event-stream, application/json"};
-    if(url.indexOf(".supabase.co")>=0){
-      h["apikey"]=__AG_SB_KEY;
-    }else{
-      h["X-Requested-With"]="AccessUG-AI";
-    }
-    if(tok&&tok!=="offline")h["Authorization"]="Bearer "+tok;
+  function __agBuildHeaders(url, tok){
+    var h = { "Content-Type": "application/json", "Accept": "text/event-stream, application/json" };
+    if (url.indexOf(".supabase.co") >= 0) h["apikey"] = __AG_SB_KEY;
+    else h["X-Requested-With"] = "AccessUG-AI";
+    if (tok && tok !== "offline") h["Authorization"] = "Bearer " + tok;
     return h;
   }
 
-  async function __agReadSse(res,onEvent,signal){
-    if(!res.body||typeof res.body.getReader!=="function")return false;
-    var reader=res.body.getReader();
-    var dec=new TextDecoder();
-    var buf="";
-    try{
-      while(true){
-        if(signal&&signal.aborted)break;
-        var part=await reader.read();
-        if(part.done)break;
-        buf+=dec.decode(part.value,{stream:true}).replace(/\r\n/g,"\n");
+  async function __agReadSse(res, onEvent, signal){
+    if (!res.body || typeof res.body.getReader !== "function") return false;
+    var reader = res.body.getReader();
+    var dec = new TextDecoder();
+    var buf = "";
+    try {
+      while (true) {
+        if (signal && signal.aborted) break;
+        var part = await reader.read();
+        if (part.done) break;
+        buf += dec.decode(part.value, { stream: true }).replace(/\r\n/g, "\n");
         var idx;
-        while((idx=buf.indexOf("\n\n"))>=0){
-          var chunk=buf.slice(0,idx).trim();
-          buf=buf.slice(idx+2);
-          if(!chunk)continue;
-          var lines=chunk.split("\n");
-          for(var li=0;li<lines.length;li++){
-            var ln=lines[li];
-            if(ln.indexOf("data:")===0){
-              var raw=ln.slice(5).trim();
-              if(!raw||raw==="[DONE]")continue;
-              try{onEvent(JSON.parse(raw));}catch(e){}
+        while ((idx = buf.indexOf("\n\n")) >= 0) {
+          var chunk = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 2);
+          if (!chunk) continue;
+          var lines = chunk.split("\n");
+          for (var li = 0; li < lines.length; li++) {
+            var ln = lines[li];
+            if (ln.indexOf("data:") === 0) {
+              var raw = ln.slice(5).trim();
+              if (!raw || raw === "[DONE]") continue;
+              try { onEvent(JSON.parse(raw)); } catch (e) {}
             }
           }
         }
       }
-      if(buf.trim()){
-        var tail=buf.trim().split("\n");
-        for(var ti=0;ti<tail.length;ti++){
-          if(tail[ti].indexOf("data:")===0){
-            var tr=tail[ti].slice(5).trim();
-            if(tr&&tr!=="[DONE]"){try{onEvent(JSON.parse(tr));}catch(e){}}
-          }
-        }
-      }
-    }finally{
-      try{reader.releaseLock();}catch(e){}
+    } finally {
+      try { reader.releaseLock(); } catch (e) {}
     }
     return true;
   }
 
-  async function __agStreamOrPost(payload,hooks){
-    var urls=__agGetUrls();
-    var tok=await __agGetToken(false);
-    var refreshed=false;
-    var authErr="", serverErr="", netErr="";
-    var userSignal=hooks&&hooks.signal?hooks.signal:null;
-    var reqBody=JSON.stringify(Object.assign({},payload,{stream:false}));
+  function __agSafeUrl(raw){
+    if (typeof raw !== "string" || !raw.trim()) return null;
+    try {
+      var u = new URL(raw.trim());
+      return (u.protocol === "http:" || u.protocol === "https:") ? u.toString() : null;
+    } catch (e) { return null; }
+  }
 
-    for(var i=0;i<urls.length;i++){
-      if(userSignal&&userSignal.aborted){var ae=new Error("Cancelled");ae.name="AbortError";throw ae;}
-      var url=urls[i];
-      var isPrimary=url==="/api/access-ai"||url===__AG_SB_URL;
-      for(var attempt=0;attempt<2;attempt++){
-        var ac=new AbortController();
-        var timedOut=false;
-        var timer=setTimeout(function(){timedOut=true;ac.abort();},60000);
-        var onAbort=function(){ac.abort();};
-        if(userSignal)userSignal.addEventListener("abort",onAbort,{once:true});
-        try{
-          var res=await fetch(url,{method:"POST",headers:__agBuildHeaders(url,tok),body:reqBody,signal:ac.signal});
+  function __agCleanSources(list){
+    if (!Array.isArray(list)) return [];
+    var seen = {}, out = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      if (!item || typeof item !== "object") continue;
+      var u = __agSafeUrl(item.url);
+      if (!u || seen[u]) continue;
+      seen[u] = true;
+      var title = (typeof item.title === "string" && item.title.trim()) ? item.title.trim().slice(0, 100) : u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+      out.push({ url: u, title: title });
+      if (out.length >= 6) break;
+    }
+    return out;
+  }
+
+  async function __agStreamOrPost(payload, hooks){
+    var urls = __agGetUrls();
+    var tok = await __agGetToken(false);
+    var refreshed = false;
+    var authErr = "", serverErr = "", netErr = "";
+    var userSignal = hooks && hooks.signal ? hooks.signal : null;
+    var reqBody = JSON.stringify(Object.assign({}, payload, { stream: true, webSearch: true, textOnly: true }));
+
+    for (var i = 0; i < urls.length; i++) {
+      if (userSignal && userSignal.aborted) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
+      var url = urls[i];
+      var isPrimary = url === "/api/access-ai" || url === __AG_SB_URL;
+      for (var attempt = 0; attempt < 2; attempt++) {
+        var ac = new AbortController();
+        var timedOut = false;
+        var timer = setTimeout(function(){ timedOut = true; ac.abort(); }, 60000);
+        var onAbort = function(){ ac.abort(); };
+        if (userSignal) userSignal.addEventListener("abort", onAbort, { once: true });
+        try {
+          var res = await fetch(url, { method: "POST", headers: __agBuildHeaders(url, tok), body: reqBody, signal: ac.signal });
           clearTimeout(timer);
-          if(userSignal)userSignal.removeEventListener("abort",onAbort);
+          if (userSignal) userSignal.removeEventListener("abort", onAbort);
 
-          if(res.status===401){
-            var d401=await res.json().catch(function(){return{};});
-            var m401=d401.error||"Your session has expired. Please sign in again to use Access AI.";
-            if(!refreshed&&attempt===0){
-              refreshed=true;
-              var nt=await __agGetToken(true);
-              if(nt){tok=nt;continue;}
+          if (res.status === 401) {
+            var d401 = await res.json().catch(function(){ return {}; });
+            var m401 = d401.error || "Your session has expired. Please sign in again to use Access AI.";
+            if (!refreshed && attempt === 0) {
+              refreshed = true;
+              var nt = await __agGetToken(true);
+              if (nt) { tok = nt; continue; }
             }
-            if(!authErr)authErr=m401;
-            if(isPrimary&&!tok)break;
-            if(isPrimary&&tok&&url===__AG_SB_URL){throw new Error(m401);}
+            if (!authErr) authErr = m401;
+            if (isPrimary && tok && url === __AG_SB_URL) throw new Error(m401);
             break;
           }
 
-          var ct=(res.headers.get("content-type")||"").toLowerCase();
-          if(res.ok&&ct.indexOf("text/event-stream")>=0){
-            var full="", thought="", streamErr="";
-            await __agReadSse(res,function(ev){
-              if(!ev||typeof ev!=="object")return;
-              if(ev.type==="delta"&&typeof ev.text==="string"){
-                full+=ev.text;
-                if(hooks&&hooks.onDelta)hooks.onDelta(full,thought);
-              }else if(ev.type==="thought"&&typeof ev.text==="string"){
-                thought+=ev.text;
-                if(hooks&&hooks.onThought)hooks.onThought(thought);
-              }else if(ev.type==="error"&&ev.error){
-                streamErr=String(ev.error);
+          var ct = (res.headers.get("content-type") || "").toLowerCase();
+          if (res.ok && ct.indexOf("text/event-stream") >= 0) {
+            var full = "", thought = "", streamErr = "", sources = [];
+            await __agReadSse(res, function(ev){
+              if (!ev || typeof ev !== "object") return;
+              if (ev.type === "delta" && typeof ev.text === "string") {
+                full += ev.text;
+                if (hooks && hooks.onDelta) hooks.onDelta(full, thought, sources);
+              } else if (ev.type === "thought" && typeof ev.text === "string") {
+                thought += ev.text;
+                if (hooks && hooks.onDelta) hooks.onDelta(full, thought, sources);
+              } else if (ev.type === "sources" && Array.isArray(ev.sources)) {
+                sources = __agCleanSources(ev.sources);
+                if (hooks && hooks.onDelta) hooks.onDelta(full, thought, sources);
+              } else if (ev.type === "error" && ev.error) {
+                streamErr = String(ev.error);
               }
-            },userSignal);
-            if(userSignal&&userSignal.aborted){var ce=new Error("Cancelled");ce.name="AbortError";throw ce;}
-            if(streamErr&&!full){serverErr=streamErr;break;}
-            return{reply:full||"No response returned.",thought:thought};
+            }, userSignal);
+            if (userSignal && userSignal.aborted) { var ce = new Error("Cancelled"); ce.name = "AbortError"; throw ce; }
+            if (streamErr && !full) { serverErr = streamErr; break; }
+            return { reply: full || "No response returned.", thought: thought, sources: sources };
           }
 
-          if(ct.indexOf("application/json")>=0){
-            var data=await res.json().catch(function(){return{};});
-            if(res.ok){
-              var rep=String(data.reply||data.text||"").trim()||"No response returned.";
-              var th=typeof data.thought==="string"?data.thought:"";
-              if(th&&hooks&&hooks.onThought)hooks.onThought(th);
-              if(hooks&&hooks.onDelta)hooks.onDelta(rep,th);
-              return{reply:rep,thought:th};
+          if (ct.indexOf("application/json") >= 0) {
+            var data = await res.json().catch(function(){ return {}; });
+            if (res.ok) {
+              var rep = String(data.reply || data.text || "").trim() || "No response returned.";
+              var th = typeof data.thought === "string" ? data.thought : "";
+              var src = __agCleanSources(data.sources);
+              if (hooks && hooks.onDelta) hooks.onDelta(rep, th, src);
+              return { reply: rep, thought: th, sources: src };
             }
-            var errMsg=data.error||("Access AI error ("+res.status+")");
-            if(res.status===400||res.status===403||res.status===429){
-              if(!serverErr)serverErr=errMsg;
-              if(isPrimary)throw new Error(errMsg);
+            var errMsg = data.error || ("Access AI error (" + res.status + ")");
+            if (res.status === 400 || res.status === 403 || res.status === 429) {
+              if (!serverErr) serverErr = errMsg;
+              if (isPrimary) throw new Error(errMsg);
               break;
             }
-            if(!serverErr)serverErr=errMsg;
+            if (!serverErr) serverErr = errMsg;
             break;
           }
 
-          if(!serverErr&&res.status!==404)serverErr="HTTP "+res.status;
+          if (!serverErr && res.status !== 404) serverErr = "HTTP " + res.status;
           break;
-        }catch(e){
+        } catch (e) {
           clearTimeout(timer);
-          if(userSignal)userSignal.removeEventListener("abort",onAbort);
-          if((userSignal&&userSignal.aborted)||(e&&e.name==="AbortError"&&!timedOut)){
-            var ab=new Error("Cancelled");ab.name="AbortError";throw ab;
+          if (userSignal) userSignal.removeEventListener("abort", onAbort);
+          if ((userSignal && userSignal.aborted) || (e && e.name === "AbortError" && !timedOut)) {
+            var ab = new Error("Cancelled"); ab.name = "AbortError"; throw ab;
           }
-          if(e&&e.message&&(e.message===authErr||e.message===serverErr))throw e;
-          netErr=timedOut?"Request timed out":(e&&e.message?e.message:String(e));
-          if(attempt===0&&!timedOut){await new Promise(function(r){setTimeout(r,1200);});continue;}
+          if (e && e.message && (e.message === authErr || e.message === serverErr)) throw e;
+          netErr = timedOut ? "Request timed out" : (e && e.message ? e.message : String(e));
+          if (attempt === 0 && !timedOut) { await new Promise(function(r){ setTimeout(r, 900); }); continue; }
           break;
         }
       }
     }
-    if(serverErr)throw new Error(serverErr);
-    if(authErr)throw new Error(authErr);
-    throw new Error("Could not reach Access AI right now ("+(netErr||"network error")+"). Check your connection or try again in a moment.");
+    if (serverErr) throw new Error(serverErr);
+    if (authErr) throw new Error(authErr);
+    throw new Error("Could not reach Access AI right now (" + (netErr || "network error") + "). Check your connection and try again.");
   }
 
-  function __agEsc(v){return E(v==null?"":String(v));}
-  function __agInline(s){
-    return s
-      .replace(/`([^`\n]+)`/g,"<code>$1</code>")
-      .replace(/\*\*([^*]+?)\*\*/g,"<strong>$1</strong>")
-      .replace(/(^|[^*])\*([^\s*][^*]*?)\*(?!\*)/g,"$1<em>$2</em>");
+  /* ---- Safe DOM SVG & Text-Only Markdown Builders ---- */
+  function __agSvg(kind){
+    var svg = document.createElementNS(__AG_SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    if (kind === "spark") {
+      svg.setAttribute("fill", "currentColor");
+      var p = document.createElementNS(__AG_SVG_NS, "path");
+      p.setAttribute("d", "M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z");
+      svg.appendChild(p);
+    } else if (kind === "send") {
+      svg.setAttribute("fill", "currentColor");
+      var ps = document.createElementNS(__AG_SVG_NS, "path");
+      ps.setAttribute("d", "M2.01 21L23 12 2.01 3 2 10l15 2-15 2z");
+      svg.appendChild(ps);
+    } else if (kind === "stop") {
+      svg.setAttribute("fill", "currentColor");
+      var r = document.createElementNS(__AG_SVG_NS, "rect");
+      r.setAttribute("x", "6"); r.setAttribute("y", "6"); r.setAttribute("width", "12"); r.setAttribute("height", "12"); r.setAttribute("rx", "2.5");
+      svg.appendChild(r);
+    } else if (kind === "copy") {
+      svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2");
+      var rc = document.createElementNS(__AG_SVG_NS, "rect");
+      rc.setAttribute("x", "9"); rc.setAttribute("y", "9"); rc.setAttribute("width", "13"); rc.setAttribute("height", "13"); rc.setAttribute("rx", "2");
+      var pc = document.createElementNS(__AG_SVG_NS, "path");
+      pc.setAttribute("d", "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1");
+      svg.appendChild(rc); svg.appendChild(pc);
+    }
+    return svg;
   }
-  function __agFormatHtml(txt){
-    var safe=__agEsc(txt||"").replace(/\r\n/g,"\n");
-    var lines=safe.split("\n");
-    var out=[], listType=null, para=[];
+
+  function __agAppendInline(parent, text){
+    // Strip any accidental markdown image syntax strictly to keep responses text-only.
+    var clean = String(text || "").replace(/!\[([^\]]*)\]\([^)]+\)/g, function(_, alt){ return alt && alt.trim() ? "[" + alt.trim() + "]" : ""; });
+    var re = /(`[^`\n]+`|\*\*[^*]+?\*\*|\*[^\s*][^*]*?\*|\[[^\]]+\]\([^\s)]+\))/g;
+    var last = 0, m;
+    while ((m = re.exec(clean)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(clean.slice(last, m.index)));
+      var tok = m[0];
+      if (tok.charAt(0) === "`") {
+        var code = document.createElement("code");
+        code.textContent = tok.slice(1, -1);
+        parent.appendChild(code);
+      } else if (tok.slice(0, 2) === "**") {
+        var strong = document.createElement("strong");
+        __agAppendInline(strong, tok.slice(2, -2));
+        parent.appendChild(strong);
+      } else if (tok.charAt(0) === "*") {
+        var em = document.createElement("em");
+        em.textContent = tok.slice(1, -1);
+        parent.appendChild(em);
+      } else if (tok.charAt(0) === "[") {
+        var lm = /^\[([^\]]+)\]\(([^\s)]+)\)$/.exec(tok);
+        var href = lm ? __agSafeUrl(lm[2]) : null;
+        if (lm && href) {
+          var a = document.createElement("a");
+          a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+          a.textContent = lm[1];
+          parent.appendChild(a);
+        } else {
+          parent.appendChild(document.createTextNode(lm ? lm[1] : tok));
+        }
+      }
+      last = re.lastIndex;
+    }
+    if (last < clean.length) parent.appendChild(document.createTextNode(clean.slice(last)));
+  }
+
+  function __agBuildBody(txt){
+    var frag = document.createDocumentFragment();
+    var lines = String(txt || "").replace(/\r\n/g, "\n").split("\n");
+    var listEl = null, listTag = "", para = [];
     function flushPara(){
-      if(para.length){out.push("<p>"+__agInline(para.join("<br>"))+"</p>");para=[];}
+      if (!para.length) return;
+      var p = document.createElement("p");
+      for (var pi = 0; pi < para.length; pi++) {
+        if (pi > 0) p.appendChild(document.createElement("br"));
+        __agAppendInline(p, para[pi]);
+      }
+      frag.appendChild(p);
+      para = [];
     }
     function closeList(){
-      if(listType){out.push("</"+listType+">");listType=null;}
+      if (listEl) { frag.appendChild(listEl); listEl = null; listTag = ""; }
     }
-    for(var i=0;i<lines.length;i++){
-      var ln=lines[i];
-      var tr=ln.trim();
-      if(!tr){flushPara();closeList();continue;}
-      var ul=tr.match(/^(?:[-*•])\s+(.+)$/);
-      if(ul){
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i], tr = ln.trim();
+      if (!tr) { flushPara(); closeList(); continue; }
+      var ul = /^(?:[-*•])\s+(.+)$/.exec(tr);
+      if (ul) {
         flushPara();
-        if(listType!=="ul"){closeList();listType="ul";out.push("<ul>");}
-        out.push("<li>"+__agInline(ul[1])+"</li>");
+        if (listTag !== "ul") { closeList(); listEl = document.createElement("ul"); listTag = "ul"; }
+        var li = document.createElement("li");
+        __agAppendInline(li, ul[1]);
+        listEl.appendChild(li);
         continue;
       }
-      var ol=tr.match(/^\d+[.)]\s+(.+)$/);
-      if(ol){
+      var ol = /^\d+[.)]\s+(.+)$/.exec(tr);
+      if (ol) {
         flushPara();
-        if(listType!=="ol"){closeList();listType="ol";out.push("<ol>");}
-        out.push("<li>"+__agInline(ol[1])+"</li>");
+        if (listTag !== "ol") { closeList(); listEl = document.createElement("ol"); listTag = "ol"; }
+        var oli = document.createElement("li");
+        __agAppendInline(oli, ol[1]);
+        listEl.appendChild(oli);
         continue;
       }
       closeList();
-      var hd=tr.match(/^#{1,4}\s+(.+)$/);
-      if(hd){flushPara();out.push("<p><strong>"+__agInline(hd[1])+"</strong></p>");continue;}
+      var hd = /^#{1,4}\s+(.+)$/.exec(tr);
+      if (hd) {
+        flushPara();
+        var h = document.createElement("h5");
+        __agAppendInline(h, hd[1]);
+        frag.appendChild(h);
+        continue;
+      }
       para.push(ln);
     }
-    flushPara();closeList();
-    return out.join("")||"";
+    flushPara(); closeList();
+    return frag;
   }
 
-  var aiHistory=[], aiBusy=false, __agAbort=null, __agUserScrolled=false, __agAnchor=null;
+  /* ---- State & Dual-Pane Sync (Full Page + Quick Floating Panel) ---- */
+  var aiHistory = [];
+  var aiBusy = false;
+  var __agAbort = null;
+  var __agQuickOpen = false;
+  var __agPanes = [
+    { key: "full", msgId: "agAiMessages", formId: "agAiForm", inputId: "agAiInput", sendId: "agAiSendBtn", clearId: "agAiClearBtn", scrollId: "agAiScrollBtn", lockId: "agAiLockNotice", cardId: "agAiCard", thinkId: "agAiThinkGroup", userScrolled: false, lastAutoAt: 0, minH: 38, maxH: 132 },
+    { key: "quick", msgId: "agAiQuickMessages", formId: "agAiQuickForm", inputId: "agAiQuickInput", sendId: "agAiQuickSendBtn", clearId: "agAiQuickClearBtn", scrollId: "agAiQuickScrollBtn", lockId: "agAiQuickLockNotice", cardId: "agAiQuickCard", thinkId: "agAiQuickThinkGroup", userScrolled: false, lastAutoAt: 0, minH: 36, maxH: 110 }
+  ];
 
-  function __agEnsureSpacer(box){
-    var sp=box.querySelector(".ag-ai-spacer");
-    if(!sp){sp=document.createElement("div");sp.className="ag-ai-spacer";box.appendChild(sp);}
-    return sp;
+  function __agScrollBottom(pane, smooth){
+    var box = document.getElementById(pane.msgId);
+    if (!box) return;
+    pane.lastAutoAt = Date.now();
+    var target = Math.max(0, box.scrollHeight - box.clientHeight);
+    if (smooth && typeof box.scrollTo === "function") {
+      try { box.scrollTo({ top: target, behavior: "smooth" }); } catch (e) { box.scrollTop = target; }
+    } else {
+      box.scrollTop = target;
+    }
+    var btn = document.getElementById(pane.scrollId);
+    if (btn) btn.classList.remove("show");
   }
-  function __agUpdateSpacer(box,userEl,aiEl){
-    if(!box||!userEl||!aiEl)return;
-    var sp=__agEnsureSpacer(box);
-    var pad=Math.max(0,box.clientHeight-userEl.offsetHeight-aiEl.offsetHeight-38);
-    sp.style.height=pad+"px";
+
+  function __agUpdateScrollBtn(pane){
+    var box = document.getElementById(pane.msgId);
+    var btn = document.getElementById(pane.scrollId);
+    if (!box || !btn) return;
+    var dist = box.scrollHeight - box.scrollTop - box.clientHeight;
+    if (dist <= 24) pane.userScrolled = false;
+    btn.classList.toggle("show", pane.userScrolled && dist > 60 && aiHistory.length > 0);
   }
+
+  function __agAutoResizePane(pane){
+    var inp = document.getElementById(pane.inputId);
+    if (!inp) return;
+    inp.style.height = pane.minH + "px";
+    var h = Math.min(pane.maxH, Math.max(pane.minH, inp.scrollHeight));
+    inp.style.height = h + "px";
+  }
+
   function __agSetBusy(busy){
-    aiBusy=busy;
-    var btn=document.getElementById("agAiSendBtn");
-    if(!btn)return;
-    btn.setAttribute("data-busy",busy?"1":"0");
-    btn.disabled=false;
-    btn.innerHTML=busy?__AG_STOP_SVG:__AG_SEND_SVG;
-    btn.setAttribute("aria-label",busy?"Stop generating":"Send message");
-    btn.title=busy?"Stop generating":"Send";
+    aiBusy = busy;
+    for (var i = 0; i < __agPanes.length; i++) {
+      var btn = document.getElementById(__agPanes[i].sendId);
+      if (!btn) continue;
+      btn.setAttribute("data-busy", busy ? "1" : "0");
+      btn.disabled = false;
+      btn.replaceChildren(__agSvg(busy ? "stop" : "send"));
+      btn.setAttribute("aria-label", busy ? "Stop generating" : "Send message");
+      btn.title = busy ? "Stop generating" : "Send";
+    }
   }
-  function __agAutoResize(){
-    var inp=document.getElementById("agAiInput");
-    if(!inp)return;
-    inp.style.height="40px";
-    var h=Math.min(132,Math.max(40,inp.scrollHeight));
-    inp.style.height=h+"px";
-  }
-  function __agSyncFab(){
-    var fab=document.getElementById("agAiFab");
-    var pg=document.getElementById("access-ai");
-    if(!fab||!pg)return;
-    fab.classList.toggle("ag-ai-fab-hidden",pg.classList.contains("active"));
-  }
+
   function __agSyncThinkUi(){
-    var grp=document.getElementById("agAiThinkGroup");
-    if(!grp)return;
-    var btns=grp.querySelectorAll("[data-ai-think]");
-    for(var i=0;i<btns.length;i++){
-      var on=btns[i].getAttribute("data-ai-think")===__agThinking;
-      btns[i].classList.toggle("active",on);
-      btns[i].setAttribute("aria-pressed",on?"true":"false");
+    for (var p = 0; p < __agPanes.length; p++) {
+      var grp = document.getElementById(__agPanes[p].thinkId);
+      if (!grp) continue;
+      var btns = grp.querySelectorAll("[data-ai-think]");
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute("data-ai-think") === __agThinking;
+        btns[i].classList.toggle("active", on);
+        btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
     }
   }
-  function __agThoughtHtml(thought){
-    if(!thought||!String(thought).trim())return"";
-    return'<details class="ag-ai-thought"><summary>Thinking summary</summary><div class="ag-ai-thought-body">'+__agEsc(thought)+'</div></details>';
-  }
-  function __agThinkingHtml(level){
-    var lbl=__AG_THINK_LABELS[level]||"Fast";
-    return'<div class="ag-ai-thinking" aria-live="polite"><span class="ag-ai-dots"><span></span><span></span><span></span></span><span>Thinking · '+lbl+'</span></div>';
-  }
-  function __agBuildMsgInner(m,userLabel){
-    var meta=m.role==="user"?userLabel:"Access AI";
-    var badge=(m.role!=="user"&&m.thinkingLabel)?'<span style="font-weight:700;opacity:.7;text-transform:none;letter-spacing:0">'+__agEsc(m.thinkingLabel)+'</span>':"";
-    var body="";
-    if(m.role==="user"){
-      body='<div class="ag-ai-msg-body">'+__agFormatHtml(m.text)+'</div>';
-    }else if(m.pending&&!m.text){
-      body=__agThoughtHtml(m.thought)+__agThinkingHtml(m.thinking||__agThinking);
-    }else{
-      body=__agThoughtHtml(m.thought)+'<div class="ag-ai-msg-body">'+__agFormatHtml(m.text)+'</div>';
+
+  function __agSyncViewport(){
+    var pg = document.getElementById("access-ai");
+    var isOpen = Boolean(pg && pg.classList.contains("active"));
+    document.body.classList.toggle("ag-ai-page-open", isOpen);
+    document.documentElement.classList.toggle("ag-ai-page-open", isOpen);
+    var vv = window.visualViewport;
+    var vh = vv ? vv.height : window.innerHeight;
+    document.documentElement.style.setProperty("--ag-ai-doc-h", Math.round(vh) + "px");
+    if (isOpen && pg) {
+      var top = pg.getBoundingClientRect().top;
+      if (top < 0) top = 0;
+      pg.style.setProperty("--ag-ai-vh", Math.max(260, Math.floor(vh - top)) + "px");
+      if (!__agPanes[0].userScrolled) __agScrollBottom(__agPanes[0], false);
     }
-    return'<div class="ag-ai-msg-meta"><span>'+__agEsc(meta)+'</span>'+badge+'</div>'+body;
-  }
-  function __agRenderAll(scrollBottom){
-    var box=document.getElementById("agAiMessages");
-    if(!box)return;
-    var rm=function(){return{role:"admin",isParent:false,userName:"Platform Admin",schoolName:"Access UG Network",userLabel:"Platform Admin"};}();
-    if(!aiHistory.length||(aiHistory.length===1&&aiHistory[0].welcome)){
-      aiHistory=[{role:"assistant",welcome:true,text:function(){return"Hello Platform Administrator! I am **Access AI**. Ask me to audit school subscriptions & trial renewals, explain any system governance switch, check student/teacher metrics across schools, or adjust role access levels.";}(rm)}];
+    var qp = document.getElementById("agAiQuickPanel");
+    if (qp && __agQuickOpen) {
+      if (window.innerWidth <= 640) {
+        var offsetBottom = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+        var maxH = Math.max(260, Math.floor(vh - 10));
+        var targetH = Math.min(maxH, Math.round(vh * 0.86));
+        qp.style.bottom = offsetBottom + "px";
+        qp.style.height = targetH + "px";
+      } else {
+        qp.style.bottom = "";
+        qp.style.height = "";
+      }
+      if (!__agPanes[1].userScrolled) __agScrollBottom(__agPanes[1], false);
     }
-    box.innerHTML=aiHistory.map(function(m,idx){
-      var cls="ag-ai-msg "+(m.role==="user"?"user":"ai")+(m.error?" error":"");
-      return'<div class="'+cls+'" data-ag-idx="'+idx+'">'+__agBuildMsgInner(m,rm.userLabel)+'</div>';
-    }).join("")+'<div class="ag-ai-spacer"></div>';
-    if(scrollBottom){box.scrollTop=box.scrollHeight;}
+  }
+
+  function __agSyncFab(){
+    var fab = document.getElementById("agAiFab");
+    var pg = document.getElementById("access-ai");
+    if (!fab) return;
+    var onPage = Boolean(pg && pg.classList.contains("active"));
+    fab.classList.toggle("ag-ai-fab-hidden", onPage || __agQuickOpen);
+  }
+
+  function __agSetQuickOpen(open, focusInput){
+    var qp = document.getElementById("agAiQuickPanel");
+    var bd = document.getElementById("agAiQuickBackdrop");
+    if (!qp) return;
+    var acc = __agGetAccess();
+    if (open && acc.level === "off") return;
+    __agQuickOpen = Boolean(open);
+    qp.classList.toggle("open", __agQuickOpen);
+    qp.setAttribute("aria-hidden", __agQuickOpen ? "false" : "true");
+    if (bd) {
+      bd.classList.toggle("open", __agQuickOpen);
+      bd.setAttribute("aria-hidden", __agQuickOpen ? "false" : "true");
+    }
+    __agSyncFab();
+    if (__agQuickOpen) {
+      __agPanes[1].userScrolled = false;
+      __agRenderAll(false);
+      __agSyncViewport();
+      __agScrollBottom(__agPanes[1], false);
+      if (focusInput !== false) {
+        var qi = document.getElementById("agAiQuickInput");
+        if (qi) { try { qi.focus({ preventScroll: true }); } catch (e) { qi.focus(); } }
+      }
+    } else {
+      qp.style.bottom = "";
+      qp.style.height = "";
+    }
+  }
+
+  function __agBuildMsgNode(m, idx){
+    var wrap = document.createElement("div");
+    wrap.className = "ag-ai-msg " + (m.role === "user" ? "user" : "ai") + (m.error ? " error" : "");
+    wrap.setAttribute("data-ag-idx", String(idx));
+    if (m.role === "user") {
+      var bub = document.createElement("div");
+      bub.className = "ag-ai-bubble";
+      bub.appendChild(__agBuildBody(m.text));
+      wrap.appendChild(bub);
+      return wrap;
+    }
+    var head = document.createElement("div");
+    head.className = "ag-ai-ai-head";
+    var who = document.createElement("div");
+    who.className = "ag-ai-ai-who";
+    var dot = document.createElement("span");
+    dot.className = "ag-ai-ai-dot";
+    dot.appendChild(__agSvg("spark"));
+    var lbl = document.createElement("span");
+    lbl.textContent = "Access AI";
+    who.appendChild(dot);
+    who.appendChild(lbl);
+    if (m.thinkingLabel) {
+      var ml = document.createElement("span");
+      ml.className = "ag-ai-ai-mode";
+      ml.textContent = "· " + m.thinkingLabel;
+      who.appendChild(ml);
+    }
+    head.appendChild(who);
+    if (!m.pending && m.text && !m.error) {
+      var cp = document.createElement("button");
+      cp.type = "button";
+      cp.className = "ag-ai-copy-btn";
+      cp.setAttribute("aria-label", "Copy response");
+      cp.appendChild(__agSvg("copy"));
+      var cpt = document.createElement("span");
+      cpt.textContent = "Copy";
+      cp.appendChild(cpt);
+      cp.addEventListener("click", function(){
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(m.text).then(function(){
+            cpt.textContent = "Copied";
+            setTimeout(function(){ cpt.textContent = "Copy"; }, 1600);
+          }).catch(function(){});
+        }
+      });
+      head.appendChild(cp);
+    }
+    wrap.appendChild(head);
+
+    if (m.thought && String(m.thought).trim()) {
+      var det = document.createElement("details");
+      det.className = "ag-ai-thought";
+      var sum = document.createElement("summary");
+      sum.textContent = "Thinking summary";
+      var tb = document.createElement("div");
+      tb.className = "ag-ai-thought-body";
+      tb.textContent = m.thought;
+      det.appendChild(sum);
+      det.appendChild(tb);
+      wrap.appendChild(det);
+    }
+
+    if (m.pending && !m.text) {
+      var th = document.createElement("div");
+      th.className = "ag-ai-thinking";
+      var dots = document.createElement("span");
+      dots.className = "ag-ai-dots";
+      dots.appendChild(document.createElement("span"));
+      dots.appendChild(document.createElement("span"));
+      dots.appendChild(document.createElement("span"));
+      var tt = document.createElement("span");
+      tt.textContent = "Thinking…";
+      th.appendChild(dots);
+      th.appendChild(tt);
+      wrap.appendChild(th);
+    } else {
+      var body = document.createElement("div");
+      body.className = "ag-ai-msg-body";
+      body.appendChild(__agBuildBody(m.text));
+      wrap.appendChild(body);
+    }
+
+    if (!m.pending && Array.isArray(m.sources) && m.sources.length) {
+      var sr = document.createElement("div");
+      sr.className = "ag-ai-sources";
+      var sl = document.createElement("span");
+      sl.className = "ag-ai-sources-lbl";
+      sl.textContent = "Sources";
+      sr.appendChild(sl);
+      for (var si = 0; si < m.sources.length; si++) {
+        var href = __agSafeUrl(m.sources[si].url);
+        if (!href) continue;
+        var sa = document.createElement("a");
+        sa.href = href; sa.target = "_blank"; sa.rel = "noopener noreferrer";
+        sa.textContent = m.sources[si].title || href;
+        sa.title = href;
+        sr.appendChild(sa);
+      }
+      wrap.appendChild(sr);
+    }
+    return wrap;
+  }
+
+  function __agBuildWelcomeNode(rm){
+    var w = __agGetWelcome(rm);
+    var box = document.createElement("div");
+    box.className = "ag-ai-welcome";
+    var mk = document.createElement("div");
+    mk.className = "ag-ai-welcome-mark";
+    mk.appendChild(__agSvg("spark"));
+    var h = document.createElement("h4");
+    h.textContent = w.heading;
+    var p = document.createElement("p");
+    p.textContent = w.body;
+    box.appendChild(mk); box.appendChild(h); box.appendChild(p);
+    var list = document.createElement("div");
+    list.className = "ag-ai-starters";
+    (w.starters || []).forEach(function(q){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ag-ai-starter";
+      b.textContent = q;
+      b.addEventListener("click", function(){ void __agSend(q); });
+      list.appendChild(b);
+    });
+    box.appendChild(list);
+    return box;
+  }
+
+  function __agRenderPane(pane, scrollBottom, smooth){
+    var box = document.getElementById(pane.msgId);
+    if (!box) return;
+    var rm = __agGetRoleMeta();
+    var thread = document.createElement("div");
+    thread.className = "ag-ai-thread";
+    if (!aiHistory.length) {
+      thread.appendChild(__agBuildWelcomeNode(rm));
+    } else {
+      for (var i = 0; i < aiHistory.length; i++) {
+        thread.appendChild(__agBuildMsgNode(aiHistory[i], i));
+      }
+    }
+    box.replaceChildren(thread);
+    if (scrollBottom && !pane.userScrolled) {
+      requestAnimationFrame(function(){ __agScrollBottom(pane, smooth); });
+    } else {
+      __agUpdateScrollBtn(pane);
+    }
+  }
+
+  function __agRenderAll(scrollBottom, smooth){
+    for (var i = 0; i < __agPanes.length; i++) {
+      __agRenderPane(__agPanes[i], scrollBottom, smooth);
+    }
+  }
+
+  function __agPatchLastMsg(aIdx){
+    for (var i = 0; i < __agPanes.length; i++) {
+      var pane = __agPanes[i];
+      var box = document.getElementById(pane.msgId);
+      if (!box) continue;
+      var el = box.querySelector('[data-ag-idx="' + aIdx + '"]');
+      var next = __agBuildMsgNode(aiHistory[aIdx], aIdx);
+      if (el && el.parentNode) el.parentNode.replaceChild(next, el);
+      else __agRenderPane(pane, false, false);
+      if (!pane.userScrolled) __agScrollBottom(pane, false);
+      else __agUpdateScrollBtn(pane);
+    }
   }
 
   function __agRefresh(){
-    var acc=function(){return{level:"full"};}();
-    var fab=document.getElementById("agAiFab");
-    if(fab)fab.style.display=acc.level==="off"?"none":"inline-flex";
-    var bdg=document.getElementById("agAiAccessBadge");
-    if(bdg)bdg.textContent="Access Level: "+acc.level.charAt(0).toUpperCase()+acc.level.slice(1);
-    var card=document.getElementById("agAiCard");
-    if(card)card.style.display=acc.level==="off"?"none":"grid";
-    var lock=document.getElementById("agAiLockNotice");
-    if(lock){
-      if(acc.level==="off"){
-        if(typeof notice==="function")notice("agAiLockNotice",acc.lockText||"Access AI is disabled for your access level by School Administration.","warn");
-        else{lock.className="notice show warn";lock.textContent=acc.lockText||"Access AI is disabled for your access level by School Administration.";}
-      }else{
-        if(typeof clearNotice==="function")clearNotice("agAiLockNotice");
-        else{lock.className="notice";lock.textContent="";}
+    var acc = __agGetAccess();
+    var fab = document.getElementById("agAiFab");
+    if (fab) fab.style.display = acc.level === "off" ? "none" : "inline-flex";
+    if (acc.level === "off" && __agQuickOpen) __agSetQuickOpen(false, false);
+
+    var mb = document.getElementById("agAiModeBadge");
+    if (mb) { mb.textContent = acc.modeText || ""; mb.classList.toggle("parent", Boolean(acc.isParent)); }
+    var qm = document.getElementById("agAiQuickMode");
+    if (qm) { qm.textContent = acc.modeText || ""; qm.classList.toggle("parent", Boolean(acc.isParent)); }
+    var bdg = document.getElementById("agAiAccessBadge");
+    if (bdg) bdg.textContent = "Access Level: " + acc.level.charAt(0).toUpperCase() + acc.level.slice(1);
+
+    for (var i = 0; i < __agPanes.length; i++) {
+      var pane = __agPanes[i];
+      var card = document.getElementById(pane.cardId);
+      if (card) card.style.display = acc.level === "off" ? "none" : "flex";
+      var lock = document.getElementById(pane.lockId);
+      if (lock) {
+        if (acc.level === "off") {
+          lock.className = "notice show warn";
+          lock.textContent = acc.lockText || "Access AI is disabled for your access level by School Administration.";
+        } else {
+          lock.className = "notice";
+          lock.textContent = "";
+        }
       }
     }
-    if(acc.onRefresh)acc.onRefresh();
     __agSyncFab();
     __agSyncThinkUi();
-    __agRenderAll(false);
+    __agRenderAll(false, false);
+    __agSyncViewport();
   }
-  window.agRefreshAccessAi=__agRefresh;
+  window.agRefreshAccessAi = __agRefresh;
 
   async function __agSend(rawText){
-    var acc=function(){return{level:"full"};}();
-    var q=String(rawText||"").trim();
-    if(!q||aiBusy||acc.level==="off")return;
-    var inp=document.getElementById("agAiInput");
-    if(inp){inp.value="";__agAutoResize();}
+    var acc = __agGetAccess();
+    var q = String(rawText || "").trim();
+    if (!q || aiBusy || acc.level === "off") return;
 
-    var rm=function(){return{role:"admin",isParent:false,userName:"Platform Admin",schoolName:"Access UG Network",userLabel:"Platform Admin"};}();
-    var thinkLvl=__agThinking;
-    var thinkLbl=__AG_THINK_LABELS[thinkLvl]||"Fast";
-    if(!aiHistory.length){aiHistory.push({role:"assistant",text:function(){return"Hello Platform Administrator! I am **Access AI**. Ask me to audit school subscriptions & trial renewals, explain any system governance switch, check student/teacher metrics across schools, or adjust role access levels.";}(rm)});}
-
-    var prior=aiHistory.filter(function(m){return!m.error&&!m.pending&&m.text;}).slice(-8).map(function(m){return{role:m.role,text:m.text};});
-    var uIdx=aiHistory.length;
-    aiHistory.push({role:"user",text:q});
-    var aIdx=aiHistory.length;
-    aiHistory.push({role:"assistant",text:"",thought:"",pending:true,thinking:thinkLvl,thinkingLabel:thinkLbl});
-
-    var box=document.getElementById("agAiMessages");
-    __agRenderAll(false);
-    var userEl=box?box.querySelector('[data-ag-idx="'+uIdx+'"]'):null;
-    var aiEl=box?box.querySelector('[data-ag-idx="'+aIdx+'"]'):null;
-    __agUserScrolled=false;
-    __agAnchor=box&&userEl&&aiEl?{box:box,userEl:userEl,aiEl:aiEl}:null;
-
-    if(box&&userEl&&aiEl){
-      __agUpdateSpacer(box,userEl,aiEl);
-      var targetTop=Math.max(0,userEl.offsetTop-10);
-      requestAnimationFrame(function(){
-        box.scrollTo({top:targetTop,behavior:"smooth"});
-      });
+    for (var i = 0; i < __agPanes.length; i++) {
+      var inp = document.getElementById(__agPanes[i].inputId);
+      if (inp) { inp.value = ""; __agAutoResizePane(__agPanes[i]); }
+      __agPanes[i].userScrolled = false;
     }
 
-    __agAbort=new AbortController();
+    var rm = __agGetRoleMeta();
+    var thinkLvl = __agThinking;
+    var thinkLbl = __AG_THINK_LABELS[thinkLvl] || "Fast";
+    var prior = aiHistory.filter(function(m){ return !m.error && !m.pending && m.text; }).slice(-8).map(function(m){ return { role: m.role, text: m.text }; });
+
+    aiHistory.push({ role: "user", text: q });
+    var aIdx = aiHistory.length;
+    aiHistory.push({ role: "assistant", text: "", thought: "", sources: [], pending: true, thinking: thinkLvl, thinkingLabel: thinkLbl });
+
+    __agRenderAll(true, true);
+    setTimeout(function(){
+      for (var k = 0; k < __agPanes.length; k++) {
+        if (!__agPanes[k].userScrolled) __agScrollBottom(__agPanes[k], false);
+      }
+    }, 60);
+
+    __agAbort = new AbortController();
     __agSetBusy(true);
 
-    var rafPending=false;
+    var rafPending = false;
     function paintLive(){
-      rafPending=false;
-      if(!aiEl)return;
-      aiEl.innerHTML=__agBuildMsgInner(aiHistory[aIdx],rm.userLabel);
-      if(__agAnchor&&!__agUserScrolled){
-        __agUpdateSpacer(__agAnchor.box,__agAnchor.userEl,__agAnchor.aiEl);
-      }
+      rafPending = false;
+      __agPatchLastMsg(aIdx);
     }
     function schedulePaint(){
-      if(!rafPending){rafPending=true;requestAnimationFrame(paintLive);}
+      if (!rafPending) { rafPending = true; requestAnimationFrame(paintLive); }
     }
 
-    try{
-      var ctx=function(){var scs=typeof schoolsCache!=="undefined"?schoolsCache:[],stus=typeof studentsCache!=="undefined"?studentsCache:[],tchs=typeof teachersCache!=="undefined"?teachersCache:[],subs=typeof subRows!=="undefined"?subRows:[];return{totals:{schools:scs.length,students:stus.length,teachers:tchs.length},schools:scs.slice(0,25).map(function(s){return{name:s.name,code:s.code,district:s.district,status:s.status,plan:s.subscription_plan,sub_status:s.subscription_status}}),subscriptions:subs.slice(0,25).map(function(r){return{school:r.name,plan:r.plan,status:r.status,trialEnd:r.trialEnd,pendingRequest:r.pending}})};}(rm);
-      var data=await __agStreamOrPost({
-        role:rm.role,
-        isParent:Boolean(rm.isParent),
-        userName:rm.userName,
-        schoolName:rm.schoolName,
-        currentPage:document.querySelector(".page.active")?.id||"access-ai",
-        accessLevel:acc.level,
-        thinkingLevel:"low",
-        prompt:q,
-        history:prior,
-        contextData:ctx
-      },{
-        signal:__agAbort.signal,
-        onThought:function(th){aiHistory[aIdx].thought=th;schedulePaint();},
-        onDelta:function(txt,th){aiHistory[aIdx].text=txt;if(th)aiHistory[aIdx].thought=th;schedulePaint();}
+    try {
+      var ctx = await __agBuildCtxAsync(q);
+      var activePageEl = document.querySelector(".page.active");
+      var data = await __agStreamOrPost({
+        role: rm.role,
+        isParent: Boolean(rm.isParent),
+        userName: rm.userName,
+        schoolName: rm.schoolName,
+        currentPage: activePageEl ? activePageEl.id : "access-ai",
+        accessLevel: acc.level,
+        thinkingLevel: thinkLvl,
+        prompt: q,
+        history: prior,
+        contextData: ctx
+      }, {
+        signal: __agAbort.signal,
+        onDelta: function(txt, th, src){
+          aiHistory[aIdx].text = txt;
+          if (th) aiHistory[aIdx].thought = th;
+          if (src && src.length) aiHistory[aIdx].sources = src;
+          schedulePaint();
+        }
       });
-      aiHistory[aIdx].pending=false;
-      aiHistory[aIdx].text=data.reply||aiHistory[aIdx].text||"No response returned.";
-      if(data.thought)aiHistory[aIdx].thought=data.thought;
+      aiHistory[aIdx].pending = false;
+      aiHistory[aIdx].text = data.reply || aiHistory[aIdx].text || "No response returned.";
+      if (data.thought) aiHistory[aIdx].thought = data.thought;
+      if (data.sources && data.sources.length) aiHistory[aIdx].sources = data.sources;
       paintLive();
-    }catch(err){
-      aiHistory[aIdx].pending=false;
-      if(err&&err.name==="AbortError"){
-        if(!aiHistory[aIdx].text){aiHistory[aIdx].text="Response stopped.";aiHistory[aIdx].error=false;}
-      }else{
-        aiHistory[aIdx].error=true;
-        aiHistory[aIdx].text=(err&&err.message)?err.message:"Could not reach Access AI right now. Please try again.";
+    } catch (err) {
+      aiHistory[aIdx].pending = false;
+      if (err && err.name === "AbortError") {
+        if (!aiHistory[aIdx].text) { aiHistory[aIdx].text = "Response stopped."; aiHistory[aIdx].error = false; }
+      } else {
+        aiHistory[aIdx].error = true;
+        aiHistory[aIdx].text = (err && err.message) ? err.message : "Could not reach Access AI right now. Please try again.";
       }
-      if(aiEl&&aiHistory[aIdx].error)aiEl.classList.add("error");
       paintLive();
-    }finally{
-      __agAbort=null;
+    } finally {
+      __agAbort = null;
       __agSetBusy(false);
-      if(__agAnchor){
-        var sp=__agAnchor.box.querySelector(".ag-ai-spacer");
-        if(sp){
-          var rem=Math.max(0,__agAnchor.box.clientHeight-__agAnchor.userEl.offsetHeight-__agAnchor.aiEl.offsetHeight-38);
-          sp.style.height=rem>0?rem+"px":"0px";
-        }
-      }
-      __agAnchor=null;
     }
   }
 
-  var __agMsgBox=document.getElementById("agAiMessages");
-  if(__agMsgBox){
-    __agMsgBox.addEventListener("wheel",function(){__agUserScrolled=true;},{passive:true});
-    __agMsgBox.addEventListener("touchmove",function(){__agUserScrolled=true;},{passive:true});
-  }
-  var __agThinkGrp=document.getElementById("agAiThinkGroup");
-  if(__agThinkGrp){
-    __agThinkGrp.addEventListener("click",function(e){
-      var b=e.target&&e.target.closest?e.target.closest("[data-ai-think]"):null;
-      if(!b)return;
-      var lv=b.getAttribute("data-ai-think");
-      if(lv==="low"||lv==="medium"||lv==="high"){
-        __agThinking=lv;
-        try{localStorage.setItem("accessug_ai_thinking",lv);}catch(err){}
-        __agSyncThinkUi();
-      }
-    });
-  }
-  var __agInput=document.getElementById("agAiInput");
-  if(__agInput){
-    __agInput.addEventListener("input",__agAutoResize);
-    __agInput.addEventListener("keydown",function(e){
-      if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
-        var isTouch=window.matchMedia&&window.matchMedia("(pointer: coarse)").matches;
-        if(!isTouch){
-          e.preventDefault();
-          if(!aiBusy)void __agSend(__agInput.value||"");
+  /* ---- Wire Controls ---- */
+  __agPanes.forEach(function(pane){
+    var box = document.getElementById(pane.msgId);
+    if (box) {
+      var markManual = function(){
+        var dist = box.scrollHeight - box.scrollTop - box.clientHeight;
+        if (dist > 48) { pane.userScrolled = true; __agUpdateScrollBtn(pane); }
+      };
+      box.addEventListener("wheel", markManual, { passive: true });
+      box.addEventListener("touchmove", markManual, { passive: true });
+      box.addEventListener("scroll", function(){
+        var dist = box.scrollHeight - box.scrollTop - box.clientHeight;
+        if (dist <= 24) pane.userScrolled = false;
+        else if (Date.now() - (pane.lastAutoAt || 0) > 500 && dist > 96) pane.userScrolled = true;
+        __agUpdateScrollBtn(pane);
+      }, { passive: true });
+    }
+    var sbtn = document.getElementById(pane.scrollId);
+    if (sbtn) {
+      sbtn.addEventListener("click", function(){
+        pane.userScrolled = false;
+        __agScrollBottom(pane, true);
+      });
+    }
+    var tgrp = document.getElementById(pane.thinkId);
+    if (tgrp) {
+      tgrp.addEventListener("click", function(e){
+        var b = e.target && e.target.closest ? e.target.closest("[data-ai-think]") : null;
+        if (!b) return;
+        var lv = b.getAttribute("data-ai-think");
+        if (lv === "low" || lv === "medium" || lv === "high") {
+          __agThinking = lv;
+          try { localStorage.setItem("accessug_ai_thinking", lv); } catch (err) {}
+          __agSyncThinkUi();
         }
-      }
+      });
+    }
+    var inp = document.getElementById(pane.inputId);
+    if (inp) {
+      inp.addEventListener("input", function(){ __agAutoResizePane(pane); });
+      inp.addEventListener("keydown", function(e){
+        if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+          var isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+          if (!isTouch) {
+            e.preventDefault();
+            if (!aiBusy) void __agSend(inp.value || "");
+          }
+        }
+      });
+    }
+    var form = document.getElementById(pane.formId);
+    if (form) {
+      form.addEventListener("submit", function(e){
+        e.preventDefault();
+        if (aiBusy) { if (__agAbort) __agAbort.abort(); return; }
+        var cur = document.getElementById(pane.inputId);
+        void __agSend(cur ? cur.value : "");
+      });
+    }
+    var clr = document.getElementById(pane.clearId);
+    if (clr) {
+      clr.addEventListener("click", function(){
+        if (aiBusy && __agAbort) __agAbort.abort();
+        aiHistory = [];
+        __agPanes.forEach(function(p){ p.userScrolled = false; });
+        __agRefresh();
+      });
+    }
+  });
+
+  var __agFab = document.getElementById("agAiFab");
+  if (__agFab) {
+    __agFab.addEventListener("click", function(){ __agSetQuickOpen(true, true); });
+  }
+  var __agQClose = document.getElementById("agAiQuickCloseBtn");
+  if (__agQClose) __agQClose.addEventListener("click", function(){ __agSetQuickOpen(false, false); });
+  var __agQDrop = document.getElementById("agAiQuickBackdrop");
+  if (__agQDrop) __agQDrop.addEventListener("click", function(){ __agSetQuickOpen(false, false); });
+  var __agQExp = document.getElementById("agAiQuickExpandBtn");
+  if (__agQExp) {
+    __agQExp.addEventListener("click", function(){
+      __agSetQuickOpen(false, false);
+      __agOpenFullPage();
+      setTimeout(function(){
+        window.scrollTo(0, 0);
+        __agSyncViewport();
+        __agPanes[0].userScrolled = false;
+        __agScrollBottom(__agPanes[0], false);
+        var fi = document.getElementById("agAiInput");
+        if (fi) { try { fi.focus({ preventScroll: true }); } catch (e) { fi.focus(); } }
+      }, 60);
     });
   }
-  var __agForm=document.getElementById("agAiForm");
-  if(__agForm){
-    __agForm.addEventListener("submit",function(e){
-      e.preventDefault();
-      if(aiBusy){if(__agAbort)__agAbort.abort();return;}
-      void __agSend((document.getElementById("agAiInput")||{}).value||"");
-    });
-  }
-  var __agClear=document.getElementById("agAiClearBtn");
-  if(__agClear){
-    __agClear.addEventListener("click",function(){
-      if(aiBusy&&__agAbort)__agAbort.abort();
-      aiHistory=[];
-      __agRefresh();
-    });
-  }
-  var __agFab=document.getElementById("agAiFab");
-  if(__agFab){
-    __agFab.addEventListener("click",function(){if(typeof window.show==="function")window.show("access-ai");setTimeout(__agSyncFab,40);});
-  }
-  var __agPage=document.getElementById("access-ai");
-  if(__agPage&&typeof MutationObserver==="function"){
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && __agQuickOpen) __agSetQuickOpen(false, false);
+  });
+
+  var __agPage = document.getElementById("access-ai");
+  if (__agPage && typeof MutationObserver === "function") {
     new MutationObserver(function(){
+      var active = __agPage.classList.contains("active");
+      if (active && __agQuickOpen) __agSetQuickOpen(false, false);
       __agSyncFab();
-      if(__agPage.classList.contains("active"))setTimeout(__agAutoResize,50);
-    }).observe(__agPage,{attributes:true,attributeFilter:["class"]});
+      __agSyncViewport();
+      if (active) {
+        window.scrollTo(0, 0);
+        setTimeout(function(){
+          window.scrollTo(0, 0);
+          __agSyncViewport();
+          __agAutoResizePane(__agPanes[0]);
+          if (!__agPanes[0].userScrolled) __agScrollBottom(__agPanes[0], false);
+        }, 120);
+      }
+    }).observe(__agPage, { attributes: true, attributeFilter: ["class"] });
   }
-  setTimeout(function(){if(typeof window.agRefreshAdminSubscriptions==="function")void window.agRefreshAdminSubscriptions();__agRefresh();__agAutoResize();},800);
+
+  window.addEventListener("resize", __agSyncViewport, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", __agSyncViewport, { passive: true });
+    window.visualViewport.addEventListener("scroll", __agSyncViewport, { passive: true });
+  }
+
+  setTimeout(function(){
+    if(typeof window.agRefreshAdminSubscriptions==="function")void window.agRefreshAdminSubscriptions();
+    var hnav = document.getElementById("agHorizNav");
+    if (hnav && typeof MutationObserver === "function") {
+      new MutationObserver(function(){ setTimeout(__agSyncViewport, 30); }).observe(hnav, { attributes: true, attributeFilter: ["class", "style"] });
+    }
+    __agRefresh();
+    __agPanes.forEach(__agAutoResizePane);
+  }, 800);
+})();
 })();
 </script>
 </body>
