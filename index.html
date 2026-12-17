@@ -1962,6 +1962,7 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
 AccessOffline.initBanner({ context: "login" });
 
 const PENDING_KEY = "accessug_pending_school_registration";
+const CURRENT_TERMS_VERSION = "2026-12-16";
 const PENDING_PW_KEY = "accessug_pending_school_password";
 
 const STAFF_ROLES = ["bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];
@@ -2462,9 +2463,15 @@ async function completePendingSchoolIfAny(session, mail){
     }
   }catch(_){}
   if(!pending) return null;
+  const consented = pending.terms_accepted === true || Boolean(pending.accepted_terms_at);
   const fin = await sb.functions.invoke("complete-school-trial", {
     headers: { Authorization: "Bearer " + session.access_token },
-    body: { ...pending, email: mail }
+    body: {
+      ...pending,
+      email: mail,
+      terms_accepted: consented,
+      terms_version: consented ? CURRENT_TERMS_VERSION : pending.terms_version
+    }
   });
   if(fin.error || !fin.data?.ok) return null;
   localStorage.removeItem(PENDING_KEY);
@@ -2865,9 +2872,15 @@ async function finalizeSchoolAccount(session, payload, password){
   let schoolRecord = await findSchoolRecord(mail, activeSession.user);
   if(!schoolRecord){
     if(!payload) throw new Error("School registration details were not found in this browser. Please submit the registration form again while signed in.");
+    const consented = payload.terms_accepted === true || Boolean(payload.accepted_terms_at);
     const fin = await sb.functions.invoke("complete-school-trial", {
       headers: { Authorization: "Bearer " + activeSession.access_token },
-      body: { ...payload, email: mail }
+      body: {
+        ...payload,
+        email: mail,
+        terms_accepted: consented,
+        terms_version: consented ? CURRENT_TERMS_VERSION : payload.terms_version
+      }
     });
     if(fin.error || !fin.data?.ok){
       const msg = await extractFnError(fin, "Could not create the school account.");
@@ -2889,7 +2902,7 @@ async function finalizeSchoolAccount(session, payload, password){
     const updSch = {
       accepted_terms_at: payload?.accepted_terms_at || new Date().toISOString(),
       privacy_version: payload?.privacy_version || "1.0",
-      terms_version: payload?.terms_version || "1.0"
+      terms_version: payload?.terms_version || CURRENT_TERMS_VERSION
     };
     if (payload?.school_type && !schoolRecord.school_type) updSch.school_type = payload.school_type;
     await sb.from("schools").update(updSch).eq("id", schoolRecord.id);
@@ -2983,7 +2996,8 @@ $("schoolRegForm").addEventListener("submit",async e=>{
     head_teacher:$("regHead").value.trim(), phone:$("regPhone").value.trim(),
     school_type:$("regType").value, estimated_users:users, academic_year:yr,
     classes, subject_ids:[...selectedSubs], subscription_plan:"trial",
-    accepted_terms_at: new Date().toISOString(), privacy_version: "1.0", terms_version: "1.0"
+    accepted_terms_at: new Date().toISOString(), terms_accepted: true,
+    privacy_version: "1.0", terms_version: CURRENT_TERMS_VERSION
   };
 
   btn.disabled=true; btn.textContent="Creating school account...";
