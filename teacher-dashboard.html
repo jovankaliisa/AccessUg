@@ -1487,21 +1487,58 @@ tbody tr:hover td{background:var(--accent-soft)}
 .ag-ai-stat{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:14px;padding:12px 14px}
 .ag-ai-stat small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b)}
 .ag-ai-stat b{display:block;margin-top:4px;font-size:17px;font-weight:800;color:var(--text,#0f172a)}
-.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:16px;display:grid;gap:12px}
+.ag-ai-card{background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);border-radius:18px;padding:14px;display:grid;gap:10px}
+.ag-ai-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ag-ai-think-wrap{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ag-ai-think-caption{font-size:11.5px;font-weight:700;color:var(--muted,#64748b)}
+.ag-ai-think-seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:10px;background:var(--surface-2,#f1f5f9);border:1px solid var(--line,#dbe3ef)}
+.ag-ai-think-btn{appearance:none;border:0!important;background:transparent!important;color:var(--muted,#475569)!important;font:inherit!important;font-size:11.5px!important;font-weight:700!important;padding:5px 10px!important;min-height:28px!important;border-radius:7px!important;cursor:pointer!important;line-height:1.1!important;box-shadow:none!important;transition:background .14s,color .14s}
+.ag-ai-think-btn:hover{color:var(--text,#0f172a)!important}
+.ag-ai-think-btn.active{background:var(--surface,#fff)!important;color:#082b61!important;box-shadow:0 1px 3px rgba(6,26,59,.14)!important}
 .ag-ai-chips{display:flex;flex-wrap:wrap;gap:8px}
 .ag-ai-chip{border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.15s;text-align:left}
 .ag-ai-chip:hover{border-color:#1769d2;background:rgba(23,105,210,.08);color:#1769d2}
-.ag-ai-msgs{display:grid;gap:10px;max-height:430px;overflow-y:auto;padding:10px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
-.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:14px;font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
-.ag-ai-msg.ai{justify-self:start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a)}
-.ag-ai-msg.user{justify-self:end;background:#082b61;color:#fff}
-.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
-.ag-ai-form{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
-.ag-ai-form textarea{flex:1 1 260px;min-height:46px;max-height:130px;resize:vertical;padding:11px 13px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a);font:inherit;font-size:13.5px}
+.ag-ai-msgs{position:relative;display:flex;flex-direction:column;gap:10px;min-height:280px;max-height:min(58vh,470px);overflow-y:auto;padding:12px;border-radius:14px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0);scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.ag-ai-msg{max-width:88%;padding:11px 14px;border-radius:16px;font-size:13.5px;line-height:1.56;overflow-wrap:anywhere;word-break:break-word;flex:0 0 auto}
+.ag-ai-msg.ai{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--line,#d8e2ef);color:var(--text,#0f172a);border-bottom-left-radius:5px}
+.ag-ai-msg.user{align-self:flex-end;background:linear-gradient(135deg,#082b61,#124999);color:#fff;border-bottom-right-radius:5px}
+.ag-ai-msg.error{border-color:rgba(220,38,38,.35);background:rgba(220,38,38,.05)}
+.ag-ai-msg-meta{font-size:10.5px;font-weight:800;opacity:.72;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ag-ai-msg-body p{margin:0 0 7px}.ag-ai-msg-body p:last-child{margin-bottom:0}
+.ag-ai-msg-body ul,.ag-ai-msg-body ol{margin:4px 0 8px 18px;padding:0}.ag-ai-msg-body li{margin:2px 0}
+.ag-ai-msg-body ul:last-child,.ag-ai-msg-body ol:last-child{margin-bottom:0}
+.ag-ai-msg-body code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;padding:1px 5px;border-radius:5px;background:rgba(15,23,42,.08)}
+.ag-ai-msg.user .ag-ai-msg-body code{background:rgba(255,255,255,.18)}
+.ag-ai-thinking{display:inline-flex;align-items:center;gap:8px;color:var(--muted,#475569);font-size:12.5px;font-weight:600;padding:2px 0}
+.ag-ai-dots{display:inline-flex;align-items:center;gap:4px}
+.ag-ai-dots span{width:6px;height:6px;border-radius:50%;background:#1769d2;opacity:.35;animation:agAiDot 1.15s infinite ease-in-out}
+.ag-ai-dots span:nth-child(2){animation-delay:.16s}.ag-ai-dots span:nth-child(3){animation-delay:.32s}
+@keyframes agAiDot{0%,80%,100%{transform:scale(.78);opacity:.3}40%{transform:scale(1.12);opacity:1}}
+.ag-ai-thought{margin:0 0 8px;border:1px solid var(--line,#e2e8f0);background:var(--surface-2,#f8fafd);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--muted,#475569)}
+.ag-ai-thought summary{cursor:pointer;font-weight:700;user-select:none;list-style:none;display:flex;align-items:center;gap:6px}
+.ag-ai-thought summary::-webkit-details-marker{display:none}
+.ag-ai-thought summary::before{content:"▸";font-size:11px;transition:transform .14s}
+.ag-ai-thought[open] summary::before{transform:rotate(90deg)}
+.ag-ai-thought-body{margin-top:6px;padding-top:6px;border-top:1px solid var(--line,#e2e8f0);line-height:1.45;white-space:pre-wrap}
+.ag-ai-spacer{flex:0 0 auto;height:0;pointer-events:none;transition:height .18s ease-out}
+.ag-ai-form{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:flex-end!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;background:var(--surface-2,#f8fafd)!important;border:1.5px solid var(--line,#cbd5e1)!important;border-radius:26px!important;padding:5px 6px 5px 15px!important;transition:border-color .15s,box-shadow .15s}
+.ag-ai-form:focus-within{border-color:#1769d2!important;box-shadow:0 0 0 3px rgba(23,105,210,.14)!important}
+#agAiForm #agAiInput{flex:1 1 auto!important;min-width:0!important;width:auto!important;min-height:40px!important;height:40px;max-height:132px!important;margin:0!important;padding:9px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:none!important;resize:none!important;color:var(--text,#0f172a)!important;font:inherit!important;font-size:14px!important;line-height:1.45!important;overflow-y:auto!important;box-sizing:border-box!important}
+#agAiForm #agAiSendBtn{flex:0 0 42px!important;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;max-width:42px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;background:linear-gradient(135deg,#082b61,#1769d2)!important;color:#fff!important;cursor:pointer!important;box-shadow:0 4px 12px rgba(8,43,97,.26)!important;transition:transform .14s,opacity .14s!important}
+#agAiForm #agAiSendBtn svg{display:block;width:20px;height:20px;transform:translateX(1px)}
+#agAiForm #agAiSendBtn[data-busy="1"]{background:#0f172a!important}
+#agAiForm #agAiSendBtn[data-busy="1"] svg{width:15px;height:15px;transform:none}
+#agAiForm #agAiSendBtn:hover:not(:disabled){transform:scale(1.05)}
+#agAiForm #agAiSendBtn:active:not(:disabled){transform:scale(.95)}
+#agAiForm #agAiSendBtn:disabled{opacity:.48;cursor:not-allowed;box-shadow:none!important}
+@media(max-width:600px){.ag-ai-card{padding:11px;border-radius:16px}.ag-ai-msgs{padding:10px;max-height:min(54vh,430px)}.ag-ai-msg{max-width:92%}.ag-ai-hero{padding:16px}}
 .ag-ai-fab{position:fixed;right:18px;bottom:74px;z-index:940;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:linear-gradient(135deg,#082b61,#1769d2);color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:0 10px 26px rgba(8,43,97,.32);transition:transform .15s}
 .ag-ai-fab:hover{transform:translateY(-2px)}
+.ag-ai-fab.ag-ai-fab-hidden{display:none!important}
+body:has(#access-ai.active) #agAiFab{display:none!important}
 @media(min-width:901px){.ag-ai-fab{bottom:22px}}
-</style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+@media(prefers-reduced-motion:reduce){.ag-ai-msgs{scroll-behavior:auto}.ag-ai-dots span{animation:none;opacity:.75}}
+</style><script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -2090,13 +2127,21 @@ tbody tr:hover td{background:var(--accent-soft)}
   </div>
   <div class="notice" id="agAiLockNotice"></div>
   <div class="ag-ai-card" id="agAiCard">
-    <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap">
+    <div class="ag-ai-toolbar">
+      <div class="ag-ai-think-wrap">
+        <span class="ag-ai-think-caption">Thinking</span>
+        <div class="ag-ai-think-seg" id="agAiThinkGroup" role="group" aria-label="Thinking level">
+          <button type="button" class="ag-ai-think-btn active" data-ai-think="low" aria-pressed="true">Fast</button>
+          <button type="button" class="ag-ai-think-btn" data-ai-think="medium" aria-pressed="false">Balanced</button>
+          <button type="button" class="ag-ai-think-btn" data-ai-think="high" aria-pressed="false">Deep</button>
+        </div>
+      </div>
       <button type="button" class="btn secondary" id="agAiClearBtn" style="padding:6px 12px;font-size:12px">New Conversation</button>
     </div>
     <div class="ag-ai-msgs" id="agAiMessages"></div>
-    <form class="ag-ai-form" id="agAiForm">
-      <textarea id="agAiInput" rows="2" placeholder="Ask Access AI about your classes, learners, marks entry, or settings…" required></textarea>
-      <button type="submit" class="btn" id="agAiSendBtn">Ask Access AI</button>
+    <form class="ag-ai-form" id="agAiForm" novalidate>
+      <textarea id="agAiInput" rows="1" placeholder="Ask Access AI about your classes, learners, marks entry, or settings…" aria-label="Message Access AI"></textarea>
+      <button type="submit" id="agAiSendBtn" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
     </form>
   </div>
 </div>
@@ -7288,105 +7333,509 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 <script id="agAccessAiJs">
 (function(){
   var g=function(n){try{return(0,eval)(n)}catch(e){return null}};
-  var $=function(i){return document.getElementById(i)};
   var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-  var AI_URLS=(function(){
+  var __AG_SB_KEY="sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
+  var __AG_SB_URL="https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai";
+  var __AG_PRE_URL="https://ais-pre-suobjuzdiu7gwojqcg2j3u-759040626115.europe-west1.run.app/api/access-ai";
+  var __AG_SEND_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
+  var __AG_STOP_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+  var __AG_THINK_LABELS={low:"Fast",medium:"Balanced",high:"Deep"};
+  var __agThinking="low";
+  try{
+    var __savedTh=localStorage.getItem("accessug_ai_thinking");
+    if(__savedTh==="low"||__savedTh==="medium"||__savedTh==="high")__agThinking=__savedTh;
+  }catch(e){}
+
+  function __agGetUrls(){
     var u=[];
-    if(window.ACCESSUG_AI_ENDPOINT)u.push(window.ACCESSUG_AI_ENDPOINT);
-    try{var saved=localStorage.getItem("accessug_ai_endpoint");if(saved)u.push(saved);}catch(e){}
-    if(location.protocol.startsWith("http")&&(location.hostname.endsWith(".run.app")||((location.hostname==="localhost"||location.hostname==="127.0.0.1")&&location.port==="3000"))){
+    if(window.ACCESSUG_AI_ENDPOINT)u.push(String(window.ACCESSUG_AI_ENDPOINT));
+    try{var sv=localStorage.getItem("accessug_ai_endpoint");if(sv)u.push(String(sv));}catch(e){}
+    var host=location.hostname||"";
+    var isLocal=location.protocol.startsWith("http")&&(host.endsWith(".run.app")||((host==="localhost"||host==="127.0.0.1")&&(location.port==="3000"||!location.port)));
+    if(isLocal){
       u.push("/api/access-ai");
+      u.push(__AG_SB_URL);
+    }else{
+      u.push(__AG_SB_URL);
+      u.push(__AG_PRE_URL);
     }
-    u.push("https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai");
-    u.push("https://ais-pre-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
-    u.push("https://ais-dev-zux3wblrel5l76h2njmve3-754039259334.europe-west1.run.app/api/access-ai");
     return u.filter(function(x,i,a){return x&&a.indexOf(x)===i;});
-  })();
-  async function postAi(payload){
-    var lastErr="";
-    var __tok="";try{if(typeof supabaseClient!=="undefined"){var __ss=await supabaseClient.auth.getSession();__tok=(__ss&&__ss.data&&__ss.data.session&&__ss.data.session.access_token)||"";}}catch(e){}
-    var __hdr={"Content-Type":"application/json"};if(__tok)__hdr["Authorization"]="Bearer "+__tok;
-    for(var i=0;i<AI_URLS.length;i++){
-      try{
-        var res=await fetch(AI_URLS[i],{method:"POST",headers:__hdr,body:JSON.stringify(payload)});
-        var ct=(res.headers.get("content-type")||"").toLowerCase();
-        if(!ct.includes("application/json")){lastErr="HTTP "+res.status;continue;}
-        var data=await res.json().catch(function(){return{}});
-        if(res.status===404){lastErr=data.error||"HTTP 404";continue;}
-        if(!res.ok)throw new Error(data.error||("Access AI error ("+res.status+")"));
-        return data;
-      }catch(e){lastErr=e&&e.message?e.message:String(e);}
-    }
-    throw new Error("Access AI is not reachable right now ("+lastErr+"). Check your internet connection and try again.");
   }
-  var aiHistory=[], aiBusy=false;
 
-  function resolveAiAccess(){
-    var gov=g("governanceState")||{};
-    var ac=(gov.settings&&gov.settings.access_control)||{};
-    var t=g("teacher")||{}, u=g("authUser")||{};
-    var em=String(t.email||u.email||"").trim().toLowerCase();
-    var ov=em&&ac.user_overrides?ac.user_overrides[em]:null;
-    var level=(ov&&ov.ai_level)?String(ov.ai_level):((ac.teacher&&ac.teacher.ai_level)?String(ac.teacher.ai_level):"standard");
-    var lbs=(ov&&Array.isArray(ov.leaderboards))?ov.leaderboards:((ac.teacher&&Array.isArray(ac.teacher.leaderboards))?ac.teacher.leaderboards:["academic","behaviour","attendance"]);
-    return{level:level,leaderboards:lbs};
-  }
-  function formatHtml(txt){return E(txt||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");}
-  function buildCtx(){
-    var t=g("teacher")||{}, sch=g("school")||{}, cls=g("classes")||[], stus=g("teacherStudentsCache")||[], tt=g("timetableSlots")||[];
-    return{
-      teacher:{name:typeof teacherDisplayName==="function"?teacherDisplayName():(t.full_name||"Teacher"),email:t.email||""},
-      school:{name:sch.name||"School"},
-      classes:cls.map(function(c){return c.name||[c.level,c.stream].filter(Boolean).join(" ")}),
-      studentCount:stus.length,
-      timetableCount:tt.length,
-      sampleStudents:stus.slice(0,20).map(function(s){return{name:([s.first_name,s.last_name].filter(Boolean).join(" ")||s.student_name),class:s.class_level}}),
-      governancePausedFlags:g("governanceState")||{}
-    };
-  }
-  function renderMsgs(){
-    var box=$("agAiMessages");if(!box)return;
-    if(!aiHistory.length){
-      aiHistory.push({role:"assistant",text:"Hello! I'm **Access AI** for your Teacher Workspace. Ask me to analyze your class progress, explain marks conversion (/20 and /80), guide Class Teacher remarks, check today's timetable, or explain any setting."});
-    }
-    box.innerHTML=aiHistory.map(function(m){
-      return'<div class="ag-ai-msg '+(m.role==="user"?"user":"ai")+'"><div class="ag-ai-msg-meta">'+(m.role==="user"?"Teacher":"Access AI")+'</div><div>'+formatHtml(m.text)+'</div></div>';
-    }).join("");
-    box.scrollTop=box.scrollHeight;
-  }
-  function refresh(){
-    var acc=resolveAiAccess();
-    var fab=$("agAiFab");if(fab)fab.style.display=acc.level==="off"?"none":"inline-flex";
-    if($("agAiAccessBadge"))$("agAiAccessBadge").textContent="Access Level: "+acc.level.charAt(0).toUpperCase()+acc.level.slice(1);
-    var card=$("agAiCard"), lock=$("agAiLockNotice");
-    if(card)card.style.display=acc.level==="off"?"none":"grid";
-    if(lock){if(acc.level==="off"){lock.className="notice show warn";lock.textContent="Access AI is disabled for your access level by School Administration.";}else{lock.className="notice";lock.textContent="";}}
-    renderMsgs();
-  }
-  window.agRefreshAccessAi=refresh;
-
-  async function sendQ(text){
-    var q=String(text||"").trim(), acc=resolveAiAccess();
-    if(!q||aiBusy||acc.level==="off")return;
-    aiHistory.push({role:"user",text:q});
-    if($("agAiInput"))$("agAiInput").value="";
-    renderMsgs();
-    aiBusy=true;
-    var btn=$("agAiSendBtn");if(btn){btn.disabled=true;btn.textContent="Thinking…";}
+  async function __agGetToken(forceRefresh){
+    var cl=window.supabaseClient||(typeof supabaseClient!=="undefined"?supabaseClient:null);
+    if(!cl||!cl.auth)return"";
     try{
-      var ctx=buildCtx();
-      var data=await postAi({role:"teacher",isParent:false,userName:ctx.teacher.name,schoolName:ctx.school.name,currentPage:document.querySelector(".page.active")?.id||"access-ai",accessLevel:acc.level,prompt:q,history:aiHistory.slice(-6),contextData:ctx});
-      aiHistory.push({role:"assistant",text:data.reply||"No response returned."});
-      renderMsgs();
-    }catch(err){
-      aiHistory.push({role:"assistant",text:"Could not reach Access AI: "+(err.message||err)});
-      renderMsgs();
-    }finally{aiBusy=false;if(btn){btn.disabled=false;btn.textContent="Ask Access AI";}}
+      if(forceRefresh&&typeof cl.auth.refreshSession==="function"){
+        var rr=await cl.auth.refreshSession();
+        var rs=rr&&rr.data&&rr.data.session;
+        if(rs&&!rs.offline&&rs.access_token&&rs.access_token!=="offline")return rs.access_token;
+      }
+      var ss=await cl.auth.getSession();
+      var sess=ss&&ss.data&&ss.data.session;
+      if(sess&&!sess.offline&&sess.access_token&&sess.access_token!=="offline"){
+        if(sess.expires_at&&sess.expires_at*1000-Date.now()<30000&&typeof cl.auth.refreshSession==="function"){
+          var rf=await cl.auth.refreshSession().catch(function(){return null;});
+          if(rf&&rf.data&&rf.data.session&&rf.data.session.access_token&&rf.data.session.access_token!=="offline")return rf.data.session.access_token;
+        }
+        return sess.access_token;
+      }
+    }catch(e){}
+    return"";
   }
-  $("agAiFab")?.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("access-ai");});
-  $("agAiClearBtn")?.addEventListener("click",function(){aiHistory=[];refresh();});
-  $("agAiForm")?.addEventListener("submit",function(e){e.preventDefault();void sendQ($("agAiInput")?.value||"");});
-  setTimeout(refresh,600);
+
+  function __agBuildHeaders(url,tok){
+    var h={"Content-Type":"application/json","Accept":"text/event-stream, application/json"};
+    if(url.indexOf(".supabase.co")>=0){
+      h["apikey"]=__AG_SB_KEY;
+    }else{
+      h["X-Requested-With"]="AccessUG-AI";
+    }
+    if(tok&&tok!=="offline")h["Authorization"]="Bearer "+tok;
+    return h;
+  }
+
+  async function __agReadSse(res,onEvent,signal){
+    if(!res.body||typeof res.body.getReader!=="function")return false;
+    var reader=res.body.getReader();
+    var dec=new TextDecoder();
+    var buf="";
+    try{
+      while(true){
+        if(signal&&signal.aborted)break;
+        var part=await reader.read();
+        if(part.done)break;
+        buf+=dec.decode(part.value,{stream:true}).replace(/\r\n/g,"\n");
+        var idx;
+        while((idx=buf.indexOf("\n\n"))>=0){
+          var chunk=buf.slice(0,idx).trim();
+          buf=buf.slice(idx+2);
+          if(!chunk)continue;
+          var lines=chunk.split("\n");
+          for(var li=0;li<lines.length;li++){
+            var ln=lines[li];
+            if(ln.indexOf("data:")===0){
+              var raw=ln.slice(5).trim();
+              if(!raw||raw==="[DONE]")continue;
+              try{onEvent(JSON.parse(raw));}catch(e){}
+            }
+          }
+        }
+      }
+      if(buf.trim()){
+        var tail=buf.trim().split("\n");
+        for(var ti=0;ti<tail.length;ti++){
+          if(tail[ti].indexOf("data:")===0){
+            var tr=tail[ti].slice(5).trim();
+            if(tr&&tr!=="[DONE]"){try{onEvent(JSON.parse(tr));}catch(e){}}
+          }
+        }
+      }
+    }finally{
+      try{reader.releaseLock();}catch(e){}
+    }
+    return true;
+  }
+
+  async function __agStreamOrPost(payload,hooks){
+    var urls=__agGetUrls();
+    var tok=await __agGetToken(false);
+    var refreshed=false;
+    var authErr="", serverErr="", netErr="";
+    var userSignal=hooks&&hooks.signal?hooks.signal:null;
+    var reqBody=JSON.stringify(Object.assign({},payload,{stream:true}));
+
+    for(var i=0;i<urls.length;i++){
+      if(userSignal&&userSignal.aborted){var ae=new Error("Cancelled");ae.name="AbortError";throw ae;}
+      var url=urls[i];
+      var isPrimary=url==="/api/access-ai"||url===__AG_SB_URL;
+      for(var attempt=0;attempt<2;attempt++){
+        var ac=new AbortController();
+        var timedOut=false;
+        var timer=setTimeout(function(){timedOut=true;ac.abort();},28000);
+        var onAbort=function(){ac.abort();};
+        if(userSignal)userSignal.addEventListener("abort",onAbort,{once:true});
+        try{
+          var res=await fetch(url,{method:"POST",headers:__agBuildHeaders(url,tok),body:reqBody,signal:ac.signal});
+          clearTimeout(timer);
+          if(userSignal)userSignal.removeEventListener("abort",onAbort);
+
+          if(res.status===401){
+            var d401=await res.json().catch(function(){return{};});
+            var m401=d401.error||"Your session has expired. Please sign in again to use Access AI.";
+            if(!refreshed&&attempt===0){
+              refreshed=true;
+              var nt=await __agGetToken(true);
+              if(nt){tok=nt;continue;}
+            }
+            if(!authErr)authErr=m401;
+            if(isPrimary&&!tok)break;
+            if(isPrimary&&tok&&url===__AG_SB_URL){throw new Error(m401);}
+            break;
+          }
+
+          var ct=(res.headers.get("content-type")||"").toLowerCase();
+          if(res.ok&&ct.indexOf("text/event-stream")>=0){
+            var full="", thought="", streamErr="";
+            await __agReadSse(res,function(ev){
+              if(!ev||typeof ev!=="object")return;
+              if(ev.type==="delta"&&typeof ev.text==="string"){
+                full+=ev.text;
+                if(hooks&&hooks.onDelta)hooks.onDelta(full,thought);
+              }else if(ev.type==="thought"&&typeof ev.text==="string"){
+                thought+=ev.text;
+                if(hooks&&hooks.onThought)hooks.onThought(thought);
+              }else if(ev.type==="error"&&ev.error){
+                streamErr=String(ev.error);
+              }
+            },userSignal);
+            if(userSignal&&userSignal.aborted){var ce=new Error("Cancelled");ce.name="AbortError";throw ce;}
+            if(streamErr&&!full){serverErr=streamErr;break;}
+            return{reply:full||"No response returned.",thought:thought};
+          }
+
+          if(ct.indexOf("application/json")>=0){
+            var data=await res.json().catch(function(){return{};});
+            if(res.ok){
+              var rep=String(data.reply||data.text||"").trim()||"No response returned.";
+              var th=typeof data.thought==="string"?data.thought:"";
+              if(th&&hooks&&hooks.onThought)hooks.onThought(th);
+              if(hooks&&hooks.onDelta)hooks.onDelta(rep,th);
+              return{reply:rep,thought:th};
+            }
+            var errMsg=data.error||("Access AI error ("+res.status+")");
+            if(res.status===400||res.status===403||res.status===429){
+              if(!serverErr)serverErr=errMsg;
+              if(isPrimary)throw new Error(errMsg);
+              break;
+            }
+            if(!serverErr)serverErr=errMsg;
+            break;
+          }
+
+          if(!serverErr&&res.status!==404)serverErr="HTTP "+res.status;
+          break;
+        }catch(e){
+          clearTimeout(timer);
+          if(userSignal)userSignal.removeEventListener("abort",onAbort);
+          if((userSignal&&userSignal.aborted)||(e&&e.name==="AbortError"&&!timedOut)){
+            var ab=new Error("Cancelled");ab.name="AbortError";throw ab;
+          }
+          if(e&&e.message&&(e.message===authErr||e.message===serverErr))throw e;
+          netErr=timedOut?"Request timed out":(e&&e.message?e.message:String(e));
+          break;
+        }
+      }
+    }
+    if(serverErr)throw new Error(serverErr);
+    if(authErr)throw new Error(authErr);
+    throw new Error("Could not reach Access AI right now ("+(netErr||"network error")+"). Check your connection or try again in a moment.");
+  }
+
+  function __agEsc(v){return E(v==null?"":String(v));}
+  function __agInline(s){
+    return s
+      .replace(/`([^`\n]+)`/g,"<code>$1</code>")
+      .replace(/\*\*([^*]+?)\*\*/g,"<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^\s*][^*]*?)\*(?!\*)/g,"$1<em>$2</em>");
+  }
+  function __agFormatHtml(txt){
+    var safe=__agEsc(txt||"").replace(/\r\n/g,"\n");
+    var lines=safe.split("\n");
+    var out=[], listType=null, para=[];
+    function flushPara(){
+      if(para.length){out.push("<p>"+__agInline(para.join("<br>"))+"</p>");para=[];}
+    }
+    function closeList(){
+      if(listType){out.push("</"+listType+">");listType=null;}
+    }
+    for(var i=0;i<lines.length;i++){
+      var ln=lines[i];
+      var tr=ln.trim();
+      if(!tr){flushPara();closeList();continue;}
+      var ul=tr.match(/^(?:[-*•])\s+(.+)$/);
+      if(ul){
+        flushPara();
+        if(listType!=="ul"){closeList();listType="ul";out.push("<ul>");}
+        out.push("<li>"+__agInline(ul[1])+"</li>");
+        continue;
+      }
+      var ol=tr.match(/^\d+[.)]\s+(.+)$/);
+      if(ol){
+        flushPara();
+        if(listType!=="ol"){closeList();listType="ol";out.push("<ol>");}
+        out.push("<li>"+__agInline(ol[1])+"</li>");
+        continue;
+      }
+      closeList();
+      var hd=tr.match(/^#{1,4}\s+(.+)$/);
+      if(hd){flushPara();out.push("<p><strong>"+__agInline(hd[1])+"</strong></p>");continue;}
+      para.push(ln);
+    }
+    flushPara();closeList();
+    return out.join("")||"";
+  }
+
+  var aiHistory=[], aiBusy=false, __agAbort=null, __agUserScrolled=false, __agAnchor=null;
+
+  function __agEnsureSpacer(box){
+    var sp=box.querySelector(".ag-ai-spacer");
+    if(!sp){sp=document.createElement("div");sp.className="ag-ai-spacer";box.appendChild(sp);}
+    return sp;
+  }
+  function __agUpdateSpacer(box,userEl,aiEl){
+    if(!box||!userEl||!aiEl)return;
+    var sp=__agEnsureSpacer(box);
+    var pad=Math.max(0,box.clientHeight-userEl.offsetHeight-aiEl.offsetHeight-38);
+    sp.style.height=pad+"px";
+  }
+  function __agSetBusy(busy){
+    aiBusy=busy;
+    var btn=document.getElementById("agAiSendBtn");
+    if(!btn)return;
+    btn.setAttribute("data-busy",busy?"1":"0");
+    btn.disabled=false;
+    btn.innerHTML=busy?__AG_STOP_SVG:__AG_SEND_SVG;
+    btn.setAttribute("aria-label",busy?"Stop generating":"Send message");
+    btn.title=busy?"Stop generating":"Send";
+  }
+  function __agAutoResize(){
+    var inp=document.getElementById("agAiInput");
+    if(!inp)return;
+    inp.style.height="40px";
+    var h=Math.min(132,Math.max(40,inp.scrollHeight));
+    inp.style.height=h+"px";
+  }
+  function __agSyncFab(){
+    var fab=document.getElementById("agAiFab");
+    var pg=document.getElementById("access-ai");
+    if(!fab||!pg)return;
+    fab.classList.toggle("ag-ai-fab-hidden",pg.classList.contains("active"));
+  }
+  function __agSyncThinkUi(){
+    var grp=document.getElementById("agAiThinkGroup");
+    if(!grp)return;
+    var btns=grp.querySelectorAll("[data-ai-think]");
+    for(var i=0;i<btns.length;i++){
+      var on=btns[i].getAttribute("data-ai-think")===__agThinking;
+      btns[i].classList.toggle("active",on);
+      btns[i].setAttribute("aria-pressed",on?"true":"false");
+    }
+  }
+  function __agThoughtHtml(thought){
+    if(!thought||!String(thought).trim())return"";
+    return'<details class="ag-ai-thought"><summary>Thinking summary</summary><div class="ag-ai-thought-body">'+__agEsc(thought)+'</div></details>';
+  }
+  function __agThinkingHtml(level){
+    var lbl=__AG_THINK_LABELS[level]||"Fast";
+    return'<div class="ag-ai-thinking" aria-live="polite"><span class="ag-ai-dots"><span></span><span></span><span></span></span><span>Thinking · '+lbl+'</span></div>';
+  }
+  function __agBuildMsgInner(m,userLabel){
+    var meta=m.role==="user"?userLabel:"Access AI";
+    var badge=(m.role!=="user"&&m.thinkingLabel)?'<span style="font-weight:700;opacity:.7;text-transform:none;letter-spacing:0">'+__agEsc(m.thinkingLabel)+'</span>':"";
+    var body="";
+    if(m.role==="user"){
+      body='<div class="ag-ai-msg-body">'+__agFormatHtml(m.text)+'</div>';
+    }else if(m.pending&&!m.text){
+      body=__agThoughtHtml(m.thought)+__agThinkingHtml(m.thinking||__agThinking);
+    }else{
+      body=__agThoughtHtml(m.thought)+'<div class="ag-ai-msg-body">'+__agFormatHtml(m.text)+'</div>';
+    }
+    return'<div class="ag-ai-msg-meta"><span>'+__agEsc(meta)+'</span>'+badge+'</div>'+body;
+  }
+  function __agRenderAll(scrollBottom){
+    var box=document.getElementById("agAiMessages");
+    if(!box)return;
+    var rm=function(){var t=g("teacher")||{},sch=g("school")||{};var tn=typeof teacherDisplayName==="function"?teacherDisplayName():(t.full_name||"Teacher");return{role:"teacher",isParent:false,userName:tn,schoolName:sch.name||"School",userLabel:"Teacher"};}();
+    if(!aiHistory.length||(aiHistory.length===1&&aiHistory[0].welcome)){
+      aiHistory=[{role:"assistant",welcome:true,text:function(){return"Hello! I'm **Access AI** for your Teacher Workspace. Ask me to analyze your class progress, explain marks conversion (/20 and /80), guide Class Teacher remarks, check today's timetable, or explain any setting.";}(rm)}];
+    }
+    box.innerHTML=aiHistory.map(function(m,idx){
+      var cls="ag-ai-msg "+(m.role==="user"?"user":"ai")+(m.error?" error":"");
+      return'<div class="'+cls+'" data-ag-idx="'+idx+'">'+__agBuildMsgInner(m,rm.userLabel)+'</div>';
+    }).join("")+'<div class="ag-ai-spacer"></div>';
+    if(scrollBottom){box.scrollTop=box.scrollHeight;}
+  }
+
+  function __agRefresh(){
+    var acc=function(){var gov=g("governanceState")||{},ac=(gov.settings&&gov.settings.access_control)||{};var t=g("teacher")||{},u=g("authUser")||{};var em=String(t.email||u.email||"").trim().toLowerCase();var ov=em&&ac.user_overrides?ac.user_overrides[em]:null;var level=(ov&&ov.ai_level)?String(ov.ai_level):((ac.teacher&&ac.teacher.ai_level)?String(ac.teacher.ai_level):"standard");var lbs=(ov&&Array.isArray(ov.leaderboards))?ov.leaderboards:((ac.teacher&&Array.isArray(ac.teacher.leaderboards))?ac.teacher.leaderboards:["academic","behaviour","attendance"]);return{level:level,leaderboards:lbs,lockText:"Access AI is disabled for your access level by School Administration."};}();
+    var fab=document.getElementById("agAiFab");
+    if(fab)fab.style.display=acc.level==="off"?"none":"inline-flex";
+    var bdg=document.getElementById("agAiAccessBadge");
+    if(bdg)bdg.textContent="Access Level: "+acc.level.charAt(0).toUpperCase()+acc.level.slice(1);
+    var card=document.getElementById("agAiCard");
+    if(card)card.style.display=acc.level==="off"?"none":"grid";
+    var lock=document.getElementById("agAiLockNotice");
+    if(lock){
+      if(acc.level==="off"){
+        if(typeof notice==="function")notice("agAiLockNotice",acc.lockText||"Access AI is disabled for your access level by School Administration.","warn");
+        else{lock.className="notice show warn";lock.textContent=acc.lockText||"Access AI is disabled for your access level by School Administration.";}
+      }else{
+        if(typeof clearNotice==="function")clearNotice("agAiLockNotice");
+        else{lock.className="notice";lock.textContent="";}
+      }
+    }
+    if(acc.onRefresh)acc.onRefresh();
+    __agSyncFab();
+    __agSyncThinkUi();
+    __agRenderAll(false);
+  }
+  window.agRefreshAccessAi=__agRefresh;
+
+  async function __agSend(rawText){
+    var acc=function(){var gov=g("governanceState")||{},ac=(gov.settings&&gov.settings.access_control)||{};var t=g("teacher")||{},u=g("authUser")||{};var em=String(t.email||u.email||"").trim().toLowerCase();var ov=em&&ac.user_overrides?ac.user_overrides[em]:null;var level=(ov&&ov.ai_level)?String(ov.ai_level):((ac.teacher&&ac.teacher.ai_level)?String(ac.teacher.ai_level):"standard");var lbs=(ov&&Array.isArray(ov.leaderboards))?ov.leaderboards:((ac.teacher&&Array.isArray(ac.teacher.leaderboards))?ac.teacher.leaderboards:["academic","behaviour","attendance"]);return{level:level,leaderboards:lbs,lockText:"Access AI is disabled for your access level by School Administration."};}();
+    var q=String(rawText||"").trim();
+    if(!q||aiBusy||acc.level==="off")return;
+    var inp=document.getElementById("agAiInput");
+    if(inp){inp.value="";__agAutoResize();}
+
+    var rm=function(){var t=g("teacher")||{},sch=g("school")||{};var tn=typeof teacherDisplayName==="function"?teacherDisplayName():(t.full_name||"Teacher");return{role:"teacher",isParent:false,userName:tn,schoolName:sch.name||"School",userLabel:"Teacher"};}();
+    var thinkLvl=__agThinking;
+    var thinkLbl=__AG_THINK_LABELS[thinkLvl]||"Fast";
+    if(!aiHistory.length){aiHistory.push({role:"assistant",text:function(){return"Hello! I'm **Access AI** for your Teacher Workspace. Ask me to analyze your class progress, explain marks conversion (/20 and /80), guide Class Teacher remarks, check today's timetable, or explain any setting.";}(rm)});}
+
+    var prior=aiHistory.filter(function(m){return!m.error&&!m.pending&&m.text;}).slice(-8).map(function(m){return{role:m.role,text:m.text};});
+    var uIdx=aiHistory.length;
+    aiHistory.push({role:"user",text:q});
+    var aIdx=aiHistory.length;
+    aiHistory.push({role:"assistant",text:"",thought:"",pending:true,thinking:thinkLvl,thinkingLabel:thinkLbl});
+
+    var box=document.getElementById("agAiMessages");
+    __agRenderAll(false);
+    var userEl=box?box.querySelector('[data-ag-idx="'+uIdx+'"]'):null;
+    var aiEl=box?box.querySelector('[data-ag-idx="'+aIdx+'"]'):null;
+    __agUserScrolled=false;
+    __agAnchor=box&&userEl&&aiEl?{box:box,userEl:userEl,aiEl:aiEl}:null;
+
+    if(box&&userEl&&aiEl){
+      __agUpdateSpacer(box,userEl,aiEl);
+      var targetTop=Math.max(0,userEl.offsetTop-10);
+      requestAnimationFrame(function(){
+        box.scrollTo({top:targetTop,behavior:"smooth"});
+      });
+    }
+
+    __agAbort=new AbortController();
+    __agSetBusy(true);
+
+    var rafPending=false;
+    function paintLive(){
+      rafPending=false;
+      if(!aiEl)return;
+      aiEl.innerHTML=__agBuildMsgInner(aiHistory[aIdx],rm.userLabel);
+      if(__agAnchor&&!__agUserScrolled){
+        __agUpdateSpacer(__agAnchor.box,__agAnchor.userEl,__agAnchor.aiEl);
+      }
+    }
+    function schedulePaint(){
+      if(!rafPending){rafPending=true;requestAnimationFrame(paintLive);}
+    }
+
+    try{
+      var ctx=function(){var t=g("teacher")||{},sch=g("school")||{},cls=g("classes")||[],stus=g("teacherStudentsCache")||[],tt=g("timetableSlots")||[];return{teacher:{name:typeof teacherDisplayName==="function"?teacherDisplayName():(t.full_name||"Teacher"),email:t.email||""},school:{name:sch.name||"School"},classes:cls.map(function(c){return c.name||[c.level,c.stream].filter(Boolean).join(" ")}),studentCount:stus.length,timetableCount:tt.length,sampleStudents:stus.slice(0,20).map(function(s){return{name:([s.first_name,s.last_name].filter(Boolean).join(" ")||s.student_name),class:s.class_level}}),governancePausedFlags:g("governanceState")||{}};}(rm);
+      var data=await __agStreamOrPost({
+        role:rm.role,
+        isParent:Boolean(rm.isParent),
+        userName:rm.userName,
+        schoolName:rm.schoolName,
+        currentPage:document.querySelector(".page.active")?.id||"access-ai",
+        accessLevel:acc.level,
+        thinkingLevel:thinkLvl,
+        prompt:q,
+        history:prior,
+        contextData:ctx
+      },{
+        signal:__agAbort.signal,
+        onThought:function(th){aiHistory[aIdx].thought=th;schedulePaint();},
+        onDelta:function(txt,th){aiHistory[aIdx].text=txt;if(th)aiHistory[aIdx].thought=th;schedulePaint();}
+      });
+      aiHistory[aIdx].pending=false;
+      aiHistory[aIdx].text=data.reply||aiHistory[aIdx].text||"No response returned.";
+      if(data.thought)aiHistory[aIdx].thought=data.thought;
+      paintLive();
+    }catch(err){
+      aiHistory[aIdx].pending=false;
+      if(err&&err.name==="AbortError"){
+        if(!aiHistory[aIdx].text){aiHistory[aIdx].text="Response stopped.";aiHistory[aIdx].error=false;}
+      }else{
+        aiHistory[aIdx].error=true;
+        aiHistory[aIdx].text=(err&&err.message)?err.message:"Could not reach Access AI right now. Please try again.";
+      }
+      if(aiEl&&aiHistory[aIdx].error)aiEl.classList.add("error");
+      paintLive();
+    }finally{
+      __agAbort=null;
+      __agSetBusy(false);
+      if(__agAnchor){
+        var sp=__agAnchor.box.querySelector(".ag-ai-spacer");
+        if(sp){
+          var rem=Math.max(0,__agAnchor.box.clientHeight-__agAnchor.userEl.offsetHeight-__agAnchor.aiEl.offsetHeight-38);
+          sp.style.height=rem>0?rem+"px":"0px";
+        }
+      }
+      __agAnchor=null;
+    }
+  }
+
+  var __agMsgBox=document.getElementById("agAiMessages");
+  if(__agMsgBox){
+    __agMsgBox.addEventListener("wheel",function(){__agUserScrolled=true;},{passive:true});
+    __agMsgBox.addEventListener("touchmove",function(){__agUserScrolled=true;},{passive:true});
+  }
+  var __agThinkGrp=document.getElementById("agAiThinkGroup");
+  if(__agThinkGrp){
+    __agThinkGrp.addEventListener("click",function(e){
+      var b=e.target&&e.target.closest?e.target.closest("[data-ai-think]"):null;
+      if(!b)return;
+      var lv=b.getAttribute("data-ai-think");
+      if(lv==="low"||lv==="medium"||lv==="high"){
+        __agThinking=lv;
+        try{localStorage.setItem("accessug_ai_thinking",lv);}catch(err){}
+        __agSyncThinkUi();
+      }
+    });
+  }
+  var __agInput=document.getElementById("agAiInput");
+  if(__agInput){
+    __agInput.addEventListener("input",__agAutoResize);
+    __agInput.addEventListener("keydown",function(e){
+      if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
+        var isTouch=window.matchMedia&&window.matchMedia("(pointer: coarse)").matches;
+        if(!isTouch){
+          e.preventDefault();
+          if(!aiBusy)void __agSend(__agInput.value||"");
+        }
+      }
+    });
+  }
+  var __agForm=document.getElementById("agAiForm");
+  if(__agForm){
+    __agForm.addEventListener("submit",function(e){
+      e.preventDefault();
+      if(aiBusy){if(__agAbort)__agAbort.abort();return;}
+      void __agSend((document.getElementById("agAiInput")||{}).value||"");
+    });
+  }
+  var __agClear=document.getElementById("agAiClearBtn");
+  if(__agClear){
+    __agClear.addEventListener("click",function(){
+      if(aiBusy&&__agAbort)__agAbort.abort();
+      aiHistory=[];
+      __agRefresh();
+    });
+  }
+  var __agFab=document.getElementById("agAiFab");
+  if(__agFab){
+    __agFab.addEventListener("click",function(){if(typeof window.showPage==="function")window.showPage("access-ai");setTimeout(__agSyncFab,40);});
+  }
+  var __agPage=document.getElementById("access-ai");
+  if(__agPage&&typeof MutationObserver==="function"){
+    new MutationObserver(function(){
+      __agSyncFab();
+      if(__agPage.classList.contains("active"))setTimeout(__agAutoResize,50);
+    }).observe(__agPage,{attributes:true,attributeFilter:["class"]});
+  }
+  setTimeout(function(){__agRefresh();__agAutoResize();},600);
 })();
 </script>
 </body>
