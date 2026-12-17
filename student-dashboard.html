@@ -1137,6 +1137,12 @@ tbody tr:hover td{background:var(--accent-soft)}
 .school-qr-image img{display:block;width:100%;height:100%;object-fit:contain}
 .school-qr-token{font-family:var(--font-mono);word-break:break-all;background:var(--surface-2);border:1px dashed var(--line);border-radius:11px;padding:12px;font-size:12px}
 
+
+/* TERM LOADING */
+.rc-term-loading{display:flex;align-items:center;gap:14px;padding:6px 2px}
+.rc-spinner{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:rcspin .8s linear infinite;flex:none}
+@keyframes rcspin{to{transform:rotate(360deg)}}
+
 /* TIMETABLE GRID */
 .tt-grid-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .tt-grid{width:100%;min-width:860px;border-collapse:collapse}
@@ -1154,6 +1160,101 @@ tbody tr:hover td{background:var(--accent-soft)}
 .tt-slot-card.c-amber{border-left-color:var(--amber);background:rgba(196,122,0,.11)}
 .tt-slot-card.c-cyan{border-left-color:#0891b2;background:rgba(18,199,245,.12)}
 .tt-slot-card.c-violet{border-left-color:#7c3aed;background:rgba(124,58,237,.11)}
+
+
+/* ===== STUDENT TIMETABLE (teacher-style grid + phone day view) ===== */
+.tt-grid-wrap{border:0;background:transparent;overflow:visible}
+.tt-desktop{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tt-desktop .tt-grid{min-width:820px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.tt-desktop .tt-grid th{position:sticky;top:0;background:var(--surface-2);padding:12px 8px;font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.tt-desktop .tt-grid th:first-child{width:118px}
+.tt-desktop .tt-grid th.tt-today{color:var(--blue);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--blue)}
+.tt-today-dot{display:block;margin:2px auto 0;width:max-content;padding:1px 7px;border-radius:99px;background:var(--blue);color:#fff;font-size:9px;letter-spacing:.06em}
+.tt-desktop .tt-grid td{height:auto;min-height:74px;padding:6px;vertical-align:top}
+.tt-desktop .tt-grid td.tt-today-col{background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface)}
+.tt-grid td.tt-time-cell{display:table-cell;vertical-align:middle;padding:10px 12px;font-family:var(--font-mono)}
+.tt-time-cell b{display:block;font-size:13px;color:var(--text)}
+.tt-time-cell span{display:block;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.tt-cell-stack{display:grid;gap:6px;width:100%}
+.tt-cell-empty{min-height:62px;font-size:11px;font-weight:600;letter-spacing:.04em;opacity:.35}
+.tt-slot-card{--tc:var(--blue);--tb:rgba(23,105,210,.11);border-left:4px solid var(--tc);background:var(--tb);padding:8px 10px;border-radius:10px;gap:2px;transition:transform .12s,box-shadow .12s}
+.tt-slot-card:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(6,26,56,.10)}
+.tt-slot-card strong{font-size:12.5px;line-height:1.25;display:block}
+.tt-slot-card small{display:block;font-size:11px;line-height:1.3}
+.tt-slot-card .tt-room{font-weight:700;color:var(--tc)}
+.tt-slot-card.is-now{box-shadow:0 0 0 2px var(--tc),0 8px 20px rgba(6,26,56,.14)}
+.tt-now{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--tc);color:#fff;font-size:9.5px;font-weight:800;vertical-align:middle}
+.tt-c0{--tc:#1769d2;--tb:rgba(23,105,210,.11)}
+.tt-c1{--tc:#0f9f6e;--tb:rgba(15,159,110,.12)}
+.tt-c2{--tc:#c47a00;--tb:rgba(196,122,0,.13)}
+.tt-c3{--tc:#7c3aed;--tb:rgba(124,58,237,.11)}
+.tt-c4{--tc:#0891b2;--tb:rgba(8,145,178,.12)}
+.tt-c5{--tc:#d64545;--tb:rgba(214,69,69,.10)}
+.tt-c6{--tc:#db2777;--tb:rgba(219,39,119,.10)}
+.tt-c7{--tc:#4d7c0f;--tb:rgba(77,124,15,.12)}
+.tt-mobile{display:none}
+.tt-day-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.tt-day-tabs::-webkit-scrollbar{display:none}
+.tt-day-tab{flex:1 0 auto;min-width:54px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font:800 13px inherit;font-family:inherit;position:relative}
+.tt-day-tab.on{background:linear-gradient(135deg,var(--navy2),var(--blue));border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(11,61,130,.25)}
+.tt-day-tab.is-today:not(.on)::after{content:"";position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.tt-m-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:4px 2px 10px}
+.tt-m-title strong{font-size:17px}
+.tt-m-title span{font-size:12px;color:var(--muted);font-weight:700}
+.tt-m-list{display:grid;gap:8px}
+.tt-m-row{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:start}
+.tt-m-time{text-align:right;padding-top:9px;font-family:var(--font-mono)}
+.tt-m-time b{display:block;font-size:12.5px}
+.tt-m-time span{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.tt-m-row.free{opacity:.55}
+.tt-m-free{padding:10px 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12px;font-weight:600}
+.tt-m-break{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(148,163,184,.12);color:var(--muted);font-size:12px;font-weight:700}
+.tt-m-break span{font-family:var(--font-mono);font-size:11px;opacity:.85}
+@media(max-width:780px){
+  .tt-desktop{display:none}
+  .tt-mobile{display:block}
+}
+
+/* ===== OVERVIEW: today's lessons ===== */
+#homeTodayTimetable .schedule-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--blue);background:var(--surface-2)}
+#homeTodayTimetable .schedule-row strong{display:block;font-size:13.5px}
+#homeTodayTimetable .schedule-row small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+#homeTodayTimetable .schedule-time{font-family:var(--font-mono);font-size:11.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:5px 10px;border-radius:8px;white-space:nowrap;flex:none}
+#homeTodayTimetable .schedule-row.ag-row-now{background:var(--accent-soft);box-shadow:0 0 0 1px var(--blue)}
+
+/* ===== OVERVIEW: current grades ===== */
+#homeRecentMarks{display:grid;gap:9px}
+#homeRecentMarks .ag-gr-sum{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,var(--navy2),var(--blue));color:#fff;box-shadow:0 8px 22px rgba(11,61,130,.22)}
+#homeRecentMarks .ag-gr-sum small{display:block;font-size:11.5px;opacity:.85;font-weight:600}
+#homeRecentMarks .ag-gr-sum b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+#homeRecentMarks .ag-gr-sum .ag-grade{background:rgba(255,255,255,.18)!important;border:2px solid rgba(255,255,255,.55)!important;color:#fff!important;min-width:46px;height:46px;border-radius:13px;font-size:21px}
+#homeRecentMarks .ag-gr{--gc:var(--blue);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--gc);border-radius:13px;background:var(--surface-2);transition:transform .12s,box-shadow .12s}
+#homeRecentMarks .ag-gr:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(6,26,56,.09)}
+#homeRecentMarks .ag-gr:last-child{border-bottom:1px solid var(--line)}
+#homeRecentMarks .ag-gr.gc-A,#homeRecentMarks .ag-gr.gc-As{--gc:#15803d}
+#homeRecentMarks .ag-gr.gc-B{--gc:#2563eb}
+#homeRecentMarks .ag-gr.gc-C{--gc:#0d9488}
+#homeRecentMarks .ag-gr.gc-D{--gc:#d97706}
+#homeRecentMarks .ag-gr.gc-E{--gc:#dc2626}
+#homeRecentMarks .ag-gr-main{min-width:0;flex:1}
+#homeRecentMarks .ag-gr strong{font-size:14px;line-height:1.25}
+#homeRecentMarks .ag-gr small{font-size:11.5px;line-height:1.35}
+#homeRecentMarks .ag-bar{height:6px;border-radius:99px;background:rgba(148,163,184,.25);margin-top:8px;overflow:hidden}
+#homeRecentMarks .ag-bar i{display:block;height:100%;border-radius:inherit;background:var(--gc);transition:width .5s ease}
+#homeRecentMarks .ag-gr-r{gap:10px}
+#homeRecentMarks .ag-pct{font-size:14px;color:var(--text);min-width:40px;text-align:right}
+#homeRecentMarks .ag-grade{min-width:38px;height:38px;border-radius:11px;font-size:17px;font-weight:850;box-shadow:0 3px 8px rgba(6,26,56,.14)}
+#homeRecentMarks .ag-grade.g-A,#homeRecentMarks .ag-grade.g-As{background:#15803d}
+#homeRecentMarks .ag-grade.g-B{background:#2563eb}
+#homeRecentMarks .ag-grade.g-C{background:#0d9488}
+#homeRecentMarks .ag-grade.g-D{background:#d97706}
+#homeRecentMarks .ag-grade.g-E{background:#dc2626}
+#homeRecentMarks .ag-grade.prov{background:var(--surface)!important;border:2px dashed currentColor;box-shadow:none}
+#homeRecentMarks .ag-grade.prov.g-A,#homeRecentMarks .ag-grade.prov.g-As{color:#15803d}
+#homeRecentMarks .ag-grade.prov.g-B{color:#2563eb}
+#homeRecentMarks .ag-grade.prov.g-C{color:#0d9488}
+#homeRecentMarks .ag-grade.prov.g-D{color:#d97706}
+#homeRecentMarks .ag-grade.prov.g-E{color:#dc2626}
 
 /* OFFICIAL CALENDAR */
 .cal-header-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
@@ -3419,11 +3520,30 @@ function writeLocalJson(key, value) {
 function safeFileName(name) {
   return String(name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "") || "file";
 }
-function withSectionTimeout(promise, ms = 8000) {
+function withSectionTimeout(promise, ms = 15000) {
+  let timer;
   return Promise.race([
     promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error("This section took too long to respond.")), ms))
-  ]);
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Your connection is slow, so this section could not finish loading. Please try again.")), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+/* Runs a Supabase query with a generous timeout and automatic retries (mobile networks can be slow) */
+async function queryWithRetry(makeQuery, ms = 20000, tries = 3) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    try { return await withSectionTimeout(Promise.resolve(makeQuery()), ms); }
+    catch (e) { last = e; if (i < tries - 1) await new Promise((r) => setTimeout(r, 700 * (i + 1))); }
+  }
+  throw last;
+}
+/* Canonical weekday name from any timetable slot format: "Monday", "mon", 1, "1" ... */
+function ttDayName(s) {
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const raw = s.day_name ?? s.day ?? s.day_of_week;
+  if (raw === null || raw === undefined || raw === "") return "Monday";
+  if (typeof raw === "number" || /^\d+$/.test(String(raw).trim())) return names[Number(raw) % 7] || "Monday";
+  const t = String(raw).trim().toLowerCase();
+  return names.find((n) => n.toLowerCase() === t || n.toLowerCase().slice(0, 3) === t.slice(0, 3)) || "Monday";
 }
 function copyText(txt) {
   if (!txt || txt === "—") return toast("No payment code assigned yet.");
@@ -3985,14 +4105,14 @@ async function loadAssessments() {
   try {
     if (!student?.id) { if (table) table.innerHTML = '<div class="empty">No student record selected.</div>'; return; }
     if (table) table.innerHTML = '<div class="empty">Loading assessments…</div>';
-    let r = await withSectionTimeout(supabaseClient.from("assessments").select("*").eq("student_id", student.id).order("updated_at", { ascending: false }), 8000);
-    if (r.error) r = await withSectionTimeout(supabaseClient.from("assessments").select("*").eq("student_id", student.id), 8000);
+    let r = await withSectionTimeout(supabaseClient.from("assessments").select("*").eq("student_id", student.id).order("updated_at", { ascending: false }));
+    if (r.error) r = await withSectionTimeout(supabaseClient.from("assessments").select("*").eq("student_id", student.id));
     if (r.error) throw r.error;
     assessments = (r.data || []).filter((x) => x.mark !== null && x.mark !== undefined && x.mark !== "");
     const subjectIds = [...new Set(assessments.map((x) => x.subject_id).filter(Boolean))];
     let subs = [];
     if (subjectIds.length) {
-      const sr = await withSectionTimeout(supabaseClient.from("subjects").select("id,name").in("id", subjectIds), 8000);
+      const sr = await withSectionTimeout(supabaseClient.from("subjects").select("id,name").in("id", subjectIds));
       if (!sr.error) subs = sr.data || [];
     }
     const sm = new Map(subs.map((x) => [x.id, x.name]));
@@ -4030,14 +4150,14 @@ async function loadEndTerm() {
   try {
     if (!student?.id) { if (table) table.innerHTML = '<div class="empty">No student record selected.</div>'; return; }
     if (table) table.innerHTML = '<div class="empty">Loading end-of-term results…</div>';
-    let r = await withSectionTimeout(supabaseClient.from("end_term_results").select("*").eq("student_id", student.id).order("updated_at", { ascending: false }), 8000);
-    if (r.error) r = await withSectionTimeout(supabaseClient.from("end_term_results").select("*").eq("student_id", student.id), 8000);
+    let r = await withSectionTimeout(supabaseClient.from("end_term_results").select("*").eq("student_id", student.id).order("updated_at", { ascending: false }));
+    if (r.error) r = await withSectionTimeout(supabaseClient.from("end_term_results").select("*").eq("student_id", student.id));
     if (r.error) throw r.error;
     endResults = (r.data || []).filter((x) => x.end_term_mark !== null && x.end_term_mark !== undefined && x.end_term_mark !== "");
     const subjectIds = [...new Set(endResults.map((x) => x.subject_id).filter(Boolean))];
     let subs = [];
     if (subjectIds.length) {
-      const sr = await withSectionTimeout(supabaseClient.from("subjects").select("id,name").in("id", subjectIds), 8000);
+      const sr = await withSectionTimeout(supabaseClient.from("subjects").select("id,name").in("id", subjectIds));
       if (!sr.error) subs = sr.data || [];
     }
     const sm = new Map(subs.map((x) => [x.id, x.name]));
@@ -4192,7 +4312,14 @@ $("triggerBrowserPrintBtn")?.addEventListener("click", () => {
 $("closePrintPreviewBtn")?.addEventListener("click", () => $("printPreviewModal")?.classList.remove("show"));
 $("printPreviewModal")?.addEventListener("click", (e) => { if (e.target === $("printPreviewModal")) $("printPreviewModal").classList.remove("show"); });
 
-async function loadStudentResults() {
+/* Report cards load ONE term at a time: only the term in the dropdown is fetched.
+   Terms are cached, each term's result is cached for 90s, and a stale response is ignored if the
+   student switches term again before it arrives. */
+const RESULTS_STATE = { terms: null, byTerm: new Map(), seq: 0, bound: false };
+const RESULTS_TTL = 90 * 1000;
+function resultsTermLabel(t) { return `${t.academic_year} · ${t.name || ("Term " + t.term_number)}`; }
+
+async function loadStudentResults(force) {
   const sel = $("resultsTerm");
   const setStatus = (a, am, e, em) => {
     if ($("assessmentReportStatus")) $("assessmentReportStatus").textContent = a;
@@ -4205,81 +4332,37 @@ async function loadStudentResults() {
       setStatus("Unavailable", "Student record not ready.", "Unavailable", "Student record not ready.");
       return;
     }
-    setStatus("Checking…", "Checking recorded subjects.", "Checking…", "Checking recorded subjects.");
-    const tr = await withSectionTimeout(
-      supabaseClient.from("academic_terms").select("id,academic_year,term_number,name").eq("school_id", studentSchoolId).order("academic_year", { ascending: false }).order("term_number", { ascending: false }),
-      6000
-    );
-    if (tr.error) throw tr.error;
-    const terms = tr.data || [];
-    if (sel) sel.innerHTML = terms.map((t) => `<option value="${esc(t.id)}">${esc(t.academic_year)} · ${esc(t.name || ("Term " + t.term_number))}</option>`).join("");
+    if (force === true) { RESULTS_STATE.terms = null; RESULTS_STATE.byTerm.clear(); }
+    if (!RESULTS_STATE.terms) {
+      setStatus("Checking…", "Checking recorded subjects.", "Checking…", "Checking recorded subjects.");
+      const tr = await queryWithRetry(() =>
+        supabaseClient.from("academic_terms").select("id,academic_year,term_number,name,is_current")
+          .eq("school_id", studentSchoolId)
+          .order("academic_year", { ascending: false }).order("term_number", { ascending: false }), 12000, 2);
+      if (tr.error) throw tr.error;
+      RESULTS_STATE.terms = tr.data || [];
+    }
+    const terms = RESULTS_STATE.terms;
     if (!terms.length) {
       notice("resultsNotice", "No academic term has been configured yet for this school.", "info");
       setStatus("Not configured", "No term yet.", "Not configured", "No term yet.");
-      if ($("homeReportReadiness")) {
-        $("homeReportReadiness").innerHTML = `<div class="overview-fees-bar-top"><span class="muted">Report Card Readiness</span><strong class="font-mono">No term configured</strong></div>`;
-      }
+      if ($("homeReportReadiness")) $("homeReportReadiness").innerHTML = `<div class="overview-fees-bar-top"><span class="muted">Report Card Readiness</span><strong class="font-mono">No term configured</strong></div>`;
       if ($("resultReportList")) $("resultReportList").innerHTML = '<div class="card"><div class="empty">No academic term configured yet.</div></div>';
       return;
     }
 
-    const run = async () => {
-      const termId = sel?.value || terms[0].id;
-      let rcs = null;
-      try { const q = await supabaseClient.from("report_card_settings").select("status,accent_color").eq("school_id", studentSchoolId).eq("term_id", termId).maybeSingle(); rcs = q.data || null; } catch {}
-      const rcBlocked = !!(governanceState?.system_paused || governanceState?.report_cards_paused || governanceState?.settings?.report_cards_blocked);
-      const rcApproved = !rcBlocked && !!rcs && rcs.status === "approved";
-      document.documentElement.style.setProperty("--rc-accent", (rcApproved && rcs.accent_color) || "#0b2347");
-      const [ar, er, rr, br] = await withSectionTimeout(Promise.all([
-        supabaseClient.from("assessments").select("subject_id").eq("student_id", student.id).eq("term_id", termId),
-        supabaseClient.from("end_term_results").select("subject_id").eq("student_id", student.id).eq("term_id", termId),
-        supabaseClient.from("student_result_reports").select("*").eq("student_id", student.id).eq("term_id", termId).order("report_type"),
-        supabaseClient.from("behaviour_records").select("id,behaviour_date,recorded_date,grade,points,comment,created_at").eq("student_id", student.id).eq("term_id", termId).eq("school_id", studentSchoolId).order("behaviour_date", { ascending: true })
-      ]), 6500);
-      if (ar.error) throw ar.error;
-      if (er.error) throw er.error;
-      if (rr.error) throw rr.error;
-      const behaviourRecords = br.error ? [] : (br.data || []);
-      const livePhoto = String(student.profile_photo_url || authUser?.user_metadata?.avatar_url || "");
-      const reportsWithBehaviour = (rr.data || []).map((report) => ({
-        ...report,
-        report_data: {
-          ...(report.report_data || {}),
-          student_photo_url: livePhoto || report.report_data?.student_photo_url || report.report_data?.profile_photo_url || "",
-          behaviour: { ...((report.report_data || {}).behaviour || {}), records: behaviourRecords }
-        }
-      }));
-      const visibleReports = rcApproved ? reportsWithBehaviour : [];
-      const ac = new Set((ar.data || []).map((x) => x.subject_id).filter(Boolean)).size;
-      const ec = new Set((er.data || []).map((x) => x.subject_id).filter(Boolean)).size;
-      const aReady = rcApproved && ac >= 9, eReady = rcApproved && ac >= 9 && ec >= 9;
-      setStatus(
-        rcBlocked ? "Locked" : aReady ? "Ready" : ac >= 9 ? "Awaiting Release" : "Pending",
-        rcBlocked ? "Report card access is currently blocked by your school." : aReady ? `${ac} subjects recorded — assessment report ready.` : ac >= 9 ? `${ac} subjects recorded — awaiting Class Teacher & School release.` : `${ac}/9 assessment subjects recorded.`,
-        rcBlocked ? "Locked" : eReady ? "Ready" : (ac >= 9 && ec >= 9) ? "Awaiting Release" : "Pending",
-        rcBlocked ? "Report card access is currently blocked by your school." : eReady ? `${ec} end-term subjects recorded — final report ready.` : (ac >= 9 && ec >= 9) ? `${ec} subjects recorded — awaiting Class Teacher & School release.` : `Assessment ${ac}/9 · End-term ${ec}/9.`
-      );
-      if ($("homeReportReadiness")) {
-        const pct = Math.min(100, Math.round(((Math.min(ac, 9) + Math.min(ec, 9)) / 18) * 100));
-        const pubCount = visibleReports.length;
-        $("homeReportReadiness").innerHTML = `<div class="overview-fees-bar-top">
-            <span class="muted">${rcBlocked ? "Report cards blocked by school" : !rcApproved ? "Awaiting school release" : pubCount ? `${pubCount} official report${pubCount === 1 ? "" : "s"} published` : `Assessments ${ac}/9 · End-Term ${ec}/9`}</span>
-            <strong class="font-mono">${rcBlocked ? "Locked" : eReady ? "Final Ready" : aReady ? "Mid-Term Ready" : `${pct}%`}</strong>
-          </div>
-          <div class="overview-fees-track"><div class="overview-fees-fill" style="width:${pct}%"></div></div>`;
-      }
-      if ($("resultReportList")) {
-        $("resultReportList").innerHTML = visibleReports.length
-          ? visibleReports.map(renderStudentResultReport).join("")
-          : `<div class="card"><div class="empty">${rcBlocked ? "Report cards are currently locked by your school administration. Check back once your school restores access." : rcApproved ? "No official report has been published for this term yet. It appears automatically when required subject marks are completed." : "Report cards for this term are being reviewed by your Class Teacher and School Administration. They will appear here once approved and released."}</div></div>`;
-        $("resultReportList").querySelectorAll("[data-print-report]").forEach((btn) => {
-          btn.addEventListener("click", () => openPrintReportModal(btn.dataset.printReport));
-        });
-      }
-      clearNotice("resultsNotice");
-    };
-    if (sel) sel.onchange = () => run().catch((e) => notice("resultsNotice", errorMessage(e), "err"));
-    await run();
+    const prev = sel?.value;
+    if (sel && sel.options.length !== terms.length) {
+      sel.innerHTML = terms.map((t) => `<option value="${esc(t.id)}">${esc(resultsTermLabel(t))}</option>`).join("");
+    }
+    const keep = prev && terms.some((t) => String(t.id) === String(prev)) ? prev : (terms.find((t) => t.is_current) || terms[0]).id;
+    if (sel) sel.value = keep;
+
+    if (sel && !RESULTS_STATE.bound) {
+      RESULTS_STATE.bound = true;
+      sel.addEventListener("change", () => showResultsTerm(sel.value).catch((e) => console.error("Term load:", e)));
+    }
+    await showResultsTerm(keep);
   } catch (e) {
     setStatus("Unavailable", errorMessage(e), "Unavailable", errorMessage(e));
     if ($("homeReportReadiness")) {
@@ -4287,6 +4370,104 @@ async function loadStudentResults() {
     }
     notice("resultsNotice", "Could not load official report cards: " + errorMessage(e), "err");
   }
+}
+
+async function fetchTermResults(termId) {
+  const cached = RESULTS_STATE.byTerm.get(termId);
+  if (cached && Date.now() - cached.at < RESULTS_TTL) return cached.data;
+
+  const [rcsQ, arQ, erQ] = await Promise.all([
+    supabaseClient.from("report_card_settings").select("status,accent_color").eq("school_id", studentSchoolId).eq("term_id", termId).maybeSingle().then((q) => q, () => ({ data: null })),
+    queryWithRetry(() => supabaseClient.from("assessments").select("subject_id", { count: "exact", head: true }).eq("student_id", student.id).eq("term_id", termId), 12000, 2),
+    queryWithRetry(() => supabaseClient.from("end_term_results").select("subject_id", { count: "exact", head: true }).eq("student_id", student.id).eq("term_id", termId), 12000, 2)
+  ]);
+  if (arQ.error) throw arQ.error;
+  if (erQ.error) throw erQ.error;
+  const rcs = rcsQ.data || null;
+  const rcBlocked = !!(governanceState?.system_paused || governanceState?.report_cards_paused || governanceState?.settings?.report_cards_blocked);
+  const rcApproved = !rcBlocked && !!rcs && rcs.status === "approved";
+
+  /* Heavy report rows + behaviour are only fetched once the term is released */
+  let reports = [];
+  if (rcApproved) {
+    const [rr, br] = await Promise.all([
+      queryWithRetry(() => supabaseClient.from("student_result_reports").select("*").eq("student_id", student.id).eq("term_id", termId).order("report_type"), 15000, 2),
+      Promise.resolve(supabaseClient.from("behaviour_records").select("id,behaviour_date,recorded_date,grade,points,comment,created_at").eq("student_id", student.id).eq("term_id", termId).eq("school_id", studentSchoolId).order("behaviour_date", { ascending: true })).then((q) => q, () => ({ error: true, data: [] }))
+    ]);
+    if (rr.error) throw rr.error;
+    const behaviourRecords = br.error ? [] : (br.data || []);
+    const livePhoto = String(student.profile_photo_url || authUser?.user_metadata?.avatar_url || "");
+    reports = (rr.data || []).map((report) => ({
+      ...report,
+      report_data: {
+        ...(report.report_data || {}),
+        student_photo_url: livePhoto || report.report_data?.student_photo_url || report.report_data?.profile_photo_url || "",
+        behaviour: { ...((report.report_data || {}).behaviour || {}), records: behaviourRecords }
+      }
+    }));
+  }
+  const data = { rcs, rcBlocked, rcApproved, reports, ac: arQ.count || 0, ec: erQ.count || 0 };
+  RESULTS_STATE.byTerm.set(termId, { at: Date.now(), data });
+  return data;
+}
+
+async function showResultsTerm(termId) {
+  if (!termId) return;
+  const seq = ++RESULTS_STATE.seq;
+  const term = (RESULTS_STATE.terms || []).find((t) => String(t.id) === String(termId));
+  const label = term ? resultsTermLabel(term) : "this term";
+  const list = $("resultReportList");
+  const setStatus = (a, am, e, em) => {
+    if ($("assessmentReportStatus")) $("assessmentReportStatus").textContent = a;
+    if ($("assessmentReportMeta")) $("assessmentReportMeta").textContent = am;
+    if ($("endReportStatus")) $("endReportStatus").textContent = e;
+    if ($("endReportMeta")) $("endReportMeta").textContent = em;
+  };
+  const hit = RESULTS_STATE.byTerm.get(termId);
+  if (!(hit && Date.now() - hit.at < RESULTS_TTL)) {
+    setStatus("Loading…", `Loading ${label} only…`, "Loading…", `Loading ${label} only…`);
+    if (list) list.innerHTML = `<div class="card"><div class="rc-term-loading"><span class="rc-spinner"></span><div><strong>Loading ${esc(label)}</strong><div class="muted">Only this term is being fetched.</div></div></div></div>`;
+  }
+  let d;
+  try {
+    d = await fetchTermResults(termId);
+  } catch (e) {
+    if (seq !== RESULTS_STATE.seq) return;
+    setStatus("Unavailable", "Could not load this term.", "Unavailable", "Could not load this term.");
+    if (list) {
+      list.innerHTML = `<div class="card"><div class="empty">Could not load ${esc(label)} on this connection. <button class="btn small secondary" type="button" id="rcTermRetry" style="margin-left:8px">Try again</button></div></div>`;
+      $("rcTermRetry")?.addEventListener("click", () => { RESULTS_STATE.byTerm.delete(termId); showResultsTerm(termId); });
+    }
+    return;
+  }
+  if (seq !== RESULTS_STATE.seq) return;   /* student already picked another term */
+
+  const { rcs, rcBlocked, rcApproved, reports, ac, ec } = d;
+  document.documentElement.style.setProperty("--rc-accent", (rcApproved && rcs?.accent_color) || "#0b2347");
+  const aReady = rcApproved && ac >= 9, eReady = rcApproved && ac >= 9 && ec >= 9;
+  setStatus(
+    rcBlocked ? "Locked" : aReady ? "Ready" : ac >= 9 ? "Awaiting Release" : "Pending",
+    rcBlocked ? "Report card access is currently blocked by your school." : aReady ? `${ac} subjects recorded — assessment report ready.` : ac >= 9 ? `${ac} subjects recorded — awaiting Class Teacher & School release.` : `${ac}/9 assessment subjects recorded.`,
+    rcBlocked ? "Locked" : eReady ? "Ready" : (ac >= 9 && ec >= 9) ? "Awaiting Release" : "Pending",
+    rcBlocked ? "Report card access is currently blocked by your school." : eReady ? `${ec} end-term subjects recorded — final report ready.` : (ac >= 9 && ec >= 9) ? `${ec} subjects recorded — awaiting Class Teacher & School release.` : `Assessment ${ac}/9 · End-term ${ec}/9.`
+  );
+  if ($("homeReportReadiness")) {
+    const pct = Math.min(100, Math.round(((Math.min(ac, 9) + Math.min(ec, 9)) / 18) * 100));
+    $("homeReportReadiness").innerHTML = `<div class="overview-fees-bar-top">
+        <span class="muted">${rcBlocked ? "Report cards blocked by school" : !rcApproved ? "Awaiting school release" : reports.length ? `${reports.length} official report${reports.length === 1 ? "" : "s"} published` : `Assessments ${ac}/9 · End-Term ${ec}/9`}</span>
+        <strong class="font-mono">${rcBlocked ? "Locked" : eReady ? "Final Ready" : aReady ? "Mid-Term Ready" : `${pct}%`}</strong>
+      </div>
+      <div class="overview-fees-track"><div class="overview-fees-fill" style="width:${pct}%"></div></div>`;
+  }
+  if (list) {
+    list.innerHTML = reports.length
+      ? reports.map(renderStudentResultReport).join("")
+      : `<div class="card"><div class="empty">${rcBlocked ? "Report cards are currently locked by your school administration. Check back once your school restores access." : rcApproved ? "No official report has been published for this term yet. It appears automatically when required subject marks are completed." : "Report cards for this term are being reviewed by your Class Teacher and School Administration. They will appear here once released."}</div></div>`;
+    list.querySelectorAll("[data-print-report]").forEach((btn) => {
+      btn.addEventListener("click", () => openPrintReportModal(btn.dataset.printReport));
+    });
+  }
+  clearNotice("resultsNotice");
 }
 
 /* =========================
@@ -4367,7 +4548,7 @@ function renderStudentHomeOverviewSchedule() {
       const sClass = String(s.class_name || s.class_level || "").trim().toLowerCase();
       const classMatch = (myClassId && String(s.class_id || "") === myClassId) || (!!myClassName && !!sClass && sClass === myClassName);
       if (!classMatch) return false;
-      const dLabel = typeof s.day_of_week === "number" ? (dayNames[s.day_of_week] || "Monday") : (s.day_name || s.day || "Monday");
+      const dLabel = ttDayName(s);
       return String(dLabel).toLowerCase() === activeDay.toLowerCase();
     }).sort((a, b) => String(a.start_time || a.period || "").localeCompare(String(b.start_time || b.period || "")));
 
@@ -4402,10 +4583,30 @@ async function initStudentTimetableAndCalendar() {
   if (!studentSchoolId) return;
   if ($("studentTtSub")) $("studentTtSub").textContent = `Weekly lesson schedule for ${student?._resolvedClassName || student?.class_level || "your class"}`;
 
-  timetableSlots = readLocalJson(`accessug_timetable_slots_school_${studentSchoolId}`, []);
+  const ttKey = `accessug_timetable_slots_school_${studentSchoolId}`;
+  timetableSlots = readLocalJson(ttKey, []);
+  renderStudentTimetable();          /* instant paint from the last saved copy (works offline) */
   try {
-    const r = await supabaseClient.from("timetable_slots").select("*").eq("school_id", studentSchoolId);
-    if (!r.error && Array.isArray(r.data) && r.data.length) timetableSlots = r.data;
+    /* only this student's class — not the whole school's timetable */
+    let q = supabaseClient.from("timetable_slots").select("*").eq("school_id", studentSchoolId);
+    if (student?.class_id) q = q.eq("class_id", student.class_id);
+    let r = await queryWithRetry(() => q, 12000, 2);
+    if ((!r.data || !r.data.length) && student?.class_id) {
+      /* fallback: older rows saved without class_id — match by class name on the client */
+      r = await queryWithRetry(() => supabaseClient.from("timetable_slots").select("*").eq("school_id", studentSchoolId), 12000, 2);
+    }
+    if (!r.error && Array.isArray(r.data) && r.data.length) {
+      timetableSlots = r.data;
+      writeLocalJson?.(ttKey, timetableSlots);
+    }
+  } catch {}
+  try {
+    if (timetableSlots.some((x) => x.teacher_id && !x.teacher_name)) {
+      const ids = [...new Set(timetableSlots.map((x) => x.teacher_id).filter(Boolean))];
+      const tq = await supabaseClient.from("teachers").select("id,first_name,last_name").in("id", ids);
+      const tmap = new Map((tq.data || []).map((t) => [String(t.id), [t.first_name, t.last_name].filter(Boolean).join(" ")]));
+      timetableSlots = timetableSlots.map((x) => (x.teacher_name || !x.teacher_id ? x : { ...x, teacher_name: tmap.get(String(x.teacher_id)) || "" }));
+    }
   } catch {}
   renderStudentTimetable();
 
@@ -4430,6 +4631,48 @@ const STUDENT_TT_PERIODS = [
   { id: "P7", label: "15:30 – 16:30" }
 ];
 
+/* ---------- Student timetable (same grid as the teacher dashboard + phone-friendly day view) ---------- */
+let studentTtDay = "";
+const ttPad = (n) => String(n).padStart(2, "0");
+function ttHM(t) {
+  const m = /(\d{1,2})[:.](\d{2})/.exec(String(t || ""));
+  return m ? `${ttPad(+m[1])}:${m[2]}` : "";
+}
+function ttMinutes(t) {
+  const m = /(\d{1,2}):(\d{2})/.exec(ttHM(t));
+  return m ? (+m[1]) * 60 + (+m[2]) : null;
+}
+/* Day name or null (never silently "Monday") — DB stores day_of_week as text like "Tuesday" */
+function ttNormDay(s) {
+  const raw = s.day_name ?? s.day ?? s.day_of_week;
+  if (raw === null || raw === undefined || String(raw).trim() === "") return null;
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  if (typeof raw === "number" || /^\d+$/.test(String(raw).trim())) return names[Number(raw) % 7] || null;
+  const t = String(raw).trim().toLowerCase();
+  return names.find((n) => n.toLowerCase() === t || n.toLowerCase().slice(0, 3) === t.slice(0, 3)) || null;
+}
+/* Period id from explicit period or from start_time (08:00 → P1) */
+function ttPeriodId(s) {
+  const rawP = String(s.period || "").trim().toUpperCase();
+  if (STUDENT_TT_PERIODS.some((p) => !p.isBreak && p.id === rawP)) return rawP;
+  const start = ttHM(s.start_time);
+  if (start) {
+    const hit = STUDENT_TT_PERIODS.find((p) => !p.isBreak && p.label.startsWith(start));
+    if (hit) return hit.id;
+    return "T" + start;
+  }
+  return rawP || "LESSON";
+}
+function ttColorClass(name) {
+  let h = 0;
+  for (const ch of String(name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return "tt-c" + (h % 8);
+}
+function ttRoom(r) {
+  const v = String(r || "").trim();
+  return v ? (/^room\s+/i.test(v) ? v : "Room " + v) : "";
+}
+
 function renderStudentTimetable() {
   const wrap = $("studentTimetableWrap");
   if (!wrap) return;
@@ -4440,82 +4683,82 @@ function renderStudentTimetable() {
     if (myClassId && String(s.class_id || "") === myClassId) return true;
     const sClass = String(s.class_name || s.class_level || "").trim().toLowerCase();
     return !!myClassName && !!sClass && sClass === myClassName;
-  });
+  }).map((s) => ({ ...s, _day: ttNormDay(s), _pid: ttPeriodId(s) })).filter((s) => s._day);
 
   if (!rows.length) {
-    wrap.innerHTML = '<div class="empty">No timetable lessons have been published for your class yet.</div>';
+    wrap.innerHTML = '<div class="empty" style="padding:30px">No timetable lessons have been published for your class yet.</div>';
     return;
   }
 
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const resolveDay = (s) => {
-    const raw = typeof s.day_of_week === "number" ? (dayNames[s.day_of_week] || "Monday") : (s.day_name || s.day || "Monday");
-    const hit = WEEKDAYS.find((d) => d.toLowerCase() === String(raw).trim().toLowerCase());
-    return hit || "Monday";
-  };
+  const todayName = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
+  const days = rows.some((s) => s._day === "Saturday") ? WEEKDAYS : WEEKDAYS.slice(0, 5);
+  if (!days.includes(studentTtDay)) studentTtDay = days.includes(todayName) ? todayName : days[0];
+  const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
 
-  const hasSaturday = rows.some((s) => resolveDay(s) === "Saturday");
-  const activeDays = hasSaturday ? WEEKDAYS : WEEKDAYS.slice(0, 5);
-
-  const normalizeSlotPeriod = (s) => {
-    const rawP = String(s.period || "").trim().toUpperCase();
-    if (STUDENT_TT_PERIODS.some((p) => !p.isBreak && p.id === rawP)) return rawP;
-    const start = String(s.start_time || "").trim().slice(0, 5);
-    if (start) {
-      const byTime = STUDENT_TT_PERIODS.find((p) => !p.isBreak && p.label.startsWith(start));
-      if (byTime) return byTime.id;
-    }
-    return rawP || (start ? `${start}${s.end_time ? " – " + String(s.end_time).trim().slice(0, 5) : ""}` : "LESSON");
-  };
-
-  const periodsToRender = [...STUDENT_TT_PERIODS];
-  const knownIds = new Set(periodsToRender.map((p) => p.id));
+  /* periods = the standard school day + any lesson that starts at a non-standard time */
+  const periods = [...STUDENT_TT_PERIODS];
+  const known = new Set(periods.map((p) => p.id));
+  const extras = [];
   rows.forEach((s) => {
-    const pid = normalizeSlotPeriod(s);
-    if (!knownIds.has(pid)) {
-      knownIds.add(pid);
-      const timeLabel = s.start_time
-        ? `${String(s.start_time).trim()}${s.end_time ? " – " + String(s.end_time).trim() : ""}`
-        : pid;
-      periodsToRender.push({ id: pid, label: timeLabel, custom: true });
-    }
+    if (known.has(s._pid)) return;
+    known.add(s._pid);
+    const st = ttHM(s.start_time), en = ttHM(s.end_time);
+    extras.push({ id: s._pid, label: st ? `${st}${en ? " – " + en : ""}` : s._pid, custom: true, sort: ttMinutes(st) ?? 9999 });
   });
+  extras.sort((a, b) => a.sort - b.sort).forEach((p) => periods.push(p));
 
-  const renderSlotCard = (hit) => {
-    const rawColor = String(hit.color || "").trim();
-    const colorCls = rawColor && rawColor !== "blue"
-      ? (rawColor.startsWith("c-") ? rawColor : `c-${rawColor}`)
-      : "";
-    const roomStr = hit.room
-      ? (/^room\s+/i.test(String(hit.room).trim()) ? String(hit.room).trim() : "Room " + String(hit.room).trim())
-      : "";
-    const timeNote = hit.start_time && !STUDENT_TT_PERIODS.some((p) => !p.isBreak && p.id === normalizeSlotPeriod(hit) && p.label.startsWith(String(hit.start_time).slice(0, 5)))
-      ? `${hit.start_time}${hit.end_time ? "–" + hit.end_time : ""}`
-      : "";
-    return `<div class="tt-slot-card ${esc(colorCls)}">
-      <strong>${esc(hit.subject_name || "Lesson")}</strong>
-      <small>${esc(hit.teacher_name || "Assigned Staff")}</small>
-      ${timeNote ? `<small class="font-mono">${esc(timeNote)}</small>` : ""}
-      ${roomStr ? `<small>${esc(roomStr)}</small>` : ""}
+  const isNow = (s) => {
+    if (s._day !== todayName) return false;
+    const a = ttMinutes(s.start_time), b = ttMinutes(s.end_time);
+    return a !== null && b !== null && nowMin >= a && nowMin < b;
+  };
+  const card = (s) => {
+    const room = ttRoom(s.room);
+    return `<div class="tt-slot-card ${ttColorClass(s.subject_name)}${isNow(s) ? " is-now" : ""}">
+      <strong>${esc(s.subject_name || "Lesson")}${isNow(s) ? '<span class="tt-now">NOW</span>' : ""}</strong>
+      ${s.teacher_name ? `<small>${esc(s.teacher_name)}</small>` : ""}
+      ${room ? `<small class="tt-room">${esc(room)}</small>` : ""}
     </div>`;
   };
+  const periodTitle = (p) => p.custom ? p.label : `${p.id} · ${p.label}`;
 
-  const bodyRows = periodsToRender.map((p) => {
-    if (p.isBreak) {
-      return `<tr class="tt-break-row"><td>${esc(p.label)}</td><td colspan="${activeDays.length}">${esc(p.breakName)}</td></tr>`;
-    }
-    const cells = activeDays.map((day) => {
-      const hits = rows.filter((s) => resolveDay(s) === day && normalizeSlotPeriod(s) === p.id);
-      if (!hits.length) {
-        return `<td><div class="tt-cell-empty">—</div></td>`;
-      }
-      return `<td><div style="display:grid;gap:6px">${hits.map(renderSlotCard).join("")}</div></td>`;
+  /* ---- desktop / tablet grid ---- */
+  const head = days.map((d) => `<th class="${d === todayName ? "tt-today" : ""}">${esc(d)}${d === todayName ? '<span class="tt-today-dot">Today</span>' : ""}</th>`).join("");
+  const body = periods.map((p) => {
+    if (p.isBreak) return `<tr class="tt-break-row"><td>${esc(p.label)}</td><td colspan="${days.length}">${esc(p.breakName)}</td></tr>`;
+    const cells = days.map((d) => {
+      const hits = rows.filter((s) => s._day === d && s._pid === p.id);
+      const tc = d === todayName ? " tt-today-col" : "";
+      if (!hits.length) return `<td class="${tc.trim()}"><div class="tt-cell-empty">Free</div></td>`;
+      return `<td class="${tc.trim()}"><div class="tt-cell-stack">${hits.map(card).join("")}</div></td>`;
     }).join("");
-    const periodLabel = p.custom ? p.label : `${p.id} · ${p.label}`;
-    return `<tr><td>${esc(periodLabel)}</td>${cells}</tr>`;
+    const lbl = p.custom ? `<b>${esc(p.label)}</b>` : `<b>${esc(p.id)}</b><span>${esc(p.label)}</span>`;
+    return `<tr><td class="tt-time-cell">${lbl}</td>${cells}</tr>`;
   }).join("");
 
-  wrap.innerHTML = `<table class="tt-grid"><thead><tr><th>Time / Period</th>${activeDays.map((d) => `<th>${esc(d)}</th>`).join("")}</tr></thead><tbody>${bodyRows}</tbody></table>`;
+  /* ---- phone: one day at a time ---- */
+  const tabs = days.map((d) => `<button type="button" class="tt-day-tab${d === studentTtDay ? " on" : ""}${d === todayName ? " is-today" : ""}" data-ttday="${esc(d)}">${esc(d.slice(0, 3))}</button>`).join("");
+  const dayRows = periods.map((p) => {
+    if (p.isBreak) return `<div class="tt-m-break"><span>${esc(p.label)}</span>${esc(p.breakName)}</div>`;
+    const hits = rows.filter((s) => s._day === studentTtDay && s._pid === p.id);
+    const t = p.custom ? p.label : p.label.split(" – ")[0];
+    if (!hits.length) return `<div class="tt-m-row free"><div class="tt-m-time"><b>${esc(t)}</b></div><div class="tt-m-free">Free period</div></div>`;
+    return `<div class="tt-m-row"><div class="tt-m-time"><b>${esc(t)}</b><span>${esc(p.custom ? "" : p.id)}</span></div><div class="tt-cell-stack">${hits.map(card).join("")}</div></div>`;
+  }).join("");
+  const count = rows.filter((s) => s._day === studentTtDay).length;
+
+  wrap.innerHTML = `
+    <div class="tt-desktop"><table class="tt-grid"><thead><tr><th>Time / Period</th>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    <div class="tt-mobile">
+      <div class="tt-day-tabs">${tabs}</div>
+      <div class="tt-m-title"><strong>${esc(studentTtDay)}</strong><span>${count} lesson${count === 1 ? "" : "s"}${studentTtDay === todayName ? " · today" : ""}</span></div>
+      <div class="tt-m-list">${dayRows}</div>
+    </div>`;
+
+  wrap.querySelectorAll("[data-ttday]").forEach((b) => b.addEventListener("click", () => {
+    studentTtDay = b.dataset.ttday;
+    renderStudentTimetable();
+  }));
 }
 
 function renderStudentCalendar() {
@@ -5390,7 +5633,7 @@ $("dashSyncBtn")?.addEventListener("click", async () => {
     loadBehaviour(),
     loadAssessments(),
     loadEndTerm(),
-    loadStudentResults(),
+    loadStudentResults(true),
     loadFees(),
     loadReports(),
     loadInbox(),
@@ -5735,10 +5978,15 @@ init();
       var ids = Object.keys(byS).filter(Boolean); if (!ids.length) return;
       var nm = new Map(); try { var sr = await g("supabaseClient").from("subjects").select("id,name").in("id", ids); (sr.data || []).forEach(function (s) { nm.set(s.id, s.name); }); } catch (e) {}
       var gf = g("gradeFromPercent") || function (p) { return p >= 80 ? "A" : p >= 70 ? "B" : p >= 60 ? "C" : p >= 50 ? "D" : "E"; };
+      var pcts = [];
       var html = ids.map(function (id) { var o = byS[id], r = o.r, apct = o.ax ? o.am / o.ax * 100 : null, name = nm.get(id) || "Subject", line, pct, prov = false;
         if (r && r.final_mark != null && r.final_mark !== "") { pct = Number(r.final_mark) / (Number(r.max_mark) || 100) * 100; line = (r.assessment_mark != null ? "Assessment " + Number(r.assessment_mark).toFixed(0) + "/20 · " : (o.ax ? "Assessment " + o.am.toFixed(0) + "/" + o.ax + " · " : "")) + (r.end_term_mark != null ? "End of term " + Number(r.end_term_mark).toFixed(0) + "/80" : "End of term recorded"); }
         else { pct = apct; prov = true; line = (o.ax ? "Assessment " + o.am.toFixed(0) + "/" + o.ax : "Assessment") + " · End of term not recorded yet"; }
-        var gr = gf(pct); return '<div class="ag-gr"><div><strong>' + E(name) + "</strong><small>" + E(line) + '</small></div><div class="ag-gr-r"><span class="ag-pct">' + (pct == null ? "—" : Math.round(pct) + "%") + '</span><span class="ag-grade g-' + E(gr) + (prov ? " prov" : "") + '" title="' + (prov ? "Provisional (assessment only)" : "Final grade") + '">' + E(gr) + "</span></div></div>"; }).join("");
+        var gr = gf(pct), gk = String(gr).replace("*", "s").replace(/[^A-Za-z]/g, ""), w = pct == null ? 0 : Math.max(0, Math.min(100, pct));
+        if (pct != null && isFinite(pct)) pcts.push(pct);
+        return '<div class="ag-gr gc-' + E(gk) + '"><div class="ag-gr-main"><strong>' + E(name) + "</strong><small>" + E(line) + '</small><div class="ag-bar"><i style="width:' + w.toFixed(0) + '%"></i></div></div><div class="ag-gr-r"><span class="ag-pct">' + (pct == null ? "—" : Math.round(pct) + "%") + '</span><span class="ag-grade g-' + E(gk) + (prov ? " prov" : "") + '" title="' + (prov ? "Provisional (assessment only)" : "Final grade") + '">' + E(gr) + "</span></div></div>"; }).join("");
+      if (pcts.length) { var avg = pcts.reduce(function (a, b) { return a + b; }, 0) / pcts.length, ag = gf(avg);
+        html = '<div class="ag-gr-sum"><div><small>Overall average · ' + pcts.length + " subject" + (pcts.length === 1 ? "" : "s") + "</small><b>" + Math.round(avg) + '%</b></div><span class="ag-grade">' + E(ag) + "</span></div>" + html; }
       box.innerHTML = html;
     }
     ["loadAssessments", "loadEndTerm"].forEach(function (n) { var f = g(n); if (typeof f !== "function") return; window[n] = async function () { var r = await f.apply(this, arguments); try { await renderGrades(); } catch (e) { console.warn(e); } return r; }; });
@@ -5986,15 +6234,34 @@ $("rcsZoomFit").onclick=function(){applyZoom("fit")};
 function note(t,k){var n=$("rcsNote");if(!n)return;if(!t){n.className="notice";n.textContent="";return}n.className="notice show "+(k||"info");n.textContent=t}
 async function all(t,f){var o=[];for(var i=0;i<20000;i+=1000){var r=await f(supabaseClient.from(t).select("*")).range(i,i+999);if(r.error)throw r.error;o=o.concat(r.data||[]);if((r.data||[]).length<1000)break}return o}
 
+var DATA_CACHE={};
 async function buildPayload(tid,kind){
+  var hit=DATA_CACHE[tid];
+  if(!hit||Date.now()-hit.at>120000){
+    hit={at:Date.now(),d:await buildTermData(tid)};DATA_CACHE[tid]=hit;
+  }
+  return Object.assign({},hit.d,{tplId:kind==="assessment"?hit.d._tpl.assessment:hit.d._tpl.endterm});
+}
+async function buildTermData(tid){
   var st=student,term=TERMS.find(function(x){return String(x.id)===String(tid)})||{},h=SET.report_header||{},ch=Object.assign({assessment:"nlsc_assess_navy",endterm:"nlsc_eot_navy"},SET.report_templates||{});
-  var A=await all("assessments",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),X=await all("end_term_results",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),S=await all("subjects",function(q){return q}).catch(function(){return[]}),sm={};S.forEach(function(x){sm[x.id]=x.name||x.subject_name});
+  var dated=term.start_date&&term.end_date;
+  /* everything for THIS term only, fetched in parallel */
+  var res=await Promise.all([
+    all("assessments",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),
+    all("end_term_results",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}),
+    all("student_attendance",function(q){q=q.eq("student_id",st.id);return dated?q.gte("attendance_date",term.start_date).lte("attendance_date",term.end_date):q}).catch(function(){return[]}),
+    all("behaviour_records",function(q){return q.eq("student_id",st.id).eq("term_id",tid)}).catch(function(){return[]})
+  ]);
+  var A=res[0],X=res[1],att=res[2],beh=res[3],pos=0,neg=0;
+  var ids={};A.concat(X).forEach(function(r){if(r.subject_id)ids[r.subject_id]=1});ids=Object.keys(ids);
+  var sm={};
+  if(ids.length){try{var sr=await supabaseClient.from("subjects").select("id,name").in("id",ids);(sr.data||[]).forEach(function(x){sm[x.id]=x.name})}catch(e){}}
   var map={};A.forEach(function(r){(map[r.subject_id]=map[r.subject_id]||{}).a=r.mark});X.forEach(function(r){var o=map[r.subject_id]=map[r.subject_id]||{};o.e=r.end_term_mark;if(o.a==null)o.a=r.assessment_mark});
   var rows=Object.keys(map).map(function(k){return{subject:sm[k]||"Subject",a:map[k].a,e:map[k].e}}).sort(function(a,b){return a.subject.localeCompare(b.subject)});
-  var att=await all("student_attendance",function(q){return q.eq("student_id",st.id)}).catch(function(){return[]}),beh=await all("behaviour_records",function(q){return q.eq("student_id",st.id)}).catch(function(){return[]}),pos=0,neg=0;beh.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)pos+=v;else neg+=v});
+  beh.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)pos+=v;else neg+=v});
   var full=String(st._resolvedClassName||st.class_level||""),sc=(typeof school!=="undefined"&&school)||{};
   var def=SET.admin_default_comments||{},cm=(SET.report_card_comments&&SET.report_card_comments[tid]&&SET.report_card_comments[tid][String(st.id)])||{};
-  return {tplId:kind==="assessment"?ch.assessment:ch.endterm,accent:(APPR[tid]&&APPR[tid].accent_color)||"",school:{name:h.name||sc.name,address:h.address||sc.address,tel:h.tel||sc.phone,email:h.email||sc.email,motto:h.motto,logo:h.logo||sc.logo_url},term:term.name||"Term",year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:full.split(/\s+/)[0],stream:full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:att.filter(function(a){return a.status==="present"}).length,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},classTeacherComment:cm.class_teacher_comment||def.class_teacher_default||"",headComment:cm.head_teacher_comment||def.head_teacher_default||"",head:{name:h.headName||sc.head_teacher}};
+  return {_tpl:ch,accent:(APPR[tid]&&APPR[tid].accent_color)||"",school:{name:h.name||sc.name,address:h.address||sc.address,tel:h.tel||sc.phone,email:h.email||sc.email,motto:h.motto,logo:h.logo||sc.logo_url},term:term.name||"Term",year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:full.split(/\s+/)[0],stream:full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:att.filter(function(a){return a.status==="present"}).length,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},classTeacherComment:cm.class_teacher_comment||def.class_teacher_default||"",headComment:cm.head_teacher_comment||def.head_teacher_default||"",head:{name:h.headName||sc.head_teacher}};
 }
 
 function isRcReleased(tid){
@@ -6004,8 +6271,9 @@ function isRcReleased(tid){
   return {blocked:blocked,approved:!blocked&&approved};
 }
 
+var RSEQ=0;
 async function renderInline(){
-  var tid=$("rcsTerm").value,kind=$("rcsKind").value,cv=$("rcsCanvas"),meta=$("rcsPreviewMeta"),btn=$("rcsBtn");
+  var tid=$("rcsTerm").value,kind=$("rcsKind").value,cv=$("rcsCanvas"),meta=$("rcsPreviewMeta"),btn=$("rcsBtn"),seq=++RSEQ;
   if(!tid||!cv)return;
   var term=TERMS.find(function(x){return String(x.id)===String(tid)})||{};
   var state=isRcReleased(tid);
@@ -6022,17 +6290,24 @@ async function renderInline(){
   }
   note("");
   if(meta)meta.textContent=(term.name||"Term")+" "+(term.academic_year||"")+" · "+(kind==="assessment"?"Assessment Report":"End-of-Term Report")+" · Released";
+  var cached=DATA_CACHE[tid]&&Date.now()-DATA_CACHE[tid].at<=120000;
+  if(!cached){cv.style.transform="none";cv.style.marginBottom="0px";cv.innerHTML='<div style="padding:44px 24px;text-align:center;color:#334155"><span class="rc-spinner" style="display:inline-block"></span><div style="margin-top:10px;font-weight:700">Loading '+E((term.name||"Term")+" "+(term.academic_year||""))+'…</div></div>'}
   try{
     var d=await buildPayload(tid,kind);
+    if(seq!==RSEQ)return;   /* a newer term/kind was picked meanwhile */
     cv.innerHTML="<style>"+AGRC.css(d)+"</style>"+AGRC.build(d);
     setTimeout(function(){applyZoom(window.innerWidth<820?"fit":ZOOM)},40);
   }catch(e){
-    cv.innerHTML='<div class="empty" style="padding:24px;color:#b42318">Could not render report card: '+E(e.message||e)+'</div>';
+    if(seq!==RSEQ)return;
+    cv.innerHTML='<div class="empty" style="padding:24px;color:#b42318">Could not load this term right now. <button type="button" class="btn small secondary" id="rcsRetry">Try again</button></div>';
+    var rb=$("rcsRetry");if(rb)rb.onclick=function(){delete DATA_CACHE[tid];renderInline()};
   }
 }
 
+var LOADED_AT=0;
 async function load(){
   if(typeof student==="undefined"||!student||!student.school_id)return;
+  if(TERMS.length&&Date.now()-LOADED_AT<60000){await renderInline();return}
   try{
     var r=await supabaseClient.from("school_settings").select("*").eq("school_id",student.school_id).maybeSingle();
     GOV_ROW=r.data||{};
@@ -6057,13 +6332,14 @@ async function load(){
       resSel.dataset.rcsSynced="1";
       resSel.addEventListener("change",function(){if(sel.value!==resSel.value){sel.value=resSel.value;renderInline()}});
     }
+    LOADED_AT=Date.now();
     await renderInline();
   }catch(e){}
 }
 
 $("rcsTerm").onchange=function(){
   var resSel=$("resultsTerm");
-  if(resSel&&resSel.value!==this.value){resSel.value=this.value;resSel.dispatchEvent(new Event("change"));}
+  if(resSel&&resSel.value!==this.value){resSel.value=this.value;resSel.dispatchEvent(new Event("change"))}   /* loads the status cards for this term only */
   renderInline();
 };
 $("rcsKind").onchange=renderInline;
