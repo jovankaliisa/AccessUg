@@ -4387,25 +4387,7 @@ async function fetchTermResults(termId) {
   const rcBlocked = !!(governanceState?.system_paused || governanceState?.report_cards_paused || governanceState?.settings?.report_cards_blocked);
   const rcApproved = !rcBlocked && !!rcs && rcs.status === "approved";
 
-  /* Heavy report rows + behaviour are only fetched once the term is released */
-  let reports = [];
-  if (rcApproved) {
-    const [rr, br] = await Promise.all([
-      queryWithRetry(() => supabaseClient.from("student_result_reports").select("*").eq("student_id", student.id).eq("term_id", termId).order("report_type"), 15000, 2),
-      Promise.resolve(supabaseClient.from("behaviour_records").select("id,behaviour_date,recorded_date,grade,points,comment,created_at").eq("student_id", student.id).eq("term_id", termId).eq("school_id", studentSchoolId).order("behaviour_date", { ascending: true })).then((q) => q, () => ({ error: true, data: [] }))
-    ]);
-    if (rr.error) throw rr.error;
-    const behaviourRecords = br.error ? [] : (br.data || []);
-    const livePhoto = String(student.profile_photo_url || authUser?.user_metadata?.avatar_url || "");
-    reports = (rr.data || []).map((report) => ({
-      ...report,
-      report_data: {
-        ...(report.report_data || {}),
-        student_photo_url: livePhoto || report.report_data?.student_photo_url || report.report_data?.profile_photo_url || "",
-        behaviour: { ...((report.report_data || {}).behaviour || {}), records: behaviourRecords }
-      }
-    }));
-  }
+  const reports = [];   /* the single Report Card Preview below replaces the old duplicate card */
   const data = { rcs, rcBlocked, rcApproved, reports, ac: arQ.count || 0, ec: erQ.count || 0 };
   RESULTS_STATE.byTerm.set(termId, { at: Date.now(), data });
   return data;
@@ -4426,7 +4408,6 @@ async function showResultsTerm(termId) {
   const hit = RESULTS_STATE.byTerm.get(termId);
   if (!(hit && Date.now() - hit.at < RESULTS_TTL)) {
     setStatus("Loading…", `Loading ${label} only…`, "Loading…", `Loading ${label} only…`);
-    if (list) list.innerHTML = `<div class="card"><div class="rc-term-loading"><span class="rc-spinner"></span><div><strong>Loading ${esc(label)}</strong><div class="muted">Only this term is being fetched.</div></div></div></div>`;
   }
   let d;
   try {
@@ -4434,10 +4415,7 @@ async function showResultsTerm(termId) {
   } catch (e) {
     if (seq !== RESULTS_STATE.seq) return;
     setStatus("Unavailable", "Could not load this term.", "Unavailable", "Could not load this term.");
-    if (list) {
-      list.innerHTML = `<div class="card"><div class="empty">Could not load ${esc(label)} on this connection. <button class="btn small secondary" type="button" id="rcTermRetry" style="margin-left:8px">Try again</button></div></div>`;
-      $("rcTermRetry")?.addEventListener("click", () => { RESULTS_STATE.byTerm.delete(termId); showResultsTerm(termId); });
-    }
+    notice("resultsNotice", `Could not load the status for ${label}. Tap the term again to retry.`, "info");
     return;
   }
   if (seq !== RESULTS_STATE.seq) return;   /* student already picked another term */
@@ -4454,19 +4432,12 @@ async function showResultsTerm(termId) {
   if ($("homeReportReadiness")) {
     const pct = Math.min(100, Math.round(((Math.min(ac, 9) + Math.min(ec, 9)) / 18) * 100));
     $("homeReportReadiness").innerHTML = `<div class="overview-fees-bar-top">
-        <span class="muted">${rcBlocked ? "Report cards blocked by school" : !rcApproved ? "Awaiting school release" : reports.length ? `${reports.length} official report${reports.length === 1 ? "" : "s"} published` : `Assessments ${ac}/9 · End-Term ${ec}/9`}</span>
+        <span class="muted">${rcBlocked ? "Report cards blocked by school" : !rcApproved ? "Awaiting school release" : `Released · Assessments ${ac}/9 · End-Term ${ec}/9`}</span>
         <strong class="font-mono">${rcBlocked ? "Locked" : eReady ? "Final Ready" : aReady ? "Mid-Term Ready" : `${pct}%`}</strong>
       </div>
       <div class="overview-fees-track"><div class="overview-fees-fill" style="width:${pct}%"></div></div>`;
   }
-  if (list) {
-    list.innerHTML = reports.length
-      ? reports.map(renderStudentResultReport).join("")
-      : `<div class="card"><div class="empty">${rcBlocked ? "Report cards are currently locked by your school administration. Check back once your school restores access." : rcApproved ? "No official report has been published for this term yet. It appears automatically when required subject marks are completed." : "Report cards for this term are being reviewed by your Class Teacher and School Administration. They will appear here once released."}</div></div>`;
-    list.querySelectorAll("[data-print-report]").forEach((btn) => {
-      btn.addEventListener("click", () => openPrintReportModal(btn.dataset.printReport));
-    });
-  }
+  if (list) { list.innerHTML = ""; list.style.display = "none"; }
   clearNotice("resultsNotice");
 }
 
@@ -6143,8 +6114,8 @@ window.AGRC = (function () {
       ".rc .motto{display:inline-block;margin-top:3px;padding:2px 12px;font-weight:800;font-size:10px;letter-spacing:.4px;" + (paper ? "" : "background:#f2c94c;color:#3b2f00;") + "text-transform:uppercase}" +
       ".rc .band{margin:5px 0 2px;padding:5px 8px;text-align:center;font-weight:900;font-size:12.5px;letter-spacing:.3px;text-transform:uppercase;" + (paper ? "" : "background:" + accent + ";color:#fff;") + "}" +
       ".rc .sub{text-align:center;font-weight:800;font-size:10.5px;margin:1px 0 5px;text-transform:uppercase}" +
-      ".rc .prof{display:flex;gap:8px;align-items:stretch;margin-bottom:5px}.rc .prof table{flex:1}.rc .ph{width:25mm;flex:none;text-align:center}.rc .ph .im{width:25mm;height:29mm;border:1px solid #94a3b8;display:grid;place-items:center;overflow:hidden;background:#e5e7eb;font-weight:800;color:#64748b}.rc .ph img{width:100%;height:100%;object-fit:cover}.rc .ph b{display:block;font-size:8.8px;margin-top:2px;text-transform:uppercase}" +
-      ".rc table{width:100%;border-collapse:collapse}.rc td,.rc th{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + ";padding:3px 5px;text-align:left;vertical-align:middle}" +
+      ".rc .prof{display:flex;gap:8px;align-items:stretch;margin-bottom:5px;min-width:0;width:100%}.rc .prof table{flex:1 1 0;min-width:0;width:auto;table-layout:fixed}.rc .pf td{overflow-wrap:anywhere;word-break:break-word}.rc .ph{width:25mm;flex:none;text-align:center}.rc .ph .im{width:25mm;height:29mm;border:1px solid #94a3b8;display:grid;place-items:center;overflow:hidden;background:#e5e7eb;font-weight:800;color:#64748b}.rc .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}.rc .ph b{display:block;font-size:8.8px;margin-top:2px;text-transform:uppercase}" +
+      ".rc table{width:100%;border-collapse:collapse}.rc .mk{table-layout:auto}.rc .mk td,.rc .mk th{overflow-wrap:anywhere}.rc td,.rc th{border:1px solid " + (paper ? "#6b7280" : "#94a3b8") + ";padding:3px 5px;text-align:left;vertical-align:middle}" +
       ".rc .pf td:nth-child(odd){background:" + (paper ? "#eeece6" : "#f1f5f9") + ";font-weight:700;width:22%}" +
       ".rc .sec{background:" + head + ";color:" + headc + ";font-weight:900;text-align:center;padding:4px;text-transform:uppercase;font-size:10.5px;margin:5px 0 0}" +
       ".rc .mk th{background:" + head + ";color:" + headc + ";text-align:center;font-size:9.8px;padding:3px 4px}.rc .mk td{text-align:center;font-size:10px;padding:2.5px 4px}.rc .mk td:first-child,.rc .mk td.l{text-align:left}.rc .mk tr:nth-child(even) td{background:" + (paper ? "#f3f1ea" : "#f8fafc") + "}" +
@@ -6196,13 +6167,13 @@ sty.textContent=".rcs-zoom-bar{display:flex;align-items:center;justify-content:s
 ".rcs-zbtn:hover{border-color:#1769d2;color:#1769d2}"+
 ".rcs-zval{font-weight:800;font-size:13px;min-width:48px;text-align:center}"+
 ".rcs-viewport{overflow:auto;background:#cbd5e1;border:1px solid var(--line,#cbd5e1);border-radius:14px;padding:14px;max-height:82vh}"+
-".rcs-canvas{transform-origin:top left;width:194mm;margin:0 auto;box-shadow:0 12px 34px rgba(15,23,42,.22);background:#fff;transition:transform .16s ease}"+
+".rcs-canvas{transform-origin:top left;width:194mm;margin:0;flex:none;box-shadow:0 12px 34px rgba(15,23,42,.22);background:#fff;transition:transform .16s ease}"+
 "@media(max-width:640px){.rcs-viewport{padding:8px}}";
 document.head.appendChild(sty);
 
 var card=document.createElement("div");card.className="card";card.id="rcsCard";card.style.marginBottom="18px";
-card.innerHTML='<div class="card-head"><div><h3>Official Report Card Viewer &amp; PDF</h3><div class="muted" id="rcsSub">Choose any academic term and report type to view, zoom, or print your report card.</div></div></div>'+
-'<div class="hw-row" style="gap:10px"><select id="rcsTerm" style="flex:1 1 200px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"></select>'+
+card.innerHTML='<div class="card-head"><div><h3>Official Report Card Viewer &amp; PDF</h3><div class="muted" id="rcsSub">Pick the term in “Report Availability”, then choose the report type to view, zoom, or download.</div></div></div>'+
+'<div class="hw-row" style="gap:10px"><select id="rcsTerm" style="display:none;flex:1 1 200px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"></select>'+
 '<select id="rcsKind" style="flex:1 1 160px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface-2,#f8fafd);color:var(--text,#0f172a)"><option value="assessment">Assessment</option><option value="endterm">End of term</option></select>'+
 '<button class="btn" id="rcsBtn" type="button">⬇ Download PDF</button></div>'+
 '<div class="notice" id="rcsNote" style="margin-top:10px"></div>';
@@ -6216,20 +6187,22 @@ pg.appendChild(sheetCard);
 
 function applyZoom(z){
   var vp=$("rcsViewport"),cv=$("rcsCanvas");if(!vp||!cv)return;
-  if(z==="fit"){
-    var avail=Math.max(260,vp.clientWidth-28);
-    ZOOM=Math.max(0.45,Math.min(1.2,Number((avail/735).toFixed(2))));
-  }else{
-    ZOOM=Math.max(0.45,Math.min(1.8,Number(z)||1));
-  }
+  var inner=Math.max(240,vp.clientWidth-(window.innerWidth<=640?16:28)),full=cv.offsetWidth||735;
+  if(z==="fit"){ZOOM=Math.max(0.25,Math.min(1.2,Number((inner/full).toFixed(3))))}
+  else{ZOOM=Math.max(0.25,Math.min(1.8,Number(z)||1))}
   cv.style.transform="scale("+ZOOM+")";
-  if(ZOOM<1)cv.style.marginBottom=Math.round((cv.scrollHeight||960)*(ZOOM-1))+"px";
-  else cv.style.marginBottom="0px";
+  var sw=full*ZOOM;
+  /* shrink the layout box to the scaled size so there is no blank scroll area, and centre when it fits */
+  cv.style.margin="0";
+  cv.style.marginRight=Math.round(sw-full)+"px";
+  cv.style.marginLeft=sw<inner?Math.round((inner-sw)/2)+"px":"0px";
+  cv.style.marginBottom=Math.round((cv.scrollHeight||960)*(ZOOM-1))+"px";
   if($("rcsZoomVal"))$("rcsZoomVal").textContent=Math.round(ZOOM*100)+"%";
 }
 $("rcsZoomOut").onclick=function(){applyZoom(ZOOM-0.15)};
 $("rcsZoomIn").onclick=function(){applyZoom(ZOOM+0.15)};
 $("rcsZoomFit").onclick=function(){applyZoom("fit")};
+var _rz;window.addEventListener("resize",function(){clearTimeout(_rz);_rz=setTimeout(function(){if(window.innerWidth<820)applyZoom("fit")},200)});
 
 function note(t,k){var n=$("rcsNote");if(!n)return;if(!t){n.className="notice";n.textContent="";return}n.className="notice show "+(k||"info");n.textContent=t}
 async function all(t,f){var o=[];for(var i=0;i<20000;i+=1000){var r=await f(supabaseClient.from(t).select("*")).range(i,i+999);if(r.error)throw r.error;o=o.concat(r.data||[]);if((r.data||[]).length<1000)break}return o}
@@ -6285,15 +6258,15 @@ async function renderInline(){
     note(msg,"info");
     if(meta)meta.textContent=(term.name||"Term")+" "+(term.academic_year||"")+" · "+(state.blocked?"Locked":"Pending Release");
     cv.innerHTML='<div style="padding:48px 24px;text-align:center;color:#334155"><div style="font-size:34px;margin-bottom:8px">🔒</div><strong style="font-size:16px;color:#0f172a;display:block;margin-bottom:6px">'+(state.blocked?"Report Card Access Locked":"Report Card Awaiting Approval")+'</strong><span style="font-size:13.5px;color:#475569">'+E(msg)+'</span></div>';
-    cv.style.transform="none";cv.style.marginBottom="0px";
+    cv.style.transform="none";cv.style.margin="0";
     return;
   }
   note("");
   if(meta)meta.textContent=(term.name||"Term")+" "+(term.academic_year||"")+" · "+(kind==="assessment"?"Assessment Report":"End-of-Term Report")+" · Released";
   var cached=DATA_CACHE[tid]&&Date.now()-DATA_CACHE[tid].at<=120000;
-  if(!cached){cv.style.transform="none";cv.style.marginBottom="0px";cv.innerHTML='<div style="padding:44px 24px;text-align:center;color:#334155"><span class="rc-spinner" style="display:inline-block"></span><div style="margin-top:10px;font-weight:700">Loading '+E((term.name||"Term")+" "+(term.academic_year||""))+'…</div></div>'}
+  if(!cached){cv.style.transform="none";cv.style.margin="0";cv.innerHTML='<div style="padding:44px 24px;text-align:center;color:#334155"><span class="rc-spinner" style="display:inline-block"></span><div style="margin-top:10px;font-weight:700">Loading '+E((term.name||"Term")+" "+(term.academic_year||""))+'…</div></div>'}
   try{
-    var d=await buildPayload(tid,kind);
+    var d;try{d=await buildPayload(tid,kind)}catch(e1){delete DATA_CACHE[tid];await new Promise(function(r){setTimeout(r,900)});if(seq!==RSEQ)return;d=await buildPayload(tid,kind)}
     if(seq!==RSEQ)return;   /* a newer term/kind was picked meanwhile */
     cv.innerHTML="<style>"+AGRC.css(d)+"</style>"+AGRC.build(d);
     setTimeout(function(){applyZoom(window.innerWidth<820?"fit":ZOOM)},40);
@@ -6323,6 +6296,7 @@ async function load(){
       var tag=st==="approved"?" · Released":x.is_current?" · Current":"";
       return'<option value="'+E(x.id)+'">'+E((x.name||"Term")+" "+(x.academic_year||""))+tag+"</option>";
     }).join("")||'<option value="">No academic terms configured</option>';
+    prev=(resSel&&resSel.value)||prev;
     if(prev&&TERMS.some(function(x){return String(x.id)===String(prev)}))sel.value=prev;
     else{
       var cur=TERMS.find(function(x){return x.is_current})||TERMS.find(function(x){return APPR[x.id]&&APPR[x.id].status==="approved"})||TERMS[0];
