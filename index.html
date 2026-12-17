@@ -648,9 +648,9 @@
   --bg:#f5f7fb;
   --surface:#ffffff;
   --surface-2:#f8fafd;
-  --ink:#12264b;
-  --muted:#5a6b88;
-  --line:#dce4f0;
+  --ink:#0f172a;
+  --muted:#475569;
+  --line:#d8e2ef;
   --green:#0f9f6e;
   --red:#d64545;
   --amber:#b45309;
@@ -919,14 +919,15 @@ main{gap:72px;padding-top:20px}
 .nav-register:hover,.nav-register.active{border-color:var(--blue);color:var(--blue)}
 .top-right-actions{gap:10px;margin-left:0}
 .top-cta{border-radius:9px}
-/* hero */
-.hero{border-radius:20px;padding:56px 48px;box-shadow:none;background:linear-gradient(160deg,#061a3b 0%,#082b61 100%)}
-.hero-orb,.hero-curve{display:none}
-.hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
-.hero h1{font-size:clamp(34px,4.6vw,56px);line-height:1.05;letter-spacing:-.035em;margin-bottom:18px}
-.hero-desc{font-size:17px;line-height:1.65;max-width:520px}
-.hero-actions{margin-top:30px}
-.btn-hero-white,.btn-hero-blue,.btn-hero-ghost{border-radius:10px;padding:12px 20px;box-shadow:none;transition:background .15s}
+/* hero (restored crisp navy + royal-blue orb matching front-page design) */
+.hero{border-radius:26px;padding:42px;background:linear-gradient(135deg,#041433 0%,#061a3b 52%,#082b61 100%);box-shadow:0 30px 80px rgba(8,28,62,.22)}
+.hero-orb,.hero-curve{display:block}
+.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(32px,4vw,52px);line-height:1.06;letter-spacing:-.03em;margin-bottom:16px}
+.hero-desc{font-size:15px;line-height:1.7;max-width:560px;color:rgba(226,232,240,.92)}
+.hero-actions{margin-top:26px}
+.btn-hero-white,.btn-hero-blue,.btn-hero-ghost{border-radius:12px;padding:13px 20px;transition:background .15s,border-color .15s}
+.btn-hero-white{box-shadow:0 10px 24px rgba(0,0,0,.15)}
 .hero-pillars{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:44px;padding-top:26px}
 .pillar strong{font-size:13px;margin-bottom:6px;color:#fff}
 .pillar span{font-size:12.5px;line-height:1.55}
@@ -985,21 +986,22 @@ html.dark .foot-brand strong{color:#fff}
 @media(max-width:1060px){.nav-register{display:none}.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feat,.feat:nth-child(3n){border-right:1px solid var(--line)}.feat:nth-child(2n){border-right:0}.feat:nth-last-child(-n+3){border-bottom:1px solid var(--line)}.feat:nth-last-child(-n+2){border-bottom:0}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:960px){.hero-grid{gap:32px}.price-grid{grid-template-columns:minmax(0,1fr)}.footer-inner{grid-template-columns:repeat(2,minmax(0,1fr))}.foot-brand{grid-column:1/-1}}
 @media(max-width:640px){
-  main{gap:52px;padding:14px 14px 40px}#overviewSection{gap:52px!important}
-  .hero{padding:32px 20px;border-radius:16px}
-  .hero-desc{font-size:15.5px}
+  main{gap:48px;padding:28px 24px 48px}#overviewSection{gap:48px!important}
+  .hero{padding:24px;border-radius:26px}
+  .hero-desc{font-size:15px}
   .hero-pillars{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:32px}
   .feat-grid{grid-template-columns:minmax(0,1fr)}
   .feat,.feat:nth-child(n){border-right:0;border-bottom:1px solid var(--line);padding:22px}
   .feat:last-child{border-bottom:0}
   .steps{grid-template-columns:minmax(0,1fr);gap:20px}
-  .support-banner{padding:32px 22px;border-radius:16px}
+  .support-banner{padding:32px 22px;border-radius:20px}
   .support-actions,.support-actions button{width:100%}
   .support-actions button{justify-content:center}
-  .footer-inner{grid-template-columns:minmax(0,1fr);gap:24px;padding:36px 16px 20px}
-  .foot-base{padding:16px}
+  .footer-inner{grid-template-columns:minmax(0,1fr);gap:24px;padding:36px 20px 20px}
+  .foot-base{padding:16px 20px}
   .section-head .btn-secondary,.filter-group{width:100%}
   .filter-group .filter-btn{flex:1 1 auto}
+  .top-getapp-btn{padding:9px 14px;font-size:13px}
 }
 
 /* hero grid + preview card: allow shrinking on small phones */
@@ -1012,29 +1014,80 @@ html.dark .foot-brand strong{color:#fff}
   .preview-foot .btn-primary{width:100%;justify-content:center;white-space:normal}
 }
 
-/* ---- Rounded hero card matching screenshot ---- */
-main{padding-top:20px}
-.hero{
-  margin-left:0;margin-right:0;border-radius:20px;
-  padding:52px 44px;
-  background:
-    radial-gradient(640px 520px at 70% -5%,#2a6eff 0%,rgba(29,95,233,.7) 40%,rgba(22,76,196,0) 100%),
-    radial-gradient(520px 420px at 22% 100%,rgba(29,95,233,.4),rgba(29,95,233,0) 100%),
-    #0a2a63;
-  box-shadow:0 18px 42px rgba(6,26,59,.14);
-}
+/* ---- Crisp front-page hero & Register School colour system ---- */
+.topbar{background:#ffffff;backdrop-filter:none;border-bottom:1px solid var(--line)}
+html.dark .topbar{background:#020617}
+.menu-btn{border:1px solid #cbd5e1;color:var(--navy)}
+html.dark .menu-btn{border-color:#334155;color:#f1f5f9}
+.top-getapp-btn{background:#14997a;color:#fff;font-weight:700}
+.top-getapp-btn:hover{background:#0f7a61}
+.nav-register{background:#ffffff;border:1px solid #cbd5e1;color:var(--navy);font-weight:700}
+.nav-register:hover,.nav-register.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+html.dark .nav-register{background:var(--surface);border-color:#334155;color:#f1f5f9}
+html.dark .nav-register:hover,html.dark .nav-register.active{border-color:var(--blue-2);background:var(--blue-soft);color:#93c5fd}
 .hero-brand{display:flex}
 .hero-brand+.hero-rule{display:block}
+.support-banner{background:linear-gradient(135deg,#041433 0%,#061a3b 52%,#082b61 100%)}
+
+#createAccountSection .reg-hero{
+  padding:36px 40px;border-radius:26px;
+  background:linear-gradient(135deg,#041433 0%,#061a3b 52%,#082b61 100%);
+  box-shadow:0 24px 60px rgba(8,28,62,.2);
+}
+#createAccountSection .reg-hero .hero-orb{top:-190px;right:-160px;width:520px;height:520px}
+#createAccountSection .reg-hero .hero-curve{top:-140px;right:-120px;width:600px;height:600px}
+#createAccountSection .card{background:var(--surface);border:1px solid #cbd5e1;border-radius:16px;box-shadow:0 2px 10px rgba(6,26,59,.04)}
+html.dark #createAccountSection .card{border-color:#1e293b;box-shadow:none}
+#createAccountSection .card h2,#createAccountSection .card h3{color:var(--navy)}
+html.dark #createAccountSection .card h2,html.dark #createAccountSection .card h3{color:#f1f5f9}
+#createAccountSection .field label{color:var(--navy);font-weight:700}
+html.dark #createAccountSection .field label{color:#e2e8f0}
+#createAccountSection .field input,#createAccountSection .field select,#createAccountSection .class-row input{
+  border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);transition:border-color .15s,box-shadow .15s;
+}
+#createAccountSection .field input:hover,#createAccountSection .field select:hover,#createAccountSection .class-row input:hover{border-color:#94a3b8}
+#createAccountSection .field input:focus,#createAccountSection .field select:focus,#createAccountSection .class-row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,95,233,.16)}
+#createAccountSection .field input::placeholder,#createAccountSection .class-row input::placeholder{color:#64748b;opacity:1}
+html.dark #createAccountSection .field input,html.dark #createAccountSection .field select,html.dark #createAccountSection .class-row input{
+  border-color:#334155;background:#0b1220;color:#f1f5f9;box-shadow:none;
+}
+#createAccountSection .btn-secondary{background:#ffffff;color:var(--navy);border:1px solid #cbd5e1;font-weight:700}
+#createAccountSection .btn-secondary:hover{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+html.dark #createAccountSection .btn-secondary{background:var(--surface);color:#f1f5f9;border-color:#334155}
+html.dark #createAccountSection .btn-secondary:hover{border-color:var(--blue-2);background:var(--blue-soft);color:#93c5fd}
+#createAccountSection .btn-primary{background:var(--navy);color:#ffffff;box-shadow:0 6px 18px rgba(6,26,59,.18)}
+#createAccountSection .btn-primary:hover{background:var(--blue)}
+html.dark #createAccountSection .btn-primary{background:var(--blue)}
+html.dark #createAccountSection .btn-primary:hover{background:var(--blue-2)}
+#createAccountSection .subject-item{border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-weight:500;transition:border-color .12s,background .12s}
+#createAccountSection .subject-item:hover{border-color:var(--blue);background:#f3f7ff}
+#createAccountSection .subject-item:has(input:checked){border-color:var(--blue);background:var(--blue-soft);color:var(--navy);font-weight:700}
+#createAccountSection .subject-item input{accent-color:var(--blue);width:15px;height:15px;flex-shrink:0}
+html.dark #createAccountSection .subject-item{border-color:#334155;background:#0b1220;color:#e2e8f0}
+html.dark #createAccountSection .subject-item:hover{border-color:var(--blue-2);background:#0f1d38}
+html.dark #createAccountSection .subject-item:has(input:checked){border-color:var(--blue-2);background:var(--blue-soft);color:#ffffff}
+#createAccountSection .plan-card{border:1.5px solid #cbd5e1;background:#ffffff}
+#createAccountSection .plan-card.active{border:2px solid var(--blue);background:var(--blue-soft)}
+#createAccountSection .plan-card.trial.active{border:2px solid #0f9f6e;background:#ecfdf5}
+#createAccountSection .payment-studio{background:#f1f5fb;border:1px solid #cbd5e1}
+#createAccountSection .method-card{border:1.5px solid #cbd5e1;background:#ffffff}
+#createAccountSection .method-card.active{border:2px solid var(--blue);background:var(--blue-soft)}
+#createAccountSection .legal-agree-card{border:1.5px solid var(--blue);background:var(--blue-soft)}
+html.dark #createAccountSection .plan-card,html.dark #createAccountSection .method-card{border-color:#334155;background:#0b1220}
+html.dark #createAccountSection .plan-card.active,html.dark #createAccountSection .method-card.active,html.dark #createAccountSection .legal-agree-card{border-color:var(--blue-2);background:var(--blue-soft)}
+html.dark #createAccountSection .plan-card.trial.active{border-color:#10b981;background:rgba(15,159,110,.16)}
+html.dark #createAccountSection .payment-studio{background:#0b1220;border-color:#1e293b}
 @media(max-width:640px){
-  .hero{margin-left:0;margin-right:0;padding:30px 20px;border-radius:16px;background:
-    radial-gradient(520px 420px at 100% 0%,#2a6eff 0%,rgba(29,95,233,.7) 45%,rgba(22,76,196,0) 80%),
-    linear-gradient(180deg,#0f3a8a 0%,#082b61 55%,#061a3b 100%)}
+  #createAccountSection .reg-hero{padding:26px 22px;border-radius:22px}
+  #createAccountSection .reg-hero .hero-orb{top:-150px;right:-170px;width:440px;height:440px}
+  #createAccountSection .reg-hero .hero-curve{top:-110px;right:-135px;width:510px;height:510px}
 }
 #verifyBannerHost:empty{display:none}
 #verifyBannerHost:not(:empty){margin-top:20px}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#64748b);padding:6px 2px 3px;margin-top:4px;border-bottom:1px solid var(--line,#d8e2ef)}.ag-sub-group-hdr:first-child{margin-top:0}</style>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#061a3b;background:#eaf1ff;border-left:3px solid #1d5fe9;padding:6px 10px;border-radius:6px;margin-top:6px}.ag-sub-group-hdr:first-child{margin-top:0}html.dark .ag-sub-group-hdr{color:#dbeafe;background:#0c234d;border-left-color:#3e7cff}</style>
 <script id="agPrimaryGradingJs">
 /* Access UG — UNEB / NCDC Primary School Curriculum & D1–F9 Grading Helper */
 window.AG_PRIMARY = (function () {
@@ -1469,7 +1522,7 @@ window.AG_PRIMARY = (function () {
       <button type="button" class="nav-register" id="navCreateAccountBtn">Register school</button>
       <button type="button" class="top-cta" id="topSignInBtn">Sign In</button>
       <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open menu">☰</button>
-      <a class="top-getapp-btn" id="topGetAppBtn" href="https://github.com/jovankaliisa/AccessUg/releases/latest" title="Download the Access UG Android App">⬇ Get App</a>
+      <a class="top-getapp-btn" id="topGetAppBtn" href="https://github.com/jovankaliisa/AccessUg/releases/latest" title="Download the Access UG Android App">↓ Get App</a>
     </div>
   </div>
   <div class="mobile-drawer" id="mobileDrawer">
@@ -1636,7 +1689,9 @@ window.AG_PRIMARY = (function () {
       <div style="font-size:12.5px;color:var(--muted)">Already verified? <button type="button" id="regQuickSignInBtn" style="background:none;border:0;color:var(--blue);font-weight:700">Sign in to School Portal</button></div>
     </div>
 
-    <div class="hero" style="padding:32px;border-radius:20px">
+    <div class="hero reg-hero">
+      <div class="hero-orb"></div>
+      <div class="hero-curve"></div>
       <h1 style="font-size:clamp(24px,3vw,36px);margin-bottom:10px">Register Your School on Access UG</h1>
       <p class="hero-desc" style="max-width:760px">Set up your institution’s academic classes, subjects, and school login in one step. A 6-digit verification code and confirmation link will be sent directly to your school email.</p>
     </div>
