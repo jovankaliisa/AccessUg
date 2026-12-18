@@ -2202,7 +2202,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -4594,7 +4594,8 @@ function renderAttendance(c) {
           responsive: true,
           maintainAspectRatio: false,
           cutout: "70%",
-          plugins: { legend: { position: "bottom" } }
+          layout: { padding: { top: 4, bottom: 10 } },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, padding: 12, font: { size: 11 } } } }
         },
         plugins: [attendanceCenterPlugin]
       });
@@ -7159,10 +7160,10 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   reopen.innerHTML='<span class="muted" style="font-size:12.5px;font-weight:700">Top horizontal navigation bar is hidden</span><button type="button" class="ag-hnav-reopen-btn" id="agHorizReopenBtn">☰ Show Top Menu</button>';
 
   function getActivePageName(page){
-    return page||(navRoot.querySelector("button[data-page].active")&&navRoot.querySelector("button[data-page].active").getAttribute("data-page"))||"dashboard";
+    return page||(navRoot.querySelector("button[data-page].active")&&navRoot.querySelector("button[data-page].active").getAttribute("data-page"))||"home";
   }
   function placeReopen(){
-    var activePage=document.querySelector(".page.active")||document.getElementById("dashboard");
+    var activePage=document.querySelector(".page.active")||(document.getElementById("home")||document.getElementById("dashboard"));
     if(!activePage)return;
     var hero=activePage.querySelector(".adm-hero, .hero, .teacher-welcome-hero, .student-welcome-hero");
     if(hero&&hero.parentNode===activePage){
@@ -7173,7 +7174,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   }
   function isClosed(){try{return sessionStorage.getItem(CLOSE_KEY)==="1"}catch(e){return false}}
   function setClosed(v){
-    var isDash=getActivePageName()==="dashboard";
+    var _ap=getActivePageName();var isDash=(_ap==="dashboard"||_ap==="home");
     bar.classList.toggle("ag-hnav-closed",!!v);
     bar.classList.toggle("ag-hnav-on-dash",isDash);
     reopen.classList.toggle("ag-hnav-on-dash",isDash);
@@ -7203,7 +7204,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   function syncActive(page){
     var sc=document.getElementById("agHorizScroll");if(!sc)return;
     var act=getActivePageName(page);
-    var isDash=act==="dashboard";
+    var isDash=(act==="dashboard"||act==="home");
     bar.classList.toggle("ag-hnav-on-dash",isDash);
     reopen.classList.toggle("ag-hnav-on-dash",isDash);
     reopen.classList.toggle("show",isClosed()&&!isDash);
@@ -7234,7 +7235,7 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
 (function(){
   var __AG_SB_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
   var __AG_SB_URL = "https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai";
-  var __AG_PRE_URL = "https://ais-pre-66y42moej32xh6664gmomi-759040626115.europe-west1.run.app/api/access-ai";
+  var __AG_PRE_URL = "https://ais-pre-suobjuzdiu7gwojqcg2j3u-759040626115.europe-west1.run.app/api/access-ai";
   var __AG_THINK_LABELS = { low: "Fast", medium: "Balanced", high: "Deep" };
   var __AG_SVG_NS = "http://www.w3.org/2000/svg";
   var __agThinking = "low";
@@ -8836,5 +8837,780 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   setTimeout(sweep, 12000); setTimeout(sweep, 30000);
 })();
 </script>
+<style id="agDesktopLayoutCss">
+
+/* === Access UG Responsive Desktop Layout Engine (preserves mobile <= 780px) === */
+.ag-empty-shell { display: none !important; }
+.ag-managed-grid[data-vis-count="0"] { display: none !important; }
+.ag-managed-grid > * { min-width: 0; }
+.quick-op-tile > div { min-width: 0; }
+.quick-op-tile strong, .quick-op-tile small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Collapse 1-visible-child layout grids cleanly across viewports */
+.ag-card-grid[data-vis-count="1"],
+.ag-kpi-managed[data-vis-count="1"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.ag-card-grid[data-vis-count="1"] > [data-vis-idx="1"],
+.ag-kpi-managed[data-vis-count="1"] > [data-vis-idx="1"] {
+  grid-column: 1 / -1 !important;
+}
+
+/* Tablet (641px - 899px): prevent lone KPI/card orphans */
+@media (min-width: 641px) and (max-width: 899px) {
+  .ag-kpi-managed[data-vis-count="2"],
+  .ag-kpi-managed[data-vis-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ag-kpi-managed[data-vis-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .ag-kpi-managed[data-vis-count="5"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx="5"] {
+    grid-column: 1 / -1 !important;
+  }
+  .ag-kpi-managed[data-vis-count="6"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Tablet landscape / small laptop & up (>= 781px) */
+@media (min-width: 781px) {
+  /* Card headers stay crisp with action buttons on the right whenever space permits */
+  .card-head > div:first-child { min-width: 0; flex: 1 1 180px; }
+  .card-head > .btn,
+  .card-head > button,
+  .card-head > div:last-child { flex-shrink: 0; }
+  .card-head .btn,
+  .card-head button { white-space: nowrap; }
+
+  /* Quick-ops: spacious 3x2 instead of cramped truncated 6-across on standard laptops */
+  .quick-ops-grid[data-vis-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .quick-ops-grid[data-vis-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .quick-ops-grid[data-vis-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .quick-ops-grid[data-vis-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .quick-ops-grid[data-vis-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .quick-ops-grid[data-vis-count="5"] > [data-vis-idx="1"],
+  .quick-ops-grid[data-vis-count="5"] > [data-vis-idx="2"] { grid-column: span 3 !important; }
+  .quick-ops-grid[data-vis-count="5"] > [data-vis-idx="3"],
+  .quick-ops-grid[data-vis-count="5"] > [data-vis-idx="4"],
+  .quick-ops-grid[data-vis-count="5"] > [data-vis-idx="5"] { grid-column: span 2 !important; }
+  .quick-op-tile { padding: 12px 14px; gap: 11px; min-height: 58px; }
+  .quick-op-tile strong { font-size: 13.5px; }
+  .quick-op-tile small { font-size: 11.5px; }
+}
+
+/* Medium desktop / laptop (900px - 1099px) */
+@media (min-width: 900px) {
+  .ag-kpi-managed[data-vis-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ag-kpi-managed[data-vis-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .ag-kpi-managed[data-vis-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .ag-kpi-managed[data-vis-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx="1"],
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx="2"] { grid-column: span 3 !important; }
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx="3"],
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx="4"],
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx="5"] { grid-column: span 2 !important; }
+  .ag-kpi-managed[data-vis-count="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .ag-kpi-managed[data-vis-count="7"] { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="1"],
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="2"],
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="3"],
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="4"] { grid-column: span 3 !important; }
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="5"],
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="6"],
+  .ag-kpi-managed[data-vis-count="7"] > [data-vis-idx="7"] { grid-column: span 4 !important; }
+  .ag-kpi-managed[data-vis-count="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+  /* Card grids: never stretch a short card into a giant blank void beside a tall card */
+  .ag-card-grid { align-items: start !important; }
+  .ag-card-grid.ag-pair-stretch { align-items: stretch !important; }
+  .ag-card-grid.ag-pair-stretch > .card { height: 100%; }
+
+  /* 3-col and 4-col card grids when fewer visible cards exist */
+  .grid.three.ag-card-grid[data-vis-count="2"],
+  .grid-3.ag-card-grid[data-vis-count="2"],
+  .grid.four.ag-card-grid[data-vis-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .grid.three.ag-card-grid[data-vis-count="4"],
+  .grid-3.ag-card-grid[data-vis-count="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .grid.four.ag-card-grid[data-vis-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  /* 2-col card grid with 3 visible cards: 3rd spans full width cleanly */
+  .grid.two.ag-card-grid[data-vis-count="3"] > [data-vis-idx="3"],
+  .grid-2.ag-card-grid[data-vis-count="3"] > [data-vis-idx="3"],
+  .section-grid.ag-card-grid[data-vis-count="3"] > [data-vis-idx="3"] {
+    grid-column: 1 / -1 !important;
+  }
+
+  /* Compact horizontal hero metadata on desktop so the banner doesn't leave huge blank space */
+  .student-welcome-hero,
+  .teacher-welcome-hero,
+  #home > .hero,
+  #dashboard > .hero,
+  #dashboard > .adm-hero {
+    padding: 20px 26px;
+  }
+  .ag-winfo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .ag-winfo p { margin: 0; }
+}
+
+/* Standard laptop (>= 1080px) */
+@media (min-width: 1080px) {
+  body:not(.ag-ai-page-open) .content {
+    padding-bottom: 92px;
+  }
+  .ag-kpi-managed[data-vis-count="4"],
+  #dashboard .kpi-grid[data-vis-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  .quick-ops-grid[data-vis-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  /* Give every 2-col card grid crisp equal spacing & no horizontal overflow */
+  .grid.two, .grid-2, .section-grid {
+    gap: 18px;
+  }
+}
+
+/* Wide desktop (>= 1380px): 5 KPI tiles fit comfortably in one unified strip */
+@media (min-width: 1380px) {
+  .ag-kpi-managed[data-vis-count="5"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 14px;
+  }
+  .ag-kpi-managed[data-vis-count="5"] > [data-vis-idx] {
+    grid-column: auto !important;
+  }
+  .ag-kpi-managed[data-vis-count="5"] .kpi-card,
+  .ag-kpi-managed[data-vis-count="5"] > .card,
+  .ag-kpi-managed[data-vis-count="5"] > .ag-kpi {
+    padding: 15px 14px;
+  }
+  .ag-kpi-managed[data-vis-count="5"] .ag-prof-av {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+  .ag-kpi-managed[data-vis-count="5"] .ag-prof-row .nm { font-size: 15px; }
+  .ag-kpi-managed[data-vis-count="5"] .value { font-size: clamp(16px, 1.3vw, 21px) !important; }
+}
+
+/* Extra-wide desktop (>= 1500px): 6 quick-ops tiles fit comfortably on one crisp row */
+@media (min-width: 1500px) {
+  .quick-ops-grid[data-vis-count="6"] {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+}
+
+/* Two-column wide leaderboard lists when full-width on desktop */
+@media (min-width: 1240px) {
+  .ag-lb-wide .lb-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 24px;
+  }
+  .ag-lb-wide .lb-list > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Custom subtle scrollbars for balanced side-by-side desktop panes */
+@media (min-width: 1080px) {
+  .ag-pane-scroll {
+    max-height: 510px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+}
+
+
+/* === Student Dashboard Desktop Composition === */
+#home .chart-small {
+  height: 256px !important;
+  padding-bottom: 6px;
+}
+#agStuFeesRow,
+#agStuChartsRow,
+#agStuLearnRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+#agStuFeesRow > *,
+#agStuChartsRow > *,
+#agStuLearnRow > * {
+  min-width: 0;
+}
+
+/* Ensure Attendance Overview doughnut stays centered & never clips bottom legend */
+.ag-stu-att-card {
+  display: flex;
+  flex-direction: column;
+}
+.ag-stu-att-card .chart-wrap.chart-small {
+  flex: 1 1 auto;
+  min-height: 256px;
+  height: auto !important;
+  max-height: 310px;
+}
+.ag-stu-att-card .att-mini-strip {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Student Identity & Fees Standing: compact horizontal strip when profile block is hidden */
+@media (min-width: 900px) {
+  .ag-stu-fees-wide.ag-stu-profile-hidden {
+    display: grid;
+    grid-template-columns: minmax(210px, 1.05fr) minmax(240px, 1.35fr) auto;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 18px 22px;
+  }
+  .ag-stu-fees-wide.ag-stu-profile-hidden > .card-head {
+    display: contents;
+  }
+  .ag-stu-fees-wide.ag-stu-profile-hidden > .card-head > div:first-child {
+    order: 1;
+  }
+  .ag-stu-fees-wide.ag-stu-profile-hidden > .card-head > div:last-child {
+    order: 3;
+    justify-content: flex-end;
+    flex-wrap: nowrap !important;
+  }
+  .ag-stu-fees-wide.ag-stu-profile-hidden > .overview-fees-bar {
+    order: 2;
+    margin-top: 0 !important;
+    width: 100%;
+  }
+  .ag-stu-fees-wide.ag-stu-profile-hidden h3 {
+    margin: 0;
+  }
+}
+
+/* Laptop / Desktop: pair Behaviour Progress + Attendance Overview */
+@media (min-width: 1080px) {
+  #agStuChartsRow {
+    grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch !important;
+  }
+  #agStuChartsRow[data-vis-count="1"] { grid-template-columns: minmax(0, 1fr) !important; }
+  #agStuLearnRow[data-vis-count="1"] { grid-template-columns: minmax(0, 1fr) !important; }
+  #agStuChartsRow > .card {
+    grid-column: auto !important;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .ag-stu-beh-card .bw-chart {
+    flex: 1 1 auto;
+  }
+
+  /* Current Grades: 2-column grid for subjects on laptop/desktop */
+  #homeRecentMarks {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-content: start;
+  }
+  #homeRecentMarks > .ag-gr-sum,
+  #homeRecentMarks > .empty {
+    grid-column: 1 / -1;
+  }
+  #homeRecentMarks > .ag-gr {
+    min-width: 0;
+    padding: 11px 12px;
+    gap: 10px;
+  }
+  #homeRecentMarks > .ag-gr:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+  /* If there is no .ag-gr-sum header, child 1 is .ag-gr, so odd last child is orphan */
+  #homeRecentMarks:not(:has(> .ag-gr-sum)) > .ag-gr:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  #homeRecentMarks:not(:has(> .ag-gr-sum)) > .ag-gr:last-child:nth-child(even) {
+    grid-column: auto;
+  }
+}
+
+/* Between 1080px and 1199px, stack Schedule above Grades using multi-col interior grids */
+@media (min-width: 1080px) and (max-width: 1199px) {
+  #agStuLearnRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #homeTodayTimetable {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #homeTodayTimetable > .empty { grid-column: 1 / -1; }
+  #homeTodayTimetable > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #homeRecentMarks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* >= 1200px: side-by-side Schedule (0.9fr) + Current Grades (1.45fr) with auto-stack if heavily imbalanced */
+@media (min-width: 1200px) {
+  #agStuLearnRow {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.45fr);
+    gap: 18px;
+    align-items: start;
+  }
+  #agStuLearnRow.ag-pair-stretch {
+    align-items: stretch;
+  }
+  #agStuLearnRow.ag-pair-stretch > .card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  #agStuLearnRow.ag-pair-stretch #homeReportReadiness {
+    margin-top: auto !important;
+  }
+  #agStuLearnRow.ag-learn-stacked {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #agStuLearnRow.ag-learn-stacked #homeTodayTimetable {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #agStuLearnRow.ag-learn-stacked #homeTodayTimetable > .empty { grid-column: 1 / -1; }
+  #agStuLearnRow.ag-learn-stacked #homeRecentMarks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #agStuLearnRow.ag-learn-stacked #homeRecentMarks > .ag-gr {
+    grid-column: auto !important;
+  }
+  #agStuLearnRow.ag-learn-stacked #homeRecentMarks > .ag-gr-sum {
+    grid-column: 1 / -1 !important;
+  }
+  /* Keep grades compact & readable inside 2-col card */
+  #homeRecentMarks .ag-gr > div:first-child { min-width: 0; }
+}
+
+</style>
+
+<script id="agDesktopLayoutJs">
+(function () {
+  var ROLE = "student";
+  var updating = false;
+  var rafId = 0;
+  var timerId = 0;
+
+  var KPI_SEL = ".kpi-grid, .adm-kpi-grid, .ag-kpis, .fees-summary, .fees-summary-grid, .report-summary-grid";
+  var CARD_GRID_SEL = ".grid.two, .grid.three, .grid.four, .grid-2, .grid-3, .section-grid, .ag-grid, .ag-mgr-grid";
+  var ALL_MANAGED_SEL = KPI_SEL + ", " + CARD_GRID_SEL + ", .quick-ops-grid, #agStuChartsRow, #agStuLearnRow";
+
+  function isOwnVisible(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = el.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "TEMPLATE") return false;
+    if (el.hidden) return false;
+    if (el.classList.contains("ag-empty-shell")) {
+      // Re-check whether it actually has any visible child now
+      var kids = el.children;
+      for (var i = 0; i < kids.length; i++) {
+        if (isOwnVisible(kids[i])) return true;
+      }
+      return false;
+    }
+    var inline = el.style && el.style.display;
+    if (inline === "none") return false;
+    try {
+      var cs = window.getComputedStyle(el);
+      if (cs && (cs.display === "none" || (cs.visibility === "hidden" && cs.position === "absolute"))) return false;
+    } catch (e) {}
+    return true;
+  }
+
+  function isInsideExcluded(el) {
+    return !!(el.closest && el.closest(".ag-ai-shell, #agHorizNav, #agSheet, .tt-grid, .cal-grid, .modal, [role='dialog']"));
+  }
+
+  function isCardLikeGrid(grid, visKids) {
+    if (grid.matches(".section-grid, .ag-mgr-grid")) return true;
+    for (var i = 0; i < visKids.length; i++) {
+      var k = visKids[i];
+      if (k.classList.contains("card") || k.classList.contains("bl-card") || k.classList.contains("ag-mgr-card") || k.querySelector(".card-head")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isInActiveView(el) {
+    var page = el.closest && el.closest(".page");
+    if (page && !page.classList.contains("active")) return false;
+    var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    return !!(r && r.width > 40);
+  }
+
+  function tagGrid(grid) {
+    if (isInsideExcluded(grid)) return;
+    if (!grid.classList.contains("ag-managed-grid")) {
+      grid.classList.add("ag-managed-grid");
+    }
+    var isKpi = grid.matches(KPI_SEL);
+    var isQuick = grid.classList.contains("quick-ops-grid");
+    if (isKpi) grid.classList.add("ag-kpi-managed");
+
+    var kids = grid.children;
+    var vis = [];
+    for (var i = 0; i < kids.length; i++) {
+      var ch = kids[i];
+      if (ch.nodeType !== 1 || ch.tagName === "SCRIPT" || ch.tagName === "STYLE") continue;
+      if (isOwnVisible(ch)) {
+        vis.push(ch);
+      } else {
+        if (ch.hasAttribute("data-vis-idx")) ch.removeAttribute("data-vis-idx");
+      }
+    }
+    var cnt = String(vis.length);
+    if (grid.getAttribute("data-vis-count") !== cnt) {
+      grid.setAttribute("data-vis-count", cnt);
+    }
+    for (var j = 0; j < vis.length; j++) {
+      var idx = String(j + 1);
+      if (vis[j].getAttribute("data-vis-idx") !== idx) {
+        vis[j].setAttribute("data-vis-idx", idx);
+      }
+    }
+
+    if (!isKpi && !isQuick) {
+      var cardLike = vis.length > 0 && isCardLikeGrid(grid, vis);
+      if (cardLike) grid.classList.add("ag-card-grid");
+      else if (vis.length > 0) grid.classList.remove("ag-card-grid");
+
+      // Match heights of 2-column side-by-side card grids only when naturally close
+      if (cardLike && vis.length === 2 && window.innerWidth >= 900 && isInActiveView(grid)) {
+        var r0 = vis[0].getBoundingClientRect();
+        var r1 = vis[1].getBoundingClientRect();
+        // Check if they are actually side-by-side (similar top)
+        if (Math.abs(r0.top - r1.top) < 20) {
+          // Temporarily unstretch to read natural heights only if currently stretched
+          var wasStretched = grid.classList.contains("ag-pair-stretch");
+          if (wasStretched) grid.classList.remove("ag-pair-stretch");
+          var h0 = vis[0].offsetHeight;
+          var h1 = vis[1].offsetHeight;
+          var shouldStretch = h0 > 60 && h1 > 60 && Math.abs(h0 - h1) <= 125;
+          grid.classList.toggle("ag-pair-stretch", shouldStretch);
+        } else {
+          grid.classList.remove("ag-pair-stretch");
+        }
+      } else {
+        grid.classList.remove("ag-pair-stretch");
+      }
+    }
+  }
+
+  function arrangeStudent() {
+    var home = document.getElementById("home");
+    if (!home) return;
+
+    var feesEl = document.getElementById("homeFeesProgressBar");
+    var feesCard = feesEl && feesEl.closest(".card");
+    var attEl = document.getElementById("homeAttendanceChart");
+    var attCard = attEl && attEl.closest(".card");
+    var behEl = document.getElementById("homeBehaviourChart");
+    var behCard = behEl && behEl.closest(".card");
+    var ttEl = document.getElementById("homeTodayTimetable");
+    var ttCard = ttEl && ttEl.closest(".card");
+    var grEl = document.getElementById("homeRecentMarks");
+    var grCard = grEl && grEl.closest(".card");
+
+    var anchor = home.querySelector(".quick-ops-grid") || home.querySelector(".kpi-grid");
+    if (!anchor || !anchor.parentNode) return;
+
+    var moved = false;
+    var feesRow = document.getElementById("agStuFeesRow");
+    if (!feesRow && feesCard) {
+      feesRow = document.createElement("div");
+      feesRow.id = "agStuFeesRow";
+      anchor.parentNode.insertBefore(feesRow, anchor.nextSibling);
+    }
+    var chartsRow = document.getElementById("agStuChartsRow");
+    if (!chartsRow && (behCard || attCard)) {
+      chartsRow = document.createElement("div");
+      chartsRow.id = "agStuChartsRow";
+      var ref1 = feesRow || anchor;
+      ref1.parentNode.insertBefore(chartsRow, ref1.nextSibling);
+    }
+    var learnRow = document.getElementById("agStuLearnRow");
+    if (!learnRow && (ttCard || grCard)) {
+      learnRow = document.createElement("div");
+      learnRow.id = "agStuLearnRow";
+      var ref2 = chartsRow || feesRow || anchor;
+      ref2.parentNode.insertBefore(learnRow, ref2.nextSibling);
+    }
+
+    if (feesRow && feesCard && feesCard.parentNode !== feesRow) {
+      feesRow.appendChild(feesCard);
+      moved = true;
+    }
+    if (feesCard) {
+      feesCard.classList.add("ag-stu-fees-wide");
+      var prof = document.getElementById("profileCardClick");
+      var profHidden = !prof || !isOwnVisible(prof);
+      feesCard.classList.toggle("ag-stu-profile-hidden", profHidden);
+    }
+
+    if (chartsRow) {
+      if (behCard && behCard.parentNode !== chartsRow) {
+        chartsRow.appendChild(behCard);
+        moved = true;
+      }
+      if (attCard && attCard.parentNode !== chartsRow) {
+        chartsRow.appendChild(attCard);
+        moved = true;
+      }
+      if (behCard) {
+        behCard.classList.add("ag-stu-beh-card");
+        if (behCard.style.gridColumn) behCard.style.gridColumn = "";
+      }
+      if (attCard) attCard.classList.add("ag-stu-att-card");
+      chartsRow.classList.add("ag-managed-grid");
+    }
+
+    if (learnRow) {
+      if (ttCard && ttCard.parentNode !== learnRow) {
+        learnRow.appendChild(ttCard);
+        moved = true;
+      }
+      if (grCard && grCard.parentNode !== learnRow) {
+        learnRow.appendChild(grCard);
+        moved = true;
+      }
+      if (ttCard && grCard && window.innerWidth >= 1200 && isInActiveView(learnRow)) {
+        learnRow.classList.remove("ag-learn-stacked", "ag-pair-stretch");
+        var th = ttCard.offsetHeight;
+        var gh = grCard.offsetHeight;
+        var tall = Math.max(th, gh);
+        var shrt = Math.max(1, Math.min(th, gh));
+        if (tall - shrt > 280 && tall > shrt * 1.65) {
+          learnRow.classList.add("ag-learn-stacked");
+        } else if (Math.abs(th - gh) <= 140) {
+          learnRow.classList.add("ag-pair-stretch");
+        }
+      } else {
+        learnRow.classList.remove("ag-learn-stacked", "ag-pair-stretch");
+      }
+    }
+
+    if (moved) {
+      resizeCharts();
+    }
+  }
+
+  function arrangeTeacher() {
+    var tGrid = document.querySelector("#agOvTop .ag-t-grid");
+    if (tGrid && window.innerWidth >= 1080 && isInActiveView(tGrid)) {
+      var kids = [];
+      for (var i = 0; i < tGrid.children.length; i++) {
+        if (isOwnVisible(tGrid.children[i])) kids.push(tGrid.children[i]);
+      }
+      if (kids.length === 2) {
+        tGrid.classList.remove("ag-pair-stretch");
+        var h0 = kids[0].offsetHeight;
+        var h1 = kids[1].offsetHeight;
+        if (Math.abs(h0 - h1) <= 140) tGrid.classList.add("ag-pair-stretch");
+      }
+    }
+    var lb = document.getElementById("agTeacherLb");
+    if (lb) lb.classList.add("ag-lb-wide");
+  }
+
+  function arrangeSchool() {
+    var dash = document.getElementById("dashboard");
+    if (!dash) return;
+    var blCard = dash.querySelector(".bl-card");
+    var apEl = document.getElementById("agAp");
+    var apCard = apEl && apEl.closest(".card");
+    var ovTop = document.getElementById("agOvTop");
+
+    if (ovTop && ovTop.children.length >= 2) {
+      ovTop.classList.add("ag-sch-ovtop-ready");
+    }
+
+    if (blCard || apCard) {
+      var row = document.getElementById("agSchBottomRow");
+      if (!row) {
+        row = document.createElement("div");
+        row.id = "agSchBottomRow";
+        if (ovTop && ovTop.parentNode === dash) {
+          dash.insertBefore(row, ovTop.nextSibling);
+        } else {
+          dash.appendChild(row);
+        }
+      }
+      if (blCard && blCard.parentNode !== row) {
+        blCard.classList.remove("ag-lb-wide");
+        row.appendChild(blCard);
+      }
+      if (apCard && apCard.parentNode !== row) {
+        row.appendChild(apCard);
+      }
+      if (blCard && apCard && window.innerWidth >= 1080 && isInActiveView(row)) {
+        row.classList.remove("ag-pair-stretch");
+        var h0 = blCard.offsetHeight;
+        var h1 = apCard.offsetHeight;
+        if (h0 > 60 && h1 > 60 && Math.abs(h0 - h1) <= 140) {
+          row.classList.add("ag-pair-stretch");
+        }
+      } else {
+        row.classList.remove("ag-pair-stretch");
+      }
+    }
+  }
+
+  function arrangeAdmin() {
+    var ovTop = document.getElementById("agOvTop");
+    if (!ovTop) return;
+    var trendEl = document.getElementById("agTrend");
+    var trendCard = trendEl && trendEl.closest(".card");
+    if (trendCard) trendCard.classList.add("ag-adm-trend-card");
+    var apEl = document.getElementById("agAp");
+    var apCard = apEl && apEl.closest(".card");
+    if (apCard) apCard.classList.add("ag-adm-ap-card");
+    var logCard = ovTop.querySelector(".ag-log");
+
+    if (apCard && logCard && window.innerWidth >= 1100 && isInActiveView(ovTop)) {
+      ovTop.classList.remove("ag-adm-pair-stretch");
+      var h0 = apCard.offsetHeight;
+      var h1 = logCard.offsetHeight;
+      if (h0 > 60 && h1 > 60 && Math.abs(h0 - h1) <= 140) {
+        ovTop.classList.add("ag-adm-pair-stretch");
+      }
+    } else {
+      ovTop.classList.remove("ag-adm-pair-stretch");
+    }
+  }
+
+  function markWideLeaderboards() {
+    var lists = document.querySelectorAll(".lb-list");
+    for (var i = 0; i < lists.length; i++) {
+      var card = lists[i].closest(".card");
+      if (!card || card.closest("#agSchBottomRow") || card.closest(".ag-t-grid")) continue;
+      var parent = card.parentElement;
+      if (parent && (parent.classList.contains("page") || parent.id === "agOvTop" || parent.getAttribute("data-vis-count") === "1")) {
+        card.classList.add("ag-lb-wide");
+      }
+    }
+  }
+
+  function resizeCharts() {
+    try {
+      if (window.Chart && typeof window.Chart.getChart === "function") {
+        var canvases = document.querySelectorAll("canvas");
+        for (var i = 0; i < canvases.length; i++) {
+          var ch = window.Chart.getChart(canvases[i]);
+          if (ch && typeof ch.resize === "function") ch.resize();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function refresh() {
+    if (updating) return;
+    updating = true;
+    try {
+      if (ROLE === "student") arrangeStudent();
+      else if (ROLE === "teacher") arrangeTeacher();
+      else if (ROLE === "school") arrangeSchool();
+      else if (ROLE === "admin") arrangeAdmin();
+
+      var grids = document.querySelectorAll(ALL_MANAGED_SEL);
+      for (var i = 0; i < grids.length; i++) {
+        tagGrid(grids[i]);
+      }
+
+      // Collapse any legacy .grid.two / .section-grid shells whose children were all hidden or moved out
+      var shells = document.querySelectorAll("#home > .grid, #dashboard > .grid, #dashboard > .section-grid");
+      for (var s = 0; s < shells.length; s++) {
+        var sh = shells[s];
+        var anyVis = false;
+        for (var c = 0; c < sh.children.length; c++) {
+          if (isOwnVisible(sh.children[c])) { anyVis = true; break; }
+        }
+        sh.classList.toggle("ag-empty-shell", !anyVis);
+      }
+
+      markWideLeaderboards();
+    } finally {
+      updating = false;
+    }
+  }
+
+  function schedule(delay) {
+    if (updating) return;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (delay) {
+      clearTimeout(timerId);
+      timerId = setTimeout(function () {
+        rafId = requestAnimationFrame(refresh);
+      }, delay);
+    } else {
+      rafId = requestAnimationFrame(refresh);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { schedule(0); schedule(350); });
+  } else {
+    schedule(0);
+    schedule(350);
+  }
+  window.addEventListener("load", function () { schedule(150); schedule(700); resizeCharts(); });
+  window.addEventListener("resize", function () { schedule(80); });
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest("[data-page], [data-go], [data-hpage], .ag-seg button, .ag-lb-tab")) {
+      schedule(60);
+      schedule(320);
+    }
+  });
+
+  // Watch .content for async dashboard hydration / dynamic widgets
+  var root = document.querySelector(".content") || document.body;
+  if (root && typeof MutationObserver === "function") {
+    var mo = new MutationObserver(function (muts) {
+      if (updating) return;
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === "attributes" && (m.attributeName === "data-vis-count" || m.attributeName === "data-vis-idx")) continue;
+        if (m.target && m.target.closest && m.target.closest(".ag-ai-shell")) continue;
+        schedule(90);
+        return;
+      }
+    });
+    mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
+  }
+})();
+</script>
+
 </body>
 </html>

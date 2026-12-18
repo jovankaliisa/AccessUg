@@ -1085,6 +1085,146 @@ html.dark #createAccountSection .payment-studio{background:#0b1220;border-color:
 }
 #verifyBannerHost:empty{display:none}
 #verifyBannerHost:not(:empty){margin-top:20px}
+
+/* ================= HOME ACCESS AI CARD & EXPANDED FEATURES ================= */
+.ai-home-card{
+  display:grid;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+  gap:28px;
+  align-items:stretch;
+  padding:28px;
+  border:2px solid var(--blue);
+  border-radius:16px;
+  background:var(--blue-soft);
+}
+.ai-home-info{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-width:0}
+.ai-home-info h2{font-size:clamp(22px,2.4vw,30px);line-height:1.15;color:var(--navy);text-wrap:balance;margin:0}
+html.dark .ai-home-info h2{color:#fff}
+.ai-home-sub{font-size:14.5px;line-height:1.6;color:var(--muted);margin-top:10px;max-width:46ch}
+.ai-home-prompts{display:flex;flex-direction:column;gap:0;margin-top:20px;border-top:1px solid var(--line)}
+.ai-home-prompt{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);
+  padding:11px 4px;font-size:13.5px;font-weight:600;color:var(--navy);
+  transition:color .15s,padding-left .15s;
+}
+.ai-home-prompt:hover{color:var(--blue);padding-left:6px}
+.ai-home-prompt:disabled{opacity:.55;cursor:not-allowed}
+html.dark .ai-home-prompt{color:#e2e8f0}
+html.dark .ai-home-prompt:hover{color:#93c5fd}
+.ai-home-note{font-size:12px;line-height:1.5;color:var(--muted)}
+.ai-home-link{background:none;border:0;padding:0;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px;font-size:inherit}
+html.dark .ai-home-link{color:#93c5fd}
+
+.ai-home-chat{
+  display:flex;flex-direction:column;min-width:0;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:14px;gap:10px;box-shadow:0 12px 30px rgba(6,26,59,.08);
+}
+html.dark .ai-home-chat{box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.ai-home-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
+.ai-home-chat-title{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.ai-home-mark{
+  width:26px;height:26px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,#061a3b,#1d5fe9);color:#fff;
+  display:inline-grid;place-items:center;
+}
+.ai-home-chat-title strong{font-family:"Manrope",sans-serif;font-size:14px;font-weight:800;color:var(--navy);white-space:nowrap}
+html.dark .ai-home-chat-title strong{color:#fff}
+.ai-home-meta{font-size:12px;color:var(--muted);white-space:nowrap}
+.ai-home-clear{
+  background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+  border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap;flex-shrink:0;
+  transition:border-color .15s,background .15s;
+}
+.ai-home-clear:hover{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.ai-home-stream{
+  display:flex;flex-direction:column;gap:10px;
+  min-height:230px;max-height:330px;flex:1 1 auto;overflow-y:auto;
+  padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);
+}
+.ai-hm{max-width:88%;border-radius:14px;padding:10px 13px;font-size:13.5px;line-height:1.55;word-break:break-word;flex-shrink:0}
+.ai-hm.user{align-self:flex-end;border-bottom-right-radius:4px;background:linear-gradient(135deg,#061a3b,#1d5fe9);color:#fff}
+.ai-hm.bot{align-self:flex-start;border-bottom-left-radius:4px;background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.ai-hm.err{align-self:flex-start;border-bottom-left-radius:4px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+html.dark .ai-hm.err{background:rgba(127,29,29,.35);border-color:#7f1d1d;color:#fecaca}
+.ai-hm-who{font-size:11px;font-weight:700;opacity:.7;margin-bottom:3px}
+.ai-hm p{margin:0 0 6px}
+.ai-hm p:last-child,.ai-hm ul:last-child,.ai-hm ol:last-child{margin-bottom:0}
+.ai-hm ul,.ai-hm ol{margin:4px 0 6px;padding-left:18px}
+.ai-hm li{margin:2px 0}
+.ai-hm-dots{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);padding:2px 0}
+.ai-hm-dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);animation:aiHmPulse 1.15s infinite ease-in-out}
+.ai-hm-dots i:nth-child(2){animation-delay:.16s}
+.ai-hm-dots i:nth-child(3){animation-delay:.32s}
+@keyframes aiHmPulse{0%,80%,100%{transform:scale(.75);opacity:.3}40%{transform:scale(1.1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.ai-hm-dots i{animation:none;opacity:.7}}
+
+.ai-home-composer{
+  display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;
+  border:1.5px solid var(--line);border-radius:24px;background:var(--surface-2);
+  padding:5px 5px 5px 15px;transition:border-color .15s,box-shadow .15s;
+}
+.ai-home-composer:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,95,233,.14)}
+.ai-home-composer textarea{
+  flex:1 1 auto;min-width:0;border:0;background:transparent;resize:none;outline:none;
+  font:inherit;font-size:14px;line-height:1.45;color:var(--ink);
+  min-height:38px;max-height:110px;padding:7px 0;
+}
+.ai-home-composer textarea::placeholder{color:var(--muted);opacity:.85}
+.ai-home-send{
+  width:38px;height:38px;border-radius:50%;border:0;flex-shrink:0;
+  display:inline-grid;place-items:center;color:#fff;
+  background:linear-gradient(135deg,#061a3b,#1d5fe9);
+  transition:transform .12s,opacity .15s;
+}
+.ai-home-send:hover:not(:disabled){transform:scale(1.05)}
+.ai-home-send:disabled{opacity:.45;cursor:not-allowed}
+.ai-home-send.stop{background:#0f172a}
+html.dark .ai-home-send.stop{background:#334155}
+
+/* Staff portals strip */
+.staff-strip{
+  margin-top:16px;padding:14px 20px;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface);display:flex;align-items:center;justify-content:space-between;
+  gap:12px 24px;flex-wrap:wrap;font-size:13px;
+}
+.staff-strip strong{color:var(--navy);font-family:"Manrope",sans-serif;font-weight:800;white-space:nowrap}
+html.dark .staff-strip strong{color:#fff}
+.staff-strip span{color:var(--muted);line-height:1.55}
+.staff-strip i{font-style:normal;opacity:.55;margin:0 6px}
+
+/* Single filtered dashboard card expands cleanly */
+.dash-grid:has(> :only-child){grid-template-columns:minmax(0,1fr)}
+
+/* Expanded feature grid with seamless hairline dividers */
+.cap-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.feat-grid{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.feat-grid.is-filtered{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feat,.feat:nth-child(3n),.feat:nth-last-child(-n+3){border:0;background:var(--surface)}
+.feat.is-hidden{display:none}
+.feat-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.feat-cat{font-size:11.5px;font-weight:600;color:var(--muted)}
+.feat h3{font-size:16.5px;margin:10px 0 7px}
+
+@media(max-width:960px){
+  .ai-home-card{grid-template-columns:minmax(0,1fr);padding:22px;gap:20px}
+  .ai-home-stream{min-height:200px;max-height:290px}
+}
+@media(max-width:1060px){
+  .feat,.feat:nth-child(3n),.feat:nth-child(2n),.feat:nth-last-child(-n+3),.feat:nth-last-child(-n+2){border:0}
+}
+@media(max-width:640px){
+  .ai-home-card{padding:18px}
+  .ai-home-chat{padding:12px}
+  .ai-home-meta{display:none}
+  .feat-grid.is-filtered{grid-template-columns:minmax(0,1fr)}
+  .feat,.feat:nth-child(n){border:0;padding:20px}
+  .cap-controls{width:100%}
+  .cap-controls .filter-group{width:100%}
+  .cap-controls .btn-secondary{width:100%;justify-content:center}
+  .staff-strip{padding:14px 16px}
+}
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="/_aistudio-iframe.js?v=b4dec409"></script><style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#061a3b;background:#eaf1ff;border-left:3px solid #1d5fe9;padding:6px 10px;border-radius:6px;margin-top:6px}.ag-sub-group-hdr:first-child{margin-top:0}html.dark .ag-sub-group-hdr{color:#dbeafe;background:#0c234d;border-left-color:#3e7cff}</style>
@@ -1503,7 +1643,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
 <header class="topbar">
@@ -1560,7 +1700,7 @@ window.AG_PRIMARY = (function () {
             </div>
             <div class="hero-rule"></div>
             <h1>Smart School Management, Built for Every Role.</h1>
-            <p class="hero-desc">Welcome to Access UG — the connected workspace where school leaders, teachers, students, and parents stay aligned on attendance, academics, fees, timetables, and real-time school messaging.</p>
+            <p class="hero-desc">Welcome to Access UG — the connected workspace where school leaders, teachers, students, and parents stay aligned on attendance, academics, behaviour, fees, payroll, timetables, and built-in Access AI.</p>
             <div class="hero-actions">
               <button type="button" class="btn-hero-white" id="heroSignInBtn">Sign In to Portal →</button>
               <button type="button" class="btn-hero-blue" id="heroCreateBtn">Create School Account</button>
@@ -1615,6 +1755,59 @@ window.AG_PRIMARY = (function () {
 
     
 
+        <section class="ai-home-card" id="access-ai-home" aria-labelledby="aiHomeTitle">
+      <div class="ai-home-info">
+        <div>
+          <p class="eyebrow dark">Access AI</p>
+          <h2 id="aiHomeTitle">Ask about Access UG before you register</h2>
+          <p class="ai-home-sub">Explore platform features, role portals, term pricing, payment channels, the Android app, and onboarding for primary, secondary, or mixed schools.</p>
+          <div class="ai-home-prompts" id="aiHomePrompts" aria-label="Suggested questions">
+            <button type="button" class="ai-home-prompt" data-ai-q="What are the main features included in Access UG for schools?">
+              <span>What features are included for schools?</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="ai-home-prompt" data-ai-q="How much does Access UG cost per term and which payment methods are accepted?">
+              <span>How much does it cost per term and how do we pay?</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="ai-home-prompt" data-ai-q="How does Access UG support Ugandan payroll, grading, and DPPA privacy?">
+              <span>How do payroll, UNEB grading, and DPPA privacy work?</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="ai-home-prompt" data-ai-q="How do parents track marks, attendance, behaviour, and fee payment codes?">
+              <span>How do parents track marks, attendance, and fees?</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+        <div class="ai-home-foot">
+          <p class="ai-home-note">Public product and onboarding information only. No personal or school records are shown here — <button type="button" class="ai-home-link" id="aiHomeSignInLink">sign in to your portal</button> for account data.</p>
+        </div>
+      </div>
+
+      <div class="ai-home-chat">
+        <div class="ai-home-chat-head">
+          <div class="ai-home-chat-title">
+            <span class="ai-home-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg>
+            </span>
+            <strong>Access AI</strong>
+            <span class="ai-home-meta">Product guide · No login required</span>
+          </div>
+          <button type="button" class="ai-home-clear" id="aiHomeClearBtn">New chat</button>
+        </div>
+
+        <div class="ai-home-stream" id="aiHomeStream" role="log" aria-live="polite" aria-label="Access AI conversation"></div>
+
+        <form class="ai-home-composer" id="aiHomeForm" novalidate>
+          <textarea id="aiHomeInput" rows="1" maxlength="1000" placeholder="Ask about features, pricing, free trial, or setup…" aria-label="Ask Access AI a question"></textarea>
+          <button type="submit" class="ai-home-send" id="aiHomeSendBtn" aria-label="Send question" title="Send" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
     <section class="getapp" id="get-app">
       <div class="ga-l"><div class="ga-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h2v3.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8C2.67 8 2 8.67 2 9.5v7c0 .83.67 1.5 1.5 1.5S5 17.33 5 16.5v-7C5 8.67 4.33 8 3.5 8zm17 0c-.83 0-1.5.67-1.5 1.5v7c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-7c0-.83-.67-1.5-1.5-1.5zm-4.97-5.84l1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.97 5.97 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.98 5.98 0 0 0 6 7h12c0-2.04-1.02-3.84-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg></div>
       <div><h2>Access UG for Android</h2><p id="gaText">Sign in faster and get attendance, marks and school messages on your phone. It uses the same account as the website.</p></div></div>
@@ -1637,15 +1830,91 @@ window.AG_PRIMARY = (function () {
         </div>
       </div>
       <div class="dash-grid" id="dashCardsGrid"></div>
+      <div class="staff-strip" aria-label="Dedicated staff portals">
+        <strong>Plus 8 dedicated staff portals</strong>
+        <span>Bursar <i aria-hidden="true">·</i> Secretary <i aria-hidden="true">·</i> Nurse <i aria-hidden="true">·</i> Driver <i aria-hidden="true">·</i> Lab Technician <i aria-hidden="true">·</i> Cook <i aria-hidden="true">·</i> Cleaner <i aria-hidden="true">·</i> Security</span>
+      </div>
     </section>
 
     <section id="capabilities">
       <div class="section-head">
-        <div><p class="eyebrow dark">Features</p><h2>Everything a school runs on, in one place</h2>
-        <p class="section-sub">From morning attendance to term-end report cards, every workflow shares the same live data.</p></div>
-        <button type="button" class="btn-secondary" id="autoDetectLoginBtn">Find my portal</button>
+        <div>
+          <p class="eyebrow dark">Features</p>
+          <h2>Everything a school runs on, in one place</h2>
+          <p class="section-sub">From morning gate check-in and built-in Access AI to Ugandan payroll, DPPA privacy, and term-end report cards — every workflow shares the same live data.</p>
+        </div>
+        <div class="cap-controls">
+          <div class="filter-group" id="featFilters" role="group" aria-label="Filter features">
+            <button type="button" class="filter-btn active" data-feat-filter="all" aria-pressed="true">All (12)</button>
+            <button type="button" class="filter-btn" data-feat-filter="academics" aria-pressed="false">AI &amp; Academics</button>
+            <button type="button" class="filter-btn" data-feat-filter="operations" aria-pressed="false">Operations &amp; Finance</button>
+            <button type="button" class="filter-btn" data-feat-filter="people" aria-pressed="false">People &amp; Security</button>
+          </div>
+          <button type="button" class="btn-secondary" id="autoDetectLoginBtn">Find my portal</button>
+        </div>
       </div>
-      <div class="feat-grid"><article class="feat"><span class="feat-n">01</span><h3>Messaging</h3><p>Announcements and direct replies between school leadership, teachers, students and parents.</p></article><article class="feat"><span class="feat-n">02</span><h3>Attendance and QR check-in</h3><p>Daily roll calls and scannable school QR attendance, with absences visible to parents.</p></article><article class="feat"><span class="feat-n">03</span><h3>Marks and report cards</h3><p>Teachers enter assessment and end-of-term marks. The school reviews and releases report cards each term.</p></article><article class="feat"><span class="feat-n">04</span><h3>Fees and payment codes</h3><p>Schools set fee schedules and payment codes. Families see exact balances.</p></article><article class="feat"><span class="feat-n">05</span><h3>Timetables and calendar</h3><p>Class timetables and the term calendar stay in sync across every portal.</p></article><article class="feat"><span class="feat-n">06</span><h3>Protected first login</h3><p>New teachers, students and parents set a private username and password the first time they sign in.</p></article></div>
+      <div class="feat-grid" id="featGrid">
+        <article class="feat" data-feat-cat="academics">
+          <div class="feat-top"><span class="feat-n">01</span><span class="feat-cat">AI &amp; Academics</span></div>
+          <h3>Access AI assistant</h3>
+          <p>Built into every signed-in portal with Fast, Balanced, and Deep reasoning modes, Parent Guidance Mode, and school-governed access levels (Full, Standard, Restricted, or Off).</p>
+        </article>
+        <article class="feat" data-feat-cat="academics">
+          <div class="feat-top"><span class="feat-n">02</span><span class="feat-cat">AI &amp; Academics</span></div>
+          <h3>Report Card Studio &amp; UNEB grading</h3>
+          <p>Choose from 10 customizable PDF report templates with batch export, automatic /20 assessment and /80 end-of-term marks, UNEB/NCDC Primary (D1–F9) and Secondary grading, Class Teacher remarks, and release gates.</p>
+        </article>
+        <article class="feat" data-feat-cat="academics">
+          <div class="feat-top"><span class="feat-n">03</span><span class="feat-cat">AI &amp; Academics</span></div>
+          <h3>Leaderboards &amp; performance analytics</h3>
+          <p>Track Academic, Behaviour, and Attendance standings filtered by class with one-click CSV export, plus configurable visibility controls by role and per individual user.</p>
+        </article>
+        <article class="feat" data-feat-cat="academics">
+          <div class="feat-top"><span class="feat-n">04</span><span class="feat-cat">AI &amp; Academics</span></div>
+          <h3>Homework, Google Classroom &amp; tutorials</h3>
+          <p>Assign tasks with due dates, attachments, extensions, and student completion tracking. Publish Google Classroom course links, online class access, and guided tutorial videos.</p>
+        </article>
+        <article class="feat" data-feat-cat="operations">
+          <div class="feat-top"><span class="feat-n">05</span><span class="feat-cat">Operations &amp; Finance</span></div>
+          <h3>Attendance, QR &amp; Live Gate Smart-Pass</h3>
+          <p>Take daily roll calls with a noon register cut-off and late-permit approvals, scan school QR codes or tokens, and run Live Gate Check-In with 4-digit birth-year and Smart-Pass ID verification.</p>
+        </article>
+        <article class="feat" data-feat-cat="operations">
+          <div class="feat-top"><span class="feat-n">06</span><span class="feat-cat">Operations &amp; Finance</span></div>
+          <h3>Fees &amp; payment codes</h3>
+          <p>Configure class fee structures, issue SchoolPay and bank payment codes with one-click parent copy, monitor live collection targets, and inspect term balance analysis.</p>
+        </article>
+        <article class="feat" data-feat-cat="operations">
+          <div class="feat-top"><span class="feat-n">07</span><span class="feat-cat">Operations &amp; Finance</span></div>
+          <h3>Ugandan staff payroll</h3>
+          <p>Calculate progressive URA PAYE, 15% NSSF (5% employee and 10% employer), and Local Service Tax (LST) with Maker-Checker approval where the Bursar prepares and the Headteacher approves.</p>
+        </article>
+        <article class="feat" data-feat-cat="operations">
+          <div class="feat-top"><span class="feat-n">08</span><span class="feat-cat">Operations &amp; Finance</span></div>
+          <h3>Excel Center, bulk photos &amp; rollover</h3>
+          <p>Register students in bulk, export or import Excel broadsheets and marks, upload student profile photos for report cards, and run the end-of-year Rollover &amp; Alumni wizard carrying balances forward.</p>
+        </article>
+        <article class="feat" data-feat-cat="people">
+          <div class="feat-top"><span class="feat-n">09</span><span class="feat-cat">People &amp; Security</span></div>
+          <h3>Behaviour &amp; conduct scale</h3>
+          <p>Record positive and negative conduct points with subject-linked remarks, review weekly progress charts on student and parent dashboards, and highlight Behaviour Leaders.</p>
+        </article>
+        <article class="feat" data-feat-cat="people">
+          <div class="feat-top"><span class="feat-n">10</span><span class="feat-cat">People &amp; Security</span></div>
+          <h3>Messaging, broadcasts &amp; bulk SMS</h3>
+          <p>Send direct replies, urgent post-login broadcast notices, and Bulk SMS campaigns using your school directory and Uganda UCC Sender ID, plus receive parent absence-excuse requests.</p>
+        </article>
+        <article class="feat" data-feat-cat="people">
+          <div class="feat-top"><span class="feat-n">11</span><span class="feat-cat">People &amp; Security</span></div>
+          <h3>Timetables &amp; campus operations</h3>
+          <p>Keep weekly schedules, live current-lesson indicators, and the official term calendar synced across portals, alongside dedicated desks for Boarding &amp; Exeats, Sickbay, Library, and Transport Manifests.</p>
+        </article>
+        <article class="feat" data-feat-cat="people">
+          <div class="feat-top"><span class="feat-n">12</span><span class="feat-cat">People &amp; Security</span></div>
+          <h3>DPPA privacy, offline sync &amp; Android</h3>
+          <p>Stay compliant with the Uganda DPPA (Cap. 97) Privacy Center for consents, retention, and PDPO logs. Enjoy protected first login, offline caching with auto-sync, custom branding, Appearance Studio, and the Android app.</p>
+        </article>
+      </div>
     </section>
 
     <section id="how-it-works">
@@ -1660,7 +1929,7 @@ window.AG_PRIMARY = (function () {
 
     <section id="pricing">
       <div class="section-head"><div><p class="eyebrow dark">Pricing</p><h2>Start free, then pay per term</h2>
-      <p class="section-sub">Card and Mobile Money are accepted. Mobile Money settles in UGX.</p></div></div>
+      <p class="section-sub">Every plan includes Access AI, Report Card Studio, Ugandan payroll, DPPA tools, and all staff portals. Card and Mobile Money (UGX) accepted.</p></div></div>
       <div class="price-grid">
         <article class="price trial"><h3>1-month free trial</h3><div class="amt">Free</div><p>Full access for 30 days. No payment required to start.</p><button type="button" class="btn-primary" data-start-reg>Start free trial</button></article>
         <article class="price"><h3>Standard</h3><div class="amt">£9.99<small> / term</small></div><p>For schools with fewer than 1,000 total users (up to 999).</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
@@ -1994,13 +2263,13 @@ const GUIDES = [
     label: "01. School Control",
     title: "School Control Dashboard",
     audience: "Headteachers, Principals, Bursars & School Office",
-    headline: "Run admissions, academics, finance, and school-wide communication from one desk.",
-    desc: "Track enrollment and staffing, verify daily attendance with QR codes, manage fee structures and payment codes, generate report cards, and broadcast announcements.",
+    headline: "Run admissions, academics, finance, payroll, governance, and Access AI from one desk.",
+    desc: "Oversee learners and staff, monitor live fee collections and attendance trends, configure role-based Access AI controls, generate official report cards, and broadcast by inbox or bulk SMS.",
     highlights: [
-      ["Executive Overview", "Four-metric summary for learners, teachers, attendance, and fees."],
-      ["Report Card Studio", "Configure terms, subjects, grading scales, and printable reports."],
-      ["Fees & Payment Codes", "Set class fee structures and monitor real-time balance analysis."],
-      ["Bulk Onboarding & Chat", "Import rosters and message teachers, staff, students, or parents."]
+      ["Access AI & Governance", "Set Full, Standard, Restricted, or Off AI access and DPPA (Cap. 97) privacy logs."],
+      ["Report Card Studio", "10 PDF templates, Primary D1–F9 & Secondary grading, and term release gates."],
+      ["Fees, Codes & Payroll", "SchoolPay codes, URA PAYE, 15% NSSF, and LST with Maker-Checker approval."],
+      ["Smart-Pass, Excel & SMS", "Live Gate Check-In, bulk onboarding, broadsheets, rollover, and UCC SMS."]
     ],
     cta: "Sign In to School Portal"
   },
@@ -2009,13 +2278,13 @@ const GUIDES = [
     label: "02. Teacher Command",
     title: "Teacher Command Dashboard",
     audience: "Classroom Teachers, Subject Heads & Form Tutors",
-    headline: "Focus on teaching with fast roll calls, grade entry, schedules, and parent updates.",
-    desc: "Start the day with assigned classes, today’s lesson schedule, and upcoming dates, then record attendance, enter marks, and send targeted class or parent updates.",
+    headline: "Teach with fast roll calls, marks entry, behaviour logs, homework, and built-in Access AI.",
+    desc: "Start the day with assigned classes, today’s teaching schedule, and activity trends, then mark attendance, enter /20 and /80 scores, manage homework, and write Class Teacher remarks.",
     highlights: [
-      ["Morning Command", "Assigned learners, lessons today, attendance, and unread threads."],
-      ["Six Quick Operations", "Jump straight into roll calls, marks entry, or class broadcasts."],
-      ["Grading Alignment", "Submit subject scores directly into term report cards."],
-      ["Class & Parent Messaging", "Reach classes, learners, or parents with attachments in real time."]
+      ["Morning Command & AI", "Live lesson indicator, teaching trends, and Access AI workspace assistance."],
+      ["Attendance & Noon Gate", "QR/token sign-in, fast roll calls, noon cut-off, and late-permit requests."],
+      ["Marks, Behaviour & Remarks", "Enter /20 assessment, /80 end-term, conduct points, and Class Teacher remarks."],
+      ["Homework & Classroom", "Assign work with deadlines, attachments, extensions, and tutorial links."]
     ],
     cta: "Sign In to Teacher Portal"
   },
@@ -2024,13 +2293,13 @@ const GUIDES = [
     label: "03. Student Hub",
     title: "Student Dashboard",
     audience: "Enrolled Learners Across All Classes",
-    headline: "Stay organized with your daily timetable, recent marks, attendance, and school inbox.",
-    desc: "Check today’s lessons, review recent assessment scores and report card readiness, monitor attendance, view fee payment codes, and message teachers.",
+    headline: "Stay organized with current grades, timetable, behaviour progress, homework, and Access AI.",
+    desc: "Check today’s lessons and active period, review per-subject grades and report card readiness, monitor attendance and weekly conduct points, complete homework, and message teachers.",
     highlights: [
-      ["Academic Progress", "Review recent marks, averages, and report card availability."],
-      ["Daily Timetable", "Follow today’s lessons and upcoming calendar events."],
-      ["Attendance & QR", "Track attendance percentage and QR check-in readiness."],
-      ["School Inbox", "Receive announcements and reply directly to teachers."]
+      ["Access AI & Grades", "Revision guidance alongside live per-subject scores and overall averages."],
+      ["Attendance & Behaviour", "Visual attendance breakdown and weekly positive/negative conduct ledger."],
+      ["Timetable & Homework", "Current lesson tile, upcoming calendar, Google Classroom, and tutorials."],
+      ["Report Cards & Fees", "Download released PDF reports, copy payment codes, and check inbox."]
     ],
     cta: "Sign In to Student Hub"
   },
@@ -2039,13 +2308,13 @@ const GUIDES = [
     label: "04. Parent & Guardian",
     title: "Parent & Guardian Dashboard",
     audience: "Parents, Guardians & Family Sponsors",
-    headline: "Follow attendance, academic marks, school fees, and teacher updates with peace of mind.",
-    desc: "Sign in using your registered email or parent phone number to inspect attendance consistency, marks, fee balances with one-click payment code copy, and teacher messages.",
+    headline: "Follow attendance, marks, conduct, school fees, and teacher updates with peace of mind.",
+    desc: "Sign in with your registered email or parent phone number to inspect attendance, submit absence-excuse requests, review grades and conduct, copy fee codes, and use Parent Guidance Mode in Access AI.",
     highlights: [
-      ["Transparent Fee Ledger", "View exact balances, progress bar, and copy payment codes."],
-      ["Attendance & Marks", "Monitor attendance rate, recent scores, and report readiness."],
-      ["Term Preparedness", "See today’s lessons and upcoming school events."],
-      ["Family Communication", "Receive announcements and message teachers or school office."]
+      ["Parent Guidance Mode", "Ask Access AI clear questions about your child’s strengths, attendance, and fees."],
+      ["Attendance & Excuses", "Track daily presence breakdown and submit absence-excuse requests online."],
+      ["Marks, Conduct & Reports", "Monitor recent grades, weekly behaviour progress, and released PDF reports."],
+      ["Transparent Fee Ledger", "View exact balances, payment progress bar, and one-click code copy."]
     ],
     cta: "Sign In as Parent"
   }
@@ -3768,5 +4037,349 @@ f.addEventListener("submit",function(e){e.preventDefault();$("dlErr").style.disp
 var box=$("loginErrorBox");if(box&&window.MutationObserver)new MutationObserver(function(){if(!box.classList.contains("hidden")&&box.textContent.trim()){var m=$("dlErr");m.textContent=box.textContent.trim();m.style.display="block";$("dlSubmit").disabled=false;$("dlSubmit").textContent="Sign In to Portal →"}}).observe(box,{attributes:true,childList:true,characterData:true,subtree:true});
 $("dlForgot").onclick=function(){var b=$("heroSignInBtn");if(b)b.click();setTimeout(function(){var t=$("toggleForgotBtn");if(t)t.click()},60)};
 $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</script>
+
+<script id="agHomeAiAndFeaturesJs">
+(function () {
+  "use strict";
+
+  /* Feature category filter */
+  var featFilters = document.getElementById("featFilters");
+  var featGrid = document.getElementById("featGrid");
+  if (featFilters && featGrid) {
+    var fBtns = Array.prototype.slice.call(featFilters.querySelectorAll("[data-feat-filter]"));
+    var fItems = Array.prototype.slice.call(featGrid.querySelectorAll("[data-feat-cat]"));
+    function applyFeatFilter(cat) {
+      fBtns.forEach(function (b) {
+        var on = b.getAttribute("data-feat-filter") === cat;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      featGrid.classList.toggle("is-filtered", cat !== "all");
+      fItems.forEach(function (it) {
+        var show = cat === "all" || it.getAttribute("data-feat-cat") === cat;
+        it.classList.toggle("is-hidden", !show);
+      });
+    }
+    featFilters.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-feat-filter]");
+      if (btn) applyFeatFilter(btn.getAttribute("data-feat-filter") || "all");
+    });
+  }
+
+  /* Home Access AI (strictly public marketing & onboarding mode — never sends auth tokens or private data) */
+  var streamEl = document.getElementById("aiHomeStream");
+  var formEl = document.getElementById("aiHomeForm");
+  var inputEl = document.getElementById("aiHomeInput");
+  var sendBtn = document.getElementById("aiHomeSendBtn");
+  var clearBtn = document.getElementById("aiHomeClearBtn");
+  var promptsEl = document.getElementById("aiHomePrompts");
+  var signInLink = document.getElementById("aiHomeSignInLink");
+  if (!streamEl || !formEl || !inputEl || !sendBtn) return;
+
+  if (signInLink) {
+    signInLink.addEventListener("click", function () {
+      if (typeof window.openSignIn === "function") window.openSignIn("auto");
+      else {
+        var btn = document.getElementById("topSignInBtn");
+        if (btn) btn.click();
+      }
+    });
+  }
+
+  var SB_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
+  var SB_URL = "https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai";
+  var PRE_URL = "https://ais-pre-suobjuzdiu7gwojqcg2j3u-759040626115.europe-west1.run.app/api/access-ai";
+  var WELCOME = "Hello! I am **Access AI**, the public product guide for Access UG. Ask me about our school features, role portals, term pricing, Mobile Money checkout, the Android app, or how to start your 1-month free trial.";
+
+  var history = [];
+  var busy = false;
+  var activeCtrl = null;
+
+  var SEND_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
+  var STOP_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
+
+  function getEndpoints() {
+    var urls = [];
+    var host = location.hostname || "";
+    var isHttp = location.protocol === "http:" || location.protocol === "https:";
+    var isLocal = isHttp && (host.slice(-8) === ".run.app" || ((host === "localhost" || host === "127.0.0.1") && (location.port === "3000" || !location.port)));
+    if (isLocal) {
+      urls.push("/api/access-ai");
+      urls.push(SB_URL);
+    } else if (isHttp) {
+      urls.push(SB_URL);
+      urls.push(PRE_URL);
+    }
+    return urls;
+  }
+
+  /* Safe DOM markdown renderer (no raw innerHTML on AI responses) */
+  function appendInline(parent, text) {
+    var re = /(\*\*([^*]+)\*\*|\*([^*]+)\*)/g;
+    var last = 0, m;
+    while ((m = re.exec(text)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      if (m[2] !== undefined) {
+        var st = document.createElement("strong");
+        st.textContent = m[2];
+        parent.appendChild(st);
+      } else if (m[3] !== undefined) {
+        var em = document.createElement("em");
+        em.textContent = m[3];
+        parent.appendChild(em);
+      }
+      last = re.lastIndex;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+
+  function renderMarkdown(container, raw) {
+    container.textContent = "";
+    var lines = String(raw || "").replace(/\r\n/g, "\n").split("\n");
+    var listEl = null;
+    var listType = "";
+    function closeList() { listEl = null; listType = ""; }
+    for (var i = 0; i < lines.length; i++) {
+      var ln = lines[i].trim();
+      if (!ln) { closeList(); continue; }
+      var bm = ln.match(/^[-*•]\s+(.+)$/);
+      var om = ln.match(/^\d+[.)]\s+(.+)$/);
+      if (bm) {
+        if (listType !== "ul") { listEl = document.createElement("ul"); container.appendChild(listEl); listType = "ul"; }
+        var li = document.createElement("li");
+        appendInline(li, bm[1]);
+        listEl.appendChild(li);
+      } else if (om) {
+        if (listType !== "ol") { listEl = document.createElement("ol"); container.appendChild(listEl); listType = "ol"; }
+        var oli = document.createElement("li");
+        appendInline(oli, om[1]);
+        listEl.appendChild(oli);
+      } else {
+        closeList();
+        var p = document.createElement("p");
+        appendInline(p, ln.replace(/^#{1,3}\s+/, ""));
+        container.appendChild(p);
+      }
+    }
+  }
+
+  function createBubble(role, text, isErr) {
+    var wrap = document.createElement("div");
+    wrap.className = "ai-hm " + (role === "user" ? "user" : isErr ? "err" : "bot");
+    var who = document.createElement("div");
+    who.className = "ai-hm-who";
+    who.textContent = role === "user" ? "You" : "Access AI";
+    wrap.appendChild(who);
+    var body = document.createElement("div");
+    wrap.appendChild(body);
+    if (role === "user") {
+      body.textContent = text;
+    } else if (text) {
+      renderMarkdown(body, text);
+    } else {
+      var dots = document.createElement("span");
+      dots.className = "ai-hm-dots";
+      dots.innerHTML = '<i></i><i></i><i></i><span>Answering…</span>';
+      body.appendChild(dots);
+    }
+    streamEl.appendChild(wrap);
+    return { wrap: wrap, body: body };
+  }
+
+  function scrollStream() {
+    streamEl.scrollTop = streamEl.scrollHeight;
+  }
+
+  function syncComposer() {
+    inputEl.style.height = "38px";
+    inputEl.style.height = Math.min(110, Math.max(38, inputEl.scrollHeight)) + "px";
+    sendBtn.classList.toggle("stop", busy);
+    sendBtn.innerHTML = busy ? STOP_ICON : SEND_ICON;
+    sendBtn.setAttribute("aria-label", busy ? "Stop generating" : "Send question");
+    sendBtn.title = busy ? "Stop generating" : "Send";
+    sendBtn.disabled = !busy && !inputEl.value.trim();
+    if (promptsEl) {
+      promptsEl.querySelectorAll("button").forEach(function (b) { b.disabled = busy; });
+    }
+  }
+
+  function resetChat() {
+    if (activeCtrl) { try { activeCtrl.abort(); } catch (e) {} activeCtrl = null; }
+    busy = false;
+    history = [];
+    streamEl.textContent = "";
+    createBubble("bot", WELCOME, false);
+    syncComposer();
+  }
+
+  async function readSse(res, onDelta, signal) {
+    if (!res.body || typeof res.body.getReader !== "function") return null;
+    var reader = res.body.getReader();
+    var dec = new TextDecoder();
+    var buf = "", full = "", streamErr = "";
+    try {
+      while (true) {
+        if (signal && signal.aborted) break;
+        var part = await reader.read();
+        if (part.done) break;
+        buf += dec.decode(part.value, { stream: true }).replace(/\r\n/g, "\n");
+        var idx;
+        while ((idx = buf.indexOf("\n\n")) >= 0) {
+          var chunk = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 2);
+          if (!chunk) continue;
+          var lines = chunk.split("\n");
+          for (var i = 0; i < lines.length; i++) {
+            if (lines[i].indexOf("data:") !== 0) continue;
+            var raw = lines[i].slice(5).trim();
+            if (!raw || raw === "[DONE]") continue;
+            try {
+              var ev = JSON.parse(raw);
+              if (ev.type === "delta" && typeof ev.text === "string") {
+                full += ev.text;
+                onDelta(full);
+              } else if (ev.type === "error" && ev.error) {
+                streamErr = String(ev.error);
+              }
+            } catch (e) {}
+          }
+        }
+      }
+    } finally {
+      try { reader.releaseLock(); } catch (e) {}
+    }
+    return { full: full, error: streamErr };
+  }
+
+  async function ask(rawQ) {
+    var q = String(rawQ || "").trim().slice(0, 1000);
+    if (!q || busy) return;
+
+    var endpoints = getEndpoints();
+    createBubble("user", q, false);
+    var bot = createBubble("bot", "", false);
+    inputEl.value = "";
+    busy = true;
+    syncComposer();
+    scrollStream();
+
+    if (!endpoints.length) {
+      bot.wrap.className = "ai-hm err";
+      renderMarkdown(bot.body, "Please open Access UG over **https://** to chat with Access AI, or email **jkaliisa256@outlook.com** with your questions.");
+      busy = false;
+      syncComposer();
+      return;
+    }
+
+    var ctrl = new AbortController();
+    activeCtrl = ctrl;
+    var payload = JSON.stringify({
+      role: "marketing",
+      publicMode: true,
+      currentPage: "home",
+      thinkingLevel: "low",
+      prompt: q,
+      history: history.slice(-6),
+      stream: true
+    });
+
+    var finalReply = "";
+    var lastErr = "";
+
+    try {
+      for (var i = 0; i < endpoints.length; i++) {
+        if (ctrl.signal.aborted) break;
+        var url = endpoints[i];
+        var headers = {
+          "Content-Type": "application/json",
+          "Accept": "text/event-stream, application/json",
+          "X-Requested-With": "AccessUG-AI"
+        };
+        if (url.indexOf(".supabase.co") >= 0) headers["apikey"] = SB_KEY;
+
+        var timer = setTimeout(function () { ctrl.abort(); }, 45000);
+        try {
+          var res = await fetch(url, { method: "POST", headers: headers, body: payload, signal: ctrl.signal });
+          clearTimeout(timer);
+          if (!res.ok) {
+            var errJson = await res.json().catch(function () { return {}; });
+            lastErr = errJson.error || ("Access AI returned status " + res.status + ".");
+            continue;
+          }
+          var ct = (res.headers.get("content-type") || "").toLowerCase();
+          if (ct.indexOf("text/event-stream") >= 0) {
+            var out = await readSse(res, function (txt) {
+              renderMarkdown(bot.body, txt);
+              scrollStream();
+            }, ctrl.signal);
+            if (out && out.full) { finalReply = out.full; break; }
+            if (out && out.error) { lastErr = out.error; continue; }
+          } else {
+            var data = await res.json().catch(function () { return {}; });
+            var rep = String(data.reply || data.text || "").trim();
+            if (rep) { finalReply = rep; renderMarkdown(bot.body, rep); break; }
+          }
+        } catch (err) {
+          clearTimeout(timer);
+          if (err && err.name === "AbortError") throw err;
+          lastErr = "Could not connect to Access AI right now.";
+        }
+      }
+
+      if (finalReply) {
+        history.push({ role: "user", text: q }, { role: "assistant", text: finalReply });
+        if (history.length > 10) history = history.slice(-10);
+      } else {
+        bot.wrap.className = "ai-hm err";
+        renderMarkdown(bot.body, lastErr || "Access AI is temporarily unavailable. Please try again shortly or write to **jkaliisa256@outlook.com**.");
+      }
+    } catch (err) {
+      if (err && err.name === "AbortError") {
+        if (!bot.body.textContent.trim() || bot.body.querySelector(".ai-hm-dots")) {
+          renderMarkdown(bot.body, "Response stopped.");
+        }
+      } else {
+        bot.wrap.className = "ai-hm err";
+        renderMarkdown(bot.body, "Could not reach Access AI right now. Please try again shortly.");
+      }
+    } finally {
+      activeCtrl = null;
+      busy = false;
+      syncComposer();
+      scrollStream();
+    }
+  }
+
+  formEl.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy) {
+      if (activeCtrl) try { activeCtrl.abort(); } catch (err) {}
+      return;
+    }
+    ask(inputEl.value);
+  });
+
+  inputEl.addEventListener("input", syncComposer);
+  inputEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      var isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      if (!isTouch) {
+        e.preventDefault();
+        if (!busy) ask(inputEl.value);
+      }
+    }
+  });
+
+  if (promptsEl) {
+    promptsEl.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-ai-q]");
+      if (btn && !busy) ask(btn.getAttribute("data-ai-q"));
+    });
+  }
+  if (clearBtn) clearBtn.addEventListener("click", resetChat);
+
+  resetChat();
+})();
+</script>
 </body>
 </html>
