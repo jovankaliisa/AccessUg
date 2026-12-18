@@ -1646,7 +1646,7 @@ window.AG_PRIMARY = (function () {
 <style id="aiHomeRoomy">
 /* Access AI home: roomy, dashboard-style answers */
 .ai-home-card{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)!important}
-.ai-home-stream{min-height:400px!important;max-height:min(680px,74vh)!important;padding:18px 20px!important;gap:16px!important;scroll-behavior:smooth;overscroll-behavior:contain}
+.ai-home-stream{min-height:260px!important;max-height:min(540px,62vh)!important;padding:18px 20px!important;gap:16px!important;scroll-behavior:auto!important;overscroll-behavior:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overflow-x:hidden}
 .ai-hm{max-width:100%}
 .ai-hm.user{max-width:82%;font-size:14.5px;padding:10px 15px}
 .ai-hm.bot{max-width:100%;background:transparent!important;border:0!important;border-radius:0!important;padding:2px 2px 4px!important;font-size:15px!important;line-height:1.72!important;color:var(--ink)}
@@ -1663,7 +1663,7 @@ html.dark .ai-hm h4{color:#fff}
 html.dark .ai-hm a{color:#93c5fd}
 .ai-hm code{font-size:.88em;padding:1px 5px;border-radius:5px;background:var(--blue-soft)}
 .ai-home-composer textarea{font-size:14.5px}
-@media(max-width:960px){.ai-home-card{grid-template-columns:minmax(0,1fr)!important}.ai-home-stream{min-height:320px!important;max-height:70vh!important}}
+@media(max-width:960px){.ai-home-card{grid-template-columns:minmax(0,1fr)!important}.ai-home-stream{min-height:220px!important;max-height:52vh!important;overscroll-behavior:auto!important}}
 @media(max-width:640px){.ai-home-stream{padding:12px!important}.ai-hm.bot{font-size:14.5px!important}.ai-hm.bot>div:last-child{padding-left:0}}
 
 .ai-hm-table-wrap{margin:10px 0 12px;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
@@ -1686,6 +1686,8 @@ html.dark .ai-hm-sources a{color:#93c5fd}
 html.dark .ai-hm-act{color:#e2e8f0}
 html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
 .ai-hm-status{font-size:12px;color:var(--muted);margin-top:4px}
+.ai-home-card,.ai-home-chat{overscroll-behavior:auto;touch-action:pan-y}
+@media(max-width:960px){.ai-home-stream{overflow-y:visible!important;max-height:none!important}}
 </style>
 <link rel="preconnect" href="https://iotmozwesvmieqvsonov.supabase.co" crossorigin>
 </head>
@@ -4371,8 +4373,13 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     return { wrap: wrap, body: body };
   }
 
-  function scrollStream() {
-    streamEl.scrollTop = streamEl.scrollHeight;
+  function isNearBottom() {
+    return streamEl.scrollHeight - streamEl.scrollTop - streamEl.clientHeight < 120;
+  }
+  function scrollStream(force) {
+    if (force || isNearBottom()) {
+      streamEl.scrollTop = streamEl.scrollHeight;
+    }
   }
 
   function syncComposer() {
