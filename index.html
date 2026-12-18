@@ -1227,7 +1227,7 @@ html.dark .staff-strip strong{color:#fff}
 }
 </style>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#061a3b;background:#eaf1ff;border-left:3px solid #1d5fe9;padding:6px 10px;border-radius:6px;margin-top:6px}.ag-sub-group-hdr:first-child{margin-top:0}html.dark .ag-sub-group-hdr{color:#dbeafe;background:#0c234d;border-left-color:#3e7cff}</style>
+<style id="agPrimarySubCss">.ag-sub-group-hdr{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#061a3b;background:#eaf1ff;border-left:3px solid #1d5fe9;padding:6px 10px;border-radius:6px;margin-top:6px}.ag-sub-group-hdr:first-child{margin-top:0}html.dark .ag-sub-group-hdr{color:#dbeafe;background:#0c234d;border-left-color:#3e7cff}</style>
 <script id="agPrimaryGradingJs">
 /* Access UG — UNEB / NCDC Primary School Curriculum & D1–F9 Grading Helper */
 window.AG_PRIMARY = (function () {
@@ -1665,10 +1665,30 @@ html.dark .ai-hm a{color:#93c5fd}
 .ai-home-composer textarea{font-size:14.5px}
 @media(max-width:960px){.ai-home-card{grid-template-columns:minmax(0,1fr)!important}.ai-home-stream{min-height:320px!important;max-height:70vh!important}}
 @media(max-width:640px){.ai-home-stream{padding:12px!important}.ai-hm.bot{font-size:14.5px!important}.ai-hm.bot>div:last-child{padding-left:0}}
+
+.ai-hm-table-wrap{margin:10px 0 12px;overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.ai-hm table{width:100%;min-width:440px;border-collapse:collapse;font-size:13px;line-height:1.45;text-align:left}
+.ai-hm thead{background:var(--blue-soft);color:var(--navy)}
+html.dark .ai-hm thead{background:rgba(29,95,233,.18);color:#e2e8f0}
+.ai-hm th,.ai-hm td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.ai-hm th{font-weight:700;white-space:nowrap}
+.ai-hm tbody tr:last-child td{border-bottom:0}
+.ai-hm td:first-child{font-weight:600;color:var(--navy)}
+html.dark .ai-hm td:first-child{color:#fff}
+.ai-hm-sources{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.ai-hm-sources-label{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);width:100%;margin-bottom:2px}
+.ai-hm-sources a{font-size:12.5px;font-weight:600;color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+html.dark .ai-hm-sources a{color:#93c5fd}
+.ai-hm-actions{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.ai-hm-act{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--navy);border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer;transition:border-color .15s,background .15s}
+.ai-hm-act:hover{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+.ai-hm-act.primary{border-color:rgba(220,38,38,.35);color:#b91c1c}
+html.dark .ai-hm-act{color:#e2e8f0}
+html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
+.ai-hm-status{font-size:12px;color:var(--muted);margin-top:4px}
 </style>
 <link rel="preconnect" href="https://iotmozwesvmieqvsonov.supabase.co" crossorigin>
-<link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body>
 
 <header class="topbar">
@@ -1801,6 +1821,10 @@ html.dark .ai-hm a{color:#93c5fd}
             </button>
             <button type="button" class="ai-home-prompt" data-ai-q="How do parents track marks, attendance, behaviour, and fee payment codes?">
               <span>How do parents track marks, attendance, and fees?</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="ai-home-prompt" data-ai-q="What makes Access UG better than School Master for Ugandan schools?">
+              <span>What makes Access UG better than School Master?</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -4112,10 +4136,9 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
   }
 
   var SB_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
-  // Homepage visitors use a dedicated public-only Edge Function.
-  // Keep this separate from access-ai (school/teacher/student/parent dashboards).
   var SB_URL = "https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai-home";
-  var WELCOME = "Hello! I am **Access AI**, the public product guide for Access UG. Ask me about our school features, role portals, term pricing, Mobile Money checkout, the Android app, or how to start your 1-month free trial.";
+  var WELCOME = "Hello! I am **Access AI**, the public product guide for Access UG. Ask me about our school features, role portals, term pricing, Mobile Money checkout, the Android app, or compare Access UG with other platforms like **School Master** or **ShuleSoft**.";
+  var GREETING_RE = /^\s*(hi|hello|hey|hola|good (morning|afternoon|evening)|howdy)[!.\s]*$/i;
 
   var history = [];
   var busy = false;
@@ -4124,16 +4147,31 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
   var SEND_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>';
   var STOP_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 
-  function getEndpoints() {
-    // Do not fall back to the dashboard proxy/function: homepage requests must
-    // remain in the isolated marketing-only AI boundary on every host.
-    var isHttp = location.protocol === "http:" || location.protocol === "https:";
-    return isHttp ? [SB_URL] : [];
+  function isLocalOrPreviewHost() {
+    var h = (location.hostname || "").toLowerCase();
+    return h === "localhost" || h === "127.0.0.1" || h.endsWith(".run.app");
   }
 
-  /* Safe DOM markdown renderer (no raw innerHTML on AI responses) */
+  function getEndpoints() {
+    var isHttp = location.protocol === "http:" || location.protocol === "https:";
+    // Use same-origin grounded server in preview/dev; use Supabase Edge Function on live hosts or local file previews.
+    if (isHttp && isLocalOrPreviewHost()) return ["/api/access-ai-home", SB_URL];
+    return [SB_URL];
+  }
+
+  function safeHttpHref(raw) {
+    if (typeof raw !== "string") return "";
+    try {
+      var u = new URL(raw.trim());
+      return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  /* Safe DOM markdown renderer (supports headings, lists, links, code, and comparison tables — no raw innerHTML) */
   function appendInline(parent, text) {
-    var re = /(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|`([^`]+)`)/g;
+    var re = /(\*\*([^*]+)\*\*|\*([^\*\s][^*]*)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|`([^`]+)`)/g;
     var last = 0, m;
     while ((m = re.exec(text)) !== null) {
       if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
@@ -4146,9 +4184,14 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
         em.textContent = m[3];
         parent.appendChild(em);
       } else if (m[4] !== undefined) {
-        var a = document.createElement("a");
-        a.textContent = m[4]; a.href = m[5]; a.target = "_blank"; a.rel = "noopener noreferrer";
-        parent.appendChild(a);
+        var href = safeHttpHref(m[5]);
+        if (href) {
+          var a = document.createElement("a");
+          a.textContent = m[4]; a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer";
+          parent.appendChild(a);
+        } else {
+          parent.appendChild(document.createTextNode(m[4]));
+        }
       } else if (m[6] !== undefined) {
         var cd = document.createElement("code");
         cd.textContent = m[6];
@@ -4159,15 +4202,65 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
 
+  function splitTableRow(line) {
+    return String(line || "").trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return c.trim(); });
+  }
+
+  function isSeparatorRow(line) {
+    var t = String(line || "").trim();
+    if (t.indexOf("|") < 0 && t.indexOf("-") < 0) return false;
+    var cells = splitTableRow(t);
+    return cells.length > 0 && cells.every(function (c) { return /^:?-{2,}:?$/.test(c); });
+  }
+
   function renderMarkdown(container, raw) {
     container.textContent = "";
     var lines = String(raw || "").replace(/\r\n/g, "\n").split("\n");
     var listEl = null;
     var listType = "";
     function closeList() { listEl = null; listType = ""; }
+
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i].trim();
       if (!ln) { closeList(); continue; }
+
+      /* Markdown comparison table */
+      if (ln.indexOf("|") >= 0 && i + 1 < lines.length && isSeparatorRow(lines[i + 1])) {
+        closeList();
+        var headers = splitTableRow(ln);
+        i += 2;
+        var wrap = document.createElement("div");
+        wrap.className = "ai-hm-table-wrap";
+        var tbl = document.createElement("table");
+        var thead = document.createElement("thead");
+        var htr = document.createElement("tr");
+        headers.forEach(function (h) {
+          var th = document.createElement("th");
+          appendInline(th, h);
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        while (i < lines.length && lines[i].trim() !== "" && lines[i].trim().indexOf("|") >= 0) {
+          var cells = splitTableRow(lines[i]);
+          var tr = document.createElement("tr");
+          headers.forEach(function (_, ci) {
+            var td = document.createElement("td");
+            appendInline(td, cells[ci] || "");
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+          i++;
+        }
+        i--;
+        tbl.appendChild(tbody);
+        wrap.appendChild(tbl);
+        container.appendChild(wrap);
+        continue;
+      }
+
       var bm = ln.match(/^[-*•]\s+(.+)$/);
       var om = ln.match(/^\d+[.)]\s+(.+)$/);
       var hm = ln.match(/^#{1,4}\s+(.+)$/);
@@ -4195,6 +4288,63 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     }
   }
 
+  function renderSources(wrapEl, sources) {
+    var old = wrapEl.querySelector(".ai-hm-sources");
+    if (old) old.remove();
+    if (!Array.isArray(sources) || !sources.length) return;
+    var valid = [];
+    sources.forEach(function (s) {
+      if (!s || !s.url) return;
+      var href = safeHttpHref(s.url);
+      if (!href) return;
+      var domain = s.domain || "";
+      if (!domain) {
+        try { domain = new URL(href).hostname.replace(/^www\./i, ""); } catch (e) { domain = href; }
+      }
+      valid.push({ href: href, title: s.title || domain, domain: domain });
+    });
+    if (!valid.length) return;
+
+    var box = document.createElement("div");
+    box.className = "ai-hm-sources";
+    var label = document.createElement("span");
+    label.className = "ai-hm-sources-label";
+    label.textContent = "Web Sources";
+    box.appendChild(label);
+
+    valid.forEach(function (it) {
+      var a = document.createElement("a");
+      a.href = it.href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = it.title + (it.title !== it.domain ? " (" + it.domain + ")" : "");
+      box.appendChild(a);
+    });
+    wrapEl.appendChild(box);
+  }
+
+  function renderRetryActions(bodyEl, question, retryableWithoutWeb) {
+    var actions = document.createElement("div");
+    actions.className = "ai-hm-actions";
+
+    var retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "ai-hm-act primary";
+    retryBtn.textContent = "Retry with Web";
+    retryBtn.addEventListener("click", function () { if (!busy) ask(question, true); });
+    actions.appendChild(retryBtn);
+
+    if (retryableWithoutWeb) {
+      var noWebBtn = document.createElement("button");
+      noWebBtn.type = "button";
+      noWebBtn.className = "ai-hm-act";
+      noWebBtn.textContent = "Answer without Web Search";
+      noWebBtn.addEventListener("click", function () { if (!busy) ask(question, false); });
+      actions.appendChild(noWebBtn);
+    }
+    bodyEl.appendChild(actions);
+  }
+
   function createBubble(role, text, isErr) {
     var wrap = document.createElement("div");
     wrap.className = "ai-hm " + (role === "user" ? "user" : isErr ? "err" : "bot");
@@ -4211,7 +4361,10 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     } else {
       var dots = document.createElement("span");
       dots.className = "ai-hm-dots";
-      dots.innerHTML = '<i></i><i></i><i></i><span>Answering…</span>';
+      var i1 = document.createElement("i"), i2 = document.createElement("i"), i3 = document.createElement("i");
+      var sp = document.createElement("span");
+      sp.textContent = "Analyzing & searching web…";
+      dots.appendChild(i1); dots.appendChild(i2); dots.appendChild(i3); dots.appendChild(sp);
       body.appendChild(dots);
     }
     streamEl.appendChild(wrap);
@@ -4244,275 +4397,195 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     syncComposer();
   }
 
-  /* ===== Instant local answers (facts taken from this page) so common questions never wait on the network ===== */
-  var KB = [
-    { id: "greet", re: /^\s*(hi|hello|hey|hola|good (morning|afternoon|evening)|howdy)\b[\s!.?]*$/i,
-      a: "Hello! I am **Access AI**. Ask me about Access UG features, term pricing, the free trial, Mobile Money checkout, the Android app, or how to register your school." },
-    { id: "pricing", k: ["price", "pricing", "cost", "how much", "per term", "plan", "subscription", "mobile money", "checkout", "charge", "pay", "payment", "ugx", "£", "card"],
-      a: "Access UG pricing is simple and per term:\n\n- **1-month free trial** – full access for 30 days, no payment required to start.\n- **Standard – £9.99 / term** – for schools with fewer than 1,000 total users (up to 999).\n- **Large school – £19.99 / term** – for schools with 1,000 or more learners and staff.\n\nEvery plan includes Access AI, Report Card Studio, Ugandan payroll, DPPA tools and all staff portals. You can pay by **card or Mobile Money (UGX)**." },
-    { id: "trial", k: ["free trial", "trial", "register", "sign up", "signup", "get started", "start", "onboard", "setup", "set up", "verification", "verify", "join"],
-      a: "Starting is quick:\n\n1. **Register your school** with a school email, school code and district, then choose your classes, streams and subjects.\n2. Enter the **6-digit verification code** (and confirmation link) sent to your school email.\n3. **Add your people** – teachers, students and parents activate their accounts on first sign-in.\n4. **Run the term** – attendance, marks, fees and report cards.\n\nYour **1-month free trial** gives full access with no payment needed to begin. Tap **Register your school** on this page to start." },
-    { id: "features", k: ["feature", "include", "included", "what can", "what does", "module", "offer", "capabilit", "everything", "benefit", "what is access ug"],
-      a: "Access UG is one connected workspace for school leaders, teachers, students and parents. It covers:\n\n- **Attendance** – fast roll calls and morning gate check-in\n- **Academics** – marks entry (/20 assessment + /80 end-of-term), UNEB/NCDC grading and Report Card Studio with 10 customizable PDF templates and batch export\n- **Behaviour, homework and timetables**\n- **Fees** – payment codes and live collection tracking\n- **Ugandan payroll** and **DPPA privacy tools**\n- **Messaging** – inbox and bulk SMS broadcasts\n- **Access AI** – a built-in assistant in each portal\n\nEvery plan includes all of this." },
-    { id: "portals", k: ["portal", "role", "teacher", "student", "head teacher", "headteacher", "admin", "dashboard", "who can use", "staff"],
-      a: "Access UG has a portal for each role, all sharing the same live data:\n\n- **School leaders / admins** – admissions, academics, finance, payroll, governance, report cards, Access AI controls and broadcasts.\n- **Teachers** – roll calls, marks entry, behaviour logs, homework and Access AI help.\n- **Students** – grades, timetable, behaviour progress, homework and revision guidance.\n- **Parents** – attendance, grades, conduct, fee payment codes and Parent Guidance Mode in Access AI." },
-    { id: "parents", k: ["parent", "guardian", "my child", "track", "marks", "attendance", "grades", "conduct", "absence"],
-      a: "Parents sign in with their **registered email or parent phone number**. They can:\n\n- check **attendance** and submit absence-excuse requests\n- review **grades and conduct**\n- download released **PDF report cards**\n- copy **fee payment codes** and check their inbox\n- use **Parent Guidance Mode** in Access AI to ask about their child's strengths, attendance and fees\n\nSchools stay in control of what is released." },
-    { id: "payroll", k: ["payroll", "uneb", "ncdc", "grading", "grade", "d1", "dppa", "privacy", "data protection", "cap. 97", "report card", "secure", "security"],
-      a: "Here is how these work together:\n\n- **Payroll** – built for Ugandan schools and included in every plan.\n- **UNEB/NCDC grading** – Primary (D1–F9) and Secondary grading, with automatic /20 assessment and /80 end-of-term marks computing finals out of 100, plus Lower Secondary CBC competency tracking.\n- **Report Card Studio** – 10 customizable PDF templates with batch export.\n- **DPPA privacy** – tools and privacy logs aligned to Uganda's Data Protection and Privacy Act (Cap. 97), plus role-based Access AI levels (Full, Standard, Restricted or Off)." },
-    { id: "app", k: ["android", "apk", "mobile app", "download", "install", "get app", "play store", "phone app"],
-      a: "Access UG has an **Android app**. Use the **Get App** button at the top of this page (or **Download Android app** in the mobile menu) to download the latest APK. The portals also work in any phone or computer browser." },
-    { id: "ai", k: ["access ai", "ai assistant", "chatbot", "artificial", "what is ai", "ai do"],
-      a: "**Access AI** is the built-in assistant in every portal. Teachers use it for workspace help, students for revision guidance alongside their live grades, and parents for Parent Guidance Mode. School admins choose the access level (Full, Standard, Restricted or Off). Here on the homepage I only share public product and onboarding information – no school records." },
-    { id: "founder", k: ["jovan kaliisa", "jovan", "kaliisa", "founder", "who built", "who made", "who created", "creator", "developer of", "who owns", "behind access"],
-      a: "**Access UG** is built by **Jovan Kaliisa**, a Ugandan developer creating connected school-management software for Ugandan schools.\n\n- One workspace for **school leaders, teachers, students and parents**\n- Built around Ugandan needs: **UNEB/NCDC grading**, **UGX Mobile Money**, **Ugandan payroll (PAYE/NSSF)** and **DPPA (Cap. 97)** privacy\n- Android app releases are published on GitHub (**jovankaliisa/AccessUg**)\n\nContact: **jkaliisa256@outlook.com**." },
-    { id: "contact", k: ["contact", "email you", "support", "reach", "phone number", "talk to", "demo", "human", "help me"],
-      a: "You can write to **jkaliisa256@outlook.com** and the team will help. To try the product yourself, tap **Register your school** and start the 1-month free trial." }
-  ];
-  var GENERIC = "I can help with Access UG **features**, **pricing** (Standard £9.99 / term, Large school £19.99 / term), the **1-month free trial**, role portals, payroll, UNEB grading, DPPA privacy and the Android app. Try rephrasing your question, or email **jkaliisa256@outlook.com** for anything specific.";
-
-  function kbMatch(q) {
-    var s = String(q || "").toLowerCase();
-    var best = null, bestScore = 0;
-    for (var i = 0; i < KB.length; i++) {
-      var e = KB[i];
-      if (e.re) { if (e.re.test(q)) return { text: e.a, strong: true }; continue; }
-      var score = 0;
-      for (var j = 0; j < e.k.length; j++) if (s.indexOf(e.k[j]) >= 0) score++;
-      if (score > bestScore) { bestScore = score; best = e; }
+  /* Upgraded grounded SSE + JSON client (no Wikipedia fallback, no premature 3.2s abort) */
+  async function callEndpoint(endpoint, q, useWeb, ctrl, onStatus, onText, onSources) {
+    var headers = {
+      "Content-Type": "application/json",
+      "Accept": "text/event-stream, application/json",
+      "X-Requested-With": "AccessUG-AI"
+    };
+    if (endpoint === SB_URL) {
+      headers["apikey"] = SB_KEY;
+      headers["Authorization"] = "Bearer " + SB_KEY;
     }
-    return best ? { text: best.a, strong: bestScore >= 2 } : null;
-  }
 
-  function typeOut(body, text, signal) {
-    return new Promise(function (resolve) {
-      var i = 0, step = Math.max(10, Math.ceil(text.length / 36));
-      (function tick() {
-        if (signal && signal.aborted) { resolve(); return; }
-        i = Math.min(text.length, i + step);
-        renderMarkdown(body, text.slice(0, i));
-        scrollStream();
-        if (i >= text.length) resolve(); else setTimeout(tick, 10);
-      })();
+    var res = await fetch(endpoint, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({
+        role: "marketing",
+        publicMode: true,
+        currentPage: "home",
+        thinkingLevel: "low",
+        webSearch: useWeb,
+        stream: true,
+        prompt: q,
+        history: history.slice(-8)
+      }),
+      signal: ctrl.signal
     });
-  }
 
-  /* ===== Fast web lookup (Wikipedia, CORS-enabled, ~0.5-1.5s) raced against the AI server ===== */
-  var COMPARE_RE = /\b(compare|comparison|versus|vs\.?|better than|difference between|alternatives?|competitors?|similar to)\b/i;
-  var ACCESS_GLANCE = "### Access UG at a glance\n- Built by **Jovan Kaliisa** for Ugandan schools: one workspace for admins, teachers, students and parents\n- Attendance, UNEB/NCDC marks and **Report Card Studio** (10 PDF templates), fees with payment codes, behaviour, homework, timetables\n- **Ugandan payroll** (PAYE/NSSF), **DPPA** privacy tools, inbox + bulk SMS, built-in **Access AI** and an Android app\n- **1-month free trial**, then **£9.99 / term** (under 1,000 users) or **£19.99 / term** (1,000+), with card or Mobile Money (UGX)\n";
-  var webCache = {};
-  function webLookup(q, outerSignal) {
-    var key = q.toLowerCase();
-    if (webCache[key]) return Promise.resolve(webCache[key]);
-    var ac = new AbortController();
-    var t = setTimeout(function () { ac.abort(); }, 2600);
-    if (outerSignal) outerSignal.addEventListener("abort", function () { ac.abort(); });
-    var term = q.replace(/access\s*ug(anda)?/gi, " ").replace(/\b(compare|comparison|versus|vs\.?|please|tell me|what is|what's|who is|who's|explain)\b/gi, " ").replace(/[?!.,]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || q;
-    var url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=" + encodeURIComponent(term) +
-      "&gsrlimit=3&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exsentences=3&redirects=1";
-    return fetch(url, { signal: ac.signal }).then(function (r) { return r.json(); }).then(function (j) {
-      var pages = j && j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
-      pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
-      var items = pages.filter(function (p) { return p.extract && p.extract.length > 40; })
-        .map(function (p) { return { title: p.title, text: p.extract.replace(/\s+/g, " ").trim(), url: p.fullurl }; });
-      webCache[key] = items;
-      return items;
-    }).catch(function () { return []; }).then(function (x) { clearTimeout(t); return x; });
-  }
-
-  function buildWebAnswer(items, compare) {
-    var out = compare ? ACCESS_GLANCE + "\n" : "";
-    if (items && items.length) {
-      out += "### " + (compare ? "From the web, for comparison" : "From the web") + "\n";
-      items.slice(0, 3).forEach(function (it) {
-        out += "**" + it.title + "** – " + it.text + " ([source](" + it.url + "))\n\n";
-      });
-      if (compare) out += "Tell me which product you want me to compare against and I can go point by point.";
-    } else if (compare) {
-      out += "\nI couldn't reach live web results just now. Tell me which product you are comparing with and I will go point by point.";
-    } else {
-      return "";
+    if (!res.ok) {
+      var errBody = await res.json().catch(function () { return {}; });
+      var err = new Error(errBody.error || ("Access AI returned status " + res.status + "."));
+      err.status = res.status;
+      err.retryableWithoutWeb = Boolean(errBody.retryableWithoutWeb);
+      throw err;
     }
-    return out;
-  }
 
-  /* ===== Network: lenient stream reader (handles every common SSE / NDJSON shape) ===== */
-  function pickDelta(ev) {
-    if (!ev || typeof ev !== "object") return null;
-    if (ev.type === "thought" || ev.type === "sources" || ev.type === "ping") return null;
-    if (typeof ev.text === "string" && (!ev.type || ev.type === "delta" || ev.type === "text")) return { add: ev.text };
-    if (typeof ev.delta === "string") return { add: ev.delta };
-    if (ev.delta && typeof ev.delta.text === "string") return { add: ev.delta.text };
-    if (ev.choices && ev.choices[0]) {
-      var c = ev.choices[0];
-      if (c.delta && typeof c.delta.content === "string") return { add: c.delta.content };
-      if (c.message && typeof c.message.content === "string") return { full: c.message.content };
+    var ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (ct.indexOf("application/json") >= 0) {
+      var data = await res.json().catch(function () { return {}; });
+      var txt = String(data.text || data.reply || data.answer || "").trim();
+      if (Array.isArray(data.sources) && data.sources.length) onSources(data.sources);
+      if (txt) onText(txt);
+      else if (data.error) {
+        var je = new Error(String(data.error));
+        je.retryableWithoutWeb = Boolean(data.retryableWithoutWeb);
+        throw je;
+      }
+      return txt;
     }
-    if (typeof ev.reply === "string") return { full: ev.reply };
-    if ((ev.type === "final" || ev.type === "done" || ev.type === "complete") && typeof ev.text === "string") return { full: ev.text };
-    return null;
-  }
 
-  async function readStream(res, onText, signal) {
-    var out = { full: "", error: "" };
     if (!res.body || typeof res.body.getReader !== "function") {
-      var t = await res.text().catch(function () { return ""; });
-      handleBlock(t);
-      return out;
+      throw new Error("Streaming is not supported in this browser.");
     }
-    var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
-    function handleLine(line) {
-      line = line.trim();
-      if (!line || line.charAt(0) === ":" || line.indexOf("event:") === 0 || line.indexOf("id:") === 0 || line.indexOf("retry:") === 0) return;
-      var raw = line.indexOf("data:") === 0 ? line.slice(5).trim() : line;
-      if (!raw || raw === "[DONE]" || raw.charAt(0) !== "{") return;
-      var ev; try { ev = JSON.parse(raw); } catch (e) { return; }
-      if (ev && (ev.type === "error" || (ev.error && !ev.type))) { out.error = String(ev.error || ev.message || "Access AI error"); return; }
-      var d = pickDelta(ev);
-      if (!d) return;
-      if (typeof d.add === "string" && d.add) out.full += d.add;
-      else if (typeof d.full === "string" && d.full) out.full = d.full;
-      else return;
-      onText(out.full);
-    }
-    function handleBlock(t) { String(t || "").replace(/\r\n/g, "\n").split("\n").forEach(handleLine); }
+
+    var reader = res.body.getReader();
+    var dec = new TextDecoder();
+    var buf = "";
+    var full = "";
+
     try {
       while (true) {
-        if (signal && signal.aborted) break;
+        if (ctrl.signal.aborted) {
+          var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae;
+        }
         var part = await reader.read();
         if (part.done) break;
         buf += dec.decode(part.value, { stream: true }).replace(/\r\n/g, "\n");
-        var nl;
-        while ((nl = buf.indexOf("\n")) >= 0) { handleLine(buf.slice(0, nl)); buf = buf.slice(nl + 1); }
-      }
-      buf += dec.decode();
-      if (buf.trim()) handleBlock(buf);   /* last event may have no trailing newline */
-    } finally { try { reader.releaseLock(); } catch (e) {} }
-    return out;
-  }
+        var frames = buf.split(/\n\n+/);
+        buf = frames.pop() || "";
 
-  async function tryRequest(body, userCtrl, firstMs, onText) {
-    var ac = new AbortController(), timer = null, userStopped = false;
-    function arm(ms) { clearTimeout(timer); timer = setTimeout(function () { ac.abort(); }, ms); }
-    function onUser() { userStopped = true; ac.abort(); }
-    userCtrl.signal.addEventListener("abort", onUser);
-    var out = { text: "", error: "" };
-    try {
-      arm(firstMs);
-      var res = await fetch(SB_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "text/event-stream, application/json", "apikey": SB_KEY, "X-Requested-With": "AccessUG-AI" },
-        body: JSON.stringify(body), signal: ac.signal
-      });
-      if (!res.ok) {
-        var ej = await res.json().catch(function () { return {}; });
-        out.error = ej.error || ("Access AI returned status " + res.status + ".");
-        return out;
+        for (var fi = 0; fi < frames.length; fi++) {
+          var lines = frames[fi].split("\n");
+          for (var li = 0; li < lines.length; li++) {
+            var line = lines[li].trim();
+            if (!line || line.indexOf("data:") !== 0) continue;
+            var raw = line.slice(5).trim();
+            if (!raw || raw === "[DONE]") continue;
+            var ev;
+            try { ev = JSON.parse(raw); } catch (e) { continue; }
+            if (ev.type === "status" && ev.message && onStatus) {
+              onStatus(ev.message);
+            } else if (ev.type === "delta" && typeof ev.text === "string" && ev.text) {
+              full += ev.text;
+              onText(full);
+            } else if (typeof ev.text === "string" && (!ev.type || ev.type === "text")) {
+              full += ev.text;
+              onText(full);
+            } else if (ev.type === "sources" && Array.isArray(ev.sources) && onSources) {
+              onSources(ev.sources);
+            } else if (ev.type === "error" && ev.error) {
+              var se = new Error(String(ev.error));
+              se.retryableWithoutWeb = Boolean(ev.retryableWithoutWeb);
+              throw se;
+            }
+          }
+        }
       }
-      var ct = (res.headers.get("content-type") || "").toLowerCase();
-      if (ct.indexOf("application/json") >= 0) {
-        var data = await res.json().catch(function () { return {}; });
-        out.text = String(data.reply || data.text || data.answer || "").trim();
-        if (!out.text && data.error) out.error = String(data.error);
-      } else {
-        var r = await readStream(res, function (txt) { arm(15000); onText(txt); }, ac.signal);
-        out.text = (r.full || "").trim();
-        if (!out.text && r.error) out.error = r.error;
-      }
-    } catch (err) {
-      if (userStopped) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
-      /* watchdog abort or network error: keep any partial text already streamed */
-      if (!out.text && body._partial) out.text = body._partial();
     } finally {
-      clearTimeout(timer);
-      userCtrl.signal.removeEventListener("abort", onUser);
+      try { reader.releaseLock(); } catch (e) {}
     }
-    return out;
+
+    return full.trim();
   }
 
-  async function callServer(q, ctrl, onText) {
-    var base = { role: "marketing", publicMode: true, currentPage: "home", thinkingLevel: "low", textOnly: true, webSearch: true, fast: true, maxSeconds: 4, brand: "Access UG by Jovan Kaliisa", prompt: q, history: history.slice(-6) };
-    var partial = "";
-    var track = function (t) { partial = t; onText(t); };
-    var s = Object.assign({ stream: true }, base);
-    Object.defineProperty(s, "_partial", { value: function () { return partial; }, enumerable: false });
-    var r = await tryRequest(s, ctrl, 9000, track);          /* 9s to first token, then 15s idle */
-    if (r.text) return r;
-    if (ctrl.signal.aborted) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
-    var r2 = await tryRequest(Object.assign({ stream: false }, base), ctrl, 20000, onText);   /* plain JSON retry */
-    return r2.text ? r2 : { text: "", error: r2.error || r.error };
-  }
-
-  async function ask(rawQ) {
-    var q = String(rawQ || "").trim().slice(0, 1000);
+  async function ask(rawQ, overrideWebSearch) {
+    var q = String(rawQ || "").trim().slice(0, 1200);
     if (!q || busy) return;
+    var useWeb = typeof overrideWebSearch === "boolean" ? overrideWebSearch : true;
 
     createBubble("user", q, false);
     var bot = createBubble("bot", "", false);
     inputEl.value = "";
+
+    if (GREETING_RE.test(q)) {
+      var greet = "Hello! I am **Access AI**. Ask me about Access UG features, pricing, UNEB grading, payroll, or compare us with platforms like **School Master** or **ShuleSoft**.";
+      renderMarkdown(bot.body, greet);
+      history.push({ role: "user", text: q }, { role: "assistant", text: greet });
+      syncComposer();
+      scrollStream();
+      return;
+    }
+
     busy = true;
     syncComposer();
     scrollStream();
 
     var ctrl = new AbortController();
     activeCtrl = ctrl;
-    var slow = setTimeout(function () {
-      var sp = bot.body.querySelector(".ai-hm-dots span");
-      if (sp) sp.textContent = "Searching the web…";
-    }, 1000);
+    var finalReply = "";
+    var finalSources = [];
+    var endpoints = getEndpoints();
 
-    var reply = "";
     try {
-      var local = kbMatch(q);
-      var compare = COMPARE_RE.test(q);
-      if (local && local.strong && !compare) {
-        reply = local.text;
-        await typeOut(bot.body, reply, ctrl.signal);
-      } else {
-        var sctrl = new AbortController();
-        ctrl.signal.addEventListener("abort", function () { try { sctrl.abort(); } catch (e) {} });
-        var webP = webLookup(q, ctrl.signal);          /* starts instantly, in parallel */
-        var res = await new Promise(function (resolve) {
-          var mode = "pending";
-          var deadline = setTimeout(function () {       /* no server token in 3.2s -> answer from fast path */
-            if (mode === "pending") { mode = "fallback"; try { sctrl.abort(); } catch (e) {} resolve({ fallback: true }); }
-          }, 3200);
-          if (!getEndpoints().length) { clearTimeout(deadline); mode = "fallback"; resolve({ fallback: true }); return; }
-          callServer(q, sctrl, function (txt) {
-            if (mode === "pending") { mode = "server"; clearTimeout(deadline); }
-            if (mode === "server") { renderMarkdown(bot.body, txt); scrollStream(); }
-          }).then(function (r) {
-            clearTimeout(deadline);
-            if (mode === "fallback") return;
-            resolve(r && r.text ? { text: r.text } : { fallback: true });
-          }).catch(function (e) {
-            clearTimeout(deadline);
-            if (mode === "fallback") return;
-            if (ctrl.signal.aborted) resolve({ aborted: true }); else resolve({ fallback: true });
-          });
-        });
-        if (res.aborted) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
-        if (res.text) {
-          reply = res.text;
-          renderMarkdown(bot.body, reply);
-        } else {
-          var items = await webP;
-          reply = buildWebAnswer(items, compare) || (local && local.text) || GENERIC;
-          renderMarkdown(bot.body, reply);
+      if (!endpoints.length) {
+        throw new Error("Open this page over http:// or https:// to connect to Access AI.");
+      }
+
+      var lastErr = null;
+      for (var ei = 0; ei < endpoints.length; ei++) {
+        var ep = endpoints[ei];
+        try {
+          finalReply = await callEndpoint(
+            ep,
+            q,
+            useWeb,
+            ctrl,
+            function (msg) {
+              var sp = bot.body.querySelector(".ai-hm-dots span");
+              if (sp) sp.textContent = msg;
+            },
+            function (txt) {
+              renderMarkdown(bot.body, txt);
+              scrollStream();
+            },
+            function (srcs) {
+              finalSources = srcs;
+              renderSources(bot.wrap, srcs);
+              scrollStream();
+            }
+          );
+          if (finalReply) break;
+        } catch (err) {
+          if (err && err.name === "AbortError") throw err;
+          lastErr = err;
+          // Only fall over from local /api/access-ai-home to SB_URL when route is missing (404).
+          if (!(ep !== SB_URL && err && err.status === 404)) break;
         }
       }
-      if (reply) {
-        history.push({ role: "user", text: q }, { role: "assistant", text: reply });
-        if (history.length > 10) history = history.slice(-10);
+
+      if (!finalReply) {
+        throw lastErr || new Error("Access AI did not return a response. Please try again.");
       }
+
+      renderMarkdown(bot.body, finalReply);
+      renderSources(bot.wrap, finalSources);
+      history.push({ role: "user", text: q }, { role: "assistant", text: finalReply });
+      if (history.length > 10) history = history.slice(-10);
     } catch (err) {
       if (err && err.name === "AbortError") {
-        if (!bot.body.textContent.trim() || bot.body.querySelector(".ai-hm-dots")) renderMarkdown(bot.body, "Response stopped.");
+        if (!bot.body.textContent.trim() || bot.body.querySelector(".ai-hm-dots")) {
+          renderMarkdown(bot.body, "Response stopped.");
+        }
       } else {
-        renderMarkdown(bot.body, GENERIC);
+        bot.wrap.className = "ai-hm err";
+        var msg = (err && err.message) ? err.message : "Could not reach Access AI right now. Please try again.";
+        renderMarkdown(bot.body, msg);
+        renderRetryActions(bot.body, q, Boolean(err && err.retryableWithoutWeb));
       }
     } finally {
-      clearTimeout(slow);
       activeCtrl = null;
       busy = false;
       syncComposer();
