@@ -3096,13 +3096,16 @@ window.AG_PRIMARY = (function () {
   <div class="card-head"><div><h3>Monthly Payroll Schedule</h3><div class="muted" id="agPayrollStatusLine">Status: Draft</div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn secondary small" id="agPayrollExportCsvBtn" type="button">Export Bank / MoMo CSV</button>
+      <button class="btn secondary small" id="agPayrollSaveBtn" type="button">Save Draft</button>
       <button class="btn secondary small" id="agPayrollPrepareBtn" type="button">1. Prepare Run (Bursar Maker)</button>
       <button class="btn success small" id="agPayrollApproveBtn" type="button">2. Approve Run (Headteacher Checker)</button>
+      <button class="btn secondary small" id="agPayrollPaidBtn" type="button">3. Mark Paid</button>
     </div>
   </div>
   <div class="toolbar">
     <div class="field"><label for="agPayrollMonth">Payroll Period</label><input id="agPayrollMonth" type="month" value="2026-12"/></div>
     <div class="field"><label for="agPayrollRemitHint">URA/NSSF Remittance Due</label><input readonly value="15th of following month"/></div>
+    <div class="field"><label class="checkline" title="Only enable if one person must both prepare and approve payroll"><input type="checkbox" id="agPayrollSingleApprover"> Small school: allow the same person to prepare and approve</label></div>
   </div>
   <div id="agPayrollHost"><div class="empty">Loading staff &amp; teaching payroll schedule…</div></div>
 </div>
@@ -3147,6 +3150,8 @@ window.AG_PRIMARY = (function () {
     <div class="formgrid" style="margin-bottom:12px">
       <div class="field"><label for="dppaRetAdm">Admissions Retention (Years)</label><input id="dppaRetAdm" type="number" value="5"/></div>
       <div class="field"><label for="dppaRetFin">Financial Records Retention (Years)</label><input id="dppaRetFin" type="number" value="10"/></div>
+      <div style="grid-column:1/-1"><button class="btn small secondary" type="button" id="agDppaSaveRetentionBtn">Save Retention Schedule</button></div>
+      <div class="field"><label for="dppaDsrKind">Record Type</label><select id="dppaDsrKind"><option value="dsr">Data Subject Request</option><option value="breach">Breach / PDPO Notice</option><option value="review">Compliance Review</option><option value="other">Other</option></select></div>
       <div class="field"><label for="dppaDsrTitle">New DSR or Breach Notice</label><input id="dppaDsrTitle" placeholder="e.g. Parent export request / PDPO check"/></div>
       <div style="display:flex;align-items:end;gap:8px"><button class="btn small secondary" type="button" id="agDppaAddDsrBtn">Log DSR / Notice</button></div>
     </div>
@@ -5033,6 +5038,7 @@ function logAudit(action, target, details) {
   });
   auditLogs = auditLogs.slice(0, 150);
   writeSchoolJson("accessug_school_audit", auditLogs);
+  try { if (supabaseClient && schoolId) supabaseClient.rpc("ag_log_audit", { p_event_type: "portal." + String(action).toLowerCase().replace(/[^a-z0-9]+/g, "_"), p_entity_type: "school_portal", p_entity_id: null, p_details: { target: String(target || ""), details: String(details || "") } }).then(function () {}, function () {}); } catch (e) {}
   if (typeof window.renderSchoolAuditLog === "function") window.renderSchoolAuditLog();
 }
 function downloadCsv(filename, text) {
@@ -14940,62 +14946,76 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 <script id="agAuditModulesJs">
 (function(){
   "use strict";
+  /* Access UG — school modules backed by Supabase (Postgres is the single source of truth).
+     No localStorage fallbacks: if the database refuses or is unreachable, the user sees the real error. */
   function $(id){ return document.getElementById(id); }
   function E(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-  function stRead(k, d){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; }catch(e){ return d; } }
-  function stWrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function gState(k){ return (window.AccessApp && window.AccessApp.state && k in window.AccessApp.state) ? window.AccessApp.state[k] : undefined; }
   function notify(id, text, type){ if(typeof notice === "function") notice(id, text, type); else { var el=$(id); if(el){ el.textContent=text; el.className="notice show "+(type||"info"); } } }
+  function errMsg(e){
+    var m = (e && (e.message || e.details)) || String(e);
+    if(/row-level security|permission denied|42501/i.test(m)) return "Your role is not permitted to do this. " + (/row-level/i.test(m) ? "" : m);
+    return m;
+  }
+  function money(n){ return "UGX " + Math.round(Number(n||0)).toLocaleString(); }
+  function stamp(ts){ return String(ts||"").slice(0,16).replace("T"," "); }
+  function nameOfPerson(x){ return x.full_name || [x.first_name, x.last_name].filter(Boolean).join(" ").trim() || x.name || x.email || "Staff"; }
+  function db(){ var sb = gState("sb"); if(!sb) throw new Error("Not connected to the database yet. Please wait a moment and try again."); return sb; }
+  async function rpc(name, args){
+    if(typeof navigator !== "undefined" && navigator.onLine === false) throw new Error("You are offline. This action needs an internet connection.");
+    var r = await db().rpc(name, args || {});
+    if(r.error) throw new Error(r.error.message || String(r.error));
+    return r.data;
+  }
+  function whenReady(fn){
+    var tries = 0, t = setInterval(function(){
+      tries++;
+      if(gState("sb") && gState("schoolId")){ clearInterval(t); try{ fn(); }catch(e){} }
+      else if(tries > 150) clearInterval(t);
+    }, 400);
+  }
+  function busy(btn, on){ if(btn){ btn.disabled = !!on; btn.style.opacity = on ? ".6" : ""; } }
 
-  /* 1. Unified RBAC Staff Shell (Audit Section 3.3) */
-  var RBAC_PAGES = {
-    "director of studies": ["dashboard","access-ai","leaderboards","inbox","messages","teachers","students","academics","academic-settings","report-cards","timetable","rollover","behaviour","appearance"],
-    "bursar": ["dashboard","access-ai","inbox","messages","students","fees-update","fees-analysis","fees-codes","payroll","excel-center","appearance"],
-    "secretary": ["dashboard","inbox","messages","students","bulk","staff","live-checkin","tutorials","appearance"],
-    "nurse": ["dashboard","inbox","messages","campus-ops","students","live-checkin","appearance"],
-    "librarian": ["dashboard","inbox","messages","campus-ops","tutorials","appearance"],
-    "boarding warden": ["dashboard","inbox","messages","campus-ops","attendance","behaviour","appearance"],
-    "security": ["dashboard","live-checkin","qr-management","attendance","campus-ops","appearance"],
-    "driver": ["dashboard","campus-ops","messages","inbox","appearance"],
-    "cook": ["dashboard","campus-ops","messages","inbox","appearance"],
-    "head cook": ["dashboard","campus-ops","messages","inbox","appearance"],
-    "lab technician": ["dashboard","campus-ops","academics","messages","inbox","appearance"],
-    "cleaner": ["dashboard","campus-ops","messages","inbox","appearance"]
-  };
-  function applyUnifiedRbacRole(roleName){
-    var norm = String(roleName || "").trim().toLowerCase().replace(/[-_]+/g, " ");
+  /* ============ 1. RBAC — role + allowed pages resolved on the SERVER ============ */
+  var PREVIEW_KEY = { "Director of Studies":"dos","Bursar":"bursar","Secretary":"secretary","Nurse":"nurse","Librarian":"librarian",
+    "Boarding Warden":"warden","Security":"security","Driver":"driver","Cook":"cook","Lab Technician":"lab","Cleaner":"cleaner" };
+  var STAFF_CTX = null, MATRIX = null;
+  function applyPages(allowed, label){
     var badge = $("agActiveRoleBadge");
-    var allowed = RBAC_PAGES[norm] || null;
-    if(badge){
-      if(norm && allowed){ badge.style.display = "inline-flex"; badge.textContent = "Role: " + roleName; }
-      else { badge.style.display = "none"; }
-    }
+    if(badge){ if(allowed && label){ badge.style.display = "inline-flex"; badge.textContent = "Role: " + label; } else badge.style.display = "none"; }
     document.querySelectorAll("#sidebarNav [data-page]").forEach(function(btn){
-      var p = btn.dataset.page;
-      btn.style.display = (!allowed || allowed.indexOf(p) >= 0) ? "" : "none";
+      btn.style.display = (!allowed || allowed.indexOf(btn.dataset.page) >= 0) ? "" : "none";
     });
     if(allowed && typeof window.showPage === "function"){
-      var curActive = document.querySelector(".page.active");
-      if(curActive && allowed.indexOf(curActive.id) < 0) window.showPage("dashboard");
+      var cur = document.querySelector(".page.active");
+      if(cur && allowed.indexOf(cur.id) < 0) window.showPage("dashboard");
     }
   }
-  try{
-    var qpRole = new URLSearchParams(location.search).get("staff_role");
-    if(qpRole) localStorage.setItem("accessug_staff_role", qpRole);
-    var savedStaffRole = localStorage.getItem("accessug_staff_role") || "";
-    if(savedStaffRole && !/school|headteacher|admin|co-admin/i.test(savedStaffRole)) applyUnifiedRbacRole(savedStaffRole);
-    var pvSel = $("agPreviewStaffRoleSelect");
-    if(pvSel){
-      if(savedStaffRole) pvSel.value = savedStaffRole;
-      pvSel.addEventListener("change", function(){
-        if(pvSel.value) localStorage.setItem("accessug_staff_role", pvSel.value);
-        else localStorage.removeItem("accessug_staff_role");
-        applyUnifiedRbacRole(pvSel.value);
+  async function loadMatrix(){
+    if(MATRIX) return MATRIX;
+    var r = await db().from("role_page_access").select("role_key,page_key");
+    if(r.error) throw r.error;
+    MATRIX = {};
+    (r.data || []).forEach(function(x){ (MATRIX[x.role_key] = MATRIX[x.role_key] || []).push(x.page_key); });
+    return MATRIX;
+  }
+  whenReady(async function(){
+    var pv = $("agPreviewStaffRoleSelect");
+    try{ STAFF_CTX = await rpc("ag_my_staff_context"); }catch(e){ return; }
+    if(STAFF_CTX && STAFF_CTX.is_head){
+      applyPages(null);
+      if(pv) pv.addEventListener("change", async function(){
+        if(!pv.value) return applyPages(null);
+        try{ var m = await loadMatrix(); applyPages(m[PREVIEW_KEY[pv.value]] || null, pv.value + " (preview)"); }
+        catch(e){ notify("settingsNotice", "Could not load the role matrix: " + errMsg(e), "err"); }
       });
+    } else {
+      if(pv) pv.style.display = "none";                 // only heads may preview other roles
+      if(STAFF_CTX && Array.isArray(STAFF_CTX.pages) && STAFF_CTX.pages.length) applyPages(STAFF_CTX.pages, STAFF_CTX.role);
     }
-  }catch(e){}
+  });
 
-  /* 2. 8-Tab Settings Studio + Unsaved Indicator (Audit Section 3.1) */
+  /* ============ 2. Settings Studio — typed, validated, audited server-side ============ */
   var settingsTabsBar = $("agSettingsTabsBar");
   if(settingsTabsBar){
     settingsTabsBar.addEventListener("click", function(ev){
@@ -15012,239 +15032,238 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
       settingsPage.addEventListener("change", function(ev){ if(!ev.target.closest("#agPreviewStaffRoleSelect")){ var bar = $("settingsUnsavedBar"); if(bar) bar.style.display = "flex"; } });
     }
   }
-  async function saveDomainSettingsPatch(patch, label){
+  function setVal(id, v){ var el = $(id); if(el && v !== undefined && v !== null) el.value = v; }
+  async function loadDomainSettings(){
+    var sid = gState("schoolId"); if(!sid) return;
+    var r = await db().from("school_settings").select("settings").eq("school_id", sid).maybeSingle();
+    if(r.error){ notify("settingsNotice", "Could not load settings: " + errMsg(r.error), "err"); return; }
+    var s = (r.data && r.data.settings) || {}, f = s.finance_config || {}, c = s.comms_config || {}, d = s.dppa_retention || {};
+    setVal("agTrackMode", s.curriculum_track); setVal("agActiveYearInp", s.active_year);
+    setVal("agFormativeCap", s.formative_weight); setVal("agSummativeCap", s.summative_weight);
+    setVal("finCurrency", f.currency); setVal("finChannel", f.channel); setVal("finReceiptPrefix", f.receipt_prefix); setVal("finLateFee", f.late_fee_days);
+    setVal("smsProvider", c.sms_provider); setVal("smsSenderId", c.sender_id); setVal("smsQuietHours", c.quiet_hours);
+    if($("smsAutoAbsence") && c.auto_absence_alert !== undefined) $("smsAutoAbsence").checked = !!c.auto_absence_alert;
+    setVal("dppaRetAdm", d.admissions_years); setVal("dppaRetFin", d.financial_years);
+    if($("agPayrollSingleApprover")) $("agPayrollSingleApprover").checked = !!s.payroll_single_approver;
     var bar = $("settingsUnsavedBar"); if(bar) bar.style.display = "none";
-    var sid = gState("schoolId"), sb = gState("sb");
-    var local = stRead("accessug_domain_settings_v1", {});
-    stWrite("accessug_domain_settings_v1", Object.assign({}, local, patch));
-    if(sb && sid){
-      try{
-        var cur = await sb.from("school_settings").select("settings").eq("school_id", sid).maybeSingle();
-        var prev = (cur.data && cur.data.settings) || {};
-        await sb.from("school_settings").upsert({ school_id: sid, settings: Object.assign({}, prev, patch), updated_at: new Date().toISOString() }, { onConflict: "school_id" });
-      }catch(e){}
+  }
+  whenReady(loadDomainSettings);
+  var settingsEl = $("settings");
+  if(settingsEl && window.MutationObserver){
+    new MutationObserver(function(){ if(settingsEl.classList.contains("active")) loadDomainSettings(); }).observe(settingsEl, { attributes:true, attributeFilter:["class"] });
+  }
+  async function saveDomainSettingsPatch(patch, label, noticeId){
+    try{
+      await rpc("school_patch_settings", { p_patch: patch });
+      var bar = $("settingsUnsavedBar"); if(bar) bar.style.display = "none";
+      notify(noticeId || "settingsNotice", label + " saved.", "ok");
+      return true;
+    }catch(e){
+      notify(noticeId || "settingsNotice", "Could not save " + label + ": " + errMsg(e), "err");
+      return false;
     }
-    notify("settingsNotice", label + " saved.", "ok");
-    if(typeof logAudit === "function") logAudit("Settings Updated", label, "Committed to settings schema");
   }
   $("agSaveDomainAcademic")?.addEventListener("click", function(){
     saveDomainSettingsPatch({
       curriculum_track: $("agTrackMode")?.value || "primary_d1_f9",
-      active_year: $("agActiveYearInp")?.value || "2026",
+      active_year: $("agActiveYearInp")?.value || String(new Date().getFullYear()),
       formative_weight: Number($("agFormativeCap")?.value || 20),
       summative_weight: Number($("agSummativeCap")?.value || 80)
     }, "Academic & Grading Policy");
   });
   $("agSaveDomainFinance")?.addEventListener("click", function(){
-    saveDomainSettingsPatch({
-      finance_config: {
-        currency: $("finCurrency")?.value || "UGX",
-        channel: $("finChannel")?.value || "SchoolPay",
-        receipt_prefix: $("finReceiptPrefix")?.value || "AUG-RCP-2026-",
-        late_fee_days: Number($("finLateFee")?.value || 14)
-      }
-    }, "Finance & Payment Channels");
+    saveDomainSettingsPatch({ finance_config: {
+      currency: ($("finCurrency")?.value || "UGX").toUpperCase(), channel: $("finChannel")?.value || "SchoolPay",
+      receipt_prefix: $("finReceiptPrefix")?.value || "", late_fee_days: Number($("finLateFee")?.value || 14)
+    }}, "Finance & Payment Channels");
   });
   $("agSaveDomainComms")?.addEventListener("click", function(){
-    saveDomainSettingsPatch({
-      comms_config: {
-        sms_provider: $("smsProvider")?.value || "africastalking",
-        sender_id: ($("smsSenderId")?.value || "ACCESSUG").toUpperCase(),
-        quiet_hours: $("smsQuietHours")?.value || "21:00 – 06:30 EAT",
-        auto_absence_alert: Boolean($("smsAutoAbsence")?.checked)
-      }
-    }, "Communications & SMS Gateway");
+    saveDomainSettingsPatch({ comms_config: {
+      sms_provider: $("smsProvider")?.value || "africastalking", sender_id: ($("smsSenderId")?.value || "ACCESSUG").toUpperCase(),
+      quiet_hours: $("smsQuietHours")?.value || "", auto_absence_alert: Boolean($("smsAutoAbsence")?.checked)
+    }}, "Communications & SMS Gateway");
   });
 
-  /* 3. Student Promotion, Rollover & Alumni Wizard (Audit Section 4.1) */
-  function nextUgandanClass(curClass){
-    var s = String(curClass || "").trim();
-    var mP = /^P\.?\s*([1-7])(.*)$/i.exec(s);
-    if(mP){ var n = Number(mP[1]); return n >= 7 ? { action:"alumni", next:"Alumni (PLE Graduate)" } : { action:"promote", next:"P." + (n+1) + (mP[2]||"") }; }
-    var mS = /^S\.?\s*([1-6])(.*)$/i.exec(s);
-    if(mS){ var n2 = Number(mS[1]); if(n2 === 4 || n2 >= 6) return { action:"alumni", next:"Alumni (UNEB Candidate)" }; return { action:"promote", next:"S." + (n2+1) + (mS[2]||"") }; }
-    return { action:"promote", next: s ? (s + " (Next)") : "Next Class" };
+  /* ============ 3. Promotion / Rollover / Alumni — computed and applied on the server ============ */
+  var ROLL = { rows: [], act: [] };
+  function rollTarget(r, act){
+    if(act === "promote") return r.to_class || "No class found for next level";
+    if(act === "repeat") return r.from_class || "Same class";
+    if(act === "alumni") return "Graduated (keeps " + (r.from_class || "class") + " as history)";
+    return "Transferred out";
   }
-  var rolloverProposals = [];
-  window.agRenderRolloverWizard = function(){
+  function rollYears(){
+    var f = parseInt($("rolloverFromYear")?.value, 10), t = parseInt($("rolloverToYear")?.value, 10);
+    if(!f || !t || t <= f) throw new Error("Enter a valid From Year and a later To Year.");
+    return { f: f, t: t };
+  }
+  window.agRenderRolloverWizard = async function(){
     var host = $("agRolloverTableHost"); if(!host) return;
-    var list = (gState("students") || []).slice();
-    if(!list.length){
-      list = [
-        { id:"stu-demo-1", full_name:"Nakato Sarah", class_level:"P.5 East", total_fees:650000, fees_paid:500000 },
-        { id:"stu-demo-2", full_name:"Kato Brian", class_level:"P.7 North", total_fees:750000, fees_paid:750000 },
-        { id:"stu-demo-3", full_name:"Namono Grace", class_level:"S.4 West", total_fees:980000, fees_paid:880000 }
-      ];
-    }
-    rolloverProposals = list.map(function(st){
-      var cur = st.class_level || "P.5 East";
-      var prop = nextUgandanClass(cur);
-      var bal = Math.max(0, Number(st.total_fees||0) - Number(st.fees_paid||0));
-      return { id: st.id, name: st.full_name || [st.first_name, st.last_name].filter(Boolean).join(" ") || "Learner", cur: cur, action: prop.action, nextClass: prop.next, carryForward: bal };
-    });
-    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Current Class</th><th>Decision</th><th>Target Class / Status</th><th>Fee Carry-Forward</th></tr></thead><tbody>' +
-      rolloverProposals.map(function(r, i){
-        return '<tr><td><strong>' + E(r.name) + '</strong></td><td>' + E(r.cur) + '</td>' +
+    host.innerHTML = '<div class="empty">Computing proposals from live class and fee records…</div>';
+    try{
+      var y = rollYears();
+      var rows = await rpc("school_propose_rollover", { p_from_year: y.f, p_to_year: y.t });
+      ROLL.rows = rows || []; ROLL.act = ROLL.rows.map(function(r){ return r.action; });
+      drawRollover();
+    }catch(e){ host.innerHTML = '<div class="empty">' + E(errMsg(e)) + '</div>'; }
+  };
+  function drawRollover(){
+    var host = $("agRolloverTableHost"); if(!host) return;
+    if(!ROLL.rows.length){ host.innerHTML = '<div class="empty">No active learners to roll over.</div>'; return; }
+    var counts = { promote:0, repeat:0, alumni:0, transfer:0 }; ROLL.act.forEach(function(a){ counts[a]++; });
+    var carry = ROLL.rows.reduce(function(s, r, i){ return s + (ROLL.act[i] === "transfer" ? 0 : Number(r.carry_forward||0)); }, 0);
+    host.innerHTML = '<p class="muted" style="margin:0 0 8px">' + counts.promote + ' promote · ' + counts.repeat + ' repeat · ' + counts.alumni + ' graduate · ' + counts.transfer + ' transfer · fee arrears carried forward: <strong>' + money(carry) + '</strong></p>' +
+      '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Current Class</th><th>Decision</th><th>Target / Status</th><th>Fee Carry-Forward</th></tr></thead><tbody>' +
+      ROLL.rows.map(function(r, i){
+        var a = ROLL.act[i];
+        return '<tr><td><strong>' + E(r.student_name) + '</strong></td><td>' + E(r.from_class) + '</td>' +
           '<td><select class="ag-ro-act" data-idx="' + i + '" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px">' +
-            '<option value="promote"' + (r.action==="promote"?" selected":"") + '>Promote</option>' +
-            '<option value="repeat"' + (r.action==="repeat"?" selected":"") + '>Repeat Class</option>' +
-            '<option value="alumni"' + (r.action==="alumni"?" selected":"") + '>Archive as Alumni</option>' +
-            '<option value="transfer">Transfer Out</option>' +
-          '</select></td>' +
-          '<td class="ag-ro-target" data-idx="' + i + '">' + E(r.nextClass) + '</td>' +
-          '<td class="font-mono">UGX ' + r.carryForward.toLocaleString() + '</td></tr>';
+          ["promote","repeat","alumni","transfer"].map(function(o){ return '<option value="' + o + '"' + (a===o?" selected":"") + '>' + ({promote:"Promote",repeat:"Repeat Class",alumni:"Graduate as Alumni",transfer:"Transfer Out"})[o] + '</option>'; }).join("") +
+          '</select></td><td class="ag-ro-target" data-idx="' + i + '">' + E(rollTarget(r, a)) + '</td>' +
+          '<td class="font-mono">' + money(r.carry_forward) + '</td></tr>';
       }).join("") + '</tbody></table></div>';
     host.querySelectorAll(".ag-ro-act").forEach(function(sel){
-      sel.onchange = function(){
-        var idx = Number(sel.dataset.idx), row = rolloverProposals[idx];
-        row.action = sel.value;
-        if(row.action === "repeat") row.nextClass = row.cur;
-        else if(row.action === "alumni") row.nextClass = "Alumni (" + ($("rolloverFromYear")?.value||"2026") + ")";
-        else if(row.action === "transfer") row.nextClass = "Transferred Out";
-        else row.nextClass = nextUgandanClass(row.cur).next;
-        var tgt = host.querySelector('.ag-ro-target[data-idx="' + idx + '"]');
-        if(tgt) tgt.textContent = row.nextClass;
-      };
+      sel.onchange = function(){ ROLL.act[Number(sel.dataset.idx)] = sel.value; drawRollover(); };
     });
-  };
+  }
   $("agGenerateRolloverBtn")?.addEventListener("click", window.agRenderRolloverWizard);
   $("agApplyRolloverBtn")?.addEventListener("click", async function(){
-    if(!rolloverProposals.length) window.agRenderRolloverWizard();
-    var fromY = $("rolloverFromYear")?.value || "2026", toY = $("rolloverToYear")?.value || "2027";
-    stWrite("accessug_rollover_archive_" + fromY, { fromYear: fromY, toYear: toY, timestamp: new Date().toISOString(), rows: rolloverProposals });
-    var sb = gState("sb");
-    if(sb){
-      for(var i=0;i<rolloverProposals.length;i++){
-        var r = rolloverProposals[i];
-        if(String(r.id).indexOf("stu-demo") !== 0){
-          var patch = r.action === "alumni" ? { status:"graduated", class_level: r.nextClass } : r.action === "transfer" ? { status:"transferred" } : { class_level: r.nextClass };
-          await sb.from("students").update(patch).eq("id", r.id).then(function(){}).catch(function(){});
-        }
-      }
-    }
-    if(typeof logAudit === "function") logAudit("Academic Rollover", fromY + " → " + toY, rolloverProposals.length + " student records transitioned");
-    notify("rolloverNotice", "Rollover " + fromY + " → " + toY + " complete: " + rolloverProposals.length + " student transitions archived & applied.", "ok");
+    var btn = this;
+    try{
+      var y = rollYears();
+      if(!ROLL.rows.length){ await window.agRenderRolloverWizard(); if(!ROLL.rows.length) return; }
+      var over = []; ROLL.rows.forEach(function(r, i){ if(ROLL.act[i] !== r.action) over.push({ student_id: r.student_id, action: ROLL.act[i] }); });
+      if(!window.confirm("Apply rollover " + y.f + " → " + y.t + " to " + ROLL.rows.length + " learners?\n\nThis changes every learner's class or status and can only be run once per year pair.")) return;
+      busy(btn, true);
+      var res = await rpc("school_apply_rollover", { p_from_year: y.f, p_to_year: y.t, p_overrides: over });
+      var extra = res.unplaced ? " " + res.unplaced + " learner(s) have no class of the next level yet — create those classes and assign them." : "";
+      notify("rolloverNotice", "Rollover " + y.f + " → " + y.t + " complete: " + res.promoted + " promoted, " + res.repeated + " repeating, " + res.alumni + " graduated, " + res.transferred + " transferred." + extra + " Reload the page to see updated rosters.", res.unplaced ? "info" : "ok");
+      ROLL.rows = []; var host = $("agRolloverTableHost"); if(host) host.innerHTML = '<div class="empty">Rollover applied. It is recorded in the audit trail.</div>';
+    }catch(e){ notify("rolloverNotice", "Rollover failed: " + errMsg(e), "err"); }
+    finally{ busy(btn, false); }
   });
 
-  /* 4. Ugandan Staff Payroll: Progressive PAYE + 15% NSSF + LST + Maker-Checker (Audit Section 4.2) */
-  function computeUgandanPayrollRow(gross){
-    var g = Math.max(0, Number(gross || 0));
-    var nssfEmp = Math.round(g * 0.05);
-    var nssfEmpr = Math.round(g * 0.10);
-    // URA Monthly PAYE bands: 0% <= 235k; 10% (235k-335k); 20% (335k-410k); 30% (>410k) + 10% surcharge >10m
-    var paye = 0;
-    if(g > 410000) paye = 25000 + (g - 410000) * 0.30;
-    else if(g > 335000) paye = 10000 + (g - 335000) * 0.20;
-    else if(g > 235000) paye = (g - 235000) * 0.10;
-    if(g > 10000000) paye += (g - 10000000) * 0.10;
-    paye = Math.round(paye);
+  /* ============ 4. Ugandan Staff Payroll — saved server-side, maker-checker enforced by the database ============ */
+  function calcRow(gross){   // display preview only; the database recalculates on save and is authoritative
+    var g = Math.max(0, Number(gross||0)), ne = Math.round(g*0.05), nr = Math.round(g*0.10), paye = 0;
+    if(g > 410000) paye = 25000 + (g-410000)*0.30; else if(g > 335000) paye = 10000 + (g-335000)*0.20; else if(g > 235000) paye = (g-235000)*0.10;
+    if(g > 10000000) paye += (g-10000000)*0.10; paye = Math.round(paye);
     var lst = g >= 1000000 ? 8333 : g >= 500000 ? 5000 : g >= 300000 ? 2500 : 0;
-    var net = Math.max(0, g - nssfEmp - paye - lst);
-    return { gross: g, nssfEmp: nssfEmp, nssfEmpr: nssfEmpr, paye: paye, lst: lst, net: net };
+    return { paye: paye, ne: ne, nr: nr, lst: lst, net: Math.max(0, g - ne - paye - lst) };
   }
-  window.agRenderPayrollModule = function(){
-    var host = $("agPayrollHost"), statusEl = $("agPayrollStatusLine"); if(!host) return;
-    var period = $("agPayrollMonth")?.value || "2026-12";
-    var runs = stRead("accessug_payroll_runs_v1", {});
-    var run = runs[period];
-    if(!run){
-      var people = [].concat(gState("teachers") || [], gState("staffCache") || []);
-      if(!people.length){
-        people = [
-          { id:"pay-1", full_name:"Ronald Kato", role:"Teacher", salary:1250000 },
-          { id:"pay-2", full_name:"Grace Namukasa", role:"Director of Studies", salary:1650000 },
-          { id:"pay-3", full_name:"Moses Ssemakula", role:"Bursar", salary:1400000 },
-          { id:"pay-4", full_name:"Harriet Nambi", role:"Nurse / Matron", salary:950000 }
-        ];
+  var PAY = { period:"", run:null, rows:[], dirty:false };
+  var PAY_LABEL = { draft:"Draft", pending_approval:"Pending Headteacher Approval", approved:"Approved", paid:"Paid" };
+  function payPeriod(){ var v = $("agPayrollMonth")?.value; if(v) return v; var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0"); }
+  function editable(){ return !PAY.run || PAY.run.status === "draft"; }
+  window.agRenderPayrollModule = async function(){
+    var host = $("agPayrollHost"); if(!host) return;
+    host.innerHTML = '<div class="empty">Loading payroll…</div>';
+    try{
+      var period = payPeriod(), sid = gState("schoolId");
+      var res = await rpc("payroll_get_run", { p_period: period });
+      PAY.period = period; PAY.run = res.run; PAY.dirty = false;
+      if(res.run){
+        PAY.rows = (res.items || []).map(function(i){ return { kind:i.person_kind, id:i.person_id, name:i.person_name, role:i.role_label || "", gross:Number(i.gross) }; });
+      } else {
+        var comp = {}; var cr = await db().from("staff_compensation").select("person_kind,person_id,monthly_gross").eq("school_id", sid);
+        if(cr.error) throw cr.error;
+        (cr.data || []).forEach(function(c){ comp[c.person_kind + ":" + c.person_id] = Number(c.monthly_gross); });
+        var people = [];
+        (gState("teachers") || []).forEach(function(t){ people.push({ kind:"teacher", id:t.id, name:nameOfPerson(t), role:"Teacher" }); });
+        (gState("staffCache") || []).forEach(function(s){ people.push({ kind:"staff", id:s.id, name:nameOfPerson(s), role:s.role || s.staff_role || "Staff" }); });
+        PAY.rows = people.map(function(p){ p.gross = comp[p.kind + ":" + p.id] || 0; return p; });
       }
-      run = {
-        status: "Draft", preparedAt: "", approvedAt: "",
-        rows: people.map(function(p){
-          var gross = Number(p.salary || p.monthly_salary || (/bursar|dos|director|admin/i.test(String(p.role||"")) ? 1450000 : 1100000));
-          return Object.assign({ id: p.id, name: p.full_name || [p.first_name,p.last_name].filter(Boolean).join(" ") || p.email || "Staff", role: p.role || "Teacher" }, computeUgandanPayrollRow(gross));
-        })
-      };
-      runs[period] = run;
-      stWrite("accessug_payroll_runs_v1", runs);
-    }
-    if(statusEl) statusEl.textContent = "Period: " + period + " · Status: " + run.status + (run.approvedAt ? " (Approved " + run.approvedAt.slice(0,10) + ")" : run.preparedAt ? " (Prepared by Bursar)" : "");
-    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Staff Member</th><th>Role</th><th>Gross (UGX)</th><th>PAYE</th><th>NSSF (5%+10%)</th><th>LST</th><th>Net Pay</th><th>Slip</th></tr></thead><tbody>' +
-      run.rows.map(function(r, idx){
-        return '<tr><td><strong>' + E(r.name) + '</strong></td><td>' + E(r.role) + '</td>' +
-          '<td><input type="number" class="ag-pay-gross font-mono" data-idx="' + idx + '" value="' + r.gross + '" ' + (run.status==="Approved"?"disabled":"") + ' style="width:115px;padding:4px 7px;border:1px solid var(--line);border-radius:6px"/></td>' +
-          '<td class="font-mono">' + r.paye.toLocaleString() + '</td>' +
-          '<td class="font-mono">' + (r.nssfEmp + r.nssfEmpr).toLocaleString() + '<div class="muted" style="font-size:10.5px">' + r.nssfEmp.toLocaleString() + ' + ' + r.nssfEmpr.toLocaleString() + '</div></td>' +
-          '<td class="font-mono">' + r.lst.toLocaleString() + '</td>' +
-          '<td class="font-mono"><strong>UGX ' + r.net.toLocaleString() + '</strong></td>' +
-          '<td><button type="button" class="btn small secondary ag-payslip-btn" data-idx="' + idx + '">Payslip</button></td></tr>';
-      }).join("") + '</tbody></table></div>';
+      drawPayroll();
+    }catch(e){ host.innerHTML = '<div class="empty">' + E(errMsg(e)) + '</div>'; }
+  };
+  function drawPayroll(){
+    var host = $("agPayrollHost"), statusEl = $("agPayrollStatusLine"); if(!host) return;
+    var st = PAY.run ? PAY.run.status : "draft";
+    if(statusEl) statusEl.textContent = "Period: " + PAY.period + " · Status: " + (PAY.run ? PAY_LABEL[st] : "Not saved yet") + (PAY.dirty ? " · unsaved changes" : "") +
+      (PAY.run && PAY.run.approved_at ? " (approved " + String(PAY.run.approved_at).slice(0,10) + ")" : "");
+    if(!PAY.rows.length){ host.innerHTML = '<div class="empty">No teachers or staff are registered yet. Add them under Teachers / Staff first.</div>'; return; }
+    var tot = { g:0, p:0, n:0, l:0, net:0, nr:0 };
+    var body = PAY.rows.map(function(r, i){
+      var c = calcRow(r.gross); tot.g += r.gross; tot.p += c.paye; tot.n += c.ne; tot.nr += c.nr; tot.l += c.lst; tot.net += c.net;
+      return '<tr><td><strong>' + E(r.name) + '</strong></td><td>' + E(r.role) + '</td>' +
+        '<td><input type="number" min="0" step="1000" class="ag-pay-gross font-mono" data-idx="' + i + '" value="' + r.gross + '" ' + (editable() ? "" : "disabled") + ' style="width:120px;padding:4px 7px;border:1px solid var(--line);border-radius:6px"/></td>' +
+        '<td class="font-mono">' + c.paye.toLocaleString() + '</td>' +
+        '<td class="font-mono">' + (c.ne + c.nr).toLocaleString() + '<div class="muted" style="font-size:10.5px">' + c.ne.toLocaleString() + ' + ' + c.nr.toLocaleString() + '</div></td>' +
+        '<td class="font-mono">' + c.lst.toLocaleString() + '</td><td class="font-mono"><strong>' + money(c.net) + '</strong></td>' +
+        '<td><button type="button" class="btn small secondary ag-payslip-btn" data-idx="' + i + '">Payslip</button></td></tr>';
+    }).join("");
+    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Staff Member</th><th>Role</th><th>Gross (UGX)</th><th>PAYE</th><th>NSSF (5%+10%)</th><th>LST</th><th>Net Pay</th><th>Slip</th></tr></thead><tbody>' + body +
+      '<tr><td colspan="2"><strong>Totals</strong></td><td class="font-mono"><strong>' + tot.g.toLocaleString() + '</strong></td><td class="font-mono">' + tot.p.toLocaleString() + '</td><td class="font-mono">' + (tot.n + tot.nr).toLocaleString() + '</td><td class="font-mono">' + tot.l.toLocaleString() + '</td><td class="font-mono"><strong>' + money(tot.net) + '</strong></td><td></td></tr></tbody></table></div>';
     host.querySelectorAll(".ag-pay-gross").forEach(function(inp){
-      inp.onchange = function(){
-        var i = Number(inp.dataset.idx);
-        var calc = computeUgandanPayrollRow(inp.value);
-        Object.assign(run.rows[i], calc);
-        runs[period] = run;
-        stWrite("accessug_payroll_runs_v1", runs);
-        window.agRenderPayrollModule();
-      };
+      inp.onchange = function(){ PAY.rows[Number(inp.dataset.idx)].gross = Math.max(0, Number(inp.value || 0)); PAY.dirty = true; drawPayroll(); };
     });
     host.querySelectorAll(".ag-payslip-btn").forEach(function(b){
       b.onclick = function(){
-        var r = run.rows[Number(b.dataset.idx)];
-        notify("payrollNotice", "Payslip (" + period + ") — " + r.name + ": Gross UGX " + r.gross.toLocaleString() + " − PAYE " + r.paye.toLocaleString() + " − NSSF 5% " + r.nssfEmp.toLocaleString() + " − LST " + r.lst.toLocaleString() + " = Net UGX " + r.net.toLocaleString() + " (Employer 10% NSSF: UGX " + r.nssfEmpr.toLocaleString() + ").", "info");
+        var r = PAY.rows[Number(b.dataset.idx)], c = calcRow(r.gross);
+        notify("payrollNotice", "Payslip (" + PAY.period + ") — " + r.name + ": Gross " + money(r.gross) + " − PAYE " + c.paye.toLocaleString() + " − NSSF 5% " + c.ne.toLocaleString() + " − LST " + c.lst.toLocaleString() + " = Net " + money(c.net) + " (Employer 10% NSSF: " + money(c.nr) + ").", "info");
       };
     });
-  };
+  }
+  async function payAction(btn, fn, okMsg){
+    busy(btn, true);
+    try{ await fn(); notify("payrollNotice", okMsg, "ok"); await window.agRenderPayrollModule(); }
+    catch(e){ notify("payrollNotice", errMsg(e), "err"); }
+    finally{ busy(btn, false); }
+  }
+  async function savePayrollRows(){
+    var res = await rpc("payroll_save_run", { p_period: PAY.period, p_rows: PAY.rows.map(function(r){ return { name:r.name, role:r.role, gross:r.gross, person_kind:r.kind, person_id:r.id }; }) });
+    PAY.run = res.run; PAY.dirty = false;
+  }
   $("agPayrollMonth")?.addEventListener("change", window.agRenderPayrollModule);
+  $("agPayrollSaveBtn")?.addEventListener("click", function(){ payAction(this, function(){ return savePayrollRows(); }, "Payroll draft saved."); });
   $("agPayrollPrepareBtn")?.addEventListener("click", function(){
-    var period = $("agPayrollMonth")?.value || "2026-12", runs = stRead("accessug_payroll_runs_v1", {});
-    if(!runs[period]) return;
-    runs[period].status = "Pending Headteacher Approval"; runs[period].preparedAt = new Date().toISOString();
-    stWrite("accessug_payroll_runs_v1", runs);
-    notify("payrollNotice", "Payroll prepared by Bursar (Maker). Waiting for Headteacher Checker sign-off.", "ok");
-    window.agRenderPayrollModule();
+    payAction(this, async function(){
+      if(!PAY.run || PAY.dirty) await savePayrollRows();
+      await rpc("payroll_submit_run", { p_period: PAY.period });
+    }, "Payroll prepared (Maker). Waiting for Headteacher (Checker) approval.");
   });
   $("agPayrollApproveBtn")?.addEventListener("click", function(){
-    var period = $("agPayrollMonth")?.value || "2026-12", runs = stRead("accessug_payroll_runs_v1", {});
-    if(!runs[period]) return;
-    if(runs[period].status === "Draft") return notify("payrollNotice", "Maker-Checker rule: Bursar must Prepare the payroll run before Headteacher approves it.", "err");
-    runs[period].status = "Approved"; runs[period].approvedAt = new Date().toISOString();
-    stWrite("accessug_payroll_runs_v1", runs);
-    if(typeof logAudit === "function") logAudit("Payroll Approved", period, runs[period].rows.length + " staff members approved");
-    notify("payrollNotice", "Payroll " + period + " approved by Headteacher (Checker). Ready for MoMo/Bank disbursement.", "ok");
-    window.agRenderPayrollModule();
+    payAction(this, function(){ return rpc("payroll_approve_run", { p_period: payPeriod() }); }, "Payroll approved (Checker). Ready for MoMo / bank disbursement.");
+  });
+  $("agPayrollPaidBtn")?.addEventListener("click", function(){
+    if(!window.confirm("Mark payroll " + payPeriod() + " as paid? This is final.")) return;
+    payAction(this, function(){ return rpc("payroll_mark_paid", { p_period: payPeriod() }); }, "Payroll marked as paid.");
+  });
+  $("agPayrollSingleApprover")?.addEventListener("change", async function(){
+    var box = this, on = box.checked;
+    var ok = await saveDomainSettingsPatch({ payroll_single_approver: on }, "Payroll approval rule", "payrollNotice");
+    if(!ok) box.checked = !on;
   });
   $("agPayrollExportCsvBtn")?.addEventListener("click", function(){
-    var period = $("agPayrollMonth")?.value || "2026-12", runs = stRead("accessug_payroll_runs_v1", {});
-    var run = runs[period]; if(!run) return;
-    var csv = "Name,Role,Gross_UGX,PAYE_UGX,NSSF_Employee_5pct,NSSF_Employer_10pct,LST_UGX,Net_UGX\n" +
-      run.rows.map(function(r){ return [r.name,r.role,r.gross,r.paye,r.nssfEmp,r.nssfEmpr,r.lst,r.net].join(","); }).join("\n");
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "accessug-payroll-" + period + ".csv"; a.click();
+    if(!PAY.run){ return notify("payrollNotice", "Save the payroll run first, then export.", "err"); }
+    var q = function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; };
+    var csv = "Name,Role,Gross_UGX,PAYE_UGX,NSSF_Employee_5pct,NSSF_Employer_10pct,LST_UGX,Net_UGX\n" + PAY.rows.map(function(r){
+      var c = calcRow(r.gross); return [q(r.name), q(r.role), r.gross, c.paye, c.ne, c.nr, c.lst, c.net].join(","); }).join("\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv" })); a.download = "accessug-payroll-" + PAY.period + ".csv"; a.click();
   });
 
-  /* 5. Campus Operations Modules (Audit Section 4.4) */
+  /* ============ 5. Campus Operations — role-isolated rows in campus_ops_records ============ */
   var activeCampusTab = "boarding";
   var CAMPUS_META = {
-    boarding: { title:"Boarding & Exeats", scope:"Warden & Gatekeeper" },
-    sickbay: { title:"Sickbay / Health Desk (Special Personal Data)", scope:"Nurse / Matron Only" },
-    library: { title:"Library & Inventory Ledger", scope:"Librarian & Storekeeper" },
+    boarding:  { title:"Boarding & Exeats", scope:"Warden & Gatekeeper" },
+    sickbay:   { title:"Sickbay / Health Desk (Special Personal Data)", scope:"Nurse / Matron Only" },
+    library:   { title:"Library & Inventory Ledger", scope:"Librarian & Lab Technician" },
     transport: { title:"Transport Route Manifests", scope:"Driver & Security" }
   };
-  window.agRenderCampusOps = function(){
+  window.agRenderCampusOps = async function(){
     var host = $("agCampusListHost"); if(!host) return;
-    var meta = CAMPUS_META[activeCampusTab] || CAMPUS_META.boarding;
+    var meta = CAMPUS_META[activeCampusTab];
     if($("agCampusPanelTitle")) $("agCampusPanelTitle").textContent = meta.title;
     if($("agCampusRoleScope")) $("agCampusRoleScope").textContent = meta.scope;
-    var store = stRead("accessug_campus_ops_v1", {
-      boarding: [{ target:"Kato Brian (Boys Dorm B)", category:"Weekend Exeat Approved", detail:"Gatekeeper QR pass issued · Parent SMS confirmed", ts:new Date().toISOString() }],
-      sickbay: [{ target:"Nakato Sarah (P.6 East)", category:"Dispensary Visit", detail:"Paracetamol 500mg · Allergy check clear", ts:new Date().toISOString() }],
-      library: [{ target:"NCDC S.2 Physics Learner Book", category:"Book Checkout", detail:"Barcode LIB-2041 · Due in 7 days", ts:new Date().toISOString() }],
-      transport: [{ target:"Entebbe Route Bus 01", category:"Afternoon Drop-off Manifest", detail:"38/38 learners tapped off · Fuel log 45L", ts:new Date().toISOString() }]
-    });
-    var rows = store[activeCampusTab] || [];
-    host.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Record Type</th><th>Notes</th><th>Logged</th></tr></thead><tbody>' +
-      rows.map(function(r){ return '<tr><td><strong>' + E(r.target) + '</strong></td><td>' + E(r.category) + '</td><td>' + E(r.detail) + '</td><td class="font-mono" style="font-size:12px">' + E(String(r.ts).slice(0,16).replace("T"," ")) + '</td></tr>'; }).join("") + '</tbody></table></div>'
-      : '<div class="empty">No entries logged in this campus module yet.</div>';
+    host.innerHTML = '<div class="empty">Loading…</div>';
+    try{
+      var r = await db().from("campus_ops_records").select("*").eq("school_id", gState("schoolId")).eq("module", activeCampusTab).order("occurred_at", { ascending:false }).limit(200);
+      if(r.error) throw r.error;
+      var rows = r.data || [];
+      host.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Record Type</th><th>Notes</th><th>Logged</th></tr></thead><tbody>' +
+        rows.map(function(x){ return '<tr><td><strong>' + E(x.target_label) + '</strong></td><td>' + E(x.category) + '</td><td>' + E(x.detail || "") + '</td><td class="font-mono" style="font-size:12px">' + E(stamp(x.occurred_at)) + '</td></tr>'; }).join("") + '</tbody></table></div>'
+        : '<div class="empty">No entries logged in this campus module yet.</div>';
+    }catch(e){ host.innerHTML = '<div class="empty">' + E(errMsg(e)) + '</div>'; }
   };
   $("agCampusTabsBar")?.addEventListener("click", function(ev){
     var b = ev.target.closest("[data-ctab]"); if(!b) return;
@@ -15252,54 +15271,83 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     $("agCampusTabsBar").querySelectorAll("[data-ctab]").forEach(function(x){ x.classList.toggle("active", x === b); });
     window.agRenderCampusOps();
   });
-  $("agCampusEntryForm")?.addEventListener("submit", function(ev){
+  $("agCampusEntryForm")?.addEventListener("submit", async function(ev){
     ev.preventDefault();
     var target = $("agCampusLearner")?.value.trim(), cat = $("agCampusCategory")?.value.trim(), det = $("agCampusDetail")?.value.trim();
     if(!target || !cat) return;
-    var store = stRead("accessug_campus_ops_v1", { boarding:[], sickbay:[], library:[], transport:[] });
-    store[activeCampusTab] = store[activeCampusTab] || [];
-    store[activeCampusTab].unshift({ target: target, category: cat, detail: det || "Verified", ts: new Date().toISOString() });
-    stWrite("accessug_campus_ops_v1", store);
-    $("agCampusEntryForm").reset();
-    notify("campusOpsNotice", "Logged to " + (CAMPUS_META[activeCampusTab]?.title || activeCampusTab) + ".", "ok");
-    window.agRenderCampusOps();
+    var btn = ev.target.querySelector('[type="submit"]'); busy(btn, true);
+    try{
+      var r = await db().from("campus_ops_records").insert({ school_id: gState("schoolId"), module: activeCampusTab, target_label: target, category: cat, detail: det || null });
+      if(r.error) throw r.error;
+      $("agCampusEntryForm").reset();
+      notify("campusOpsNotice", "Logged to " + CAMPUS_META[activeCampusTab].title + ".", "ok");
+      window.agRenderCampusOps();
+    }catch(e){ notify("campusOpsNotice", "Not saved: " + errMsg(e), "err"); }
+    finally{ busy(btn, false); }
   });
 
-  /* 6. DPPA (Cap. 97) Privacy & Compliance Center (Audit Section 4.4) */
-  window.agRenderDppaCenter = function(){
-    var cHost = $("agDppaConsentHost"), dHost = $("agDppaDsrHost");
-    if(!cHost || !dHost) return;
-    var consents = stRead("accessug_dppa_consents_v1", [
-      { parent:"Sarah Nakato (Parent of Nakato Sarah)", scope:"Platform Processing & Cross-Border Cloud", ts:new Date(Date.now()-86400000*4).toISOString(), status:"Signed" },
-      { parent:"John Okello (Parent of Okello Samuel)", scope:"Automated SMS Alerts", ts:new Date(Date.now()-86400000*2).toISOString(), status:"Signed" }
-    ]);
-    var dsrs = stRead("accessug_dppa_dsr_v1", [
-      { title:"Annual s.19 Cross-Border Cloud Safeguard Review", status:"Completed", ts:new Date(Date.now()-86400000*10).toISOString() }
-    ]);
-    cHost.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Parent / Learner</th><th>Consent Scope</th><th>Status</th></tr></thead><tbody>' +
-      consents.map(function(c){ return '<tr><td><strong>' + E(c.parent) + '</strong></td><td>' + E(c.scope) + '</td><td><span class="badge ok">' + E(c.status) + '</span></td></tr>'; }).join("") + '</tbody></table></div>';
-    dHost.innerHTML = '<div class="table-wrap"><table><thead><tr><th>DSR / PDPO Notice</th><th>Status</th><th>Logged</th></tr></thead><tbody>' +
-      dsrs.map(function(d){ return '<tr><td><strong>' + E(d.title) + '</strong></td><td><span class="badge active">' + E(d.status) + '</span></td><td class="font-mono" style="font-size:12px">' + E(String(d.ts).slice(0,10)) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+  /* ============ 6. DPPA (Cap. 97) — consent ledger + DSR / breach log in Postgres ============ */
+  var KIND_LABEL = { dsr:"DSR", breach:"Breach", review:"Review", other:"Other" };
+  var DSR_LABEL = { open:"Open", in_progress:"In progress", completed:"Completed", closed:"Closed" };
+  window.agRenderDppaCenter = async function(){
+    var cHost = $("agDppaConsentHost"), dHost = $("agDppaDsrHost"); if(!cHost || !dHost) return;
+    var sid = gState("schoolId");
+    try{
+      var cr = await db().from("dppa_consents").select("*").eq("school_id", sid).order("signed_at", { ascending:false }).limit(200);
+      var dr = await db().from("dppa_requests").select("*").eq("school_id", sid).order("created_at", { ascending:false }).limit(200);
+      if(cr.error) throw cr.error; if(dr.error) throw dr.error;
+      var cs = cr.data || [], ds = dr.data || [];
+      cHost.innerHTML = cs.length ? '<div class="table-wrap"><table><thead><tr><th>Parent / Learner</th><th>Consent Scope</th><th>Status</th><th></th></tr></thead><tbody>' +
+        cs.map(function(c){ return '<tr><td><strong>' + E(c.guardian_name) + '</strong><div class="muted" style="font-size:11px">' + E(stamp(c.signed_at)) + '</div></td><td>' + E(c.scope) + '</td>' +
+          '<td><span class="badge ' + (c.status === "signed" ? "ok" : "active") + '">' + E(c.status) + '</span></td>' +
+          '<td>' + (c.status === "signed" ? '<button type="button" class="btn small secondary ag-consent-withdraw" data-id="' + E(c.id) + '">Withdraw</button>' : '') + '</td></tr>'; }).join("") + '</tbody></table></div>'
+        : '<div class="empty">No consents recorded yet.</div>';
+      dHost.innerHTML = ds.length ? '<div class="table-wrap"><table><thead><tr><th>DSR / PDPO Notice</th><th>Status</th><th>Logged</th><th></th></tr></thead><tbody>' +
+        ds.map(function(d){ return '<tr><td><strong>' + E(d.title) + '</strong><div class="muted" style="font-size:11px">' + E(KIND_LABEL[d.kind] || d.kind) + '</div></td><td><span class="badge active">' + E(DSR_LABEL[d.status] || d.status) + '</span></td>' +
+          '<td class="font-mono" style="font-size:12px">' + E(String(d.created_at).slice(0,10)) + '</td>' +
+          '<td>' + (d.status === "open" || d.status === "in_progress" ? '<button type="button" class="btn small secondary ag-dsr-close" data-id="' + E(d.id) + '">Mark completed</button>' : '') + '</td></tr>'; }).join("") + '</tbody></table></div>'
+        : '<div class="empty">No requests or incidents logged.</div>';
+      cHost.querySelectorAll(".ag-consent-withdraw").forEach(function(b){
+        b.onclick = async function(){
+          var why = window.prompt("Reason for withdrawing this consent (kept in the ledger):", ""); if(why === null) return;
+          var u = await db().from("dppa_consents").update({ status:"withdrawn", withdrawn_at:new Date().toISOString(), withdrawn_reason: why || null }).eq("id", b.dataset.id);
+          if(u.error) return notify("dppaNotice", "Not saved: " + errMsg(u.error), "err");
+          notify("dppaNotice", "Consent withdrawn and recorded.", "ok"); window.agRenderDppaCenter();
+        };
+      });
+      dHost.querySelectorAll(".ag-dsr-close").forEach(function(b){
+        b.onclick = async function(){
+          var u = await db().from("dppa_requests").update({ status:"completed", resolved_at:new Date().toISOString() }).eq("id", b.dataset.id);
+          if(u.error) return notify("dppaNotice", "Not saved: " + errMsg(u.error), "err");
+          notify("dppaNotice", "Marked completed.", "ok"); window.agRenderDppaCenter();
+        };
+      });
+    }catch(e){
+      var m = '<div class="empty">' + E(errMsg(e)) + '</div>'; cHost.innerHTML = m; dHost.innerHTML = m;
+    }
   };
-  $("agDppaAddConsentBtn")?.addEventListener("click", function(){
+  $("agDppaAddConsentBtn")?.addEventListener("click", async function(){
     var p = $("dppaConsentParent")?.value.trim(), s = $("dppaConsentScope")?.value;
     if(!p) return notify("dppaNotice", "Enter parent or learner name first.", "err");
-    var list = stRead("accessug_dppa_consents_v1", []);
-    list.unshift({ parent: p, scope: s, ts: new Date().toISOString(), status:"Signed" });
-    stWrite("accessug_dppa_consents_v1", list);
+    busy(this, true);
+    var r = await db().from("dppa_consents").insert({ school_id: gState("schoolId"), guardian_name: p, scope: s, status:"signed" });
+    busy(this, false);
+    if(r.error) return notify("dppaNotice", "Not saved: " + errMsg(r.error), "err");
     if($("dppaConsentParent")) $("dppaConsentParent").value = "";
-    notify("dppaNotice", "DPPA parental consent recorded.", "ok");
-    window.agRenderDppaCenter();
+    notify("dppaNotice", "Parental consent recorded.", "ok"); window.agRenderDppaCenter();
   });
-  $("agDppaAddDsrBtn")?.addEventListener("click", function(){
-    var t = $("dppaDsrTitle")?.value.trim();
+  $("agDppaAddDsrBtn")?.addEventListener("click", async function(){
+    var t = $("dppaDsrTitle")?.value.trim(), kind = $("dppaDsrKind")?.value || "dsr";
     if(!t) return notify("dppaNotice", "Enter a DSR or PDPO incident summary.", "err");
-    var list = stRead("accessug_dppa_dsr_v1", []);
-    list.unshift({ title: t, status: "Open (s.23 Logged)", ts: new Date().toISOString() });
-    stWrite("accessug_dppa_dsr_v1", list);
+    busy(this, true);
+    var r = await db().from("dppa_requests").insert({ school_id: gState("schoolId"), kind: kind, title: t, status:"open" });
+    busy(this, false);
+    if(r.error) return notify("dppaNotice", "Not saved: " + errMsg(r.error), "err");
     if($("dppaDsrTitle")) $("dppaDsrTitle").value = "";
-    notify("dppaNotice", "DSR / PDPO incident logged with retention rules.", "ok");
-    window.agRenderDppaCenter();
+    notify("dppaNotice", "Logged.", "ok"); window.agRenderDppaCenter();
+  });
+  $("agDppaSaveRetentionBtn")?.addEventListener("click", function(){
+    saveDomainSettingsPatch({ dppa_retention: { admissions_years: Number($("dppaRetAdm")?.value || 5), financial_years: Number($("dppaRetFin")?.value || 10) } }, "Retention schedule", "dppaNotice");
   });
 })();
 </script>
