@@ -1643,6 +1643,31 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
+<style id="aiHomeRoomy">
+/* Access AI home: roomy, dashboard-style answers */
+.ai-home-card{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)!important}
+.ai-home-stream{min-height:400px!important;max-height:min(680px,74vh)!important;padding:18px 20px!important;gap:16px!important;scroll-behavior:smooth;overscroll-behavior:contain}
+.ai-hm{max-width:100%}
+.ai-hm.user{max-width:82%;font-size:14.5px;padding:10px 15px}
+.ai-hm.bot{max-width:100%;background:transparent!important;border:0!important;border-radius:0!important;padding:2px 2px 4px!important;font-size:15px!important;line-height:1.72!important;color:var(--ink)}
+.ai-hm.bot .ai-hm-who{display:flex;align-items:center;gap:7px;font-size:12px;opacity:.85;margin-bottom:6px;color:var(--blue)}
+.ai-hm.bot .ai-hm-who::before{content:"";width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#061a3b,#1d5fe9)}
+.ai-hm.bot>div:last-child{padding-left:25px}
+.ai-hm p{margin:0 0 10px}
+.ai-hm ul,.ai-hm ol{margin:6px 0 12px;padding-left:20px}
+.ai-hm li{margin:4px 0}
+.ai-hm h4{margin:12px 0 5px;font-size:14.5px;font-weight:800;color:var(--navy)}
+html.dark .ai-hm h4{color:#fff}
+.ai-hm h4:first-child{margin-top:0}
+.ai-hm a{color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+html.dark .ai-hm a{color:#93c5fd}
+.ai-hm code{font-size:.88em;padding:1px 5px;border-radius:5px;background:var(--blue-soft)}
+.ai-home-composer textarea{font-size:14.5px}
+@media(max-width:960px){.ai-home-card{grid-template-columns:minmax(0,1fr)!important}.ai-home-stream{min-height:320px!important;max-height:70vh!important}}
+@media(max-width:640px){.ai-home-stream{padding:12px!important}.ai-hm.bot{font-size:14.5px!important}.ai-hm.bot>div:last-child{padding-left:0}}
+</style>
+<link rel="preconnect" href="https://iotmozwesvmieqvsonov.supabase.co" crossorigin>
+<link rel="preconnect" href="https://en.wikipedia.org" crossorigin>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
@@ -1792,7 +1817,7 @@ window.AG_PRIMARY = (function () {
               <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg>
             </span>
             <strong>Access AI</strong>
-            <span class="ai-home-meta">Product guide · No login required</span>
+            <span class="ai-home-meta">Product guide · Live web search · No login</span>
           </div>
           <button type="button" class="ai-home-clear" id="aiHomeClearBtn">New chat</button>
         </div>
@@ -4108,7 +4133,7 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
 
   /* Safe DOM markdown renderer (no raw innerHTML on AI responses) */
   function appendInline(parent, text) {
-    var re = /(\*\*([^*]+)\*\*|\*([^*]+)\*)/g;
+    var re = /(\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|`([^`]+)`)/g;
     var last = 0, m;
     while ((m = re.exec(text)) !== null) {
       if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
@@ -4120,6 +4145,14 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
         var em = document.createElement("em");
         em.textContent = m[3];
         parent.appendChild(em);
+      } else if (m[4] !== undefined) {
+        var a = document.createElement("a");
+        a.textContent = m[4]; a.href = m[5]; a.target = "_blank"; a.rel = "noopener noreferrer";
+        parent.appendChild(a);
+      } else if (m[6] !== undefined) {
+        var cd = document.createElement("code");
+        cd.textContent = m[6];
+        parent.appendChild(cd);
       }
       last = re.lastIndex;
     }
@@ -4137,7 +4170,13 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
       if (!ln) { closeList(); continue; }
       var bm = ln.match(/^[-*•]\s+(.+)$/);
       var om = ln.match(/^\d+[.)]\s+(.+)$/);
-      if (bm) {
+      var hm = ln.match(/^#{1,4}\s+(.+)$/);
+      if (hm) {
+        closeList();
+        var h = document.createElement("h4");
+        appendInline(h, hm[1]);
+        container.appendChild(h);
+      } else if (bm) {
         if (listType !== "ul") { listEl = document.createElement("ul"); container.appendChild(listEl); listType = "ul"; }
         var li = document.createElement("li");
         appendInline(li, bm[1]);
@@ -4225,6 +4264,8 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
       a: "Access UG has an **Android app**. Use the **Get App** button at the top of this page (or **Download Android app** in the mobile menu) to download the latest APK. The portals also work in any phone or computer browser." },
     { id: "ai", k: ["access ai", "ai assistant", "chatbot", "artificial", "what is ai", "ai do"],
       a: "**Access AI** is the built-in assistant in every portal. Teachers use it for workspace help, students for revision guidance alongside their live grades, and parents for Parent Guidance Mode. School admins choose the access level (Full, Standard, Restricted or Off). Here on the homepage I only share public product and onboarding information – no school records." },
+    { id: "founder", k: ["jovan kaliisa", "jovan", "kaliisa", "founder", "who built", "who made", "who created", "creator", "developer of", "who owns", "behind access"],
+      a: "**Access UG** is built by **Jovan Kaliisa**, a Ugandan developer creating connected school-management software for Ugandan schools.\n\n- One workspace for **school leaders, teachers, students and parents**\n- Built around Ugandan needs: **UNEB/NCDC grading**, **UGX Mobile Money**, **Ugandan payroll (PAYE/NSSF)** and **DPPA (Cap. 97)** privacy\n- Android app releases are published on GitHub (**jovankaliisa/AccessUg**)\n\nContact: **jkaliisa256@outlook.com**." },
     { id: "contact", k: ["contact", "email you", "support", "reach", "phone number", "talk to", "demo", "human", "help me"],
       a: "You can write to **jkaliisa256@outlook.com** and the team will help. To try the product yourself, tap **Register your school** and start the 1-month free trial." }
   ];
@@ -4245,15 +4286,54 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
 
   function typeOut(body, text, signal) {
     return new Promise(function (resolve) {
-      var i = 0, step = Math.max(6, Math.ceil(text.length / 70));
+      var i = 0, step = Math.max(10, Math.ceil(text.length / 36));
       (function tick() {
         if (signal && signal.aborted) { resolve(); return; }
         i = Math.min(text.length, i + step);
         renderMarkdown(body, text.slice(0, i));
         scrollStream();
-        if (i >= text.length) resolve(); else setTimeout(tick, 18);
+        if (i >= text.length) resolve(); else setTimeout(tick, 10);
       })();
     });
+  }
+
+  /* ===== Fast web lookup (Wikipedia, CORS-enabled, ~0.5-1.5s) raced against the AI server ===== */
+  var COMPARE_RE = /\b(compare|comparison|versus|vs\.?|better than|difference between|alternatives?|competitors?|similar to)\b/i;
+  var ACCESS_GLANCE = "### Access UG at a glance\n- Built by **Jovan Kaliisa** for Ugandan schools: one workspace for admins, teachers, students and parents\n- Attendance, UNEB/NCDC marks and **Report Card Studio** (10 PDF templates), fees with payment codes, behaviour, homework, timetables\n- **Ugandan payroll** (PAYE/NSSF), **DPPA** privacy tools, inbox + bulk SMS, built-in **Access AI** and an Android app\n- **1-month free trial**, then **£9.99 / term** (under 1,000 users) or **£19.99 / term** (1,000+), with card or Mobile Money (UGX)\n";
+  var webCache = {};
+  function webLookup(q, outerSignal) {
+    var key = q.toLowerCase();
+    if (webCache[key]) return Promise.resolve(webCache[key]);
+    var ac = new AbortController();
+    var t = setTimeout(function () { ac.abort(); }, 2600);
+    if (outerSignal) outerSignal.addEventListener("abort", function () { ac.abort(); });
+    var term = q.replace(/access\s*ug(anda)?/gi, " ").replace(/\b(compare|comparison|versus|vs\.?|please|tell me|what is|what's|who is|who's|explain)\b/gi, " ").replace(/[?!.,]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120) || q;
+    var url = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=" + encodeURIComponent(term) +
+      "&gsrlimit=3&prop=extracts%7Cinfo&inprop=url&exintro=1&explaintext=1&exsentences=3&redirects=1";
+    return fetch(url, { signal: ac.signal }).then(function (r) { return r.json(); }).then(function (j) {
+      var pages = j && j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
+      pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+      var items = pages.filter(function (p) { return p.extract && p.extract.length > 40; })
+        .map(function (p) { return { title: p.title, text: p.extract.replace(/\s+/g, " ").trim(), url: p.fullurl }; });
+      webCache[key] = items;
+      return items;
+    }).catch(function () { return []; }).then(function (x) { clearTimeout(t); return x; });
+  }
+
+  function buildWebAnswer(items, compare) {
+    var out = compare ? ACCESS_GLANCE + "\n" : "";
+    if (items && items.length) {
+      out += "### " + (compare ? "From the web, for comparison" : "From the web") + "\n";
+      items.slice(0, 3).forEach(function (it) {
+        out += "**" + it.title + "** – " + it.text + " ([source](" + it.url + "))\n\n";
+      });
+      if (compare) out += "Tell me which product you want me to compare against and I can go point by point.";
+    } else if (compare) {
+      out += "\nI couldn't reach live web results just now. Tell me which product you are comparing with and I will go point by point.";
+    } else {
+      return "";
+    }
+    return out;
   }
 
   /* ===== Network: lenient stream reader (handles every common SSE / NDJSON shape) ===== */
@@ -4351,7 +4431,7 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
   }
 
   async function callServer(q, ctrl, onText) {
-    var base = { role: "marketing", publicMode: true, currentPage: "home", thinkingLevel: "low", textOnly: true, prompt: q, history: history.slice(-6) };
+    var base = { role: "marketing", publicMode: true, currentPage: "home", thinkingLevel: "low", textOnly: true, webSearch: true, fast: true, maxSeconds: 4, brand: "Access UG by Jovan Kaliisa", prompt: q, history: history.slice(-6) };
     var partial = "";
     var track = function (t) { partial = t; onText(t); };
     var s = Object.assign({ stream: true }, base);
@@ -4378,28 +4458,47 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     activeCtrl = ctrl;
     var slow = setTimeout(function () {
       var sp = bot.body.querySelector(".ai-hm-dots span");
-      if (sp) sp.textContent = "Almost there…";
-    }, 4000);
+      if (sp) sp.textContent = "Searching the web…";
+    }, 1000);
 
     var reply = "";
     try {
       var local = kbMatch(q);
-      if (local && local.strong) {
+      var compare = COMPARE_RE.test(q);
+      if (local && local.strong && !compare) {
         reply = local.text;
         await typeOut(bot.body, reply, ctrl.signal);
       } else {
-        var out = null;
-        if (getEndpoints().length) {
-          try {
-            out = await callServer(q, ctrl, function (txt) { renderMarkdown(bot.body, txt); scrollStream(); });
-          } catch (e) { if (e && e.name === "AbortError") throw e; }
-        }
-        if (out && out.text) {
-          reply = out.text;
+        var sctrl = new AbortController();
+        ctrl.signal.addEventListener("abort", function () { try { sctrl.abort(); } catch (e) {} });
+        var webP = webLookup(q, ctrl.signal);          /* starts instantly, in parallel */
+        var res = await new Promise(function (resolve) {
+          var mode = "pending";
+          var deadline = setTimeout(function () {       /* no server token in 3.2s -> answer from fast path */
+            if (mode === "pending") { mode = "fallback"; try { sctrl.abort(); } catch (e) {} resolve({ fallback: true }); }
+          }, 3200);
+          if (!getEndpoints().length) { clearTimeout(deadline); mode = "fallback"; resolve({ fallback: true }); return; }
+          callServer(q, sctrl, function (txt) {
+            if (mode === "pending") { mode = "server"; clearTimeout(deadline); }
+            if (mode === "server") { renderMarkdown(bot.body, txt); scrollStream(); }
+          }).then(function (r) {
+            clearTimeout(deadline);
+            if (mode === "fallback") return;
+            resolve(r && r.text ? { text: r.text } : { fallback: true });
+          }).catch(function (e) {
+            clearTimeout(deadline);
+            if (mode === "fallback") return;
+            if (ctrl.signal.aborted) resolve({ aborted: true }); else resolve({ fallback: true });
+          });
+        });
+        if (res.aborted) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
+        if (res.text) {
+          reply = res.text;
           renderMarkdown(bot.body, reply);
         } else {
-          reply = (local && local.text) || GENERIC;
-          await typeOut(bot.body, reply, ctrl.signal);
+          var items = await webP;
+          reply = buildWebAnswer(items, compare) || (local && local.text) || GENERIC;
+          renderMarkdown(bot.body, reply);
         }
       }
       if (reply) {

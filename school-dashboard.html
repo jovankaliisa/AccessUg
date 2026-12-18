@@ -9240,60 +9240,132 @@ $("exportPayCodesBtn")?.addEventListener("click", () => {
 
 // Bulk Student Import
 (function initBulkImport() {
-  const fileInput = $("schoolBulkFile"), drop = $("bulkDrop"), validateBtn = $("bulkValidate");
+  const fileInput = $("schoolBulkFile"), drop = $("bulkDrop"), validateBtn = $("bulkValidate"), registerBtn = $("bulkRegister");
   if (!fileInput || !drop) return;
-  let mapped = [], selectedFile = null, importing = false;
+  let mapped = [], selectedFile = null, importing = false, issuesByRow = {}, rowState = {};
+  const CHUNK = 25;
   const n = (v) => String(v ?? "").trim();
   const req = ["first_name", "last_name", "parent_name", "class_level", "stream", "academic_year"];
   const classFor = (r) => classes.filter((c) => String(c.level || c.class_level || "").toLowerCase() === n(r.class_level).toLowerCase() && String(c.stream || "").toLowerCase() === n(r.stream).toLowerCase() && Number(c.academic_year) === Number(r.academic_year));
+  const isoDate = (v) => {
+    if (v === "" || v == null) return null;
+    if (typeof v === "number" && v > 20000 && v < 80000) return new Date(Math.round((v - 25569) * 86400000)).toISOString().slice(0, 10);
+    if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+    return n(v) || null;
+  };
+  const validRows = () => mapped.filter((r) => !issuesByRow[r.__row]);
+
+  function setProgress(pct, text) {
+    const box = $("bulkProgress"); if (box) box.style.display = "block";
+    const bar = $("bulkBar"); if (bar) { bar.style.width = pct + "%"; bar.style.background = "linear-gradient(90deg,#1769d2,#16a34a)"; bar.style.transition = "width .35s ease"; bar.style.minWidth = pct > 0 ? "6px" : "0"; }
+    if ($("bulkPercent")) $("bulkPercent").textContent = Math.round(pct) + "%";
+    if (text && $("bulkProgressText")) $("bulkProgressText").textContent = text;
+  }
+  function setLive(done, failed, skipped, total) {
+    const el = $("bulkLive"); if (!el) return;
+    el.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:700">
+      <span class="badge active">Registered: ${done}</span>
+      <span class="badge absent">Failed: ${failed}</span>
+      <span class="badge">Skipped (invalid): ${skipped}</span>
+      <span class="badge">Total rows: ${total}</span></div>`;
+  }
+  function renderPreview() {
+    $("bulkPreview").innerHTML = `<table><thead><tr><th>Row</th><th>Student</th><th>Parent</th><th>Class</th><th>Stream</th><th>Year</th><th>Status</th></tr></thead><tbody>${mapped.slice(0, 200).map((r) => {
+      const st = rowState[r.__row];
+      let badge;
+      if (st === "done") badge = '<span class="badge active">Registered ✓</span>';
+      else if (st === "failed") badge = '<span class="badge absent">Failed</span>';
+      else if (st === "working") badge = '<span class="badge">Registering…</span>';
+      else if (issuesByRow[r.__row]) badge = `<span class="badge absent" title="${esc(issuesByRow[r.__row].join("; "))}">Error</span>`;
+      else badge = '<span class="badge active">Ready</span>';
+      return `<tr><td>${r.__row}</td><td><strong>${esc(n(r.first_name) + " " + n(r.last_name))}</strong></td><td>${esc(n(r.parent_name) || "—")}</td><td>${esc(n(r.class_level) || "—")}</td><td>${esc(n(r.stream) || "—")}</td><td>${esc(n(r.academic_year) || "—")}</td><td>${badge}</td></tr>`;
+    }).join("")}</tbody></table>`;
+  }
+  function refreshButtons() {
+    const v = validRows().length;
+    if (registerBtn) { registerBtn.disabled = importing || v === 0; registerBtn.textContent = importing ? "Registering…" : (v ? `Register ${v} Valid Student${v === 1 ? "" : "s"}` : "Register Valid Students"); }
+    if (validateBtn) validateBtn.disabled = importing || !selectedFile;
+  }
 
   async function choose(file) {
-    selectedFile = file;
+    selectedFile = file; rowState = {};
     if ($("bulkFileName")) $("bulkFileName").textContent = "Selected: " + file.name;
     if (validateBtn) validateBtn.disabled = false;
     try {
+      if (!window.XLSX) throw new Error("Excel reader is still loading. Check your connection and try again.");
       const buf = await file.arrayBuffer();
-      const wb = window.XLSX.read(buf, { type: "array" });
+      const wb = window.XLSX.read(buf, { type: "array", cellDates: true });
       const raw = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "", raw: true });
       if (!raw.length) throw new Error("Spreadsheet has no student rows.");
+      issuesByRow = {};
       const issues = [];
+      const addIssue = (row, msg) => { (issuesByRow[row] = issuesByRow[row] || []).push(msg); issues.push(`Row ${row}: ${msg}`); };
       mapped = raw.map((row, i) => {
         const obj = {}; Object.keys(row).forEach((k) => { obj[k.trim().toLowerCase().replace(/\s+/g, "_")] = row[k]; });
         const matches = classFor(obj);
         const res = { ...obj, __row: i + 2, __class: matches[0] || null };
         const miss = req.filter((k) => !n(res[k]));
-        if (miss.length) issues.push(`Row ${res.__row}: missing ${miss.join(", ")}`);
-        if (!matches.length) issues.push(`Row ${res.__row}: class ${n(res.class_level)} ${n(res.stream)} (${n(res.academic_year)}) not found`);
+        if (miss.length) addIssue(res.__row, `missing ${miss.join(", ")}`);
+        else if (!matches.length) addIssue(res.__row, `class ${n(res.class_level)} ${n(res.stream)} (${n(res.academic_year)}) not found`);
         return res;
       });
-      $("bulkPreview").innerHTML = `<table><thead><tr><th>Row</th><th>Student</th><th>Parent</th><th>Class</th><th>Stream</th><th>Year</th><th>Status</th></tr></thead><tbody>${mapped.slice(0, 100).map((r) => {
-        const bad = issues.some((x) => x.startsWith(`Row ${r.__row}:`));
-        return `<tr><td>${r.__row}</td><td><strong>${esc(n(r.first_name) + " " + n(r.last_name))}</strong></td><td>${esc(n(r.parent_name) || "—")}</td><td>${esc(n(r.class_level) || "—")}</td><td>${esc(n(r.stream) || "—")}</td><td>${esc(n(r.academic_year) || "—")}</td><td>${bad ? '<span class="badge absent">Error</span>' : '<span class="badge active">Ready</span>'}</td></tr>`;
-      }).join("")}</tbody></table>`;
+      renderPreview();
+      const ok = validRows().length;
       $("bulkSummary").innerHTML = issues.length
-        ? `<div class="notice show err"><strong>Validation found ${issues.length} issue(s).</strong><div style="margin-top:6px;max-height:160px;overflow:auto">${issues.slice(0, 40).map((x) => `• ${esc(x)}`).join("<br>")}</div></div>`
-        : `<div class="notice show ok"><strong>All ${mapped.length} rows passed validation.</strong></div><div class="actions"><button class="btn success" id="bulkRegister" type="button">Register ${mapped.length} Students</button></div>`;
-      $("bulkRegister")?.addEventListener("click", async () => {
-        if (importing) return; importing = true;
-        $("bulkProgress").style.display = "block"; $("bulkPercent").textContent = "40%"; $("bulkBar").style.width = "40%";
-        try {
-          const rows = mapped.map((r) => ({ first_name: n(r.first_name), last_name: n(r.last_name), gender: n(r.gender) || null, date_of_birth: n(r.date_of_birth) || null, class_id: r.__class.id, parent_name: n(r.parent_name), parent_phone: n(r.parent_phone) || null, address: n(r.address) || null, payment_code: n(r.payment_code) || generateStudentPaymentCode() }));
-          const res = await invokeSchoolEdge("school-bulk-register-students", { school_id: schoolId, rows });
-          if (res.error || res.data?.error) throw new Error(res.data?.error || res.error?.message || "Bulk import failed");
-          $("bulkPercent").textContent = "100%"; $("bulkBar").style.width = "100%";
-          notice("bulkNotice", `Successfully registered ${res.data?.registered || rows.length} students.`, "ok");
-          await loadStudents(); renderStudents();
-        } catch (err) {
-          notice("bulkNotice", safeError(err), "err");
-        } finally { importing = false; }
-      });
+        ? `<div class="notice show ${ok ? "info" : "err"}"><strong>${ok} of ${mapped.length} row(s) are valid.</strong> ${issues.length} row issue(s) found${ok ? ' — click <b>Register Valid Students</b> to register only the valid rows.' : "."}<div style="margin-top:6px;max-height:160px;overflow:auto">${issues.slice(0, 40).map((x) => `• ${esc(x)}`).join("<br>")}</div></div>`
+        : `<div class="notice show ok"><strong>All ${mapped.length} rows passed validation.</strong> Click <b>Register ${ok} Valid Student${ok === 1 ? "" : "s"}</b> to begin.</div>`;
+      setLive(0, 0, mapped.length - ok, mapped.length);
+      setProgress(0, "Ready to register " + ok + " student" + (ok === 1 ? "" : "s"));
     } catch (err) {
       notice("bulkNotice", safeError(err), "err");
     }
+    refreshButtons();
   }
+
+  async function register() {
+    if (importing) return;
+    const rows = validRows();
+    if (!rows.length) { notice("bulkNotice", "No valid rows to register. Validate the spreadsheet first.", "err"); return; }
+    importing = true; refreshButtons();
+    const total = rows.length, skipped = mapped.length - total;
+    let done = 0, failed = 0, lastErr = "";
+    setProgress(2, `Starting registration of ${total} student${total === 1 ? "" : "s"}…`); setLive(0, 0, skipped, mapped.length);
+    try {
+      for (let i = 0; i < rows.length; i += CHUNK) {
+        const part = rows.slice(i, i + CHUNK);
+        part.forEach((r) => { rowState[r.__row] = "working"; }); renderPreview();
+        setProgress(Math.max(3, (i / total) * 100), `Registering students ${i + 1}–${i + part.length} of ${total}…`);
+        try {
+          const payload = part.map((r) => ({ first_name: n(r.first_name), last_name: n(r.last_name), gender: n(r.gender) || null, date_of_birth: isoDate(r.date_of_birth), class_id: r.__class.id, parent_name: n(r.parent_name), parent_phone: n(r.parent_phone) || null, address: n(r.address) || null, payment_code: n(r.payment_code) || generateStudentPaymentCode() }));
+          const res = await invokeSchoolEdge("school-bulk-register-students", { school_id: schoolId, rows: payload });
+          if (res.error || res.data?.error) throw new Error(res.data?.error || res.error?.message || "Bulk import failed");
+          const reg = Number(res.data?.registered ?? part.length);
+          done += reg; failed += Math.max(0, part.length - reg);
+          part.forEach((r) => { rowState[r.__row] = "done"; });
+        } catch (err) {
+          failed += part.length; lastErr = safeError(err);
+          part.forEach((r) => { rowState[r.__row] = "failed"; });
+        }
+        setProgress(Math.min(100, ((i + part.length) / total) * 100), `Processed ${Math.min(i + part.length, total)} of ${total}…`);
+        setLive(done, failed, skipped, mapped.length); renderPreview();
+      }
+      setProgress(100, failed ? `Finished with ${failed} failure(s)` : "Registration complete ✓");
+      notice("bulkNotice", failed ? `Registered ${done} student(s); ${failed} failed${lastErr ? " — " + lastErr : ""}.` : `Successfully registered ${done} student${done === 1 ? "" : "s"}.`, failed ? "err" : "ok");
+      if (done) { try { await loadStudents(); renderStudents(); } catch (e) {} }
+    } finally { importing = false; refreshButtons(); }
+  }
+
   fileInput.addEventListener("change", (e) => { if (e.target.files?.[0]) choose(e.target.files[0]); });
-  validateBtn?.addEventListener("click", () => { if (selectedFile) choose(selectedFile); });
-  $("bulkClear")?.addEventListener("click", () => { fileInput.value = ""; selectedFile = null; mapped = []; if (validateBtn) validateBtn.disabled = true; $("bulkFileName").textContent = ""; $("bulkSummary").innerHTML = '<div class="empty">Choose a spreadsheet to begin.</div>'; $("bulkPreview").innerHTML = '<div class="empty">Nothing to preview yet.</div>'; });
+  validateBtn?.addEventListener("click", () => { if (selectedFile && !importing) choose(selectedFile); });
+  registerBtn?.addEventListener("click", register);
+  $("bulkClear")?.addEventListener("click", () => {
+    if (importing) return;
+    fileInput.value = ""; selectedFile = null; mapped = []; issuesByRow = {}; rowState = {};
+    $("bulkFileName").textContent = ""; $("bulkSummary").innerHTML = '<div class="empty">Choose a spreadsheet to begin.</div>';
+    $("bulkPreview").innerHTML = '<div class="empty">Nothing to preview yet.</div>';
+    if ($("bulkProgress")) $("bulkProgress").style.display = "none";
+    refreshButtons(); if (validateBtn) validateBtn.disabled = true;
+  });
   ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.style.borderColor = "#1769d2"; }));
   ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.style.borderColor = "#b9cbe2"; }));
   drop.addEventListener("drop", (e) => { if (e.dataTransfer.files?.[0]) choose(e.dataTransfer.files[0]); });
