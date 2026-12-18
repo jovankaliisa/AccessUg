@@ -5443,9 +5443,11 @@ async function verifySupabaseConnection() {
   pill.textContent = `Checking ${activeSupabaseConfig.label || "Supabase"}…`;
   pill.className = "auth-conn-pill";
   try {
-    const res = await AccessOffline.fetch(`${SUPABASE_URL}/auth/v1/settings`, {
-      headers: { apikey: SUPABASE_PUBLISHABLE_KEY }
-    });
+    pill.style.cursor = "pointer"; pill.onclick = function () { void verifySupabaseConnection(); };
+    const res = await Promise.race([
+      AccessOffline.fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 8000))
+    ]);
     if (res.ok) {
       pill.textContent = `Connected · ${activeSupabaseConfig.label || "Supabase"} Live`;
       pill.className = "auth-conn-pill";
@@ -5454,7 +5456,7 @@ async function verifySupabaseConnection() {
       pill.className = "auth-conn-pill err";
     }
   } catch (err) {
-    pill.textContent = AccessOffline.isOffline() ? "Offline · working from saved data" : `Network blocked / Failed to fetch (${SUPABASE_URL.replace(/^https?:\/\//, "")})`;
+    pill.textContent = AccessOffline.isOffline() ? "Offline · working from saved data" : (err && err.message === "timeout" ? "Slow connection — tap to retry" : `Network blocked / Failed to fetch (${SUPABASE_URL.replace(/^https?:\/\//, "")})`);
     pill.className = AccessOffline.isOffline() ? "auth-conn-pill" : "auth-conn-pill err";
   }
 }
@@ -13734,13 +13736,13 @@ window.addEventListener("accessug:reconnected", async () => {
         var grid = ov.querySelector("#agMgSummaryGrid"); if (!grid) return;
         var attSum = "No records yet";
         if (type === "teacher" || type === "student") {
-          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).limit(120);
+          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).order("attendance_date", { ascending: false }).limit(120); if (ar.error) throw ar.error;
           var list = ar.data || [], pr = list.filter(function (x) { return /present|late/i.test(String(x.status || "")); }).length;
           if (list.length) attSum = Math.round(pr / list.length * 100) + "% (" + pr + "/" + list.length + " days)";
         }
         var extra = type === "student" ? (rec.payment_code || "No pay code") : (rec.employee_number || roleLabel);
         if (type === "student") {
-          var br = await sb().from("behaviour_records").select("points").eq("student_id", rec.id).limit(200);
+          var br = await sb().from("behaviour_records").select("points").eq("student_id", rec.id).limit(200).catch(function () { return { data: [] }; });
           var pts = (br.data || []).reduce(function (n, b) { return n + Number(b.points || 0); }, 0);
           extra = pts + " behaviour pts · " + (rec.payment_code || "No code");
         }
@@ -13762,7 +13764,10 @@ window.addEventListener("accessug:reconnected", async () => {
             msg("agMgMsg", "Saved Access AI level override for " + nm + ".", "ok");
           };
         }
-      } catch (e) {}
+      } catch (e) {
+        var g2 = ov.querySelector("#agMgSummaryGrid");
+        if (g2) g2.innerHTML = '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>Unavailable — ' + E(String((e && e.message) || e).slice(0, 70)) + '</strong></div>';
+      }
     })();
     ov.querySelector(".toolbar").onclick = async function (e) {
       var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a;
@@ -15461,6 +15466,24 @@ A.nav({fn:"show",items:[{label:"Admin",page:"dashboard",icon:ic('<path d="M3 11l
     __agPanes.forEach(__agAutoResizePane);
   }, 800);
 })();
+})();
+</script>
+<script id="agLoadWatchdog">
+/* Safety net: a "Checking…" placeholder must never stay on screen forever. */
+(function(){
+  var FIX = {
+    agAndStatus: "Could not reach the update server. Check your connection and reload.",
+    homeFeesStatus: "Fee status unavailable right now. Reload to retry.",
+    homeLessonSub: "No timetable found for today",
+    assessmentReportStatus: "Not available yet", endReportStatus: "Not available yet",
+    schoolLessonTileSub: "Tap to open the timetable", authConnPill: "Connection check timed out. Tap to retry."
+  };
+  function sweep(){
+    Object.keys(FIX).forEach(function(id){ var e = document.getElementById(id); if (e && /^\s*Checking/i.test(e.textContent)) e.textContent = FIX[id]; });
+    document.querySelectorAll(".ag-mgr-kv strong").forEach(function(e){ if (/^\s*Checking/i.test(e.textContent)) e.textContent = "Unavailable"; });
+    document.querySelectorAll(".sub,.muted,strong,h2,span").forEach(function(e){ if (!e.children.length && /^\s*Checking( for| recorded|…|\.\.\.)/i.test(e.textContent) && e.id !== "authConnPill") e.textContent = "Not available yet"; });
+  }
+  setTimeout(sweep, 12000); setTimeout(sweep, 30000);
 })();
 </script>
 </body>

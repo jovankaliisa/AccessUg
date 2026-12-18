@@ -4445,11 +4445,21 @@ async function loadTerms() {
   terms = r.data || [];
 }
 
+var rosterError = null;
 async function loadSchoolStudentsAndScopedRoster() {
+  rosterError = null;
   if (!teacherSchoolId) return;
-  const r = await supabaseClient.from("students").select("*").eq("school_id", teacherSchoolId);
-  if (r.error) return;
-  schoolStudentsCache = (r.data || []).filter((s) => !s.status || String(s.status).toLowerCase() === "active");
+  let allStudents = [], from = 0;
+  const STEP = 1000;                       /* PostgREST returns max 1000 rows per request: page through them all */
+  for (;;) {
+    const r = await supabaseClient.from("students").select("*").eq("school_id", teacherSchoolId).order("id").range(from, from + STEP - 1);
+    if (r.error) { rosterError = r.error; break; }
+    allStudents = allStudents.concat(r.data || []);
+    if (!r.data || r.data.length < STEP || allStudents.length >= 20000) break;
+    from += STEP;
+  }
+  if (rosterError && !allStudents.length) return;
+  schoolStudentsCache = allStudents.filter((s) => !s.status || String(s.status).toLowerCase() === "active");
   const seen = new Map();
   classes.forEach((cls) => {
     schoolStudentsCache.filter((s) => studentMatchesClass(s, cls)).forEach((s) => {
@@ -4755,6 +4765,7 @@ async function getStudents(classId) {
   if (!teacherSchoolId) throw new Error("Teacher account has no school assigned.");
 
   if (!schoolStudentsCache.length) await loadSchoolStudentsAndScopedRoster();
+  if (!schoolStudentsCache.length && rosterError) throw new Error("Could not load students: " + (rosterError.message || rosterError));
   return schoolStudentsCache.filter((s) => studentMatchesClass(s, selected)).sort((a, b) => studentName(a).localeCompare(studentName(b)));
 }
 
@@ -6878,6 +6889,89 @@ init();
     var rows = [];
     function clone(btn, fn) { var n = btn.cloneNode(true); btn.parentNode.replaceChild(n, btn); n.addEventListener("click", fn); return n; }
     clone(lb, loadGrid); clone(sbtn, saveGrid);
+
+    /* ===== 12:00 NOON (EAT) REGISTER CUTOFF — also enforced by the database ===== */
+    var LOCK = { closed: false, msg: "", permit: false, status: null };
+    function eatNow() {
+      var p = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date()), o = {};
+      p.forEach(function (x) { o[x.type] = x.value; });
+      return { date: o.year + "-" + o.month + "-" + o.day, secs: (+o.hour) * 3600 + (+o.minute) * 60 + (+o.second) };
+    }
+    function noonState(date) {
+      var n = eatNow();
+      if (date > n.date) return { closed: true, future: true, msg: "You cannot register attendance for a future date." };
+      if (date < n.date) return { closed: true, msg: "Attendance for " + date + " is closed. Request a late-entry permit from school administration." };
+      if (n.secs >= 43200) return { closed: true, msg: "The register closed at 12:00 noon (East Africa Time). Request a late-entry permit from school administration." };
+      return { closed: false, left: 43200 - n.secs };
+    }
+    function fmtLeft(s) { var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + "h " : "") + m + "m " + (x < 10 ? "0" : "") + x + "s"; }
+    function paintBanner() {
+      var tbl = $("attendanceTable"); if (!tbl) return;
+      var el = $("agNoonBanner");
+      if (!el) { el = document.createElement("div"); el.id = "agNoonBanner"; tbl.parentNode.insertBefore(el, tbl); el.addEventListener("click", function (e) { if (e.target.id === "agLateReqBtn") requestLate(); }); }
+      var date = ($("attendanceDate") || {}).value || eatNow().date, st = noonState(date), css = "margin:10px 0;padding:12px 14px;border-radius:12px;font-size:14px;font-weight:600;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;";
+      if (!st.closed) {
+        var urgent = st.left <= 900;
+        el.style.cssText = css + (urgent ? "background:#fef2f2;color:#b91c1c;border:1px solid #fecaca" : "background:#ecfdf5;color:#166534;border:1px solid #bbf7d0");
+        el.innerHTML = "<span>⏰ Register closes at <b>12:00 noon (EAT)</b> — <b>" + fmtLeft(st.left) + "</b> left. Save before then.</span>";
+      } else if (LOCK.permit) {
+        el.style.cssText = css + "background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe";
+        el.innerHTML = "<span>✅ Late-entry permit approved for this class and date. You may submit now.</span>";
+      } else {
+        el.style.cssText = css + "background:#fef2f2;color:#b91c1c;border:1px solid #fecaca";
+        var clsSel = ($("attendanceClass") || {}).value;
+        var tail = st.future ? "" : LOCK.status === "pending" ? '<span style="font-weight:700">⏳ Late-entry request pending approval</span>'
+          : LOCK.status === "rejected" ? '<span style="font-weight:700">Request rejected by administration</span>'
+          : (clsSel ? '<button type="button" class="btn small" id="agLateReqBtn">Request late entry</button>' : "");
+        el.innerHTML = "<span>🔒 " + E(st.msg) + "</span>" + tail;
+      }
+    }
+    async function applyLock(classId, date) {
+      var st = noonState(date); LOCK = { closed: st.closed, msg: st.msg || "", permit: false, status: null };
+      var t = g("teacher");
+      if (st.closed && !st.future && t && t.id && classId) {
+        try {
+          var r = await g("supabaseClient").from("attendance_late_permits").select("status").eq("teacher_id", t.id).eq("class_id", classId).eq("attendance_date", date).maybeSingle();
+          if (r.data) { LOCK.status = r.data.status; LOCK.permit = r.data.status === "approved"; }
+        } catch (e) {}
+      }
+      var locked = LOCK.closed && !LOCK.permit;
+      document.querySelectorAll("#attendanceTable .ag-box, #attendanceTable .ag-note").forEach(function (el) { el.disabled = locked; });
+      ["agAll", "agClr"].forEach(function (id) { var b = $(id); if (b) b.disabled = locked; });
+      var sbn = $("saveAttendance"); if (sbn) sbn.style.display = (locked || !rows.length) ? "none" : "inline-flex";
+      paintBanner();
+    }
+    async function requestLate() {
+      var t = g("teacher"), cid = $("attendanceClass").value, date = $("attendanceDate").value, sid = g("teacherSchoolId");
+      if (!t || !t.id || !cid) return;
+      var why = window.prompt("Why could the register not be submitted before 12:00 noon?", "");
+      if (why === null) return; why = why.trim();
+      if (why.length < 3) return g("notice")("attendanceNotice", "Please give a short reason.", "err");
+      var r = await g("supabaseClient").from("attendance_late_permits").insert({ school_id: sid, teacher_id: t.id, class_id: cid, attendance_date: date, reason: why });
+      if (r.error) return g("notice")("attendanceNotice", /duplicate|unique/i.test(r.error.message) ? "You already sent a request for this class and date." : "Could not send request: " + errM0(r.error), "err");
+      g("notice")("attendanceNotice", "Late-entry request sent to school administration. You will be able to submit once it is approved.", "ok");
+      applyLock(cid, date);
+    }
+    function errM0(e) { try { return g("errorMessage")(e); } catch (x) { return (e && e.message) || String(e); } }
+    var _lastClosed = null;
+    setInterval(function () {
+      if (!$("attendanceTable")) return;
+      var date = ($("attendanceDate") || {}).value || eatNow().date, closed = noonState(date).closed;
+      if (_lastClosed === false && closed && date === eatNow().date) {
+        /* the stroke of noon: lock the open grid immediately */
+        applyLock(($("attendanceClass") || {}).value, date);
+        try { g("toast")("12:00 noon — the register is now closed."); } catch (e) {}
+      } else paintBanner();
+      _lastClosed = closed;
+    }, 1000);
+    ["attendanceClass", "attendanceDate"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("change", function () { if ($("attendanceClass").value && $("attendanceDate").value) loadGrid(); else paintBanner(); }); });
+    if ($("attendanceDate")) $("attendanceDate").value = eatNow().date;
+    (function autoPick(tries) {   /* show the teacher's learners without extra clicks */
+      var c = $("attendanceClass"); if (!c) return;
+      if (c.options.length > 1) { if (!c.value && c.options.length === 2) { c.value = c.options[1].value; loadGrid(); } return; }
+      if (tries < 40) setTimeout(function () { autoPick(tries + 1); }, 500);
+    })(0);
+    paintBanner();
     function nm(s) { try { return g("studentName")(s); } catch (e) { return (s.first_name || "") + " " + (s.last_name || ""); } }
     function ini(s) { return ((s.first_name || nm(s) || "?")[0] + ((s.last_name || "")[0] || "")).toUpperCase(); }
     function counts() { var c = { p: 0, a: 0, x: 0, u: 0 }; rows.forEach(function (r) { if (r.status === "present") c.p++; else if (r.status === "absent") c.a++; else if (r.status === "authorized_absence") c.x++; else c.u++; }); return c; }
@@ -6912,12 +7006,12 @@ init();
       try {
         var classId = val("attendanceClass"), date = val("attendanceDate"); if (!classId || !date) throw new Error("Select a class and date first.");
         var students = await g("getStudents")(classId);
-        if (!students.length) { rows = []; $("attendanceTable").innerHTML = '<div class="empty">No students registered in this class.</div>'; $("saveAttendance").style.display = "none"; return; }
+        if (!students.length) { rows = []; $("attendanceTable").innerHTML = '<div class="empty">No students registered in this class.</div>'; $("saveAttendance").style.display = "none"; paintBanner(); return; }
         var old = await db.from("student_attendance").select("id,student_id,status,notes").eq("school_id", sid).eq("class_id", classId).eq("attendance_date", date); if (old.error) throw old.error;
         var map = new Map((old.data || []).map(function (x) { return [x.student_id, x]; }));
         rows = students.map(function (s) { var o = map.get(s.id); return { student: s, status: o ? o.status : null, note: o ? (o.notes || "") : "", id: o ? o.id : null }; });
         try { attendanceRows = rows; } catch (e) {}
-        render(); $("saveAttendance").style.display = "inline-flex";
+        render(); $("saveAttendance").style.display = "inline-flex"; await applyLock(classId, date);
         notice("attendanceNotice", students.length + " student" + (students.length === 1 ? "" : "s") + " loaded for " + date + ". Tick Present or Absent for each learner, or use Mark all present.", "info");
       } catch (e) { notice("attendanceNotice", "Could not load attendance: " + errM(e), "err"); $("saveAttendance").style.display = "none"; }
     }
@@ -6927,6 +7021,7 @@ init();
       if (!t || !t.id) return notice("attendanceNotice", "Admin Preview mode has no teacher ID yet. Select a registered teacher first to save attendance.", "err");
       var classId = val("attendanceClass"), date = val("attendanceDate"); if (!classId || !date || !rows.length) return notice("attendanceNotice", "Load students first.", "err");
       var marked = rows.filter(function (r) { return r.status; }), left = rows.length - marked.length;
+      if (LOCK.closed && !LOCK.permit) return notice("attendanceNotice", LOCK.msg || "The register is closed.", "err");
       if (!marked.length) return notice("attendanceNotice", "Nobody is marked yet. Tick Present or Absent first.", "err");
       if (left && !confirm(left + " learner(s) are not marked and will be left out. Save the other " + marked.length + " now?")) return;
       g("setButton")("saveAttendance", "Saving attendance…", true);
@@ -9440,6 +9535,24 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 
   window.addEventListener("storage", function(ev){ if(!ev || !ev.key || ev.key === ABS_KEY) renderAbsQueue(); });
   setTimeout(function(){ renderAbsQueue(); populateCbcLearners(); renderCbcList(); }, 500);
+})();
+</script>
+<script id="agLoadWatchdog">
+/* Safety net: a "Checking…" placeholder must never stay on screen forever. */
+(function(){
+  var FIX = {
+    agAndStatus: "Could not reach the update server. Check your connection and reload.",
+    homeFeesStatus: "Fee status unavailable right now. Reload to retry.",
+    homeLessonSub: "No timetable found for today",
+    assessmentReportStatus: "Not available yet", endReportStatus: "Not available yet",
+    schoolLessonTileSub: "Tap to open the timetable", authConnPill: "Connection check timed out. Tap to retry."
+  };
+  function sweep(){
+    Object.keys(FIX).forEach(function(id){ var e = document.getElementById(id); if (e && /^\s*Checking/i.test(e.textContent)) e.textContent = FIX[id]; });
+    document.querySelectorAll(".ag-mgr-kv strong").forEach(function(e){ if (/^\s*Checking/i.test(e.textContent)) e.textContent = "Unavailable"; });
+    document.querySelectorAll(".sub,.muted,strong,h2,span").forEach(function(e){ if (!e.children.length && /^\s*Checking( for| recorded|…|\.\.\.)/i.test(e.textContent) && e.id !== "authConnPill") e.textContent = "Not available yet"; });
+  }
+  setTimeout(sweep, 12000); setTimeout(sweep, 30000);
 })();
 </script>
 </body>

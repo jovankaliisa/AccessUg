@@ -2627,7 +2627,7 @@ window.AG_PRIMARY = (function () {
     <div><h3>2. Admin-Published Official Report Forms</h3><div class="muted">Official report documents &amp; printable templates published to this school by Administration.</div></div>
     <button class="btn small secondary" type="button" onclick="loadAccessUgSyncItems(true)">↻ Sync Forms</button>
   </div>
-  <div id="schoolAdminUploadedReportsList"><div class="empty">Checking for published report forms…</div></div>
+  <div id="schoolAdminUploadedReportsList"><div class="empty">No custom report forms have been published to your school by Administration yet.</div></div>
 </div>
 
 <div class="card" style="margin-bottom:18px">
@@ -12593,7 +12593,7 @@ initSchoolReportCards();
         if (!grid) return;
         var attSummary = "No attendance records";
         if (type === "teacher" || type === "student") {
-          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).limit(120);
+          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).order("attendance_date", { ascending: false }).limit(120); if (ar.error) throw ar.error;
           var list = ar.data || [];
           var pr = list.filter(function (x) { return /present|late/i.test(String(x.status || "")); }).length;
           if (list.length) attSummary = Math.round((pr / list.length) * 100) + "% (" + pr + "/" + list.length + " days)";
@@ -12623,7 +12623,10 @@ initSchoolReportCards();
           await sb().from("school_settings").upsert({ school_id: schoolId, settings: nextSet, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
           msg("agMgMsg", "Saved Access AI override for " + nm + ".", "ok");
         };
-      } catch (e) {}
+      } catch (e) {
+        var g2 = ov.querySelector("#agMgSummaryGrid");
+        if (g2) g2.innerHTML = '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>Unavailable — ' + E(String((e && e.message) || e).slice(0, 70)) + '</strong></div>';
+      }
     })();
 
     ov.querySelectorAll("[data-a]").forEach(function (btn) {
@@ -13025,7 +13028,7 @@ card.innerHTML='<div class="card-head"><div><h3>Official report card designer</h
 '<div style="margin:14px 0;padding:14px;border:1px solid var(--line,#d8e2ef);border-radius:14px;background:var(--surface-2,#f8fafd)" id="rdReleaseGate">' +
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
     '<div><strong style="font-size:14.5px">Report Card Access Gate &amp; School Release</strong><div class="muted" style="font-size:12.5px">Even when teachers finish marks and trigger generation, students and parents cannot view or download report cards until released here.</div></div>' +
-    '<span id="rdAccessBadge" style="padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800">Checking…</span>' +
+    '<span id="rdAccessBadge" style="padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(180,83,9,.14);color:#b45309">⏳ Pending School Release</span>' +
   '</div>' +
   '<div class="toolbar" style="margin-top:10px"><button class="btn" id="rdAllowRcBtn" type="button">✔ Allow &amp; Release Term Report Cards</button><button class="btn danger" id="rdBlockRcBtn" type="button">⛔ Block Report Card Access</button></div>' +
   '<div id="rdPendingWrap" style="margin-top:12px"></div>' +
@@ -15419,6 +15422,57 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   $("agDppaSaveRetentionBtn")?.addEventListener("click", function(){
     saveDomainSettingsPatch({ dppa_retention: { admissions_years: Number($("dppaRetAdm")?.value || 5), financial_years: Number($("dppaRetFin")?.value || 10) } }, "Retention schedule", "dppaNotice");
   });
+})();
+</script>
+<script id="agLoadWatchdog">
+/* Safety net: a "Checking…" placeholder must never stay on screen forever. */
+(function(){
+  var FIX = {
+    agAndStatus: "Could not reach the update server. Check your connection and reload.",
+    homeFeesStatus: "Fee status unavailable right now. Reload to retry.",
+    homeLessonSub: "No timetable found for today",
+    assessmentReportStatus: "Not available yet", endReportStatus: "Not available yet",
+    schoolLessonTileSub: "Tap to open the timetable", authConnPill: "Connection check timed out. Tap to retry."
+  };
+  function sweep(){
+    Object.keys(FIX).forEach(function(id){ var e = document.getElementById(id); if (e && /^\s*Checking/i.test(e.textContent)) e.textContent = FIX[id]; });
+    document.querySelectorAll(".ag-mgr-kv strong").forEach(function(e){ if (/^\s*Checking/i.test(e.textContent)) e.textContent = "Unavailable"; });
+    document.querySelectorAll(".sub,.muted,strong,h2,span").forEach(function(e){ if (!e.children.length && /^\s*Checking( for| recorded|…|\.\.\.)/i.test(e.textContent) && e.id !== "authConnPill") e.textContent = "Not available yet"; });
+  }
+  setTimeout(sweep, 12000); setTimeout(sweep, 30000);
+})();
+</script>
+<script id="agLatePermitsCard">
+(function(){
+  "use strict";
+  var $=function(i){return document.getElementById(i)};
+  var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var page=$("attendance"); if(!page) return;
+  var card=document.createElement("div"); card.className="card"; card.id="agLatePermitCard"; card.style.marginBottom="16px";
+  card.innerHTML='<div class="card-head"><div><h3>Late register requests</h3><div class="muted">Teachers must register attendance before 12:00 noon (EAT). After that, only an approved late-entry request lets them submit.</div></div><button class="btn small secondary" id="agLpRefresh" type="button">Refresh</button></div><div id="agLpList"><div class="empty">Loading…</div></div>';
+  var hero=page.querySelector(".hero"); if(hero&&hero.nextSibling) hero.parentNode.insertBefore(card,hero.nextSibling); else page.insertBefore(card,page.firstChild);
+  function db(){return window.AccessApp&&window.AccessApp.state&&window.AccessApp.state.sb}
+  function sid(){return window.AccessApp&&window.AccessApp.state&&window.AccessApp.state.schoolId}
+  async function load(){
+    var host=$("agLpList"); if(!db()||!sid()){return}
+    var r=await db().from("attendance_late_permits").select("id,attendance_date,reason,status,created_at,teachers(first_name,last_name),classes(name)").eq("school_id",sid()).order("created_at",{ascending:false}).limit(60);
+    if(r.error){host.innerHTML='<div class="empty">Could not load requests: '+E(r.error.message)+'</div>';return}
+    var rows=r.data||[];
+    host.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Teacher</th><th>Class</th><th>Date</th><th>Reason</th><th>Status</th><th></th></tr></thead><tbody>'+rows.map(function(x){
+      var t=x.teachers||{},c=x.classes||{};
+      return '<tr><td><strong>'+E(((t.first_name||"")+" "+(t.last_name||"")).trim()||"Teacher")+'</strong></td><td>'+E(c.name||"")+'</td><td class="font-mono">'+E(x.attendance_date)+'</td><td>'+E(x.reason)+'</td><td><span class="badge '+(x.status==="approved"?"ok":x.status==="rejected"?"danger":"warn")+'">'+E(x.status)+'</span></td><td>'+(x.status==="pending"?'<button class="btn small" data-lp="approved" data-id="'+E(x.id)+'" type="button">Approve</button> <button class="btn small secondary" data-lp="rejected" data-id="'+E(x.id)+'" type="button">Reject</button>':'')+'</td></tr>';
+    }).join("")+'</tbody></table></div>':'<div class="empty">No late register requests.</div>';
+  }
+  card.addEventListener("click",async function(e){
+    var b=e.target.closest("[data-lp]"); if(!b) return;
+    b.disabled=true;
+    var u=await db().from("attendance_late_permits").update({status:b.dataset.lp,reviewed_by:window.AccessApp.state.session&&window.AccessApp.state.session.user&&window.AccessApp.state.session.user.id,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.id);
+    if(u.error){alert("Could not update: "+u.error.message);b.disabled=false;return}
+    load();
+  });
+  $("agLpRefresh").onclick=load;
+  var t=setInterval(function(){if(db()&&sid()){clearInterval(t);load()}},500);
+  if(window.MutationObserver) new MutationObserver(function(){if(page.classList.contains("active"))load()}).observe(page,{attributes:true,attributeFilter:["class"]});
 })();
 </script>
 </body>

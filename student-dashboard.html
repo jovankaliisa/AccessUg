@@ -8818,5 +8818,23 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
 })();
 </script>
 
+<script id="agLoadWatchdog">
+/* Safety net: a "Checking…" placeholder must never stay on screen forever. */
+(function(){
+  var FIX = {
+    agAndStatus: "Could not reach the update server. Check your connection and reload.",
+    homeFeesStatus: "Fee status unavailable right now. Reload to retry.",
+    homeLessonSub: "No timetable found for today",
+    assessmentReportStatus: "Not available yet", endReportStatus: "Not available yet",
+    schoolLessonTileSub: "Tap to open the timetable", authConnPill: "Connection check timed out. Tap to retry."
+  };
+  function sweep(){
+    Object.keys(FIX).forEach(function(id){ var e = document.getElementById(id); if (e && /^\s*Checking/i.test(e.textContent)) e.textContent = FIX[id]; });
+    document.querySelectorAll(".ag-mgr-kv strong").forEach(function(e){ if (/^\s*Checking/i.test(e.textContent)) e.textContent = "Unavailable"; });
+    document.querySelectorAll(".sub,.muted,strong,h2,span").forEach(function(e){ if (!e.children.length && /^\s*Checking( for| recorded|…|\.\.\.)/i.test(e.textContent) && e.id !== "authConnPill") e.textContent = "Not available yet"; });
+  }
+  setTimeout(sweep, 12000); setTimeout(sweep, 30000);
+})();
+</script>
 </body>
 </html>
