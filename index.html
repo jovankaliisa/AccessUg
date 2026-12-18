@@ -4205,50 +4205,168 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     syncComposer();
   }
 
-  async function readSse(res, onDelta, signal) {
-    if (!res.body || typeof res.body.getReader !== "function") return null;
-    var reader = res.body.getReader();
-    var dec = new TextDecoder();
-    var buf = "", full = "", streamErr = "";
+  /* ===== Instant local answers (facts taken from this page) so common questions never wait on the network ===== */
+  var KB = [
+    { id: "greet", re: /^\s*(hi|hello|hey|hola|good (morning|afternoon|evening)|howdy)\b[\s!.?]*$/i,
+      a: "Hello! I am **Access AI**. Ask me about Access UG features, term pricing, the free trial, Mobile Money checkout, the Android app, or how to register your school." },
+    { id: "pricing", k: ["price", "pricing", "cost", "how much", "per term", "plan", "subscription", "mobile money", "checkout", "charge", "pay", "payment", "ugx", "£", "card"],
+      a: "Access UG pricing is simple and per term:\n\n- **1-month free trial** – full access for 30 days, no payment required to start.\n- **Standard – £9.99 / term** – for schools with fewer than 1,000 total users (up to 999).\n- **Large school – £19.99 / term** – for schools with 1,000 or more learners and staff.\n\nEvery plan includes Access AI, Report Card Studio, Ugandan payroll, DPPA tools and all staff portals. You can pay by **card or Mobile Money (UGX)**." },
+    { id: "trial", k: ["free trial", "trial", "register", "sign up", "signup", "get started", "start", "onboard", "setup", "set up", "verification", "verify", "join"],
+      a: "Starting is quick:\n\n1. **Register your school** with a school email, school code and district, then choose your classes, streams and subjects.\n2. Enter the **6-digit verification code** (and confirmation link) sent to your school email.\n3. **Add your people** – teachers, students and parents activate their accounts on first sign-in.\n4. **Run the term** – attendance, marks, fees and report cards.\n\nYour **1-month free trial** gives full access with no payment needed to begin. Tap **Register your school** on this page to start." },
+    { id: "features", k: ["feature", "include", "included", "what can", "what does", "module", "offer", "capabilit", "everything", "benefit", "what is access ug"],
+      a: "Access UG is one connected workspace for school leaders, teachers, students and parents. It covers:\n\n- **Attendance** – fast roll calls and morning gate check-in\n- **Academics** – marks entry (/20 assessment + /80 end-of-term), UNEB/NCDC grading and Report Card Studio with 10 customizable PDF templates and batch export\n- **Behaviour, homework and timetables**\n- **Fees** – payment codes and live collection tracking\n- **Ugandan payroll** and **DPPA privacy tools**\n- **Messaging** – inbox and bulk SMS broadcasts\n- **Access AI** – a built-in assistant in each portal\n\nEvery plan includes all of this." },
+    { id: "portals", k: ["portal", "role", "teacher", "student", "head teacher", "headteacher", "admin", "dashboard", "who can use", "staff"],
+      a: "Access UG has a portal for each role, all sharing the same live data:\n\n- **School leaders / admins** – admissions, academics, finance, payroll, governance, report cards, Access AI controls and broadcasts.\n- **Teachers** – roll calls, marks entry, behaviour logs, homework and Access AI help.\n- **Students** – grades, timetable, behaviour progress, homework and revision guidance.\n- **Parents** – attendance, grades, conduct, fee payment codes and Parent Guidance Mode in Access AI." },
+    { id: "parents", k: ["parent", "guardian", "my child", "track", "marks", "attendance", "grades", "conduct", "absence"],
+      a: "Parents sign in with their **registered email or parent phone number**. They can:\n\n- check **attendance** and submit absence-excuse requests\n- review **grades and conduct**\n- download released **PDF report cards**\n- copy **fee payment codes** and check their inbox\n- use **Parent Guidance Mode** in Access AI to ask about their child's strengths, attendance and fees\n\nSchools stay in control of what is released." },
+    { id: "payroll", k: ["payroll", "uneb", "ncdc", "grading", "grade", "d1", "dppa", "privacy", "data protection", "cap. 97", "report card", "secure", "security"],
+      a: "Here is how these work together:\n\n- **Payroll** – built for Ugandan schools and included in every plan.\n- **UNEB/NCDC grading** – Primary (D1–F9) and Secondary grading, with automatic /20 assessment and /80 end-of-term marks computing finals out of 100, plus Lower Secondary CBC competency tracking.\n- **Report Card Studio** – 10 customizable PDF templates with batch export.\n- **DPPA privacy** – tools and privacy logs aligned to Uganda's Data Protection and Privacy Act (Cap. 97), plus role-based Access AI levels (Full, Standard, Restricted or Off)." },
+    { id: "app", k: ["android", "apk", "mobile app", "download", "install", "get app", "play store", "phone app"],
+      a: "Access UG has an **Android app**. Use the **Get App** button at the top of this page (or **Download Android app** in the mobile menu) to download the latest APK. The portals also work in any phone or computer browser." },
+    { id: "ai", k: ["access ai", "ai assistant", "chatbot", "artificial", "what is ai", "ai do"],
+      a: "**Access AI** is the built-in assistant in every portal. Teachers use it for workspace help, students for revision guidance alongside their live grades, and parents for Parent Guidance Mode. School admins choose the access level (Full, Standard, Restricted or Off). Here on the homepage I only share public product and onboarding information – no school records." },
+    { id: "contact", k: ["contact", "email you", "support", "reach", "phone number", "talk to", "demo", "human", "help me"],
+      a: "You can write to **jkaliisa256@outlook.com** and the team will help. To try the product yourself, tap **Register your school** and start the 1-month free trial." }
+  ];
+  var GENERIC = "I can help with Access UG **features**, **pricing** (Standard £9.99 / term, Large school £19.99 / term), the **1-month free trial**, role portals, payroll, UNEB grading, DPPA privacy and the Android app. Try rephrasing your question, or email **jkaliisa256@outlook.com** for anything specific.";
+
+  function kbMatch(q) {
+    var s = String(q || "").toLowerCase();
+    var best = null, bestScore = 0;
+    for (var i = 0; i < KB.length; i++) {
+      var e = KB[i];
+      if (e.re) { if (e.re.test(q)) return { text: e.a, strong: true }; continue; }
+      var score = 0;
+      for (var j = 0; j < e.k.length; j++) if (s.indexOf(e.k[j]) >= 0) score++;
+      if (score > bestScore) { bestScore = score; best = e; }
+    }
+    return best ? { text: best.a, strong: bestScore >= 2 } : null;
+  }
+
+  function typeOut(body, text, signal) {
+    return new Promise(function (resolve) {
+      var i = 0, step = Math.max(6, Math.ceil(text.length / 70));
+      (function tick() {
+        if (signal && signal.aborted) { resolve(); return; }
+        i = Math.min(text.length, i + step);
+        renderMarkdown(body, text.slice(0, i));
+        scrollStream();
+        if (i >= text.length) resolve(); else setTimeout(tick, 18);
+      })();
+    });
+  }
+
+  /* ===== Network: lenient stream reader (handles every common SSE / NDJSON shape) ===== */
+  function pickDelta(ev) {
+    if (!ev || typeof ev !== "object") return null;
+    if (ev.type === "thought" || ev.type === "sources" || ev.type === "ping") return null;
+    if (typeof ev.text === "string" && (!ev.type || ev.type === "delta" || ev.type === "text")) return { add: ev.text };
+    if (typeof ev.delta === "string") return { add: ev.delta };
+    if (ev.delta && typeof ev.delta.text === "string") return { add: ev.delta.text };
+    if (ev.choices && ev.choices[0]) {
+      var c = ev.choices[0];
+      if (c.delta && typeof c.delta.content === "string") return { add: c.delta.content };
+      if (c.message && typeof c.message.content === "string") return { full: c.message.content };
+    }
+    if (typeof ev.reply === "string") return { full: ev.reply };
+    if ((ev.type === "final" || ev.type === "done" || ev.type === "complete") && typeof ev.text === "string") return { full: ev.text };
+    return null;
+  }
+
+  async function readStream(res, onText, signal) {
+    var out = { full: "", error: "" };
+    if (!res.body || typeof res.body.getReader !== "function") {
+      var t = await res.text().catch(function () { return ""; });
+      handleBlock(t);
+      return out;
+    }
+    var reader = res.body.getReader(), dec = new TextDecoder(), buf = "";
+    function handleLine(line) {
+      line = line.trim();
+      if (!line || line.charAt(0) === ":" || line.indexOf("event:") === 0 || line.indexOf("id:") === 0 || line.indexOf("retry:") === 0) return;
+      var raw = line.indexOf("data:") === 0 ? line.slice(5).trim() : line;
+      if (!raw || raw === "[DONE]" || raw.charAt(0) !== "{") return;
+      var ev; try { ev = JSON.parse(raw); } catch (e) { return; }
+      if (ev && (ev.type === "error" || (ev.error && !ev.type))) { out.error = String(ev.error || ev.message || "Access AI error"); return; }
+      var d = pickDelta(ev);
+      if (!d) return;
+      if (typeof d.add === "string" && d.add) out.full += d.add;
+      else if (typeof d.full === "string" && d.full) out.full = d.full;
+      else return;
+      onText(out.full);
+    }
+    function handleBlock(t) { String(t || "").replace(/\r\n/g, "\n").split("\n").forEach(handleLine); }
     try {
       while (true) {
         if (signal && signal.aborted) break;
         var part = await reader.read();
         if (part.done) break;
         buf += dec.decode(part.value, { stream: true }).replace(/\r\n/g, "\n");
-        var idx;
-        while ((idx = buf.indexOf("\n\n")) >= 0) {
-          var chunk = buf.slice(0, idx).trim();
-          buf = buf.slice(idx + 2);
-          if (!chunk) continue;
-          var lines = chunk.split("\n");
-          for (var i = 0; i < lines.length; i++) {
-            if (lines[i].indexOf("data:") !== 0) continue;
-            var raw = lines[i].slice(5).trim();
-            if (!raw || raw === "[DONE]") continue;
-            try {
-              var ev = JSON.parse(raw);
-              if (ev.type === "delta" && typeof ev.text === "string") {
-                full += ev.text;
-                onDelta(full);
-              } else if (ev.type === "error" && ev.error) {
-                streamErr = String(ev.error);
-              }
-            } catch (e) {}
-          }
-        }
+        var nl;
+        while ((nl = buf.indexOf("\n")) >= 0) { handleLine(buf.slice(0, nl)); buf = buf.slice(nl + 1); }
       }
+      buf += dec.decode();
+      if (buf.trim()) handleBlock(buf);   /* last event may have no trailing newline */
+    } finally { try { reader.releaseLock(); } catch (e) {} }
+    return out;
+  }
+
+  async function tryRequest(body, userCtrl, firstMs, onText) {
+    var ac = new AbortController(), timer = null, userStopped = false;
+    function arm(ms) { clearTimeout(timer); timer = setTimeout(function () { ac.abort(); }, ms); }
+    function onUser() { userStopped = true; ac.abort(); }
+    userCtrl.signal.addEventListener("abort", onUser);
+    var out = { text: "", error: "" };
+    try {
+      arm(firstMs);
+      var res = await fetch(SB_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "text/event-stream, application/json", "apikey": SB_KEY, "X-Requested-With": "AccessUG-AI" },
+        body: JSON.stringify(body), signal: ac.signal
+      });
+      if (!res.ok) {
+        var ej = await res.json().catch(function () { return {}; });
+        out.error = ej.error || ("Access AI returned status " + res.status + ".");
+        return out;
+      }
+      var ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (ct.indexOf("application/json") >= 0) {
+        var data = await res.json().catch(function () { return {}; });
+        out.text = String(data.reply || data.text || data.answer || "").trim();
+        if (!out.text && data.error) out.error = String(data.error);
+      } else {
+        var r = await readStream(res, function (txt) { arm(15000); onText(txt); }, ac.signal);
+        out.text = (r.full || "").trim();
+        if (!out.text && r.error) out.error = r.error;
+      }
+    } catch (err) {
+      if (userStopped) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
+      /* watchdog abort or network error: keep any partial text already streamed */
+      if (!out.text && body._partial) out.text = body._partial();
     } finally {
-      try { reader.releaseLock(); } catch (e) {}
+      clearTimeout(timer);
+      userCtrl.signal.removeEventListener("abort", onUser);
     }
-    return { full: full, error: streamErr };
+    return out;
+  }
+
+  async function callServer(q, ctrl, onText) {
+    var base = { role: "marketing", publicMode: true, currentPage: "home", thinkingLevel: "low", textOnly: true, prompt: q, history: history.slice(-6) };
+    var partial = "";
+    var track = function (t) { partial = t; onText(t); };
+    var s = Object.assign({ stream: true }, base);
+    Object.defineProperty(s, "_partial", { value: function () { return partial; }, enumerable: false });
+    var r = await tryRequest(s, ctrl, 9000, track);          /* 9s to first token, then 15s idle */
+    if (r.text) return r;
+    if (ctrl.signal.aborted) { var ae = new Error("Cancelled"); ae.name = "AbortError"; throw ae; }
+    var r2 = await tryRequest(Object.assign({ stream: false }, base), ctrl, 20000, onText);   /* plain JSON retry */
+    return r2.text ? r2 : { text: "", error: r2.error || r.error };
   }
 
   async function ask(rawQ) {
     var q = String(rawQ || "").trim().slice(0, 1000);
     if (!q || busy) return;
 
-    var endpoints = getEndpoints();
     createBubble("user", q, false);
     var bot = createBubble("bot", "", false);
     inputEl.value = "";
@@ -4256,86 +4374,46 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
     syncComposer();
     scrollStream();
 
-    if (!endpoints.length) {
-      bot.wrap.className = "ai-hm err";
-      renderMarkdown(bot.body, "Please open Access UG over **https://** to chat with Access AI, or email **jkaliisa256@outlook.com** with your questions.");
-      busy = false;
-      syncComposer();
-      return;
-    }
-
     var ctrl = new AbortController();
     activeCtrl = ctrl;
-    var payload = JSON.stringify({
-      role: "marketing",
-      publicMode: true,
-      currentPage: "home",
-      thinkingLevel: "low",
-      prompt: q,
-      history: history.slice(-6),
-      stream: true
-    });
+    var slow = setTimeout(function () {
+      var sp = bot.body.querySelector(".ai-hm-dots span");
+      if (sp) sp.textContent = "Almost there…";
+    }, 4000);
 
-    var finalReply = "";
-    var lastErr = "";
-
+    var reply = "";
     try {
-      for (var i = 0; i < endpoints.length; i++) {
-        if (ctrl.signal.aborted) break;
-        var url = endpoints[i];
-        var headers = {
-          "Content-Type": "application/json",
-          "Accept": "text/event-stream, application/json",
-          "X-Requested-With": "AccessUG-AI"
-        };
-        if (url.indexOf(".supabase.co") >= 0) headers["apikey"] = SB_KEY;
-
-        var timer = setTimeout(function () { ctrl.abort(); }, 45000);
-        try {
-          var res = await fetch(url, { method: "POST", headers: headers, body: payload, signal: ctrl.signal });
-          clearTimeout(timer);
-          if (!res.ok) {
-            var errJson = await res.json().catch(function () { return {}; });
-            lastErr = errJson.error || ("Access AI returned status " + res.status + ".");
-            continue;
-          }
-          var ct = (res.headers.get("content-type") || "").toLowerCase();
-          if (ct.indexOf("text/event-stream") >= 0) {
-            var out = await readSse(res, function (txt) {
-              renderMarkdown(bot.body, txt);
-              scrollStream();
-            }, ctrl.signal);
-            if (out && out.full) { finalReply = out.full; break; }
-            if (out && out.error) { lastErr = out.error; continue; }
-          } else {
-            var data = await res.json().catch(function () { return {}; });
-            var rep = String(data.reply || data.text || "").trim();
-            if (rep) { finalReply = rep; renderMarkdown(bot.body, rep); break; }
-          }
-        } catch (err) {
-          clearTimeout(timer);
-          if (err && err.name === "AbortError") throw err;
-          lastErr = "Could not connect to Access AI right now.";
+      var local = kbMatch(q);
+      if (local && local.strong) {
+        reply = local.text;
+        await typeOut(bot.body, reply, ctrl.signal);
+      } else {
+        var out = null;
+        if (getEndpoints().length) {
+          try {
+            out = await callServer(q, ctrl, function (txt) { renderMarkdown(bot.body, txt); scrollStream(); });
+          } catch (e) { if (e && e.name === "AbortError") throw e; }
+        }
+        if (out && out.text) {
+          reply = out.text;
+          renderMarkdown(bot.body, reply);
+        } else {
+          reply = (local && local.text) || GENERIC;
+          await typeOut(bot.body, reply, ctrl.signal);
         }
       }
-
-      if (finalReply) {
-        history.push({ role: "user", text: q }, { role: "assistant", text: finalReply });
+      if (reply) {
+        history.push({ role: "user", text: q }, { role: "assistant", text: reply });
         if (history.length > 10) history = history.slice(-10);
-      } else {
-        bot.wrap.className = "ai-hm err";
-        renderMarkdown(bot.body, lastErr || "Access AI is temporarily unavailable. Please try again shortly or write to **jkaliisa256@outlook.com**.");
       }
     } catch (err) {
       if (err && err.name === "AbortError") {
-        if (!bot.body.textContent.trim() || bot.body.querySelector(".ai-hm-dots")) {
-          renderMarkdown(bot.body, "Response stopped.");
-        }
+        if (!bot.body.textContent.trim() || bot.body.querySelector(".ai-hm-dots")) renderMarkdown(bot.body, "Response stopped.");
       } else {
-        bot.wrap.className = "ai-hm err";
-        renderMarkdown(bot.body, "Could not reach Access AI right now. Please try again shortly.");
+        renderMarkdown(bot.body, GENERIC);
       }
     } finally {
+      clearTimeout(slow);
       activeCtrl = null;
       busy = false;
       syncComposer();

@@ -2104,7 +2104,6 @@ window.AG_PRIMARY = (function () {
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
         Log out
       </button>
-<button class="btn small danger" id="wipeDeviceBtn" type="button" style="width:100%;justify-content:center;font-size:11.5px" title="Clear offline caches &amp; session tokens for shared school computers">Sign Out &amp; Wipe Device</button>
 </div>
 </aside>
 <main class="main">
@@ -9454,17 +9453,14 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 
   /* 1. Absence Request Approval Queue (synced with student-dashboard.html) */
   function renderAbsQueue(){
+    try{ var __r=readJson(ABS_KEY,[]); var __c=__r.filter(function(x){return String(x.id)!=="abs-seed-1";}); if(__c.length!==__r.length) writeJson(ABS_KEY,__c); }catch(e){}
     var host = $("agTchAbsHost"), badge = $("agTchAbsBadge");
     if(!host) return;
     var rows = readJson(ABS_KEY, []);
-    if(!rows.length){
-      rows = [
-        { id:"abs-seed-1", studentName:"Nakato Sarah", classLevel:"P.6 East", dateFrom:new Date().toISOString().slice(0,10), reason:"Medical clinic follow-up", parentEmail:"parent@accessug.com", status:"Pending", reviewedBy:"" }
-      ];
-      writeJson(ABS_KEY, rows);
-    }
+    /* no demo rows: only real absence requests are shown */
     var pending = rows.filter(function(r){ return String(r.status||"") === "Pending"; }).length;
     if(badge){ badge.textContent = pending + " Pending"; badge.className = "badge " + (pending ? "active" : "ok"); }
+    if(!rows.length){ host.innerHTML = '<div class="muted" style="font-size:12.5px">No absence requests yet.</div>'; return; }
     host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Learner</th><th>Date</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead><tbody>' +
       rows.map(function(r){
         var st = String(r.status || "Pending");
@@ -9492,16 +9488,48 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   }
 
   /* 2. NCDC Lower Secondary CBC Studio */
+  var __cbcTries = 0, __cbcLoading = false;
   function populateCbcLearners(){
-    var sel = $("cbcStuSel"); if(!sel) return;
-    var stus = (window.AccessApp && window.AccessApp.state && window.AccessApp.state.teacherStudentsCache) || [];
-    if(!stus.length) stus = [{ id:"stu-1", first_name:"Nakato", last_name:"Sarah" }, { id:"stu-2", first_name:"Kato", last_name:"Brian" }];
+    var sel = $("cbcStuSel"); if(!sel) return false;
+    var st = (window.AccessApp && window.AccessApp.state) || {};
+    var sid = String(st.teacherSchoolId || "");
+    if(/^preview/i.test(sid)){
+      sel.innerHTML = '<option value="">Sign in with a real teacher account to load learners</option>';
+      return true;
+    }
+    var stus = (st.teacherStudentsCache || []).slice();
+    if(!stus.length){
+      sel.innerHTML = '<option value="">' + (__cbcTries > 12 ? "No learners found for your classes" : "Loading your learners…") + '</option>';
+      if(sid && !__cbcLoading && typeof window.loadSchoolStudentsAndScopedRoster === "function"){
+        __cbcLoading = true;
+        Promise.resolve(window.loadSchoolStudentsAndScopedRoster()).catch(function(){}).then(function(){ __cbcLoading = false; populateCbcLearners(); });
+      }
+      return false;
+    }
+    var nameOf = function(s){
+      try{ if(typeof window.studentName === "function") return window.studentName(s); }catch(e){}
+      return s.full_name || [s.first_name, s.last_name].filter(Boolean).join(" ") || s.email || "Learner";
+    };
+    var groups = {}, order = [];
+    stus.forEach(function(s){
+      var g = (s._matchedClassNames && s._matchedClassNames[0]) || s.class_level || "Learners";
+      if(!groups[g]){ groups[g] = []; order.push(g); }
+      groups[g].push(s);
+    });
     var prev = sel.value;
-    sel.innerHTML = stus.map(function(s){
-      var nm = s.full_name || [s.first_name, s.last_name].filter(Boolean).join(" ") || s.email || "Learner";
-      return '<option value="' + E(nm) + '">' + E(nm) + '</option>';
+    sel.innerHTML = order.map(function(g){
+      return '<optgroup label="' + E(g) + '">' + groups[g].map(function(s){
+        var nm = nameOf(s);
+        return '<option value="' + E(s.id) + '" data-name="' + E(nm) + '">' + E(nm) + '</option>';
+      }).join("") + '</optgroup>';
     }).join("");
-    if(prev) sel.value = prev;
+    if(prev && sel.querySelector('option[value="' + String(prev).replace(/"/g,'') + '"]')) sel.value = prev;
+    return true;
+  }
+  function pollCbcLearners(){
+    __cbcTries++;
+    var ok = populateCbcLearners();
+    if(!ok && __cbcTries < 40) setTimeout(pollCbcLearners, 1500);
   }
   function renderCbcList(){
     var host = $("agTchCbcList"); if(!host) return;
@@ -9514,10 +9542,12 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   }
   $("agTchCbcForm")?.addEventListener("submit", function(ev){
     ev.preventDefault();
+    if(!$("cbcStuSel")?.value){ var nn=$("agTchCbcNotice"); if(nn){ nn.textContent="Select a real learner first."; nn.className="notice show err"; } return; }
     var list = readJson(CBC_KEY, []);
     list.unshift({
       id: "cbc-" + Date.now(),
-      learner: $("cbcStuSel")?.value || "Learner",
+      learner: (function(){ var o=$("cbcStuSel"); var op=o&&o.options[o.selectedIndex]; return (op&&op.getAttribute("data-name"))||"Learner"; })(),
+      learnerId: $("cbcStuSel")?.value || "",
       subject: $("cbcSubjectSel")?.value || "Mathematics",
       aoi: $("cbcAoiScore")?.value || "2.4",
       project: $("cbcProjectScore")?.value || "78",
@@ -9534,7 +9564,9 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   });
 
   window.addEventListener("storage", function(ev){ if(!ev || !ev.key || ev.key === ABS_KEY) renderAbsQueue(); });
-  setTimeout(function(){ renderAbsQueue(); populateCbcLearners(); renderCbcList(); }, 500);
+  setTimeout(function(){ renderAbsQueue(); pollCbcLearners(); renderCbcList(); }, 500);
+  $("cbcStuSel")?.addEventListener("focus", function(){ populateCbcLearners(); });
+  ["loadAssessments","loadEndTerm"].forEach(function(id){ $(id)?.addEventListener("click", function(){ setTimeout(populateCbcLearners, 1200); }); });
 })();
 </script>
 <script id="agLoadWatchdog">
