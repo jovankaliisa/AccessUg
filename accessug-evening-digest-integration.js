@@ -305,6 +305,24 @@
         '<p class="epd-muted">This is exactly what the parent will receive.</p></div>', row.student_name);
     } catch (e) { openModal('<div class="epd-modal-body"><p class="epd-err">Could not build the image: ' + esc(e.message || e) + '</p></div>', row.student_name); }
   }
+  // Upload the PNG card to private storage and return a 7-day link (WhatsApp links cannot carry an image).
+  async function cardLink(row, res) {
+    try {
+      var blob = res.blob;
+      if (!blob && res.dataUrl) blob = await (await fetch(res.dataUrl)).blob();
+      if (!blob) return "";
+      var path = S.sid + "/" + row.digest_date + "/" + row.student_id + ".png";
+      var up = await sb().storage.from("digest-cards").upload(path, blob, { contentType: "image/png", upsert: true });
+      if (up.error) throw up.error;
+      var sg = await sb().storage.from("digest-cards").createSignedUrl(path, 60 * 60 * 24 * 7);
+      if (sg.error) throw sg.error;
+      return sg.data.signedUrl;
+    } catch (_e) { return ""; }
+  }
+  function canShareFiles() {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.png", { type: "image/png" })] })); }
+    catch (_e) { return false; }
+  }
   async function openWhatsApp(id) {
     var row = findRow(id), L = lib();
     if (!row || !L) { toast("The digest image builder is not loaded on this page.", "err"); return; }
@@ -314,17 +332,58 @@
     S.busy[id] = true; render();
     try {
       var d = buildDigest(row), res = await L.generate(d.schoolCfg, d.student, d.daily);
-      var cp = await L.copyImageToClipboard(res), copied = !!(cp && cp.ok);
-      if (!copied) L.downloadPng(res);
-      var url = L.buildWhatsAppUrl(row.whatsapp_phone, L.buildWhatsAppMessage(d.schoolCfg, d.student, d.daily));
+      var link = await cardLink(row, res), msg = L.buildWhatsAppMessage(d.schoolCfg, d.student, d.daily), note;
+      if (link) {
+        msg += "\n\nToday’s digest card (tap to view):\n" + link;
+        note = "WhatsApp opened with the card link. Press Send, then come back and confirm.";
+      } else {
+        var cp = await L.copyImageToClipboard(res);
+        if (!(cp && cp.ok)) L.downloadPng(res);
+        note = "Card upload failed, so the image was " + ((cp && cp.ok) ? "copied" : "downloaded") + ". Attach it in WhatsApp, press Send, then confirm here.";
+      }
+      var url = L.buildWhatsAppUrl(row.whatsapp_phone, msg);
       if (tab) tab.location.href = url; else window.location.href = url;
       setOpened(id, sentTime(new Date().toISOString()));
-      toast(copied ? "Image copied. In WhatsApp, paste it into the chat and press Send, then come back and confirm." : "Image downloaded. In WhatsApp, attach it and press Send, then come back and confirm.");
+      toast(note);
     } catch (e) {
       if (tab) tab.close();
       toast("Could not prepare the digest: " + (e.message || e), "err");
     }
     delete S.busy[id]; render();
+  }
+  // Phones: attach the real PNG through the share sheet, then pick the parent's chat.
+  async function shareImage(id) {
+    var row = findRow(id), L = lib();
+    if (!row || !L) return;
+    if (!gate().open) { toast(gate().text, "err"); return; }
+    S.busy[id] = true; render();
+    try {
+      var d = buildDigest(row), res = await L.generate(d.schoolCfg, d.student, d.daily);
+      var file = res.file || (res.blob ? new File([res.blob], res.filename || "digest.png", { type: "image/png" }) : null);
+      var msg = L.buildWhatsAppMessage(d.schoolCfg, d.student, d.daily);
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text: msg });
+        setOpened(id, sentTime(new Date().toISOString()));
+        toast("Choose WhatsApp, pick " + (row.parent_name || "the parent") + " (" + phoneDisplay(row.whatsapp_phone) + "), press Send, then confirm here.");
+      } else toast("This browser cannot share images. Use Send on WhatsApp instead.", "err");
+    } catch (e) { if (!e || e.name !== "AbortError") toast("Could not share: " + (e.message || e), "err"); }
+    delete S.busy[id]; render();
+  }
+  function fixNumber(id) {
+    var row = findRow(id); if (!row) return;
+    openModal('<div class="epd-modal-body"><p class="epd-muted">The number on file for ' + esc(row.parent_name || "this parent") + ' is <strong>' + esc(row.raw_phone || "missing") + '</strong>, which is not a mobile number. Enter their WhatsApp number.</p>' +
+      '<label class="epd-field" style="margin-top:12px"><span>WhatsApp number</span><input type="text" id="epdFixPhone" inputmode="tel" placeholder="0772 123 456" autocomplete="off"></label>' +
+      '<p id="epdFixMsg" class="epd-err" role="status"></p>' +
+      '<div class="epd-form-foot"><span></span><button type="button" class="epd-btn" data-act="fixsave" data-id="' + esc(row.student_id) + '">Save number</button></div></div>', row.student_name);
+    setTimeout(function () { var i = $("epdFixPhone"); if (i) i.focus(); }, 50);
+  }
+  async function fixSave(studentId) {
+    var inp = $("epdFixPhone"), msg = $("epdFixMsg");
+    var r = await sb().rpc("set_student_whatsapp", { p_student_id: studentId, p_phone: inp ? inp.value : "" });
+    if (r.error) { if (msg) msg.textContent = r.error.message; return; }
+    var m = $("epdModal"); if (m) m.style.display = "none";
+    toast("Number saved: " + phoneDisplay(r.data) + ". The digest is back in To send.");
+    refresh(true);
   }
   async function confirmSent(id) {
     S.busy[id] = true; render();
@@ -369,7 +428,7 @@
   }
   function rowActions(r) {
     var b = rowBucket(r), id = esc(r.id), busy = !!S.busy[id] || !!S.busy[r.id];
-    if (b === "skip") return "";
+    if (b === "skip") return (r.status === "skipped" && !r.has_whatsapp) ? '<button type="button" class="epd-btn" data-act="fix" data-id="' + id + '">Fix number</button>' : "";
     var out = '<button type="button" class="epd-btn ghost" data-act="preview" data-id="' + id + '">Preview</button>';
     if (b === "sent") return out + '<button type="button" class="epd-btn ghost" data-act="open" data-id="' + id + '"' + (gate().open ? "" : " disabled") + '>Resend</button>';
     var g = gate(), canSend = g.open && roleAllowed() && S.cfg.enabled, why = !roleAllowed() ? "Your role is not allowed to send. Ask the school admin." : g.open ? "" : g.text;
@@ -382,14 +441,15 @@
       return out + '<button type="button" class="epd-btn wa" data-act="confirm" data-id="' + id + '"' + (busy ? " disabled" : "") + '>Confirm sent</button>' +
         '<button type="button" class="epd-btn ghost" data-act="open" data-id="' + id + '"' + (canSend ? "" : " disabled") + '>Open again</button>';
     }
-    return out + '<button type="button" class="epd-btn wa" data-act="open" data-id="' + id + '"' + (canSend && !busy ? "" : " disabled") + (why ? ' title="' + esc(why) + '"' : "") + '>' + (busy ? "Preparing…" : "Send on WhatsApp") + '</button>';
+    return out + '<button type="button" class="epd-btn wa" data-act="open" data-id="' + id + '"' + (canSend && !busy ? "" : " disabled") + (why ? ' title="' + esc(why) + '"' : "") + '>' + (busy ? "Preparing…" : "Send on WhatsApp") + '</button>' +
+      (canShareFiles() ? '<button type="button" class="epd-btn ghost" data-act="share" data-id="' + id + '"' + (canSend && !busy ? "" : " disabled") + '>Share image</button>' : "");
   }
   function rowHtml(r) {
     var showPhone = r.has_whatsapp && r.whatsapp_phone;
     return '<li class="epd-row">' +
       '<div class="epd-who"><span class="epd-avatar" aria-hidden="true">' + esc(initials(r.student_name)) + '</span>' +
         '<div><div class="epd-student">' + esc(r.student_name) + ' <span class="epd-class">' + esc(r.class_name || "") + '</span></div>' +
-        '<div class="epd-parent">' + esc(r.parent_name || "Parent / Guardian") + (showPhone ? ' · ' + esc(phoneDisplay(r.whatsapp_phone)) : (r.skip_reason ? ' · ' + esc(r.skip_reason) : "")) + '</div></div></div>' +
+        '<div class="epd-parent">' + esc(r.parent_name || "Parent / Guardian") + (showPhone ? ' · ' + esc(phoneDisplay(r.whatsapp_phone)) : (r.skip_reason ? ' · ' + esc(r.skip_reason) + (r.raw_phone ? ' (' + esc(r.raw_phone) + ')' : '') : "")) + '</div></div></div>' +
       '<div class="epd-signals">' + signals(r) + '</div>' +
       '<div class="epd-state">' + statusChip(r) + '</div>' +
       '<div class="epd-actions">' + rowActions(r) + '</div>' +
@@ -493,6 +553,7 @@
     var el = e.target.closest("[data-act]"); if (!el) return;
     var act = el.getAttribute("data-act"), id = el.getAttribute("data-id");
     if (act === "gopage") { showDigestPage(); return; }
+    if (act === "fixsave") { fixSave(id); return; }
     if (!el.closest("#epdPageRoot")) return;
     if (act === "tab") { S.tab = id; render(); }
     else if (act === "refresh") { S.notice = null; refresh(true); }
@@ -502,6 +563,8 @@
     else if (act === "hold") hold(id);
     else if (act === "preview") preview(id);
     else if (act === "open") openWhatsApp(id);
+    else if (act === "share") shareImage(id);
+    else if (act === "fix") fixNumber(id);
     else if (act === "confirm") confirmSent(id);
     else if (act === "tpl") { S.cfg = Object.assign({}, S.cfg, { templateId: id }); render(); }
     else if (act === "save") saveFromForm();
