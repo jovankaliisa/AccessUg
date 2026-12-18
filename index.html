@@ -4087,8 +4087,9 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
   }
 
   var SB_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
-  var SB_URL = "https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai";
-  var PRE_URL = "https://ais-pre-suobjuzdiu7gwojqcg2j3u-759040626115.europe-west1.run.app/api/access-ai";
+  // Homepage visitors use a dedicated public-only Edge Function.
+  // Keep this separate from access-ai (school/teacher/student/parent dashboards).
+  var SB_URL = "https://iotmozwesvmieqvsonov.supabase.co/functions/v1/access-ai-home";
   var WELCOME = "Hello! I am **Access AI**, the public product guide for Access UG. Ask me about our school features, role portals, term pricing, Mobile Money checkout, the Android app, or how to start your 1-month free trial.";
 
   var history = [];
@@ -4099,18 +4100,10 @@ $("dlCreate").onclick=function(){var b=$("heroCreateBtn");if(b)b.click()}})();</
   var STOP_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>';
 
   function getEndpoints() {
-    var urls = [];
-    var host = location.hostname || "";
+    // Do not fall back to the dashboard proxy/function: homepage requests must
+    // remain in the isolated marketing-only AI boundary on every host.
     var isHttp = location.protocol === "http:" || location.protocol === "https:";
-    var isLocal = isHttp && (host.slice(-8) === ".run.app" || ((host === "localhost" || host === "127.0.0.1") && (location.port === "3000" || !location.port)));
-    if (isLocal) {
-      urls.push("/api/access-ai");
-      urls.push(SB_URL);
-    } else if (isHttp) {
-      urls.push(SB_URL);
-      urls.push(PRE_URL);
-    }
-    return urls;
+    return isHttp ? [SB_URL] : [];
   }
 
   /* Safe DOM markdown renderer (no raw innerHTML on AI responses) */
