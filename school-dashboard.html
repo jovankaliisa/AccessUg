@@ -15289,32 +15289,102 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   /* ============ 6. DPPA (Cap. 97) — consent ledger + DSR / breach log in Postgres ============ */
   var KIND_LABEL = { dsr:"DSR", breach:"Breach", review:"Review", other:"Other" };
   var DSR_LABEL = { open:"Open", in_progress:"In progress", completed:"Completed", closed:"Closed" };
+  var DPPA_CORE = "Platform Processing & Cross-Border Cloud", DPPA_VERSION = "2026-12";
+  var DPPA_OPT = [["Student Photos & Publications","Photos"],["Automated SMS Alerts","SMS"],["Access AI Tutor Interaction","AI"]];
+  var dppaState = { parents:[], orphans:[], filter:"all", q:"" };
+  async function dppaPaged(build){
+    var out = [], from = 0, step = 1000;
+    for(;;){
+      var r = await build().range(from, from + step - 1); if(r.error) throw r.error;
+      out = out.concat(r.data || []); if(!r.data || r.data.length < step || out.length >= 10000) break; from += step;
+    }
+    return out;
+  }
+  function dppaBuild(students, consents){
+    var map = {}, byEmail = {}, byName = {};
+    students.forEach(function(s){
+      var em = String(s.parent_email || "").trim().toLowerCase(), pn = String(s.parent_name || "").trim();
+      var kid = [s.first_name, s.last_name].filter(Boolean).join(" ").trim() || "Learner";
+      if(!em && !pn) return;
+      var key = em || ("n:" + pn.toLowerCase() + "|" + String(s.parent_phone || "").trim());
+      var p = map[key];
+      if(!p){ p = map[key] = { name: pn || ("Parent of " + kid), email: em, phone: s.parent_phone || "", kids: [], classes: {}, studentId: s.id, core: null, opt: {}, ids: [] };
+        if(em) byEmail[em] = p; if(pn) byName[pn.toLowerCase()] = byName[pn.toLowerCase()] || p; }
+      p.kids.push(kid); if(s.class_level) p.classes[s.class_level] = 1;
+    });
+    var orphans = [];
+    consents.forEach(function(c){
+      if(c.status !== "signed") { return; }
+      var ce = String(c.parent_email || "").trim().toLowerCase(), cg = String(c.guardian_name || "").trim().toLowerCase();
+      var p = (ce && byEmail[ce]) || byName[cg] || byName[cg.replace(/\s*\(.*$/, "")] || null;
+      if(!p){ orphans.push(c); return; }
+      p.ids.push(c.id);
+      if(c.scope === DPPA_CORE) p.core = c; else p.opt[c.scope] = c;
+    });
+    return { parents: Object.keys(map).map(function(k){ return map[k]; }).sort(function(a, b){ return a.name.localeCompare(b.name); }), orphans: orphans };
+  }
+  function dppaRenderRoster(){
+    var host = $("agDppaConsentHost"); if(!host) return;
+    var ps = dppaState.parents, total = ps.length, signed = ps.filter(function(p){ return !!p.core; }).length;
+    var q = dppaState.q.toLowerCase(), f = dppaState.filter;
+    var rows = ps.filter(function(p){
+      if(f === "pending" && p.core) return false; if(f === "signed" && !p.core) return false;
+      return !q || (p.name + " " + p.email + " " + p.kids.join(" ")).toLowerCase().indexOf(q) >= 0;
+    });
+    var head = '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 12px">' +
+      '<span class="badge ' + (signed === total && total ? "ok" : "warn") + '">' + signed + ' of ' + total + ' parents accepted</span>' +
+      '<select id="agDppaFilter" style="max-width:150px"><option value="all">All parents</option><option value="pending">Pending only</option><option value="signed">Accepted only</option></select>' +
+      '<input id="agDppaSearch" placeholder="Search parent or learner" style="flex:1;min-width:150px" value="' + E(dppaState.q) + '"/></div>' +
+      '<p class="muted" style="font-size:12px;margin:0 0 10px">Parents accept on their next login. Use "Record paper consent" only for a parent who signed a physical form.</p>';
+    var body = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Parent</th><th>Learner(s)</th><th>Status</th><th></th></tr></thead><tbody>' +
+      rows.map(function(p, i){
+        var idx = ps.indexOf(p);
+        var opts = DPPA_OPT.map(function(o){ return p.opt[o[0]] ? '<span class="badge neutral" style="margin-right:4px">' + o[1] + '</span>' : ""; }).join("");
+        var st = p.core ? '<span class="badge ok">Accepted</span><div class="muted" style="font-size:11px">' + E(stamp(p.core.signed_at)) + (p.core.method === "paper" ? " · paper" : p.core.method === "parent_portal" ? " · parent portal" : "") + '</div>' + opts
+                        : '<span class="badge warn">Pending</span>';
+        var act = p.core ? '<button type="button" class="btn small secondary ag-consent-withdraw" data-i="' + idx + '">Withdraw</button>'
+                         : '<button type="button" class="btn small secondary ag-consent-paper" data-i="' + idx + '">Record paper consent</button>';
+        return '<tr><td><strong>' + E(p.name) + '</strong><div class="muted" style="font-size:11px">' + E(p.email || p.phone || "no email on file") + '</div></td>' +
+          '<td>' + E(p.kids.join(", ")) + '<div class="muted" style="font-size:11px">' + E(Object.keys(p.classes).join(", ")) + '</div></td><td>' + st + '</td><td>' + act + '</td></tr>';
+      }).join("") + '</tbody></table></div>' : '<div class="empty">' + (total ? "No parents match this filter." : "No parents found. Add a parent name or email to each learner first.") + '</div>';
+    var orph = dppaState.orphans.length ? '<h4 style="margin:18px 0 6px;font-size:13px">Other recorded consents (not matched to a learner)</h4><div class="table-wrap"><table><thead><tr><th>Name</th><th>Scope</th><th></th></tr></thead><tbody>' +
+      dppaState.orphans.map(function(c){ return '<tr><td>' + E(c.guardian_name) + '<div class="muted" style="font-size:11px">' + E(stamp(c.signed_at)) + '</div></td><td>' + E(c.scope) + '</td><td><button type="button" class="btn small secondary ag-consent-withdraw-id" data-id="' + E(c.id) + '">Withdraw</button></td></tr>'; }).join("") + '</tbody></table></div>' : "";
+    host.innerHTML = head + body + orph;
+    var fs = $("agDppaFilter"); if(fs){ fs.value = f; fs.onchange = function(){ dppaState.filter = fs.value; dppaRenderRoster(); }; }
+    var qs = $("agDppaSearch"); if(qs) qs.oninput = function(){ dppaState.q = qs.value; var pos = qs.selectionStart; dppaRenderRoster(); var n = $("agDppaSearch"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
+    host.querySelectorAll(".ag-consent-paper").forEach(function(b){ b.onclick = async function(){
+      var p = dppaState.parents[Number(b.dataset.i)];
+      if(!window.confirm("Record that " + p.name + " signed the paper DPPA consent form?")) return;
+      busy(b, true);
+      var r = await db().from("dppa_consents").insert({ school_id: gState("schoolId"), guardian_name: p.name, parent_email: p.email || null, student_id: p.studentId || null, scope: DPPA_CORE, status: "signed", policy_version: DPPA_VERSION, method: "paper" });
+      busy(b, false);
+      if(r.error) return notify("dppaNotice", "Not saved: " + errMsg(r.error), "err");
+      notify("dppaNotice", "Paper consent recorded for " + p.name + ".", "ok"); window.agRenderDppaCenter();
+    }; });
+    function withdraw(ids){ return async function(){
+      var why = window.prompt("Reason for withdrawing this consent (kept in the ledger):", ""); if(why === null) return;
+      var u = await db().from("dppa_consents").update({ status: "withdrawn", withdrawn_at: new Date().toISOString(), withdrawn_reason: why || null }).in("id", ids);
+      if(u.error) return notify("dppaNotice", "Not saved: " + errMsg(u.error), "err");
+      notify("dppaNotice", "Consent withdrawn and recorded.", "ok"); window.agRenderDppaCenter();
+    }; }
+    host.querySelectorAll(".ag-consent-withdraw").forEach(function(b){ b.onclick = withdraw(dppaState.parents[Number(b.dataset.i)].ids); });
+    host.querySelectorAll(".ag-consent-withdraw-id").forEach(function(b){ b.onclick = withdraw([b.dataset.id]); });
+  }
   window.agRenderDppaCenter = async function(){
     var cHost = $("agDppaConsentHost"), dHost = $("agDppaDsrHost"); if(!cHost || !dHost) return;
     var sid = gState("schoolId");
     try{
-      var cr = await db().from("dppa_consents").select("*").eq("school_id", sid).order("signed_at", { ascending:false }).limit(200);
+      var students = await dppaPaged(function(){ return db().from("students").select("id,first_name,last_name,class_level,parent_name,parent_email,parent_phone").eq("school_id", sid).order("id"); });
+      var consents = await dppaPaged(function(){ return db().from("dppa_consents").select("*").eq("school_id", sid).order("id"); });
       var dr = await db().from("dppa_requests").select("*").eq("school_id", sid).order("created_at", { ascending:false }).limit(200);
-      if(cr.error) throw cr.error; if(dr.error) throw dr.error;
-      var cs = cr.data || [], ds = dr.data || [];
-      cHost.innerHTML = cs.length ? '<div class="table-wrap"><table><thead><tr><th>Parent / Learner</th><th>Consent Scope</th><th>Status</th><th></th></tr></thead><tbody>' +
-        cs.map(function(c){ return '<tr><td><strong>' + E(c.guardian_name) + '</strong><div class="muted" style="font-size:11px">' + E(stamp(c.signed_at)) + '</div></td><td>' + E(c.scope) + '</td>' +
-          '<td><span class="badge ' + (c.status === "signed" ? "ok" : "active") + '">' + E(c.status) + '</span></td>' +
-          '<td>' + (c.status === "signed" ? '<button type="button" class="btn small secondary ag-consent-withdraw" data-id="' + E(c.id) + '">Withdraw</button>' : '') + '</td></tr>'; }).join("") + '</tbody></table></div>'
-        : '<div class="empty">No consents recorded yet.</div>';
+      if(dr.error) throw dr.error;
+      var ds = dr.data || [], built = dppaBuild(students, consents);
+      dppaState.parents = built.parents; dppaState.orphans = built.orphans; dppaRenderRoster();
       dHost.innerHTML = ds.length ? '<div class="table-wrap"><table><thead><tr><th>DSR / PDPO Notice</th><th>Status</th><th>Logged</th><th></th></tr></thead><tbody>' +
         ds.map(function(d){ return '<tr><td><strong>' + E(d.title) + '</strong><div class="muted" style="font-size:11px">' + E(KIND_LABEL[d.kind] || d.kind) + '</div></td><td><span class="badge active">' + E(DSR_LABEL[d.status] || d.status) + '</span></td>' +
           '<td class="font-mono" style="font-size:12px">' + E(String(d.created_at).slice(0,10)) + '</td>' +
           '<td>' + (d.status === "open" || d.status === "in_progress" ? '<button type="button" class="btn small secondary ag-dsr-close" data-id="' + E(d.id) + '">Mark completed</button>' : '') + '</td></tr>'; }).join("") + '</tbody></table></div>'
         : '<div class="empty">No requests or incidents logged.</div>';
-      cHost.querySelectorAll(".ag-consent-withdraw").forEach(function(b){
-        b.onclick = async function(){
-          var why = window.prompt("Reason for withdrawing this consent (kept in the ledger):", ""); if(why === null) return;
-          var u = await db().from("dppa_consents").update({ status:"withdrawn", withdrawn_at:new Date().toISOString(), withdrawn_reason: why || null }).eq("id", b.dataset.id);
-          if(u.error) return notify("dppaNotice", "Not saved: " + errMsg(u.error), "err");
-          notify("dppaNotice", "Consent withdrawn and recorded.", "ok"); window.agRenderDppaCenter();
-        };
-      });
       dHost.querySelectorAll(".ag-dsr-close").forEach(function(b){
         b.onclick = async function(){
           var u = await db().from("dppa_requests").update({ status:"completed", resolved_at:new Date().toISOString() }).eq("id", b.dataset.id);
@@ -15330,7 +15400,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     var p = $("dppaConsentParent")?.value.trim(), s = $("dppaConsentScope")?.value;
     if(!p) return notify("dppaNotice", "Enter parent or learner name first.", "err");
     busy(this, true);
-    var r = await db().from("dppa_consents").insert({ school_id: gState("schoolId"), guardian_name: p, scope: s, status:"signed" });
+    var r = await db().from("dppa_consents").insert({ school_id: gState("schoolId"), guardian_name: p, scope: s, status:"signed", policy_version: DPPA_VERSION });
     busy(this, false);
     if(r.error) return notify("dppaNotice", "Not saved: " + errMsg(r.error), "err");
     if($("dppaConsentParent")) $("dppaConsentParent").value = "";

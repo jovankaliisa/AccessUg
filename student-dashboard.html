@@ -8737,5 +8737,86 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   setTimeout(initParentMultiChildSwitcher, 1200);
 })();
 </script>
+<script id="agDppaParentGate">
+/* DPPA (Cap. 97) parental consent gate: blocks the parent portal until the parent accepts. */
+(function () {
+  "use strict";
+  if (window.__agDppaGateInit) return; window.__agDppaGateInit = true;
+  var POLICY_VERSION = "2026-12";
+  var CORE = "Platform Processing & Cross-Border Cloud";
+  var OPTIONAL = [
+    ["Student Photos & Publications", "Student photos and report cards", "Use my child's photo on the school profile, ID and report cards."],
+    ["Automated SMS Alerts", "SMS alerts", "Send me absence, fee and report notices by SMS."],
+    ["Access AI Tutor Interaction", "Access AI tutor", "Allow my child's questions to be processed by the Access AI tutor."]
+  ];
+  function stGet(k) { var st = window.AccessApp && window.AccessApp.state; return st && k in st ? st[k] : undefined; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function offline() { return !!(window.AccessOffline && AccessOffline.isOffline && AccessOffline.isOffline()); }
+  var shown = false;
+
+  async function check() {
+    var db = stGet("sb"), stu = stGet("student"), parentMode = !!stGet("parentMode");
+    if (!db || !stu || !stu.id || !parentMode || shown || offline()) return;
+    var schoolId = stGet("studentSchoolId") || stu.school_id;
+    if (!schoolId) return;
+    var r = await db.rpc("dppa_parent_status", { p_school_id: schoolId });
+    if (r.error) { console.warn("[DPPA] consent status unavailable (run dppa_consent_migration.sql):", r.error.message); return; }
+    var ok = (r.data || []).some(function (x) { return x.scope === CORE && x.policy_version === POLICY_VERSION; });
+    if (!ok) showGate(db, stu, schoolId);
+  }
+
+  function showGate(db, stu, schoolId) {
+    shown = true;
+    var child = [stu.first_name, stu.last_name].filter(Boolean).join(" ") || stu.full_name || "your child";
+    var ov = document.createElement("div");
+    ov.id = "agDppaGate";
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true");
+    ov.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(6,16,38,.82);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:16px";
+    ov.innerHTML =
+      '<div style="background:var(--surface,#fff);color:var(--ink,#0f172a);max-width:560px;width:100%;margin:auto;border-radius:18px;padding:22px;border:1px solid var(--line,#d8e2ef)">' +
+      '<h2 style="margin:0 0 6px;font-size:20px">Privacy consent required</h2>' +
+      '<p style="margin:0 0 12px;font-size:13px;opacity:.8">Uganda Data Protection and Privacy Act (Cap. 97). Please read and accept before viewing ' + esc(child) + "'s records.</p>" +
+      '<div style="font-size:13px;line-height:1.5;border:1px solid var(--line,#d8e2ef);border-radius:12px;padding:12px;max-height:210px;overflow:auto;margin-bottom:12px">' +
+      '<p style="margin:0 0 8px">The school processes your child\'s personal data (name, class, attendance, marks, behaviour, fees and, where applicable, health or welfare notes) to run school operations through Access UG.</p>' +
+      '<p style="margin:0 0 8px">Data is stored on cloud servers outside Uganda (section 19), with access limited to authorised school staff and you. Financial records are kept 10 years and admissions records 5 years, or as the school retention schedule states.</p>' +
+      '<p style="margin:0">You may withdraw consent, or ask to see, correct or delete your data, by contacting the school\'s Data Protection Officer.</p></div>' +
+      '<label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:600;margin-bottom:10px"><input type="checkbox" id="agDppaCore" style="margin-top:3px;width:18px;height:18px"> <span>I consent to the processing of my child\'s data on Access UG, including storage on cross-border cloud servers. (Required)</span></label>' +
+      OPTIONAL.map(function (o, i) {
+        return '<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin:0 0 8px"><input type="checkbox" class="agDppaOpt" data-i="' + i + '" style="margin-top:3px;width:16px;height:16px"> <span><strong>' + esc(o[1]) + '</strong> (optional)<br><span style="opacity:.75">' + esc(o[2]) + '</span></span></label>';
+      }).join("") +
+      '<div id="agDppaErr" style="color:#b91c1c;font-size:13px;margin:8px 0;display:none"></div>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
+      '<button type="button" id="agDppaAccept" disabled style="flex:1;min-width:180px;padding:12px 16px;border:0;border-radius:12px;background:#0b2a5b;color:#fff;font-weight:700;opacity:.5">Accept &amp; Continue</button>' +
+      '<button type="button" id="agDppaDecline" style="padding:12px 16px;border-radius:12px;border:1px solid var(--line,#d8e2ef);background:transparent;color:inherit;font-weight:600">Decline &amp; Sign out</button></div></div>';
+    document.body.appendChild(ov);
+    document.body.style.overflow = "hidden";
+    var core = ov.querySelector("#agDppaCore"), btn = ov.querySelector("#agDppaAccept"), err = ov.querySelector("#agDppaErr");
+    core.onchange = function () { btn.disabled = !core.checked; btn.style.opacity = core.checked ? "1" : ".5"; };
+    ov.querySelector("#agDppaDecline").onclick = async function () {
+      try { await db.auth.signOut(); } catch (e) {}
+      ["accessug_parent_mode", "accessug_parent_email", "accessug_student_id", "accessug_selected_role"].forEach(function (k) { localStorage.removeItem(k); });
+      location.replace("./index.html");
+    };
+    btn.onclick = async function () {
+      var scopes = [CORE];
+      ov.querySelectorAll(".agDppaOpt").forEach(function (c) { if (c.checked) scopes.push(OPTIONAL[Number(c.dataset.i)][0]); });
+      btn.disabled = true; btn.textContent = "Saving..."; err.style.display = "none";
+      var r = await db.rpc("dppa_parent_accept", { p_school_id: schoolId, p_student_id: stu.id, p_scopes: scopes, p_version: POLICY_VERSION });
+      if (r.error) {
+        err.textContent = "Could not save your consent: " + r.error.message + ". Please try again.";
+        err.style.display = "block"; btn.disabled = false; btn.textContent = "Accept & Continue"; return;
+      }
+      ov.remove(); document.body.style.overflow = ""; shown = false;
+    };
+  }
+
+  var tries = 0, t = setInterval(function () {
+    if (++tries > 60) return clearInterval(t);
+    var stu = stGet("student");
+    if (stu && stu.id && stGet("sb")) { clearInterval(t); check().catch(function (e) { console.warn("[DPPA]", e); }); }
+  }, 700);
+})();
+</script>
+
 </body>
 </html>
