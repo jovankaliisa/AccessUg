@@ -2221,7 +2221,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -16231,5 +16231,2646 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 })();
 </script>
 
+
+<!-- Access UG WhatsApp Evening Parent Digest (Self-Contained, Native System Colors) -->
+<meta name="accessug-digest-role" content="school">
+<script data-embedded-from="evening-parent-digest.js">
+/*!
+ * Access UG — EveningParentDigest v1.0.0
+ * Zero-dependency HTML5 Canvas generator for formal daily school digest circulars (1080 × 1440 px PNG).
+ * Designed for drop-in use inside Access UG web dashboards (school, teacher, admin, parent, student).
+ *
+ * Usage (Browser Global):
+ *   <script src="evening-parent-digest.js"><\/script>
+ *   const result = await window.EveningParentDigest.generate(schoolConfig, student, dailyData);
+ *   window.EveningParentDigest.downloadPng(result);
+ *
+ * Usage (CommonJS / Node-bundled tooling):
+ *   const EveningParentDigest = require("./evening-parent-digest.js");
+ *
+ * License: Apache-2.0
+ */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.EveningParentDigest = factory();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : this, function () {
+  "use strict";
+
+  var VERSION = "1.0.0";
+  var WIDTH = 1080;
+  var HEIGHT = 1440;
+  var MARGIN_X = 40;
+  var CONTENT_W = WIDTH - MARGIN_X * 2; // 1000 px
+
+  var DEFAULT_DISPLAY_FONT = '"Manrope", "Segoe UI", system-ui, -apple-system, sans-serif';
+  var DEFAULT_BODY_FONT = '"DM Sans", "Segoe UI", system-ui, -apple-system, sans-serif';
+  var DEFAULT_MONO_FONT = '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+
+  var DEFAULT_COLORS = {
+    canvasBg: "#F8FAFC",
+    cardBg: "#FFFFFF",
+    border: "#CBD5E1",
+    borderSoft: "#E2E8F0",
+    navy: "#0F172A",
+    ink: "#0F172A",
+    body: "#334155",
+    muted: "#64748B",
+    subtle: "#94A3B8",
+    gold: "#D4A329",
+    goldSoft: "#FEF3C7",
+    emerald: "#059669",
+    emeraldDark: "#047857",
+    emeraldBg: "#ECFDF5",
+    emeraldBorder: "#A7F3D0",
+    amber: "#D97706",
+    amberDark: "#B45309",
+    amberBg: "#FFFBEB",
+    amberBorder: "#FDE68A",
+    red: "#DC2626",
+    redDark: "#B91C1C",
+    redBg: "#FEF2F2",
+    redBorder: "#FECACA",
+    blue: "#1D4ED8",
+    blueSoft: "#EFF6FF",
+    blueBorder: "#BFDBFE"
+  };
+
+  /* ------------------------------------------------------------------ */
+  /*  Safe Image Loading (CORS, Base64, Timeout, Zero-Crash Fallback)   */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Loads an external (Supabase Storage/CDN), same-origin, or base64 data URL image safely.
+   * Sets `crossOrigin = "anonymous"` for remote HTTP(S) URLs so the canvas never gets tainted.
+   * Always resolves to either an HTMLImageElement or null (never rejects).
+   *
+   * @param {string | null | undefined} url
+   * @param {{ timeoutMs?: number }} [opts]
+   * @returns {Promise<HTMLImageElement | null>}
+   */
+  function loadImageSafe(url, opts) {
+    var timeoutMs = (opts && Number(opts.timeoutMs)) || 6000;
+    return new Promise(function (resolve) {
+      if (!url || typeof url !== "string") {
+        resolve(null);
+        return;
+      }
+      var clean = url.trim();
+      if (!clean) {
+        resolve(null);
+        return;
+      }
+      if (typeof Image === "undefined") {
+        resolve(null);
+        return;
+      }
+
+      var settled = false;
+      var img = new Image();
+      var timer = null;
+
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        img.onload = null;
+        img.onerror = null;
+        resolve(result);
+      }
+
+      var isInline = /^data:/i.test(clean) || /^blob:/i.test(clean);
+      if (!isInline) {
+        img.crossOrigin = "anonymous";
+      }
+      try {
+        img.referrerPolicy = "no-referrer";
+      } catch (_e) {
+        // Older browsers ignore referrerPolicy on Image
+      }
+
+      img.onload = function () {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          finish(img);
+        } else {
+          finish(null);
+        }
+      };
+      img.onerror = function () {
+        finish(null);
+      };
+
+      timer = setTimeout(function () {
+        finish(null);
+      }, timeoutMs);
+
+      try {
+        img.src = clean;
+      } catch (_err) {
+        finish(null);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Color, Date, Formatting & Initials Helpers                        */
+  /* ------------------------------------------------------------------ */
+
+  function parseHexColor(hex, fallback) {
+    var raw = String(hex || "").trim();
+    if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw)) {
+      raw = fallback || "#0F172A";
+    }
+    var h = raw.slice(1);
+    if (h.length === 3) {
+      h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    }
+    return {
+      hex: "#" + h.toUpperCase(),
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16)
+    };
+  }
+
+  function shiftColor(hex, factor) {
+    var c = parseHexColor(hex);
+    function clamp(n) {
+      return Math.max(0, Math.min(255, Math.round(n)));
+    }
+    var r, g, b;
+    if (factor < 0) {
+      var t = 1 + factor;
+      r = clamp(c.r * t);
+      g = clamp(c.g * t);
+      b = clamp(c.b * t);
+    } else {
+      r = clamp(c.r + (255 - c.r) * factor);
+      g = clamp(c.g + (255 - c.g) * factor);
+      b = clamp(c.b + (255 - c.b) * factor);
+    }
+    return "rgb(" + r + ", " + g + ", " + b + ")";
+  }
+
+  function rgba(hex, alpha) {
+    var c = parseHexColor(hex);
+    return "rgba(" + c.r + ", " + c.g + ", " + c.b + ", " + alpha + ")";
+  }
+
+  function isLightColor(hex) {
+    var c = parseHexColor(hex);
+    var lum = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+    return lum > 0.62;
+  }
+
+  function getInitials(name, maxChars) {
+    var limit = maxChars || 2;
+    var stop = { of: 1, the: 1, and: 1, st: 0, for: 1, in: 1 };
+    var parts = String(name || "")
+      .replace(/[.,/\\'"()]/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(function (w) {
+        return w.length > 0 && !stop[w.toLowerCase()];
+      });
+    if (!parts.length) return "AU";
+    var out = "";
+    for (var i = 0; i < parts.length && out.length < limit; i++) {
+      out += parts[i][0].toUpperCase();
+    }
+    return out;
+  }
+
+  function formatDigestDate(dateInput) {
+    var d;
+    if (dateInput instanceof Date && !isNaN(dateInput.getTime())) {
+      d = dateInput;
+    } else if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())) {
+      var segs = dateInput.trim().split("-");
+      d = new Date(Number(segs[0]), Number(segs[1]) - 1, Number(segs[2]), 12, 0, 0);
+    } else if (dateInput) {
+      d = new Date(dateInput);
+    } else {
+      d = new Date();
+    }
+    if (isNaN(d.getTime())) d = new Date();
+
+    var weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return weekdays[d.getDay()] + ", " + d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function formatShortDate(dateInput) {
+    var d;
+    if (dateInput instanceof Date && !isNaN(dateInput.getTime())) {
+      d = dateInput;
+    } else if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput.trim())) {
+      var segs = dateInput.trim().split("-");
+      d = new Date(Number(segs[0]), Number(segs[1]) - 1, Number(segs[2]), 12, 0, 0);
+    } else if (dateInput) {
+      d = new Date(dateInput);
+    } else {
+      return "—";
+    }
+    if (isNaN(d.getTime())) return String(dateInput);
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return d.getDate() + " " + months[d.getMonth()];
+  }
+
+  function formatUgx(amount) {
+    var n = Number(amount);
+    if (!isFinite(n)) return "UGX 0";
+    var abs = Math.round(Math.abs(n));
+    var formatted = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (n < 0 ? "-UGX " : "UGX ") + formatted;
+  }
+
+  var TEMPLATES = [
+    {
+      id: "gold-letterhead",
+      name: "Gold Letterhead",
+      description: "Deep navy banner with formal gold badge & borders.",
+      primaryColor: "#0F172A",
+      accentColor: "#D4A329",
+      badgeTheme: "gold"
+    },
+    {
+      id: "emerald-standard",
+      name: "Emerald Standard",
+      description: "Forest emerald header suited for boarding & day colleges.",
+      primaryColor: "#064E3B",
+      accentColor: "#10B981",
+      badgeTheme: "emerald"
+    },
+    {
+      id: "royal-maroon",
+      name: "Royal Maroon",
+      description: "Classic maroon academic crest aesthetic with gold accents.",
+      primaryColor: "#581C2E",
+      accentColor: "#D4A329",
+      badgeTheme: "gold"
+    },
+    {
+      id: "academic-blue",
+      name: "Academic Blue",
+      description: "Access UG signature navy-blue institutional banner.",
+      primaryColor: "#0B2A5B",
+      accentColor: "#D4A329",
+      badgeTheme: "gold"
+    }
+  ];
+
+  /**
+   * Normalizes Ugandan mobile phone numbers for WhatsApp `wa.me` links.
+   * Accepts `0772 123 456`, `+256772123456`, `256772123456`, or `772123456`.
+   * Rejects empty values, landlines (e.g. 041/031), or malformed numbers.
+   */
+  function normalizeUgWhatsApp(rawPhone) {
+    var raw = String(rawPhone || "").trim();
+    if (!raw) return { valid: false, e164: "", display: "No phone", reason: "Missing phone number" };
+    var digits = raw.replace(/\D/g, "");
+    var e164 = "";
+    if (/^07\d{8}$/.test(digits)) {
+      e164 = "256" + digits.slice(1);
+    } else if (/^7\d{8}$/.test(digits)) {
+      e164 = "256" + digits;
+    } else if (/^2567\d{8}$/.test(digits)) {
+      e164 = digits;
+    } else if (/^25607\d{8}$/.test(digits)) {
+      e164 = "256" + digits.slice(4);
+    } else {
+      return { valid: false, e164: "", display: raw, reason: "Non-mobile / invalid WhatsApp number" };
+    }
+    var display = "+256 " + e164.slice(3, 6) + " " + e164.slice(6, 9) + " " + e164.slice(9, 12);
+    return { valid: true, e164: e164, display: display, reason: "" };
+  }
+
+  function buildWhatsAppUrl(phoneE164, messageText) {
+    var clean = String(phoneE164 || "").replace(/\D/g, "");
+    if (!clean) return "";
+    return "https://wa.me/" + clean + "?text=" + encodeURIComponent(String(messageText || ""));
+  }
+
+  function isSendWindowOpen(sendTime, overrideEnabled, nowDate) {
+    if (overrideEnabled) {
+      return { open: true, reason: "override", currentEat: sendTime || "18:00", remainingSeconds: 0 };
+    }
+    var now = nowDate instanceof Date ? nowDate : new Date();
+    var hh = 0;
+    var mm = 0;
+    var ss = 0;
+    try {
+      var parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Kampala",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).formatToParts(now);
+      hh = Number((parts.find(function (p) { return p.type === "hour"; }) || {}).value || 0);
+      mm = Number((parts.find(function (p) { return p.type === "minute"; }) || {}).value || 0);
+      ss = Number((parts.find(function (p) { return p.type === "second"; }) || {}).value || 0);
+    } catch (_e) {
+      hh = now.getHours();
+      mm = now.getMinutes();
+      ss = now.getSeconds();
+    }
+    var seg = String(sendTime || "18:00").split(":");
+    var targetH = Number(seg[0] != null ? seg[0] : 18);
+    var targetM = Number(seg[1] != null ? seg[1] : 0);
+    var nowSec = hh * 3600 + mm * 60 + ss;
+    var targetSec = targetH * 3600 + targetM * 60;
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return {
+      open: nowSec >= targetSec,
+      reason: nowSec >= targetSec ? "scheduled" : "locked",
+      currentEat: pad(hh) + ":" + pad(mm) + ":" + pad(ss) + " EAT",
+      remainingSeconds: Math.max(0, targetSec - nowSec)
+    };
+  }
+
+  function safeSlug(text) {
+    return String(text || "student")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "student";
+  }
+
+  function waitForFonts(timeoutMs) {
+    if (typeof document === "undefined" || !document.fonts || !document.fonts.ready) {
+      return Promise.resolve();
+    }
+    return Promise.race([
+      document.fonts.ready.catch(function () {
+        return undefined;
+      }),
+      new Promise(function (resolve) {
+        setTimeout(resolve, timeoutMs || 1200);
+      })
+    ]);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Low-Level Canvas Drawing Primitives                               */
+  /* ------------------------------------------------------------------ */
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    var radius = Math.max(0, Math.min(r || 0, Math.min(w, h) / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
+  }
+
+  function drawCard(ctx, x, y, w, h, r, fill, borderColor, borderWidth, shadow) {
+    ctx.save();
+    if (shadow !== false) {
+      ctx.shadowColor = "rgba(15, 23, 42, 0.055)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 4;
+    }
+    drawRoundRect(ctx, x, y, w, h, r || 16);
+    ctx.fillStyle = fill || DEFAULT_COLORS.cardBg;
+    ctx.fill();
+    ctx.restore();
+
+    if (borderWidth !== 0) {
+      ctx.save();
+      drawRoundRect(ctx, x, y, w, h, r || 16);
+      ctx.strokeStyle = borderColor || DEFAULT_COLORS.border;
+      ctx.lineWidth = borderWidth || 1.25;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /**
+   * Draws an image with true `object-fit: cover` cropping inside a rounded rect.
+   * Defaults to `focalY = 0.32` so student headshots keep heads well framed.
+   */
+  function drawCoverImage(ctx, img, x, y, w, h, radius, focalY) {
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+
+    var targetRatio = w / h;
+    var imgRatio = iw / ih;
+    var sx = 0;
+    var sy = 0;
+    var sw = iw;
+    var sh = ih;
+    var fy = typeof focalY === "number" ? focalY : 0.32;
+
+    if (imgRatio > targetRatio) {
+      sw = ih * targetRatio;
+      sx = (iw - sw) / 2;
+    } else {
+      sh = iw / targetRatio;
+      sy = (ih - sh) * fy;
+    }
+
+    ctx.save();
+    drawRoundRect(ctx, x, y, w, h, radius || 0);
+    ctx.clip();
+    ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+    ctx.restore();
+    return true;
+  }
+
+  /**
+   * Draws an image with `object-fit: contain` (ideal for school crests & logos on white plate).
+   */
+  function drawContainImage(ctx, img, x, y, w, h, pad) {
+    var p = pad || 0;
+    var bw = Math.max(1, w - p * 2);
+    var bh = Math.max(1, h - p * 2);
+    var iw = img.naturalWidth || img.width;
+    var ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+
+    var scale = Math.min(bw / iw, bh / ih);
+    var dw = iw * scale;
+    var dh = ih * scale;
+    var dx = x + (w - dw) / 2;
+    var dy = y + (h - dh) / 2;
+
+    ctx.save();
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+    return true;
+  }
+
+  /**
+   * Splits text into wrapped lines fitting `maxWidth`, truncating with ellipsis if `maxLines` is set.
+   */
+  function measureWrappedLines(ctx, text, maxWidth, maxLines) {
+    var normalized = String(text || "").replace(/\s+/g, " ").trim();
+    if (!normalized) return [];
+
+    var words = normalized.split(" ");
+    var lines = [];
+    var current = "";
+
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      var candidate = current ? current + " " + word : word;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) {
+          lines.push(current);
+          current = word;
+        } else {
+          // Single unbroken long token: split safely by characters
+          var chunk = "";
+          for (var c = 0; c < word.length; c++) {
+            var next = chunk + word[c];
+            if (ctx.measureText(next).width <= maxWidth || !chunk) {
+              chunk = next;
+            } else {
+              lines.push(chunk);
+              chunk = word[c];
+            }
+          }
+          current = chunk;
+        }
+
+        if (maxLines && lines.length >= maxLines) {
+          break;
+        }
+      }
+    }
+
+    if (current && (!maxLines || lines.length < maxLines)) {
+      lines.push(current);
+    }
+
+    // Add ellipsis if input was truncated
+    if (maxLines && lines.length === maxLines) {
+      var joined = lines.join(" ");
+      var wasTruncated = joined.length < normalized.length;
+      if (wasTruncated) {
+        var last = lines[maxLines - 1].replace(/[.,;:\s]+$/, "");
+        while (last.length > 1 && ctx.measureText(last + "…").width > maxWidth) {
+          last = last.slice(0, -1).replace(/\s+$/, "");
+        }
+        lines[maxLines - 1] = last + "…";
+      }
+    }
+
+    return lines;
+  }
+
+  /**
+   * Renders wrapped text onto canvas and returns `{ lines, lineCount, endY }`.
+   */
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    var lines = measureWrappedLines(ctx, text, maxWidth, maxLines);
+    for (var i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], x, y + i * lineHeight);
+    }
+    return {
+      lines: lines,
+      lineCount: lines.length,
+      endY: y + lines.length * lineHeight
+    };
+  }
+
+  function fitFontSize(ctx, text, startSize, minSize, maxWidth, weight, family) {
+    var size = startSize;
+    while (size > minSize) {
+      ctx.font = weight + " " + size + "px " + family;
+      if (ctx.measureText(text).width <= maxWidth) {
+        return size;
+      }
+      size -= 1;
+    }
+    ctx.font = weight + " " + minSize + "px " + family;
+    return minSize;
+  }
+
+  function drawPill(ctx, text, x, y, opts) {
+    var o = opts || {};
+    var padX = o.padX != null ? o.padX : 16;
+    var height = o.height || 34;
+    var font = o.font || "700 13px " + DEFAULT_DISPLAY_FONT;
+    var align = o.align || "left";
+
+    ctx.save();
+    ctx.font = font;
+    var tw = ctx.measureText(text).width;
+    var dotSpace = o.dotColor ? 15 : 0;
+    var w = Math.ceil(tw + padX * 2 + dotSpace);
+    var drawX = align === "right" ? x - w : align === "center" ? x - w / 2 : x;
+    var drawY = y;
+
+    drawRoundRect(ctx, drawX, drawY, w, height, height / 2);
+    ctx.fillStyle = o.bg || DEFAULT_COLORS.blueSoft;
+    ctx.fill();
+
+    if (o.border) {
+      ctx.strokeStyle = o.border;
+      ctx.lineWidth = o.borderWidth || 1.25;
+      ctx.stroke();
+    }
+
+    var textStartX = drawX + padX;
+    if (o.dotColor) {
+      ctx.beginPath();
+      ctx.arc(drawX + padX + 4, drawY + height / 2, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = o.dotColor;
+      ctx.fill();
+      textStartX += dotSpace;
+    }
+
+    ctx.fillStyle = o.color || DEFAULT_COLORS.ink;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.fillText(text, textStartX, drawY + height / 2 + 0.5);
+    ctx.restore();
+    return { x: drawX, y: drawY, w: w, h: height };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Vector Icon Drawings (Zero Emoji Dependency Across OSes)          */
+  /* ------------------------------------------------------------------ */
+
+  function drawSectionIcon(ctx, kind, x, y, size, bgColor, strokeColor) {
+    ctx.save();
+    drawRoundRect(ctx, x, y, size, size, 10);
+    ctx.fillStyle = bgColor;
+    ctx.fill();
+
+    var cx = x + size / 2;
+    var cy = y + size / 2;
+    ctx.strokeStyle = strokeColor;
+    ctx.fillStyle = strokeColor;
+    ctx.lineWidth = 2.1;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (kind === "attendance") {
+      // Clock inside rounded gate pass
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 5.5);
+      ctx.lineTo(cx, cy + 0.5);
+      ctx.lineTo(cx + 4, cy + 3);
+      ctx.stroke();
+    } else if (kind === "conduct") {
+      // Formal shield with check
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 10);
+      ctx.lineTo(cx + 8.5, cy - 6.5);
+      ctx.lineTo(cx + 8.5, cy + 1);
+      ctx.quadraticCurveTo(cx + 8.5, cy + 7.5, cx, cy + 10.5);
+      ctx.quadraticCurveTo(cx - 8.5, cy + 7.5, cx - 8.5, cy + 1);
+      ctx.lineTo(cx - 8.5, cy - 6.5);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 3.5, cy + 0.5);
+      ctx.lineTo(cx - 1, cy + 3);
+      ctx.lineTo(cx + 4, cy - 2.5);
+      ctx.stroke();
+    } else if (kind === "homework") {
+      // Academic open notebook / ledger
+      ctx.beginPath();
+      drawRoundRect(ctx, cx - 8, cy - 9.5, 16, 19, 3);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 4.5, cy - 4);
+      ctx.lineTo(cx + 4.5, cy - 4);
+      ctx.moveTo(cx - 4.5, cy);
+      ctx.lineTo(cx + 4.5, cy);
+      ctx.moveTo(cx - 4.5, cy + 4);
+      ctx.lineTo(cx + 2, cy + 4);
+      ctx.stroke();
+    } else if (kind === "highlights") {
+      // Formal bell / notice
+      ctx.beginPath();
+      ctx.moveTo(cx - 7.5, cy + 4.5);
+      ctx.lineTo(cx + 7.5, cy + 4.5);
+      ctx.lineTo(cx + 5.5, cy - 1);
+      ctx.arc(cx, cy - 1, 5.5, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy + 7.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (kind === "verified") {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 9.5);
+      ctx.lineTo(cx + 8, cy - 6);
+      ctx.lineTo(cx + 8, cy + 1);
+      ctx.quadraticCurveTo(cx + 8, cy + 7, cx, cy + 10);
+      ctx.quadraticCurveTo(cx - 8, cy + 7, cx - 8, cy + 1);
+      ctx.lineTo(cx - 8, cy - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 3.2, cy + 0.4);
+      ctx.lineTo(cx - 0.8, cy + 2.8);
+      ctx.lineTo(cx + 3.8, cy - 2.4);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawCrestFallback(ctx, x, y, size, schoolName, primaryColor, accentColor) {
+    var initials = getInitials(schoolName, 2);
+    ctx.save();
+    // Soft tinted interior badge
+    drawRoundRect(ctx, x + 7, y + 7, size - 14, size - 14, 15);
+    var grad = ctx.createLinearGradient(x, y, x + size, y + size);
+    grad.addColorStop(0, primaryColor);
+    grad.addColorStop(1, shiftColor(primaryColor, -0.25));
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Inner gold/accent ring
+    drawRoundRect(ctx, x + 13, y + 13, size - 26, size - 26, 11);
+    ctx.strokeStyle = rgba(accentColor, 0.85);
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Monogram initials
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 36px " + DEFAULT_DISPLAY_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(initials, x + size / 2, y + size / 2 + 2);
+    ctx.restore();
+  }
+
+  function drawAvatarFallback(ctx, x, y, size, studentName, primaryColor) {
+    var initials = getInitials(studentName, 2);
+    ctx.save();
+    drawRoundRect(ctx, x, y, size, size, 18);
+    var grad = ctx.createLinearGradient(x, y, x + size, y + size);
+    grad.addColorStop(0, "#E2E8F0");
+    grad.addColorStop(1, "#CBD5E1");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.clip();
+    // Subtle academic silhouette
+    ctx.fillStyle = rgba(primaryColor, 0.22);
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size * 0.42, size * 0.21, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + size / 2, y + size * 0.96, size * 0.36, size * 0.3, 0, Math.PI, 0, false);
+    ctx.fill();
+
+    // Crisp initials centered gently
+    ctx.fillStyle = primaryColor;
+    ctx.font = "800 34px " + DEFAULT_DISPLAY_FONT;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(initials, x + size / 2, y + size * 0.44);
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Core 1080 × 1440 px Layout Renderer                               */
+  /* ------------------------------------------------------------------ */
+
+  function drawDigestSurface(ctx, schoolConfig, student, dailyData, assets, options) {
+    var sc = schoolConfig || {};
+    var st = student || {};
+    var dd = dailyData || {};
+    var opts = options || {};
+    var displayFont = opts.displayFont || DEFAULT_DISPLAY_FONT;
+    var bodyFont = opts.bodyFont || DEFAULT_BODY_FONT;
+    var monoFont = opts.monoFont || DEFAULT_MONO_FONT;
+
+    var primaryHex = parseHexColor(sc.primaryColor, "#0F172A").hex;
+    var badgeTheme = sc.badgeTheme === "emerald" ? "emerald" : "gold";
+    var accentHex = sc.accentColor
+      ? parseHexColor(sc.accentColor, badgeTheme === "emerald" ? "#059669" : "#D4A329").hex
+      : badgeTheme === "emerald"
+        ? "#10B981"
+        : "#D4A329";
+
+    var headerTextLight = !isLightColor(primaryHex);
+    var headerInk = headerTextLight ? "#FFFFFF" : "#0F172A";
+    var headerSub = headerTextLight ? "rgba(241, 245, 249, 0.88)" : "rgba(30, 41, 59, 0.82)";
+
+    var schoolName = String(sc.name || "ACCESS UG PARTNER SCHOOL").trim();
+    var schoolMotto = String(sc.motto || "Excellence Through Discipline & Knowledge").trim();
+    var portalUrl = String(sc.portalUrl || "portal.accessug.edu").trim();
+    var loginHint = String(sc.loginInstruction || "Sign in with your registered email or parent phone number.").trim();
+    var formattedDate = dd.formattedDate || formatDigestDate(dd.date);
+    var termLabel = String(dd.termLabel || sc.termLabel || "Term 3 · 2026").trim();
+    var generatedTime = String(dd.generatedAt || "17:30 EAT").trim();
+    var refId = String(dd.referenceId || "DIG-" + safeSlug(st.admissionNo || st.name || "UG").toUpperCase().slice(0, 8)).trim();
+
+    /* ---------- Background ---------- */
+    ctx.fillStyle = DEFAULT_COLORS.canvasBg;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+    // Subtle crisp paper border frame inside edges
+    ctx.save();
+    ctx.strokeStyle = "#E2E8F0";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, WIDTH - 1, HEIGHT - 1);
+    ctx.restore();
+
+    /* ================================================================== */
+    /* 1. TOP FORMAL SCHOOL LETTERHEAD BANNER (height: 240px)             */
+    /* ================================================================== */
+    var BANNER_H = 240;
+    ctx.save();
+    var bannerGrad = ctx.createLinearGradient(0, 0, WIDTH, BANNER_H);
+    bannerGrad.addColorStop(0, shiftColor(primaryHex, -0.14));
+    bannerGrad.addColorStop(0.65, primaryHex);
+    bannerGrad.addColorStop(1, shiftColor(primaryHex, 0.08));
+    ctx.fillStyle = bannerGrad;
+    ctx.fillRect(0, 0, WIDTH, BANNER_H);
+
+    // Subtle architectural geometric accent arcs on far right (restrained, formal)
+    ctx.strokeStyle = headerTextLight ? "rgba(255, 255, 255, 0.06)" : "rgba(15, 23, 42, 0.05)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(WIDTH - 60, 40, 190, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(WIDTH - 60, 40, 260, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Fine top gold/emerald accent hairline
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 0, WIDTH, 4);
+    // Crisp formal bottom rule separating letterhead from slate canvas
+    ctx.fillRect(0, BANNER_H - 5, WIDTH, 5);
+    ctx.restore();
+
+    // Left: School Crest / Logo (110 × 110 px)
+    var crestX = 48;
+    var crestY = 63;
+    var crestSize = 110;
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.22)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 4;
+    drawRoundRect(ctx, crestX, crestY, crestSize, crestSize, 22);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    drawRoundRect(ctx, crestX, crestY, crestSize, crestSize, 22);
+    ctx.strokeStyle = rgba(accentHex, 0.9);
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+
+    if (assets && assets.logoImg) {
+      ctx.save();
+      drawRoundRect(ctx, crestX + 3, crestY + 3, crestSize - 6, crestSize - 6, 19);
+      ctx.clip();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(crestX + 3, crestY + 3, crestSize - 6, crestSize - 6);
+      drawContainImage(ctx, assets.logoImg, crestX, crestY, crestSize, crestSize, 6);
+      ctx.restore();
+    } else {
+      drawCrestFallback(ctx, crestX, crestY, crestSize, schoolName, primaryHex, accentHex);
+    }
+
+    // Center/Right: School Name (38px bold uppercase), Motto (20px italic), Official Pill Badge
+    var headerTextX = 186;
+    var headerMaxW = WIDTH - headerTextX - 48; // 846 px
+
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    var upperName = schoolName.toUpperCase();
+    var nameSize = fitFontSize(ctx, upperName, 38, 25, headerMaxW, "800", displayFont);
+    ctx.font = "800 " + nameSize + "px " + displayFont;
+    ctx.fillStyle = headerInk;
+    // Vertically balance slightly if auto-shrunk
+    var nameY = 58 + Math.round((38 - nameSize) * 0.4);
+    ctx.fillText(upperName, headerTextX, nameY);
+
+    // Motto in italic (20px)
+    var mottoLine = '"' + schoolMotto + '"';
+    var mottoSize = fitFontSize(ctx, mottoLine, 20, 15, headerMaxW, "italic 500", bodyFont);
+    ctx.font = "italic 500 " + mottoSize + "px " + bodyFont;
+    ctx.fillStyle = headerSub;
+    ctx.fillText(mottoLine, headerTextX, 110);
+
+    // Location / contact whisper if provided
+    if (sc.district || sc.address) {
+      var loc = [sc.district || sc.address, sc.phone ? "Tel: " + sc.phone : ""].filter(Boolean).join("  ·  ");
+      ctx.font = "500 13.5px " + bodyFont;
+      ctx.fillStyle = headerTextLight ? "rgba(203, 213, 225, 0.85)" : "rgba(51, 65, 85, 0.8)";
+      ctx.fillText(loc, headerTextX, 138);
+    }
+    ctx.restore();
+
+    // Official Gold / Emerald Pill Badge
+    var badgeText = "OFFICIAL EVENING STUDENT DIGEST  •  " + formattedDate.toUpperCase();
+    var pillY = sc.district || sc.address ? 166 : 154;
+    drawPill(ctx, badgeText, headerTextX, pillY, {
+      bg: badgeTheme === "emerald" ? "#059669" : accentHex,
+      color: badgeTheme === "emerald" ? "#FFFFFF" : (isLightColor(accentHex) ? "#0F172A" : "#FFFFFF"),
+      border: badgeTheme === "emerald" ? "rgba(167, 243, 208, 0.5)" : "rgba(255, 255, 255, 0.25)",
+      borderWidth: 1,
+      height: 36,
+      padX: 18,
+      font: "800 13px " + displayFont
+    });
+
+    /* ================================================================== */
+    /* 2. STUDENT PROFILE & FORMAL SALUTATION CARD (y: 265px)             */
+    /* ================================================================== */
+    var profY = 265;
+    var profH = 196;
+    drawCard(ctx, MARGIN_X, profY, CONTENT_W, profH, 16, DEFAULT_COLORS.cardBg, DEFAULT_COLORS.border, 1.25, true);
+
+    // Left: Student Profile Photo (140 × 140 px rounded-square)
+    var photoX = MARGIN_X + 28;
+    var photoY = profY + 28;
+    var photoSize = 140;
+
+    if (assets && assets.studentImg) {
+      drawCoverImage(ctx, assets.studentImg, photoX, photoY, photoSize, photoSize, 18, 0.28);
+      ctx.save();
+      drawRoundRect(ctx, photoX, photoY, photoSize, photoSize, 18);
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      drawAvatarFallback(ctx, photoX, photoY, photoSize, st.name || "Student", primaryHex);
+      ctx.save();
+      drawRoundRect(ctx, photoX, photoY, photoSize, photoSize, 18);
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Right of Photo
+    var infoX = photoX + photoSize + 28; // 236
+    var infoW = MARGIN_X + CONTENT_W - infoX - 28; // 776
+
+    var studentName = String(st.name || "Student Name").trim();
+    var parentName = String(st.parentName || "Parent / Guardian").trim();
+    var classStream = String(st.classStream || st.className || "S.1").trim();
+    var admissionNo = String(st.admissionNo || "—").trim();
+    var smartPassId = String(st.smartPassId || "—").trim();
+    var residencyTag = String(st.residency || "").trim();
+
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    // Optional right residency tag (e.g. BOARDER / DAY SCHOLAR)
+    var nameAvailW = infoW;
+    if (residencyTag) {
+      var resBox = drawPill(ctx, residencyTag.toUpperCase(), infoX + infoW, profY + 29, {
+        align: "right",
+        bg: "#F1F5F9",
+        border: "#CBD5E1",
+        borderWidth: 1,
+        color: "#334155",
+        height: 28,
+        padX: 13,
+        font: "700 11.5px " + displayFont
+      });
+      nameAvailW = infoW - resBox.w - 14;
+    }
+
+    var stuNameSize = fitFontSize(ctx, studentName, 34, 24, nameAvailW - 18, "800", displayFont);
+    ctx.font = "800 " + stuNameSize + "px " + displayFont;
+    var nameTextW = ctx.measureText(studentName).width;
+
+    // Subtle formal highlight backdrop behind student name for rapid visual identification
+    ctx.save();
+    drawRoundRect(ctx, infoX - 8, profY + 20, Math.min(nameAvailW + 8, nameTextW + 16), stuNameSize + 10, 8);
+    ctx.fillStyle = rgba(accentHex, 0.14);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText(studentName, infoX, profY + 25);
+
+    // Metadata line: Prominent Class & Stream badge • Adm • Smart-Pass
+    var metaLineY = profY + 71;
+    var clsPill = drawPill(ctx, classStream.toUpperCase(), infoX, metaLineY - 5, {
+      align: "left",
+      bg: rgba(primaryHex, 0.09),
+      border: rgba(primaryHex, 0.25),
+      borderWidth: 1.1,
+      color: primaryHex,
+      height: 27,
+      padX: 11,
+      font: "800 12.5px " + displayFont
+    });
+    var cursorX = infoX + clsPill.w + 14;
+
+    ctx.fillStyle = DEFAULT_COLORS.subtle;
+    ctx.font = "500 15px " + bodyFont;
+    ctx.fillText("•   ", cursorX, metaLineY);
+    cursorX += ctx.measureText("•   ").width;
+
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.font = "500 14.5px " + bodyFont;
+    ctx.fillText("Adm: ", cursorX, metaLineY + 0.5);
+    cursorX += ctx.measureText("Adm: ").width;
+
+    ctx.fillStyle = DEFAULT_COLORS.body;
+    ctx.font = "700 14px " + monoFont;
+    ctx.fillText(admissionNo, cursorX, metaLineY + 1);
+    cursorX += ctx.measureText(admissionNo).width;
+
+    ctx.fillStyle = DEFAULT_COLORS.subtle;
+    ctx.font = "500 15px " + bodyFont;
+    ctx.fillText("   •   ", cursorX, metaLineY);
+    cursorX += ctx.measureText("   •   ").width;
+
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.font = "500 14.5px " + bodyFont;
+    ctx.fillText("Smart-Pass: ", cursorX, metaLineY + 0.5);
+    cursorX += ctx.measureText("Smart-Pass: ").width;
+
+    ctx.fillStyle = DEFAULT_COLORS.body;
+    ctx.font = "700 14px " + monoFont;
+    ctx.fillText(smartPassId, cursorX, metaLineY + 1);
+
+    // Hairline rule
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(infoX, profY + 101);
+    ctx.lineTo(infoX + infoW, profY + 101);
+    ctx.stroke();
+
+    // Formal Personalized Greeting (multi-line word wrap)
+    var greeting =
+      "Dear " +
+      parentName +
+      ", your student " +
+      studentName +
+      " has had the following academic, conduct, and attendance summary recorded today:";
+    ctx.font = "400 17.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.body;
+    wrapText(ctx, greeting, infoX, profY + 116, infoW, 25, 3);
+    ctx.restore();
+
+    /* ================================================================== */
+    /* 3. FOUR STRUCTURED DAILY RECORD SECTIONS (Stacked Formal Cards)    */
+    /* ================================================================== */
+    var innerLeft = MARGIN_X + 26;
+    var innerRight = MARGIN_X + CONTENT_W - 26;
+    var innerW = innerRight - innerLeft; // 948
+
+    /* ---------- Section 1: Attendance & Gate Smart-Pass ---------- */
+    var s1Y = 481;
+    var s1H = 148;
+    drawCard(ctx, MARGIN_X, s1Y, CONTENT_W, s1H, 16, DEFAULT_COLORS.cardBg, DEFAULT_COLORS.border, 1.25, true);
+
+    var att = dd.attendance || {};
+    var rawStatus = String(att.status || "Present").trim();
+    var statusLow = rawStatus.toLowerCase();
+    var attStyle = {
+      label: rawStatus.toUpperCase(),
+      bg: DEFAULT_COLORS.emeraldBg,
+      border: DEFAULT_COLORS.emeraldBorder,
+      color: DEFAULT_COLORS.emeraldDark,
+      dot: DEFAULT_COLORS.emerald,
+      sub: att.sessionNote || "Morning & afternoon roll-call verified"
+    };
+    if (statusLow.indexOf("late") !== -1) {
+      attStyle = {
+        label: rawStatus.toUpperCase(),
+        bg: DEFAULT_COLORS.amberBg,
+        border: DEFAULT_COLORS.amberBorder,
+        color: DEFAULT_COLORS.amberDark,
+        dot: DEFAULT_COLORS.amber,
+        sub: att.sessionNote || att.permitNote || "Recorded with approved late permit"
+      };
+    } else if (statusLow.indexOf("absent") !== -1) {
+      attStyle = {
+        label: rawStatus.toUpperCase(),
+        bg: DEFAULT_COLORS.redBg,
+        border: DEFAULT_COLORS.redBorder,
+        color: DEFAULT_COLORS.redDark,
+        dot: DEFAULT_COLORS.red,
+        sub: att.sessionNote || "Unverified absence — guardian follow-up advised"
+      };
+    }
+
+    drawSectionIcon(ctx, "attendance", innerLeft, s1Y + 14, 34, DEFAULT_COLORS.blueSoft, primaryHex);
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 18.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText("1.  Attendance & Gate Smart-Pass", innerLeft + 46, s1Y + 31);
+    ctx.restore();
+
+    drawPill(ctx, attStyle.label, innerRight, s1Y + 15, {
+      align: "right",
+      bg: attStyle.bg,
+      border: attStyle.border,
+      color: attStyle.color,
+      dotColor: attStyle.dot,
+      height: 32,
+      padX: 14,
+      font: "800 12.5px " + displayFont
+    });
+
+    // Header separator
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(innerLeft, s1Y + 60);
+    ctx.lineTo(innerRight, s1Y + 60);
+    ctx.stroke();
+
+    // 3 structured columns
+    var c1W = 390;
+    var c2W = 279;
+    var col1X = innerLeft;
+    var col2X = col1X + c1W + 24;
+    var col3X = col2X + c2W + 24;
+
+    ctx.save();
+    // Vertical hairlines
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.beginPath();
+    ctx.moveTo(col1X + c1W, s1Y + 74);
+    ctx.lineTo(col1X + c1W, s1Y + 132);
+    ctx.moveTo(col2X + c2W - 12, s1Y + 74);
+    ctx.lineTo(col2X + c2W - 12, s1Y + 132);
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+
+    // Col 1: Roll-call Status
+    ctx.font = "700 11.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("ROLL-CALL STATUS", col1X, s1Y + 74);
+    ctx.font = "700 22px " + displayFont;
+    ctx.fillStyle = attStyle.color;
+    ctx.fillText(rawStatus, col1X, s1Y + 93);
+    ctx.font = "400 13.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    wrapText(ctx, attStyle.sub, col1X, s1Y + 121, c1W - 18, 17, 1);
+
+    // Col 2: Gate Check-In
+    ctx.font = "700 11.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("GATE CHECK-IN", col2X, s1Y + 74);
+    ctx.font = "700 23px " + monoFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText(String(att.checkIn || "—"), col2X, s1Y + 94);
+    ctx.font = "400 13.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText(String(att.checkInGate || "Main Gate Smart-Pass"), col2X, s1Y + 121);
+
+    // Col 3: Gate Check-Out
+    ctx.font = "700 11.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("GATE CHECK-OUT", col3X, s1Y + 74);
+    var checkOutVal = String(att.checkOut || "Pending");
+    ctx.font = "700 23px " + monoFont;
+    ctx.fillStyle = /pending|inside|campus|—/i.test(checkOutVal) ? DEFAULT_COLORS.muted : DEFAULT_COLORS.ink;
+    ctx.fillText(checkOutVal, col3X, s1Y + 94);
+    ctx.font = "400 13.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText(String(att.checkOutGate || (att.checkOut && !/pending|—/i.test(att.checkOut) ? "Verified Exit Scan" : "Still on campus / Boarding")), col3X, s1Y + 121);
+    ctx.restore();
+
+    /* ---------- Section 2: Behaviour & Conduct Scale ---------- */
+    var s2Y = 647;
+    var s2H = 154;
+    drawCard(ctx, MARGIN_X, s2Y, CONTENT_W, s2H, 16, DEFAULT_COLORS.cardBg, DEFAULT_COLORS.border, 1.25, true);
+
+    var cond = dd.conduct || {};
+    var netPts = Number(cond.netPoints != null ? cond.netPoints : 0);
+    if (!isFinite(netPts)) netPts = 0;
+
+    var condStyle = {
+      badge: netPts > 0
+        ? "+" + netPts + " MERIT POINT" + (Math.abs(netPts) === 1 ? "" : "S")
+        : netPts < 0
+          ? netPts + " DEMERIT POINT" + (Math.abs(netPts) === 1 ? "" : "S")
+          : "0 POINTS · NEUTRAL",
+      valueText: (netPts > 0 ? "+" : "") + netPts,
+      valueLabel: netPts > 0 ? "Net Merit Today" : netPts < 0 ? "Net Demerit Today" : "Good Standing",
+      bg: netPts > 0 ? DEFAULT_COLORS.emeraldBg : netPts < 0 ? DEFAULT_COLORS.amberBg : DEFAULT_COLORS.blueSoft,
+      border: netPts > 0 ? DEFAULT_COLORS.emeraldBorder : netPts < 0 ? DEFAULT_COLORS.amberBorder : DEFAULT_COLORS.blueBorder,
+      color: netPts > 0 ? DEFAULT_COLORS.emeraldDark : netPts < 0 ? DEFAULT_COLORS.amberDark : DEFAULT_COLORS.blue,
+      dot: netPts > 0 ? DEFAULT_COLORS.emerald : netPts < 0 ? DEFAULT_COLORS.amber : DEFAULT_COLORS.blue
+    };
+
+    drawSectionIcon(ctx, "conduct", innerLeft, s2Y + 14, 34, condStyle.bg, condStyle.color);
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 18.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText("2.  Behaviour & Conduct Scale", innerLeft + 46, s2Y + 31);
+    ctx.restore();
+
+    drawPill(ctx, condStyle.badge, innerRight, s2Y + 15, {
+      align: "right",
+      bg: condStyle.bg,
+      border: condStyle.border,
+      color: condStyle.color,
+      dotColor: condStyle.dot,
+      height: 32,
+      padX: 14,
+      font: "800 12.5px " + displayFont
+    });
+
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(innerLeft, s2Y + 60);
+    ctx.lineTo(innerRight, s2Y + 60);
+    ctx.stroke();
+
+    // Left Score Column
+    var scoreColW = 228;
+    ctx.save();
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.beginPath();
+    ctx.moveTo(innerLeft + scoreColW, s2Y + 72);
+    ctx.lineTo(innerLeft + scoreColW, s2Y + 138);
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.font = "800 38px " + monoFont;
+    ctx.fillStyle = condStyle.color;
+    ctx.fillText(condStyle.valueText, innerLeft, s2Y + 70);
+
+    ctx.font = "700 13.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText(condStyle.valueLabel, innerLeft, s2Y + 111);
+
+    if (cond.termTotal != null) {
+      var termSign = Number(cond.termTotal) > 0 ? "+" : "";
+      ctx.font = "500 12.5px " + bodyFont;
+      ctx.fillStyle = DEFAULT_COLORS.muted;
+      ctx.fillText("Term balance: " + termSign + cond.termTotal + " pts", innerLeft, s2Y + 130);
+    }
+
+    // Right Teacher Remark Column
+    var remX = innerLeft + scoreColW + 26;
+    var remW = innerRight - remX;
+    ctx.font = "700 11.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    var remHeader = cond.category
+      ? "TEACHER'S REMARK  ·  " + String(cond.category).toUpperCase()
+      : "TEACHER'S REMARK";
+    ctx.fillText(remHeader, remX, s2Y + 70);
+
+    var remarkText = String(cond.remark || "No specific conduct incident recorded today. Student maintained satisfactory classroom discipline.").trim();
+    ctx.font = "italic 500 15.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.body;
+    wrapText(ctx, '"' + remarkText + '"', remX, s2Y + 89, remW, 20, 2);
+
+    if (cond.recordedBy) {
+      ctx.font = "600 12.5px " + bodyFont;
+      ctx.fillStyle = DEFAULT_COLORS.muted;
+      ctx.fillText("— " + cond.recordedBy, remX, s2Y + 130);
+    }
+    ctx.restore();
+
+    /* ---------- Section 3: Homework & Classwork Updates ---------- */
+    var s3Y = 819;
+    var s3H = 172;
+    drawCard(ctx, MARGIN_X, s3Y, CONTENT_W, s3H, 16, DEFAULT_COLORS.cardBg, DEFAULT_COLORS.border, 1.25, true);
+
+    var hw = dd.homework || {};
+    var hwItems = Array.isArray(hw.items) ? hw.items.filter(Boolean) : [];
+    var hwCount = hw.totalCount != null ? Number(hw.totalCount) : hwItems.length;
+    var hwPillText = hwCount > 0 ? hwCount + " ASSIGNMENT" + (hwCount === 1 ? "" : "S") + " GIVEN" : "NO NEW HOMEWORK";
+
+    drawSectionIcon(ctx, "homework", innerLeft, s3Y + 14, 34, DEFAULT_COLORS.blueSoft, DEFAULT_COLORS.blue);
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 18.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText("3.  Homework & Classwork Updates", innerLeft + 46, s3Y + 31);
+    ctx.restore();
+
+    drawPill(ctx, hwPillText, innerRight, s3Y + 15, {
+      align: "right",
+      bg: hwCount > 0 ? DEFAULT_COLORS.blueSoft : "#F1F5F9",
+      border: hwCount > 0 ? DEFAULT_COLORS.blueBorder : DEFAULT_COLORS.border,
+      color: hwCount > 0 ? DEFAULT_COLORS.blue : DEFAULT_COLORS.muted,
+      height: 32,
+      padX: 14,
+      font: "800 12px " + displayFont
+    });
+
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(innerLeft, s3Y + 60);
+    ctx.lineTo(innerRight, s3Y + 60);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    if (hw.summaryText) {
+      // Explicit summary text mode (wrapped neatly up to 3 lines)
+      ctx.font = "400 16px " + bodyFont;
+      ctx.fillStyle = DEFAULT_COLORS.body;
+      wrapText(ctx, hw.summaryText, innerLeft, s3Y + 76, innerW, 25, 3);
+    } else if (hwItems.length > 0) {
+      var maxRows = Math.min(3, hwItems.length);
+      var rowStep = 26;
+      var startRowY = s3Y + 69;
+
+      for (var r = 0; r < maxRows; r++) {
+        var item = hwItems[r];
+        var ry = startRowY + r * rowStep;
+        var subj = String(item.subject || "General").trim();
+        var title = String(item.title || item.description || "Classwork task").trim();
+        var due = item.dueDate ? "Due " + formatShortDate(item.dueDate) : "Due —";
+        var hStatus = String(item.status || "Pending").trim();
+        var hLow = hStatus.toLowerCase();
+        var stColor = hLow.indexOf("done") !== -1 || hLow.indexOf("complet") !== -1 || hLow.indexOf("submit") !== -1
+          ? DEFAULT_COLORS.emeraldDark
+          : hLow.indexOf("overdue") !== -1 || hLow.indexOf("miss") !== -1
+            ? DEFAULT_COLORS.redDark
+            : DEFAULT_COLORS.amberDark;
+
+        // Subtle subject tag text
+        var subjWidth = 152;
+        ctx.font = "700 13.5px " + displayFont;
+        ctx.fillStyle = primaryHex;
+        var subjClip = measureWrappedLines(ctx, subj, subjWidth - 10, 1)[0] || subj;
+        ctx.fillText(subjClip, innerLeft, ry + 1);
+
+        // Task title wrapped/truncated cleanly
+        var titleX = innerLeft + subjWidth;
+        var titleW = 540;
+        ctx.font = "500 14px " + bodyFont;
+        ctx.fillStyle = DEFAULT_COLORS.body;
+        var titleClip = measureWrappedLines(ctx, title, titleW - 14, 1)[0] || title;
+        ctx.fillText(titleClip, titleX, ry + 1);
+
+        // Due date
+        ctx.font = "500 13px " + monoFont;
+        ctx.fillStyle = DEFAULT_COLORS.muted;
+        ctx.fillText(due, innerLeft + 706, ry + 1.5);
+
+        // Status (right-aligned)
+        ctx.textAlign = "right";
+        ctx.font = "700 12.5px " + displayFont;
+        ctx.fillStyle = stColor;
+        ctx.fillText(hStatus.toUpperCase(), innerRight, ry + 1.5);
+        ctx.textAlign = "left";
+
+        if (r < maxRows - 1) {
+          ctx.strokeStyle = "#F1F5F9";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(innerLeft, ry + 21);
+          ctx.lineTo(innerRight, ry + 21);
+          ctx.stroke();
+        }
+      }
+
+      if (hwItems.length > 3) {
+        ctx.font = "600 12px " + bodyFont;
+        ctx.fillStyle = DEFAULT_COLORS.blue;
+        ctx.fillText("+" + (hwItems.length - 3) + " more assignment" + (hwItems.length - 3 === 1 ? "" : "s") + " available in the Parent Portal.", innerLeft, s3Y + 149);
+      }
+    } else {
+      ctx.font = "500 16px " + bodyFont;
+      ctx.fillStyle = DEFAULT_COLORS.muted;
+      ctx.fillText("No new homework or classwork assignments were logged for today.", innerLeft, s3Y + 98);
+    }
+    ctx.restore();
+
+    /* ---------- Section 4: Daily Highlights & Notices ---------- */
+    var s4Y = 1009;
+    var s4H = 154;
+    drawCard(ctx, MARGIN_X, s4Y, CONTENT_W, s4H, 16, DEFAULT_COLORS.cardBg, DEFAULT_COLORS.border, 1.25, true);
+
+    var hl = dd.highlights || {};
+    var hasAlert = Boolean(hl.hasAlert || (hl.sickbay && !/none|no visit|clear/i.test(hl.sickbay)) || Number(hl.feeBalance) > 0);
+    var feeVal = Number(hl.feeBalance != null ? hl.feeBalance : 0);
+    var feeLabel = hl.feeStatusText
+      ? String(hl.feeStatusText)
+      : feeVal > 0
+        ? formatUgx(feeVal) + " Outstanding" + (hl.feeDueDate ? " (Due " + formatShortDate(hl.feeDueDate) + ")" : "")
+        : "UGX 0 · Fees Cleared";
+
+    drawSectionIcon(
+      ctx,
+      "highlights",
+      innerLeft,
+      s4Y + 14,
+      34,
+      hasAlert ? DEFAULT_COLORS.amberBg : "#F1F5F9",
+      hasAlert ? DEFAULT_COLORS.amberDark : primaryHex
+    );
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 18.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText("4.  Daily Highlights & Notices", innerLeft + 46, s4Y + 31);
+    ctx.restore();
+
+    drawPill(ctx, String(termLabel).toUpperCase(), innerRight, s4Y + 15, {
+      align: "right",
+      bg: "#F1F5F9",
+      border: DEFAULT_COLORS.border,
+      color: DEFAULT_COLORS.body,
+      height: 32,
+      padX: 14,
+      font: "700 11.5px " + displayFont
+    });
+
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(innerLeft, s4Y + 60);
+    ctx.lineTo(innerRight, s4Y + 60);
+    ctx.stroke();
+
+    // 2×2 clean formal hairline grid (zero nested rounded boxes)
+    var gridMidX = innerLeft + Math.floor(innerW / 2);
+    var gridMidY = s4Y + 109;
+    ctx.save();
+    ctx.strokeStyle = DEFAULT_COLORS.borderSoft;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(gridMidX, s4Y + 70);
+    ctx.lineTo(gridMidX, s4Y + 146);
+    ctx.moveTo(innerLeft, gridMidY);
+    ctx.lineTo(innerRight, gridMidY);
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    var cellW = Math.floor(innerW / 2) - 22;
+
+    // Top-left: Assessment / Test
+    ctx.font = "700 11px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("ASSESSMENT / TEST UPDATE", innerLeft, s4Y + 68);
+    ctx.font = "600 14px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    wrapText(ctx, String(hl.assessment || "No quiz or test marks posted today."), innerLeft, s4Y + 84, cellW, 18, 1);
+
+    // Top-right: Sickbay / Exeat
+    var rightColX = gridMidX + 22;
+    var sickText = String(hl.sickbay || "None recorded today.");
+    var sickAlert = !/none|no visit|clear|—/i.test(sickText);
+    ctx.font = "700 11px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("SICKBAY / EXEAT STATUS", rightColX, s4Y + 68);
+    ctx.font = "600 14px " + bodyFont;
+    ctx.fillStyle = sickAlert ? DEFAULT_COLORS.amberDark : DEFAULT_COLORS.ink;
+    wrapText(ctx, sickText, rightColX, s4Y + 84, cellW, 18, 1);
+
+    // Bottom-left: Fee Balance
+    ctx.font = "700 11px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("FEE BALANCE STATUS", innerLeft, gridMidY + 8);
+    ctx.font = "700 14px " + monoFont;
+    ctx.fillStyle = feeVal > 0 ? DEFAULT_COLORS.amberDark : DEFAULT_COLORS.emeraldDark;
+    wrapText(ctx, feeLabel, innerLeft, gridMidY + 24, cellW, 18, 1);
+
+    // Bottom-right: School Broadcast Notice
+    ctx.font = "700 11px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText("SCHOOL NOTICE", rightColX, gridMidY + 8);
+    ctx.font = "500 13.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.body;
+    wrapText(ctx, String(hl.notice || "No school-wide broadcast issued today."), rightColX, gridMidY + 24, cellW, 18, 1);
+    ctx.restore();
+
+    /* ================================================================== */
+    /* 4. BOTTOM FORMAL CALL-TO-ACTION & PORTAL LOGIN BOX (y: 1180px)     */
+    /* ================================================================== */
+    var ctaY = 1180;
+    var ctaH = 212;
+
+    ctx.save();
+    var ctaGrad = ctx.createLinearGradient(MARGIN_X, ctaY, MARGIN_X + CONTENT_W, ctaY + ctaH);
+    ctaGrad.addColorStop(0, shiftColor(primaryHex, -0.18));
+    ctaGrad.addColorStop(1, primaryHex);
+    drawRoundRect(ctx, MARGIN_X, ctaY, CONTENT_W, ctaH, 16);
+    ctx.fillStyle = ctaGrad;
+    ctx.fill();
+
+    // Subtle accent border all around CTA box
+    ctx.strokeStyle = rgba(accentHex, 0.72);
+    ctx.lineWidth = 1.75;
+    ctx.stroke();
+
+    // Gold/emerald top micro strip clipped inside rounded top
+    drawRoundRect(ctx, MARGIN_X, ctaY, CONTENT_W, ctaH, 16);
+    ctx.clip();
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(MARGIN_X, ctaY, CONTENT_W, 5);
+    ctx.restore();
+
+    var ctaInk = headerTextLight ? "#FFFFFF" : "#0F172A";
+    var ctaSub = headerTextLight ? "rgba(226, 232, 240, 0.9)" : "rgba(30, 41, 59, 0.85)";
+    var ctaLine = headerTextLight ? "rgba(255, 255, 255, 0.16)" : "rgba(15, 23, 42, 0.14)";
+
+    ctx.save();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.font = "600 18.5px " + bodyFont;
+    ctx.fillStyle = ctaInk;
+    wrapText(
+      ctx,
+      "Log in to the Access UG Parent & Guardian Portal to view full subject marks, detailed teacher remarks, timetable, and fee receipts.",
+      MARGIN_X + 32,
+      ctaY + 26,
+      CONTENT_W - 64,
+      27,
+      2
+    );
+
+    // Subtle divider inside CTA
+    ctx.strokeStyle = ctaLine;
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(MARGIN_X + 32, ctaY + 95);
+    ctx.lineTo(MARGIN_X + CONTENT_W - 32, ctaY + 95);
+    ctx.stroke();
+
+    // Bottom Left: Portal URL & Login instruction
+    ctx.font = "800 11.5px " + displayFont;
+    ctx.fillStyle = badgeTheme === "emerald" ? "#6EE7B7" : (isLightColor(accentHex) ? accentHex : "#FDE68A");
+    ctx.fillText("PARENT & GUARDIAN PORTAL ACCESS", MARGIN_X + 32, ctaY + 114);
+
+    var urlSize = fitFontSize(ctx, portalUrl, 23, 17, 560, "700", monoFont);
+    ctx.font = "700 " + urlSize + "px " + monoFont;
+    ctx.fillStyle = ctaInk;
+    ctx.fillText(portalUrl, MARGIN_X + 32, ctaY + 134);
+
+    ctx.font = "400 13.5px " + bodyFont;
+    ctx.fillStyle = ctaSub;
+    wrapText(ctx, loginHint, MARGIN_X + 32, ctaY + 168, 560, 18, 1);
+
+    // Bottom Right: Formal Verification Badge Seal
+    var badgeW = 312;
+    var badgeH = 74;
+    var badgeX = MARGIN_X + CONTENT_W - 32 - badgeW;
+    var badgeY = ctaY + 113;
+
+    drawCard(ctx, badgeX, badgeY, badgeW, badgeH, 12, "#FFFFFF", rgba(accentHex, 0.55), 1.5, false);
+    drawSectionIcon(ctx, "verified", badgeX + 14, badgeY + 19, 36, DEFAULT_COLORS.emeraldBg, DEFAULT_COLORS.emeraldDark);
+
+    ctx.font = "800 14.5px " + displayFont;
+    ctx.fillStyle = DEFAULT_COLORS.ink;
+    ctx.fillText("Verified Digital Record", badgeX + 62, badgeY + 16);
+
+    ctx.font = "600 12.5px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.emeraldDark;
+    ctx.fillText("Generated by Access UG", badgeX + 62, badgeY + 36);
+
+    ctx.font = "500 11px " + monoFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText(generatedTime + "  ·  " + refId, badgeX + 62, badgeY + 53);
+    ctx.restore();
+
+    /* ---------- Quiet Outer Footer Metadata ---------- */
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "500 12px " + bodyFont;
+    ctx.fillStyle = DEFAULT_COLORS.muted;
+    ctx.fillText(
+      "Access UG School Management System  •  Confidential Guardian Summary  •  Ref: " + refId,
+      WIDTH / 2,
+      1416
+    );
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Public API: Render, Generate, Export, Share, Supabase Adapter     */
+  /* ------------------------------------------------------------------ */
+
+  function canvasToBlob(canvas, mimeType, quality) {
+    return new Promise(function (resolve) {
+      if (canvas.toBlob) {
+        try {
+          canvas.toBlob(function (blob) {
+            resolve(blob || null);
+          }, mimeType || "image/png", quality);
+          return;
+        } catch (_e) {
+          resolve(null);
+          return;
+        }
+      }
+      resolve(null);
+    });
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    try {
+      var parts = dataUrl.split(",");
+      var mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  /**
+   * Renders directly onto a provided canvas element at 1080 × 1440 px logical resolution.
+   */
+  async function renderToCanvas(canvas, schoolConfig, student, dailyData, options) {
+    var opts = options || {};
+    var warnings = [];
+
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
+    var ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Could not acquire 2D canvas context.");
+
+    var fontWait = opts.skipFontWait ? Promise.resolve() : waitForFonts(1000);
+    var logoPromise = schoolConfig && schoolConfig.logoUrl
+      ? loadImageSafe(schoolConfig.logoUrl, { timeoutMs: opts.imageTimeoutMs || 5500 })
+      : Promise.resolve(null);
+    var studentPromise = student && student.photoUrl
+      ? loadImageSafe(student.photoUrl, { timeoutMs: opts.imageTimeoutMs || 5500 })
+      : Promise.resolve(null);
+
+    var settled = await Promise.all([fontWait, logoPromise, studentPromise]);
+    var logoImg = settled[1];
+    var studentImg = settled[2];
+
+    if (schoolConfig && schoolConfig.logoUrl && !logoImg) {
+      warnings.push("School crest URL could not be loaded (CORS/offline) — rendered monogram initials badge instead.");
+    }
+    if (student && student.photoUrl && !studentImg) {
+      warnings.push("Student photo URL could not be loaded (CORS/offline) — rendered fallback avatar instead.");
+    }
+
+    drawDigestSurface(ctx, schoolConfig, student, dailyData, { logoImg: logoImg, studentImg: studentImg }, opts);
+
+    return {
+      canvas: canvas,
+      width: WIDTH,
+      height: HEIGHT,
+      warnings: warnings,
+      logoLoaded: Boolean(logoImg),
+      studentPhotoLoaded: Boolean(studentImg)
+    };
+  }
+
+  /**
+   * Generates a clean, untainted 1080 × 1440 px PNG digest offscreen (or on a target canvas).
+   * Automatically recovers with fallback visuals if a misconfigured remote server taints the canvas.
+   */
+  async function generate(schoolConfig, student, dailyData, options) {
+    var opts = options || {};
+    var canvas = opts.canvas || document.createElement("canvas");
+    var renderInfo = await renderToCanvas(canvas, schoolConfig, student, dailyData, opts);
+    var warnings = renderInfo.warnings.slice();
+    var dataUrl = "";
+    var blob = null;
+
+    function tryExport() {
+      dataUrl = canvas.toDataURL("image/png");
+      return true;
+    }
+
+    var exported = false;
+    try {
+      exported = tryExport();
+    } catch (err) {
+      // Canvas was tainted by an external image without CORS headers: re-render safely without remote images!
+      warnings.push("External image lacked CORS headers and tainted export — re-rendered cleanly with built-in fallbacks.");
+      var ctx = canvas.getContext("2d");
+      drawDigestSurface(ctx, schoolConfig, student, dailyData, { logoImg: null, studentImg: null }, opts);
+      renderInfo.logoLoaded = false;
+      renderInfo.studentPhotoLoaded = false;
+      try {
+        exported = tryExport();
+      } catch (_fatal) {
+        exported = false;
+      }
+    }
+
+    if (exported) {
+      blob = await canvasToBlob(canvas, "image/png");
+      if (!blob && dataUrl) blob = dataUrlToBlob(dataUrl);
+    }
+
+    var dateStamp = dailyData && dailyData.date ? String(dailyData.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+    var filename = "accessug-digest-" + safeSlug(student && student.name) + "-" + safeSlug(dateStamp) + ".png";
+    var file = null;
+    if (blob && typeof File === "function") {
+      try {
+        file = new File([blob], filename, { type: "image/png" });
+      } catch (_e) {
+        file = null;
+      }
+    }
+
+    return {
+      canvas: canvas,
+      dataUrl: dataUrl,
+      blob: blob,
+      file: file,
+      filename: filename,
+      width: WIDTH,
+      height: HEIGHT,
+      warnings: warnings,
+      logoLoaded: renderInfo.logoLoaded,
+      studentPhotoLoaded: renderInfo.studentPhotoLoaded
+    };
+  }
+
+  function downloadPng(result, overrideFilename) {
+    if (!result || !result.dataUrl) return false;
+    var link = document.createElement("a");
+    link.href = result.dataUrl;
+    link.download = overrideFilename || result.filename || "accessug-evening-digest.png";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  }
+
+  async function copyImageToClipboard(result) {
+    if (!result || !result.blob) {
+      return { ok: false, reason: "Digest PNG blob is unavailable." };
+    }
+    if (typeof navigator === "undefined" || !navigator.clipboard || typeof ClipboardItem === "undefined") {
+      return { ok: false, reason: "Image clipboard copy is not supported in this browser. Please download the PNG instead." };
+    }
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": result.blob })]);
+      return { ok: true };
+    } catch (_err) {
+      return { ok: false, reason: "Clipboard permission was blocked. Please download the PNG instead." };
+    }
+  }
+
+  function buildWhatsAppMessage(schoolConfig, student, dailyData) {
+    var sc = schoolConfig || {};
+    var st = student || {};
+    var dd = dailyData || {};
+    var att = dd.attendance || {};
+    var cond = dd.conduct || {};
+    var hl = dd.highlights || {};
+    var netPts = Number(cond.netPoints || 0);
+    var dateStr = dd.formattedDate || formatDigestDate(dd.date);
+    var feeVal = Number(hl.feeBalance || 0);
+
+    return [
+      "*" + (sc.name || "School") + "* — Official Evening Student Digest",
+      "Date: " + dateStr,
+      "",
+      "Dear " + (st.parentName || "Parent / Guardian") + ",",
+      "Please find attached today's summary for *" + (st.name || "Student") + "* (" + (st.classStream || "") + ").",
+      "",
+      "• Attendance: " + (att.status || "Present") + " (In: " + (att.checkIn || "—") + ", Out: " + (att.checkOut || "Pending") + ")",
+      "• Conduct: " + (netPts > 0 ? "+" + netPts + " Merit pts" : netPts < 0 ? netPts + " Demerit pts" : "0 pts (Good Standing)"),
+      feeVal > 0 ? "• Fee Balance: " + formatUgx(feeVal) : "• Fee Balance: Cleared",
+      "",
+      "View full marks, teacher remarks & fee receipts:",
+      "https://" + String(sc.portalUrl || "portal.accessug.edu").replace(/^https?:\/\//i, ""),
+      "",
+      "_Verified Digital Record • Generated by Access UG_"
+    ].join("\n");
+  }
+
+  function buildEmailDraft(schoolConfig, student, dailyData) {
+    var sc = schoolConfig || {};
+    var st = student || {};
+    var dd = dailyData || {};
+    var dateStr = dd.formattedDate || formatDigestDate(dd.date);
+    return {
+      subject: "Evening Student Digest: " + (st.name || "Student") + " — " + dateStr + " | " + (sc.name || "Access UG"),
+      body: buildWhatsAppMessage(schoolConfig, student, dailyData).replace(/\*/g, "").replace(/_/g, "")
+    };
+  }
+
+  async function shareDigest(result, schoolConfig, student, dailyData) {
+    var caption = buildWhatsAppMessage(schoolConfig, student, dailyData);
+    var title = (schoolConfig && schoolConfig.name ? schoolConfig.name + " — " : "") + "Evening Student Digest";
+
+    if (typeof navigator !== "undefined" && navigator.share && result && result.file) {
+      var shareData = { title: title, text: caption, files: [result.file] };
+      if (!navigator.canShare || navigator.canShare({ files: [result.file] })) {
+        try {
+          await navigator.share(shareData);
+          return { method: "web-share", shared: true };
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return { method: "web-share", shared: false, cancelled: true };
+          }
+        }
+      }
+    }
+    return {
+      method: "fallback",
+      shared: false,
+      whatsappText: caption,
+      emailDraft: buildEmailDraft(schoolConfig, student, dailyData)
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Access UG Supabase Schema Adapter                                 */
+  /*  Maps real rows from schools, students, student_attendance,        */
+  /*  attendance_late_permits, behaviour_records, homework,             */
+  /*  homework_completions, assessments & campus_ops_records.           */
+  /* ------------------------------------------------------------------ */
+
+  function fromSupabaseRecords(payload) {
+    var p = payload || {};
+    var school = p.school || {};
+    var stu = p.student || {};
+    var att = p.attendance || {};
+    var permit = p.latePermit || null;
+    var behList = Array.isArray(p.behaviourRecords) ? p.behaviourRecords : [];
+    var hwList = Array.isArray(p.homeworkList) ? p.homeworkList : [];
+    var hwDoneSet = new Set(
+      (Array.isArray(p.homeworkCompletions) ? p.homeworkCompletions : []).map(function (c) {
+        return c && (c.homework_id || c.id);
+      })
+    );
+    var assessments = Array.isArray(p.assessments) ? p.assessments : [];
+    var campusOps = Array.isArray(p.campusOpsRecords) ? p.campusOpsRecords : [];
+
+    var schoolConfig = {
+      name: school.name || "Access UG Partner School",
+      motto: school.motto || "Excellence Through Discipline & Knowledge",
+      primaryColor: school.primary_color || "#0F172A",
+      accentColor: school.accent_color || "#D4A329",
+      badgeTheme: school.badge_theme || "gold",
+      logoUrl: school.logo_url || "",
+      portalUrl: school.portal_url || "portal.accessug.edu",
+      district: school.district || "Uganda",
+      phone: school.phone || "",
+      termLabel: p.termLabel || "Term 3 · 2026"
+    };
+
+    var fullName = stu.full_name || [stu.first_name, stu.last_name].filter(Boolean).join(" ") || "Student";
+    var student = {
+      name: fullName,
+      parentName: stu.parent_name || "Parent / Guardian",
+      classStream: stu.class_name || stu.class_level || "S.1",
+      admissionNo: stu.student_number || stu.admission_number || "—",
+      smartPassId: stu.smart_pass_id || stu.rfid_uid || ("UG-" + String(stu.id || "0000").slice(0, 6).toUpperCase()),
+      residency: stu.boarding_status || stu.residency || "",
+      photoUrl: stu.avatar_url || stu.photo_url || ""
+    };
+
+    // Attendance mapping
+    var attStatusRaw = String(att.status || "Present");
+    var attStatus = permit && /late/i.test(attStatusRaw) ? "Late with Permit" : attStatusRaw;
+
+    // Conduct aggregation
+    var netPoints = 0;
+    var latestRemark = "";
+    var latestBy = "";
+    var latestCat = "";
+    behList.forEach(function (rec, idx) {
+      var val = Number(rec.points != null ? rec.points : rec.score != null ? rec.score : 0);
+      if (isFinite(val)) netPoints += val;
+      if (idx === 0) {
+        latestRemark = rec.notes || rec.remark || "";
+        latestBy = rec.teacher_name || rec.recorded_by_name || "";
+        latestCat = rec.category || "";
+      }
+    });
+
+    // Homework mapping
+    var hwItems = hwList.map(function (h) {
+      var isDone = hwDoneSet.has(h.id);
+      return {
+        subject: h.subject_name || h.subject || "Subject",
+        title: h.title || h.description || "Assignment",
+        dueDate: h.due_date || h.deadline || "",
+        status: isDone ? "Completed" : (h.status || "Pending")
+      };
+    });
+
+    // Assessment / Sickbay / Exeat highlights
+    var latestAss = assessments[0];
+    var assText = latestAss
+      ? (latestAss.subject_name || latestAss.subject || "Assessment") +
+        ": " +
+        (latestAss.mark != null ? latestAss.mark : "—") +
+        "/" +
+        (latestAss.max_mark || 20) +
+        (latestAss.remark ? " — " + latestAss.remark : "")
+      : "No quiz or assessment marks posted today.";
+
+    var opsAlerts = campusOps.filter(function (o) {
+      return o && /sickbay|exeat|health/i.test(String(o.module || o.category || ""));
+    });
+    var sickText = opsAlerts.length
+      ? (opsAlerts[0].category || opsAlerts[0].module) + ": " + (opsAlerts[0].detail || opsAlerts[0].target_label || "Recorded")
+      : "None recorded today.";
+
+    var dailyData = {
+      date: p.date || new Date().toISOString().slice(0, 10),
+      termLabel: p.termLabel || "Term 3 · 2026",
+      generatedAt: p.generatedAt || new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " EAT",
+      attendance: {
+        status: attStatus,
+        checkIn: att.check_in_time || "—",
+        checkOut: att.check_out_time || "Pending",
+        sessionNote: permit ? "Permit: " + (permit.reason || "Approved") : (att.notes || "")
+      },
+      conduct: {
+        netPoints: netPoints,
+        termTotal: p.termConductTotal,
+        category: latestCat,
+        remark: latestRemark || "Student maintained positive classroom participation and orderly conduct.",
+        recordedBy: latestBy
+      },
+      homework: {
+        totalCount: hwItems.length,
+        items: hwItems
+      },
+      highlights: {
+        assessment: assText,
+        sickbay: sickText,
+        feeBalance: p.feeSummary ? Number(p.feeSummary.balance || 0) : 0,
+        feeDueDate: p.feeSummary ? p.feeSummary.dueDate : "",
+        notice: p.notice || "No school-wide broadcast issued today."
+      }
+    };
+
+    return { schoolConfig: schoolConfig, student: student, dailyData: dailyData };
+  }
+
+  return {
+    VERSION: VERSION,
+    DIMENSIONS: { width: WIDTH, height: HEIGHT },
+    TEMPLATES: TEMPLATES,
+    loadImageSafe: loadImageSafe,
+    drawRoundRect: drawRoundRect,
+    drawCoverImage: drawCoverImage,
+    drawContainImage: drawContainImage,
+    wrapText: wrapText,
+    formatDigestDate: formatDigestDate,
+    formatUgx: formatUgx,
+    normalizeUgWhatsApp: normalizeUgWhatsApp,
+    buildWhatsAppUrl: buildWhatsAppUrl,
+    isSendWindowOpen: isSendWindowOpen,
+    renderToCanvas: renderToCanvas,
+    generate: generate,
+    downloadPng: downloadPng,
+    copyImageToClipboard: copyImageToClipboard,
+    buildWhatsAppMessage: buildWhatsAppMessage,
+    buildEmailDraft: buildEmailDraft,
+    shareDigest: shareDigest,
+    fromSupabaseRecords: fromSupabaseRecords
+  };
+});
+
+</script>
+<script data-embedded-from="accessug-evening-digest-integration.js">
+/*!
+ * Access UG — Evening Parent Digest · Dashboard Integration v3.0.0
+ * Works in school-dashboard.html, admin-dashboard.html and teacher-dashboard.html.
+ * Needs: supabase-evening-digest-v3.sql applied, and evening-parent-digest.js loaded first.
+ *
+ * Each page needs ONE line in <head> or <body>:
+ *   <meta name="accessug-digest-role" content="school|admin|teacher">
+ *
+ * What it does
+ *   • Adds a "WhatsApp Digest" sidebar item and page.
+ *   • Builds today's queue from real records (RPC queue_evening_digests).
+ *   • Approve → preview → open WhatsApp with the digest image → confirm sent.
+ *   • Locks sending until the school's send time (default 6:00 PM Kampala),
+ *     enforced again on the server.
+ *   • Skips parents without a valid Ugandan mobile / WhatsApp number.
+ */
+(function () {
+  "use strict";
+  if (window.__ACCESSUG_DIGEST_PLUGIN_LOADED__) return;
+  window.__ACCESSUG_DIGEST_PLUGIN_LOADED__ = true;
+
+  var TZ = "Africa/Kampala";
+  var SETTINGS_KEY = "accessug_evening_digest_settings_v2";
+  var OPENED_KEY = "accessug_digest_opened_v1";
+  var ADMIN_SCHOOL_KEY = "accessug_digest_admin_school_v1";
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  var TEMPLATES = {
+    "gold-letterhead": { name: "Gold Letterhead", note: "Navy and gold", primaryColor: "#061A38", accentColor: "#D4A329", badgeTheme: "gold" },
+    "emerald-standard": { name: "Emerald Standard", note: "Deep green", primaryColor: "#064E3B", accentColor: "#10B981", badgeTheme: "emerald" },
+    "royal-maroon": { name: "Royal Maroon", note: "Maroon and gold", primaryColor: "#581C2E", accentColor: "#D4A329", badgeTheme: "gold" },
+    "academic-blue": { name: "Academic Blue", note: "Clean blue", primaryColor: "#1769D2", accentColor: "#D4A329", badgeTheme: "gold" }
+  };
+
+  var DEFAULTS = {
+    enabled: true, sendTime: "18:00", allowEarlySend: false, templateId: "gold-letterhead",
+    allowedRoles: ["school", "admin", "teacher"], requireApproval: true, whatsappOnly: true,
+    includeFees: true, includeSickbay: true, portalUrl: "",
+    loginInstruction: "Sign in with your registered email or parent phone number.",
+    defaultNotice: "Log in to the Access UG Parent Portal for full marks and fee receipts."
+  };
+
+  var S = {
+    role: "school", sid: null, cfg: null, rows: [], loaded: false, loading: false, busy: {},
+    tab: "send", cls: "all", q: "", schools: [], settingsOpen: false, lastOpenState: null,
+    notice: null, dbSettings: false
+  };
+
+  /* ---------- tiny helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function sb() { return window.supabaseClient || null; }
+  function role() {
+    var m = document.querySelector('meta[name="accessug-digest-role"]');
+    return m ? String(m.content || "school").toLowerCase() : "school";
+  }
+  function kampalaParts() {
+    var p = {};
+    new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+      .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    return { date: p.year + "-" + p.month + "-" + p.day, minutes: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+  }
+  function ugx(n) { return "UGX " + Math.round(Number(n) || 0).toLocaleString("en-US"); }
+  function clock12(hhmm) {
+    var s = String(hhmm || "18:00").split(":"), h = Number(s[0]), m = s[1] || "00";
+    return (h % 12 || 12) + ":" + m + (h >= 12 ? " PM" : " AM");
+  }
+  function sentTime(iso) {
+    try { return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso)).toUpperCase(); }
+    catch (_e) { return ""; }
+  }
+  function initials(name) {
+    var p = String(name || "?").trim().split(/\s+/);
+    return ((p[0] || "?").charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  function opened() { try { return JSON.parse(sessionStorage.getItem(OPENED_KEY) || "{}"); } catch (_e) { return {}; } }
+  function setOpened(id, v) {
+    var o = opened(); if (v) o[id] = v; else delete o[id];
+    try { sessionStorage.setItem(OPENED_KEY, JSON.stringify(o)); } catch (_e) {}
+  }
+
+  /* ---------- school / identity ---------- */
+  function resolveSchoolId() {
+    if (S.role === "admin") {
+      var picked = null;
+      try { picked = sessionStorage.getItem(ADMIN_SCHOOL_KEY); } catch (_e) {}
+      return picked || null;
+    }
+    var id = null;
+    // The dashboards declare these with let/const, so they are NOT on window — read them directly.
+    try { if (typeof teacherSchoolId !== "undefined" && teacherSchoolId) id = teacherSchoolId; } catch (_e) {}
+    try { if (!id && typeof schoolId !== "undefined" && schoolId) id = schoolId; } catch (_e) {}
+    if (!id && window.schoolId) id = window.schoolId;
+    if (!id) {
+      try { id = sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id"); } catch (_e) {}
+    }
+    return id ? String(id) : null;
+  }
+  function schoolInfo() {
+    var sc = null;
+    try { if (typeof school !== "undefined" && school) sc = school; } catch (_e) {}
+    sc = sc || window.school || {};
+    return sc;
+  }
+  function liveSchool() { return !!(S.sid && UUID_RE.test(S.sid) && sb()); }
+
+  /* ---------- settings ---------- */
+  function fromDb(r) {
+    return {
+      enabled: r.enabled, sendTime: String(r.send_time || "18:00").slice(0, 5), allowEarlySend: r.allow_early_send,
+      templateId: r.template_id, allowedRoles: r.allowed_roles || DEFAULTS.allowedRoles,
+      requireApproval: r.require_approval, whatsappOnly: r.whatsapp_only, includeFees: r.include_fees,
+      includeSickbay: r.include_sickbay, portalUrl: r.portal_url || "", loginInstruction: r.login_instruction || DEFAULTS.loginInstruction,
+      defaultNotice: r.default_notice || DEFAULTS.defaultNotice
+    };
+  }
+  function toDb(c) {
+    var t = TEMPLATES[c.templateId] || TEMPLATES["gold-letterhead"];
+    return {
+      school_id: S.sid, enabled: c.enabled, send_time: c.sendTime + ":00", allow_early_send: c.allowEarlySend,
+      template_id: c.templateId, primary_color: t.primaryColor, accent_color: t.accentColor, badge_theme: t.badgeTheme,
+      allowed_roles: c.allowedRoles, require_approval: c.requireApproval, whatsapp_only: c.whatsappOnly,
+      include_fees: c.includeFees, include_sickbay: c.includeSickbay, portal_url: c.portalUrl,
+      login_instruction: c.loginInstruction, default_notice: c.defaultNotice, updated_at: new Date().toISOString()
+    };
+  }
+  function localSettings() {
+    try { var raw = localStorage.getItem(SETTINGS_KEY); if (raw) return Object.assign({}, DEFAULTS, JSON.parse(raw)); } catch (_e) {}
+    return Object.assign({}, DEFAULTS);
+  }
+  async function loadSettings() {
+    var cfg = localSettings();
+    S.dbSettings = false;
+    if (liveSchool()) {
+      try {
+        var r = await sb().from("evening_digest_settings").select("*").eq("school_id", S.sid).maybeSingle();
+        if (!r.error && r.data) { cfg = Object.assign({}, DEFAULTS, fromDb(r.data)); S.dbSettings = true; }
+      } catch (_e) {}
+    }
+    S.cfg = cfg;
+    return cfg;
+  }
+  async function saveSettings(cfg) {
+    S.cfg = cfg;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(cfg)); } catch (_e) {}
+    if (!liveSchool()) return { ok: true, local: true };
+    var r = await sb().from("evening_digest_settings").upsert(toDb(cfg), { onConflict: "school_id" });
+    if (r.error) return { ok: false, message: r.error.message };
+    S.dbSettings = true;
+    return { ok: true };
+  }
+  function tpl() { return TEMPLATES[(S.cfg || DEFAULTS).templateId] || TEMPLATES["gold-letterhead"]; }
+
+  /* ---------- send gate ---------- */
+  function gate() {
+    var cfg = S.cfg || DEFAULTS;
+    var seg = String(cfg.sendTime || "18:00").split(":");
+    var target = Number(seg[0] || 18) * 60 + Number(seg[1] || 0);
+    var now = kampalaParts().minutes;
+    var open = !!cfg.allowEarlySend || now >= target;
+    var left = Math.max(target - now, 0);
+    var text;
+    if (cfg.allowEarlySend && now < target) text = "Testing override on. Sending is unlocked before " + clock12(cfg.sendTime) + ".";
+    else if (open) text = "Sending is open since " + clock12(cfg.sendTime) + ".";
+    else text = "Sending unlocks at " + clock12(cfg.sendTime) + ", in " + (left >= 60 ? Math.floor(left / 60) + " h " : "") + (left % 60) + " min.";
+    return { open: open, text: text };
+  }
+  function roleAllowed() { return (S.cfg || DEFAULTS).allowedRoles.indexOf(S.role) !== -1; }
+
+  /* ---------- data ---------- */
+  async function loadSchoolsForAdmin() {
+    if (S.role !== "admin" || S.schools.length || !sb()) return;
+    try {
+      var r = await sb().from("schools").select("id,name").order("name");
+      if (!r.error && r.data) S.schools = r.data;
+    } catch (_e) {}
+    if (!S.sid && S.schools.length) {
+      S.sid = S.schools[0].id;
+      try { sessionStorage.setItem(ADMIN_SCHOOL_KEY, S.sid); } catch (_e) {}
+    }
+  }
+  async function loadRows() {
+    if (!liveSchool()) { S.rows = []; return; }
+    var r = await sb().from("evening_digest_approvals").select("*")
+      .eq("school_id", S.sid).eq("digest_date", kampalaParts().date)
+      .order("class_name", { ascending: true }).order("student_name", { ascending: true }).limit(3000);
+    if (r.error) throw r.error;
+    S.rows = r.data || [];
+  }
+  async function refresh(rebuild) {
+    S.loading = true; render();
+    try {
+      S.role = role();
+      if (S.role === "admin") await loadSchoolsForAdmin();
+      else S.sid = resolveSchoolId();
+      await loadSettings();
+      if (liveSchool() && rebuild) {
+        var q = await sb().rpc("queue_evening_digests", { p_school_id: S.sid });
+        if (q.error) throw q.error;
+        var row = Array.isArray(q.data) ? q.data[0] : q.data;
+        if (row) S.notice = { kind: "ok", text: "Queue updated: " + row.queued_count + " students checked, " + row.whatsapp_ready + " ready for WhatsApp, " + row.skipped_count + " skipped." };
+      }
+      await loadRows();
+      S.loaded = true;
+    } catch (e) {
+      S.notice = { kind: "err", text: friendlyError(e) };
+    }
+    S.loading = false; render();
+  }
+  function friendlyError(e) {
+    var m = (e && (e.message || e.details)) || String(e);
+    if (/queue_evening_digests|evening_digest_approvals|schema cache|does not exist|PGRST20/i.test(m))
+      return "The digest tables are not in Supabase yet. Run supabase-evening-digest-v3.sql in the Supabase SQL Editor, then press Refresh queue. (" + m + ")";
+    return m;
+  }
+
+  /* ---------- row helpers ---------- */
+  function rowBucket(r) {
+    if (r.status === "sent") return "sent";
+    if (!r.has_whatsapp || r.status === "skipped" || r.status === "rejected") return "skip";
+    return "send";
+  }
+  function visibleRows() {
+    var q = S.q.trim().toLowerCase();
+    return S.rows.filter(function (r) {
+      if (rowBucket(r) !== S.tab) return false;
+      if (S.cls !== "all" && r.class_name !== S.cls) return false;
+      if (q && (String(r.student_name).toLowerCase().indexOf(q) === -1 && String(r.parent_name || "").toLowerCase().indexOf(q) === -1)) return false;
+      return true;
+    });
+  }
+  function counts() {
+    var c = { send: 0, sent: 0, skip: 0, pending: 0 };
+    S.rows.forEach(function (r) { var b = rowBucket(r); c[b]++; if (b === "send" && r.status === "pending") c.pending++; });
+    return c;
+  }
+  function phoneDisplay(e164) {
+    var d = String(e164 || "");
+    return d.length === 12 ? "+256 " + d.slice(3, 6) + " " + d.slice(6, 9) + " " + d.slice(9) : (d ? "+" + d : "");
+  }
+
+  /* ---------- digest image + message ---------- */
+  function buildDigest(r) {
+    var cfg = S.cfg, t = tpl(), sc = schoolInfo(), p = r.payload_json || {};
+    var schoolCfg = {
+      name: sc.name || localStorage.getItem("accessug_school_name") || "Access UG Partner School",
+      motto: sc.motto || "", primaryColor: t.primaryColor, accentColor: t.accentColor, badgeTheme: t.badgeTheme,
+      logoUrl: sc.logo_url || sc.logoUrl || "", portalUrl: cfg.portalUrl || "portal.accessug.edu", loginInstruction: cfg.loginInstruction
+    };
+    var student = {
+      name: r.student_name, parentName: r.parent_name || "Parent / Guardian", classStream: r.class_name || "",
+      admissionNo: p.admissionNo || "—", smartPassId: p.smartPassId || "", photoUrl: p.photoUrl || ""
+    };
+    var daily = {
+      date: r.digest_date,
+      attendance: p.attendance || { status: r.attendance_status || "Not marked", checkIn: "—", checkOut: "Pending" },
+      conduct: p.conduct || { netPoints: Number(r.conduct_points || 0), remark: "" },
+      homework: p.homework || { totalCount: r.homework_count || 0, items: [] },
+      highlights: {
+        assessment: "Log in to the portal for full subject marks.",
+        sickbay: cfg.includeSickbay ? "None recorded today." : "Not shown",
+        feeBalance: cfg.includeFees ? Number(r.fee_balance || 0) : 0,
+        notice: cfg.defaultNotice
+      }
+    };
+    return { schoolCfg: schoolCfg, student: student, daily: daily };
+  }
+  function lib() { return window.EveningParentDigest || null; }
+
+  /* ---------- actions ---------- */
+  function toast(text, kind) {
+    var el = $("epdToast");
+    if (!el) { el = document.createElement("div"); el.id = "epdToast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.className = "epd-toast " + (kind || "ok"); el.textContent = text; el.style.display = "block";
+    clearTimeout(toast._t); toast._t = setTimeout(function () { el.style.display = "none"; }, 6500);
+  }
+  function findRow(id) { return S.rows.find(function (r) { return r.id === id; }); }
+
+  async function approve(ids) {
+    if (!ids.length) return;
+    S.busy.approve = true; render();
+    var r = await sb().rpc("approve_evening_digests", { p_ids: ids });
+    S.busy.approve = false;
+    if (r.error) { toast(r.error.message, "err"); render(); return; }
+    toast(r.data + " digest" + (r.data === 1 ? "" : "s") + " approved.");
+    await loadRows(); render();
+  }
+  async function hold(id) {
+    var r = await sb().rpc("reject_evening_digest", { p_id: id });
+    if (r.error) toast(r.error.message, "err");
+    await loadRows(); render();
+  }
+  async function preview(id) {
+    var row = findRow(id), L = lib();
+    if (!row || !L) { toast("The digest image builder is not loaded on this page.", "err"); return; }
+    openModal('<div class="epd-modal-body"><p class="epd-muted">Building the digest for ' + esc(row.student_name) + '…</p></div>', row.student_name);
+    try {
+      var d = buildDigest(row), res = await L.generate(d.schoolCfg, d.student, d.daily);
+      var src = res.dataUrl || (res.canvas && res.canvas.toDataURL("image/png"));
+      openModal('<div class="epd-modal-body"><img class="epd-preview-img" alt="Digest preview for ' + esc(row.student_name) + '" src="' + src + '">' +
+        '<p class="epd-muted">This is exactly what the parent will receive.</p></div>', row.student_name);
+    } catch (e) { openModal('<div class="epd-modal-body"><p class="epd-err">Could not build the image: ' + esc(e.message || e) + '</p></div>', row.student_name); }
+  }
+  async function openWhatsApp(id) {
+    var row = findRow(id), L = lib();
+    if (!row || !L) { toast("The digest image builder is not loaded on this page.", "err"); return; }
+    if (!gate().open) { toast(gate().text, "err"); return; }
+    // Open the tab immediately (inside the click) so the browser does not block it later.
+    var tab = window.open("about:blank", "_blank");
+    S.busy[id] = true; render();
+    try {
+      var d = buildDigest(row), res = await L.generate(d.schoolCfg, d.student, d.daily);
+      var cp = await L.copyImageToClipboard(res), copied = !!(cp && cp.ok);
+      if (!copied) L.downloadPng(res);
+      var url = L.buildWhatsAppUrl(row.whatsapp_phone, L.buildWhatsAppMessage(d.schoolCfg, d.student, d.daily));
+      if (tab) tab.location.href = url; else window.location.href = url;
+      setOpened(id, sentTime(new Date().toISOString()));
+      toast(copied ? "Image copied. In WhatsApp, paste it into the chat and press Send, then come back and confirm." : "Image downloaded. In WhatsApp, attach it and press Send, then come back and confirm.");
+    } catch (e) {
+      if (tab) tab.close();
+      toast("Could not prepare the digest: " + (e.message || e), "err");
+    }
+    delete S.busy[id]; render();
+  }
+  async function confirmSent(id) {
+    S.busy[id] = true; render();
+    var r = await sb().rpc("mark_evening_digest_sent", { p_id: id });
+    delete S.busy[id];
+    if (r.error) { toast(r.error.message, "err"); render(); return; }
+    setOpened(id, null); toast("Marked as sent."); await loadRows(); render();
+  }
+
+  /* ---------- modal ---------- */
+  function openModal(html, title) {
+    var m = $("epdModal");
+    if (!m) {
+      m = document.createElement("div"); m.id = "epdModal"; m.className = "epd-modal";
+      m.addEventListener("click", function (e) { if (e.target === m || e.target.closest("[data-act='close']")) m.style.display = "none"; });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") m.style.display = "none"; });
+      document.body.appendChild(m);
+    }
+    m.innerHTML = '<div class="epd-modal-card" role="dialog" aria-modal="true" aria-label="' + esc(title || "Preview") + '">' +
+      '<div class="epd-modal-head"><strong>' + esc(title || "Preview") + '</strong><button type="button" class="epd-btn ghost" data-act="close">Close</button></div>' + html + '</div>';
+    m.style.display = "flex";
+  }
+
+  /* ---------- rendering ---------- */
+  function statusChip(r) {
+    var op = opened()[r.id];
+    if (r.status === "sent") return '<span class="epd-chip good">Sent ' + esc(sentTime(r.sent_at)) + '</span>';
+    if (op) return '<span class="epd-chip warn">Opened in WhatsApp ' + esc(op) + '</span>';
+    if (r.status === "approved") return '<span class="epd-chip info">Approved</span>';
+    if (r.status === "pending") return '<span class="epd-chip">Waiting for approval</span>';
+    if (r.status === "rejected") return '<span class="epd-chip muted">Held back</span>';
+    return '<span class="epd-chip muted">' + esc(r.skip_reason || "Skipped") + '</span>';
+  }
+  function signals(r) {
+    var p = r.payload_json || {}, att = (p.attendance && p.attendance.status) || r.attendance_status || "Not marked";
+    var pts = Number(r.conduct_points || 0), bits = [];
+    bits.push('<span class="' + (/present/i.test(att) ? "ok" : /absent/i.test(att) ? "bad" : "mute") + '">' + esc(att) + '</span>');
+    bits.push('<span class="' + (pts < 0 ? "bad" : pts > 0 ? "ok" : "mute") + '">' + (pts > 0 ? "+" : "") + pts + ' conduct</span>');
+    bits.push('<span class="mute">' + Number(r.homework_count || 0) + ' homework</span>');
+    if ((S.cfg || DEFAULTS).includeFees) bits.push('<span class="' + (Number(r.fee_balance) > 0 ? "bad" : "ok") + '">' + (Number(r.fee_balance) > 0 ? ugx(r.fee_balance) + " due" : "Fees cleared") + '</span>');
+    return bits.join("");
+  }
+  function rowActions(r) {
+    var b = rowBucket(r), id = esc(r.id), busy = !!S.busy[id] || !!S.busy[r.id];
+    if (b === "skip") return "";
+    var out = '<button type="button" class="epd-btn ghost" data-act="preview" data-id="' + id + '">Preview</button>';
+    if (b === "sent") return out + '<button type="button" class="epd-btn ghost" data-act="open" data-id="' + id + '"' + (gate().open ? "" : " disabled") + '>Resend</button>';
+    var g = gate(), canSend = g.open && roleAllowed() && S.cfg.enabled, why = !roleAllowed() ? "Your role is not allowed to send. Ask the school admin." : g.open ? "" : g.text;
+    if (r.status === "pending") {
+      out += '<button type="button" class="epd-btn" data-act="approve" data-id="' + id + '"' + (S.busy.approve ? " disabled" : "") + '>Approve</button>';
+      out += '<button type="button" class="epd-btn ghost" data-act="hold" data-id="' + id + '">Hold back</button>';
+      return out;
+    }
+    if (opened()[r.id]) {
+      return out + '<button type="button" class="epd-btn wa" data-act="confirm" data-id="' + id + '"' + (busy ? " disabled" : "") + '>Confirm sent</button>' +
+        '<button type="button" class="epd-btn ghost" data-act="open" data-id="' + id + '"' + (canSend ? "" : " disabled") + '>Open again</button>';
+    }
+    return out + '<button type="button" class="epd-btn wa" data-act="open" data-id="' + id + '"' + (canSend && !busy ? "" : " disabled") + (why ? ' title="' + esc(why) + '"' : "") + '>' + (busy ? "Preparing…" : "Send on WhatsApp") + '</button>';
+  }
+  function rowHtml(r) {
+    var showPhone = r.has_whatsapp && r.whatsapp_phone;
+    return '<li class="epd-row">' +
+      '<div class="epd-who"><span class="epd-avatar" aria-hidden="true">' + esc(initials(r.student_name)) + '</span>' +
+        '<div><div class="epd-student">' + esc(r.student_name) + ' <span class="epd-class">' + esc(r.class_name || "") + '</span></div>' +
+        '<div class="epd-parent">' + esc(r.parent_name || "Parent / Guardian") + (showPhone ? ' · ' + esc(phoneDisplay(r.whatsapp_phone)) : (r.skip_reason ? ' · ' + esc(r.skip_reason) : "")) + '</div></div></div>' +
+      '<div class="epd-signals">' + signals(r) + '</div>' +
+      '<div class="epd-state">' + statusChip(r) + '</div>' +
+      '<div class="epd-actions">' + rowActions(r) + '</div>' +
+    '</li>';
+  }
+  function settingsHtml() {
+    var c = S.cfg, canEdit = S.role !== "teacher";
+    var dis = canEdit ? "" : " disabled";
+    var tpls = Object.keys(TEMPLATES).map(function (id) {
+      var t = TEMPLATES[id];
+      return '<button type="button" class="epd-tpl' + (c.templateId === id ? " on" : "") + '" data-act="tpl" data-id="' + id + '"' + dis + ' aria-pressed="' + (c.templateId === id) + '">' +
+        '<span class="epd-swatch" style="background:' + t.primaryColor + ';box-shadow:inset 0 -10px 0 ' + t.accentColor + '"></span>' +
+        '<span><strong>' + esc(t.name) + '</strong><small>' + esc(t.note) + '</small></span></button>';
+    }).join("");
+    function chk(id, label, on) { return '<label class="epd-check"><input type="checkbox" id="epdc-' + id + '"' + (on ? " checked" : "") + dis + '><span>' + label + '</span></label>'; }
+    var roles = ["school", "admin", "teacher"].map(function (r) {
+      return '<label class="epd-check"><input type="checkbox" class="epd-role" value="' + r + '"' + (c.allowedRoles.indexOf(r) !== -1 ? " checked" : "") + dis + '><span>' + r.charAt(0).toUpperCase() + r.slice(1) + '</span></label>';
+    }).join("");
+    return '<section class="epd-panel" id="epdSettings"><div class="epd-panel-head"><div><h3>Digest settings</h3><p class="epd-muted">' +
+      (canEdit ? (S.dbSettings ? "Saved to your school account." : "Not saved to the database yet.") : "Only the school admin can change these.") + '</p></div></div>' +
+      '<div class="epd-form">' +
+        '<label class="epd-field"><span>Send time (Kampala)</span><input type="time" id="epdc-time" value="' + esc(c.sendTime) + '"' + dis + '></label>' +
+        '<label class="epd-field"><span>Parent portal address</span><input type="text" id="epdc-portal" placeholder="portal.yourschool.ug" value="' + esc(c.portalUrl) + '"' + dis + '></label>' +
+        '<label class="epd-field wide"><span>School notice shown on every digest</span><input type="text" id="epdc-notice" value="' + esc(c.defaultNotice) + '"' + dis + '></label>' +
+      '</div>' +
+      '<div class="epd-sub">Card design</div><div class="epd-tpls">' + tpls + '</div>' +
+      '<div class="epd-sub">Rules</div><div class="epd-checks">' +
+        chk("enabled", "Digest switched on", c.enabled) + chk("approval", "Approve each digest before it can be sent", c.requireApproval) +
+        chk("waonly", "Skip parents without WhatsApp", c.whatsappOnly) + chk("fees", "Show fee balance", c.includeFees) +
+        chk("sick", "Show sickbay status", c.includeSickbay) + chk("early", "Allow sending before the send time (testing only)", c.allowEarlySend) +
+      '</div><div class="epd-sub">Who can press Send</div><div class="epd-checks">' + roles + '</div>' +
+      (canEdit ? '<div class="epd-form-foot"><span id="epdSaveMsg" class="epd-muted" role="status"></span><button type="button" class="epd-btn" data-act="save">Save settings</button></div>' : "") +
+    '</section>';
+  }
+  function pageHtml() {
+    var c = counts(), g = gate(), t = tpl();
+    if (!S.cfg) return '<p class="epd-muted">Loading…</p>';
+    var classes = Array.from(new Set(S.rows.map(function (r) { return r.class_name; }).filter(Boolean))).sort();
+    var rows = visibleRows();
+    var schoolPick = "";
+    if (S.role === "admin") {
+      schoolPick = '<label class="epd-field inline"><span>School</span><select id="epdSchoolSel">' + S.schools.map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (s.id === S.sid ? " selected" : "") + '>' + esc(s.name) + '</option>'; }).join("") + '</select></label>';
+    }
+    var banner = S.notice ? '<div class="epd-banner ' + S.notice.kind + '" role="status">' + esc(S.notice.text) + '</div>' : "";
+    var body;
+    if (!liveSchool()) {
+      body = '<div class="epd-empty"><strong>Sign in with a real school account to see live digests.</strong><p>This page reads today’s attendance, conduct, homework and fees from Supabase. ' +
+        (S.role === "admin" ? "Pick a school above." : "You are currently in preview mode.") + '</p></div>';
+    } else if (S.loading && !S.loaded) {
+      body = '<div class="epd-empty"><strong>Building today’s queue…</strong></div>';
+    } else if (!rows.length) {
+      var msg = S.tab === "send" ? (S.rows.length ? "Nothing left to send here. Check the Sent and Skipped tabs." : "No digests yet today. Press Refresh queue to build them from today’s records.")
+        : S.tab === "sent" ? "Nothing has been sent yet today." : "No parents were skipped.";
+      body = '<div class="epd-empty"><strong>' + esc(msg) + '</strong></div>';
+    } else {
+      body = '<ul class="epd-list">' + rows.map(rowHtml).join("") + '</ul>';
+    }
+    return '' +
+      '<header class="epd-head"><div><h1>WhatsApp digest</h1><p class="epd-muted">A formal daily summary for each parent: attendance, conduct, homework and fees.</p></div>' +
+        '<div class="epd-head-actions">' + schoolPick +
+        '<button type="button" class="epd-btn ghost" data-act="refresh"' + (S.loading ? " disabled" : "") + '>' + (S.loading ? "Working…" : "Refresh queue") + '</button>' +
+        '<button type="button" class="epd-btn ghost" data-act="settings">' + (S.settingsOpen ? "Hide settings" : "Settings") + '</button></div></header>' +
+      '<div class="epd-gate ' + (g.open ? "open" : "locked") + '" style="--epd-a:' + t.primaryColor + ';--epd-b:' + t.accentColor + '">' +
+        '<span class="epd-gate-dot" aria-hidden="true"></span><div><strong>' + (g.open ? "Open for sending" : "Locked until " + clock12(S.cfg.sendTime)) + '</strong><span>' + esc(g.text) +
+        (roleAllowed() ? "" : " Your role cannot send; you can still review.") + '</span></div>' +
+        '<span class="epd-gate-tpl"><i style="background:' + t.primaryColor + ';box-shadow:inset 0 -6px 0 ' + t.accentColor + '"></i>' + esc(t.name) + '</span></div>' +
+      banner +
+      '<nav class="epd-tabs" aria-label="Digest groups">' +
+        tabBtn("send", "To send", c.send) + tabBtn("sent", "Sent", c.sent) + tabBtn("skip", "Skipped", c.skip) + '</nav>' +
+      '<div class="epd-tools"><input type="search" id="epdSearch" class="epd-search" placeholder="Search student or parent" value="' + esc(S.q) + '" aria-label="Search">' +
+        '<select id="epdClass" aria-label="Class"><option value="all">All classes</option>' + classes.map(function (k) { return '<option' + (S.cls === k ? " selected" : "") + '>' + esc(k) + '</option>'; }).join("") + '</select>' +
+        (S.tab === "send" && c.pending ? '<button type="button" class="epd-btn" data-act="approveall"' + (S.busy.approve ? " disabled" : "") + '>Approve all ' + c.pending + '</button>' : "") + '</div>' +
+      body + (S.settingsOpen ? settingsHtml() : "");
+  }
+  function tabBtn(id, label, n) { return '<button type="button" class="epd-tab' + (S.tab === id ? " on" : "") + '" data-act="tab" data-id="' + id + '" aria-current="' + (S.tab === id) + '">' + label + ' <b>' + n + '</b></button>'; }
+
+  function render() {
+    var root = $("epdPageRoot");
+    if (root) {
+      var keep = document.activeElement && document.activeElement.id, selStart = null;
+      if (keep === "epdSearch") selStart = document.activeElement.selectionStart;
+      root.style.setProperty("--epd-a", tpl().primaryColor); root.style.setProperty("--epd-b", tpl().accentColor);
+      root.innerHTML = pageHtml();
+      if (keep === "epdSearch") { var s = $("epdSearch"); if (s) { s.focus(); try { s.setSelectionRange(selStart, selStart); } catch (_e) {} } }
+    }
+    renderSummaryCards();
+  }
+  function renderSummaryCards() {
+    ["agAp", "settings"].forEach(function (host) {
+      var h = $(host); if (!h) return;
+      var slot = $("epdSlot-" + host);
+      if (!slot) { slot = document.createElement("div"); slot.id = "epdSlot-" + host; slot.className = "epd-slot"; (host === "agAp" ? h.prepend(slot) : h.appendChild(slot)); }
+      var c = counts(), line = S.loaded ? c.send + " to send · " + c.sent + " sent today" : "Open the page to build today’s queue";
+      slot.innerHTML = '<div class="epd-mini"><div><strong>WhatsApp digest</strong><span>' + esc(line) + '</span></div><button type="button" class="epd-btn" data-act="gopage">Open</button></div>';
+    });
+  }
+
+  /* ---------- events ---------- */
+  function onClick(e) {
+    var el = e.target.closest("[data-act]"); if (!el) return;
+    var act = el.getAttribute("data-act"), id = el.getAttribute("data-id");
+    if (act === "gopage") { showDigestPage(); return; }
+    if (!el.closest("#epdPageRoot")) return;
+    if (act === "tab") { S.tab = id; render(); }
+    else if (act === "refresh") { S.notice = null; refresh(true); }
+    else if (act === "settings") { S.settingsOpen = !S.settingsOpen; render(); }
+    else if (act === "approve") approve([id]);
+    else if (act === "approveall") approve(S.rows.filter(function (r) { return r.status === "pending" && r.has_whatsapp; }).map(function (r) { return r.id; }));
+    else if (act === "hold") hold(id);
+    else if (act === "preview") preview(id);
+    else if (act === "open") openWhatsApp(id);
+    else if (act === "confirm") confirmSent(id);
+    else if (act === "tpl") { S.cfg = Object.assign({}, S.cfg, { templateId: id }); render(); }
+    else if (act === "save") saveFromForm();
+  }
+  function onChange(e) {
+    var t = e.target;
+    if (t.id === "epdClass") { S.cls = t.value; render(); }
+    else if (t.id === "epdSchoolSel") {
+      S.sid = t.value; try { sessionStorage.setItem(ADMIN_SCHOOL_KEY, S.sid); } catch (_e) {}
+      S.rows = []; S.loaded = false; S.cls = "all"; refresh(true);
+    }
+  }
+  function onInput(e) { if (e.target.id === "epdSearch") { S.q = e.target.value; render(); } }
+  async function saveFromForm() {
+    var g = function (id) { var el = $("epdc-" + id); return el ? el.checked : false; };
+    var roles = Array.prototype.slice.call(document.querySelectorAll(".epd-role:checked")).map(function (x) { return x.value; });
+    var next = Object.assign({}, S.cfg, {
+      sendTime: $("epdc-time").value || "18:00", portalUrl: $("epdc-portal").value.trim(), defaultNotice: $("epdc-notice").value.trim() || DEFAULTS.defaultNotice,
+      enabled: g("enabled"), requireApproval: g("approval"), whatsappOnly: g("waonly"), includeFees: g("fees"), includeSickbay: g("sick"), allowEarlySend: g("early"),
+      allowedRoles: roles.length ? roles : ["school", "admin"]
+    });
+    var msg = $("epdSaveMsg"); if (msg) msg.textContent = "Saving…";
+    var r = await saveSettings(next);
+    if (!r.ok) { S.notice = { kind: "err", text: "Could not save to the database: " + r.message }; }
+    else { S.notice = { kind: "ok", text: r.local ? "Saved on this device (preview mode)." : "Settings saved. Press Refresh queue to apply them to today’s digests." }; }
+    render();
+  }
+
+  /* ---------- mounting ---------- */
+  function injectStyles() {
+    if ($("epdStyles")) return;
+    var css = [
+      "#epdPageRoot{display:grid;gap:14px;max-width:1100px}",
+      ".epd-muted{color:var(--muted,#5b6b82);font-size:13px;margin:2px 0 0}",
+      ".epd-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}",
+      ".epd-head h1{margin:0;font-size:24px;line-height:1.15;color:var(--ink,#0f172a)}",
+      ".epd-head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}",
+      ".epd-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--navy,#061a38);background:var(--navy,#061a38);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer;white-space:nowrap}",
+      ".epd-btn:hover:not(:disabled){filter:brightness(1.12)}",
+      ".epd-btn.ghost{background:transparent;color:var(--ink,#0f172a);border-color:var(--line,#d8e2ef)}",
+      ".epd-btn.ghost:hover:not(:disabled){background:rgba(127,127,127,.1)}",
+      ".epd-btn.wa{background:#0b7a53;border-color:#0b7a53}",
+      ".epd-btn:disabled{opacity:.45;cursor:not-allowed}",
+      ".epd-btn:focus-visible,.epd-tab:focus-visible,.epd-tpl:focus-visible,#epdPageRoot input:focus-visible,#epdPageRoot select:focus-visible{outline:2px solid var(--blue,#1769d2);outline-offset:2px}",
+      ".epd-gate{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);border-left:5px solid var(--epd-a,#061a38)}",
+      ".epd-gate div{display:grid;gap:1px;flex:1;min-width:0}",
+      ".epd-gate strong{font-size:14px;color:var(--ink,#0f172a)}",
+      ".epd-gate span{font-size:12.5px;color:var(--muted,#5b6b82)}",
+      ".epd-gate-dot{flex:none;width:10px;height:10px;border-radius:50%;background:#c2410c}",
+      ".epd-gate.open .epd-gate-dot{background:#0b9a63}",
+      ".epd-gate-tpl{flex:none;display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink,#0f172a)}",
+      ".epd-gate-tpl i{width:18px;height:18px;border-radius:4px;display:inline-block}",
+      ".epd-banner{padding:10px 14px;border-radius:10px;font-size:13px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:var(--ink,#0f172a)}",
+      ".epd-banner.err{border-color:#e0a4a4;background:rgba(200,40,40,.08)}",
+      ".epd-banner.ok{border-color:#9fd3bb;background:rgba(11,154,99,.08)}",
+      ".epd-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line,#d8e2ef)}",
+      ".epd-tab{background:none;border:0;border-bottom:3px solid transparent;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted,#5b6b82);cursor:pointer;margin-bottom:-1px}",
+      ".epd-tab b{margin-left:4px;font-variant-numeric:tabular-nums}",
+      ".epd-tab.on{color:var(--ink,#0f172a);border-bottom-color:var(--blue,#1769d2)}",
+      ".epd-tools{display:flex;gap:8px;flex-wrap:wrap}",
+      ".epd-search{flex:1;min-width:180px}",
+      "#epdPageRoot input[type=text],#epdPageRoot input[type=time],#epdPageRoot input[type=search],#epdPageRoot select{min-height:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:var(--ink,#0f172a);font:inherit;font-size:13px}",
+      ".epd-list{list-style:none;margin:0;padding:0;border:1px solid var(--line,#d8e2ef);border-radius:12px;background:var(--surface,#fff);overflow:hidden}",
+      ".epd-row{display:grid;grid-template-columns:minmax(220px,1.3fr) minmax(200px,1.2fr) minmax(140px,.7fr) auto;gap:10px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line,#d8e2ef)}",
+      ".epd-row:first-child{border-top:0}",
+      ".epd-who{display:flex;gap:11px;align-items:center;min-width:0}",
+      ".epd-avatar{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--epd-a,#061a38);color:#fff;font-size:13px;font-weight:700}",
+      ".epd-student{font-size:14px;font-weight:650;color:var(--ink,#0f172a)}",
+      ".epd-class{margin-left:6px;padding:1px 7px;border-radius:6px;border:1px solid var(--line,#d8e2ef);font-size:11.5px;font-weight:600;color:var(--muted,#5b6b82)}",
+      ".epd-parent{font-size:12.5px;color:var(--muted,#5b6b82);margin-top:1px}",
+      ".epd-signals{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px}",
+      ".epd-signals .ok{color:#0b7a53}.epd-signals .bad{color:#b4351f}.epd-signals .mute{color:var(--muted,#5b6b82)}",
+      ".epd-chip{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line,#d8e2ef);color:var(--ink,#0f172a)}",
+      ".epd-chip.good{color:#0b7a53;border-color:#9fd3bb;background:rgba(11,154,99,.08)}",
+      ".epd-chip.info{color:var(--blue,#1769d2);border-color:rgba(23,105,210,.4);background:rgba(23,105,210,.08)}",
+      ".epd-chip.warn{color:#9a5b00;border-color:#e3c27d;background:rgba(217,150,20,.1)}",
+      ".epd-chip.muted{color:var(--muted,#5b6b82)}",
+      ".epd-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}",
+      ".epd-empty{padding:34px 20px;text-align:center;border:1px dashed var(--line,#d8e2ef);border-radius:12px;color:var(--ink,#0f172a)}",
+      ".epd-empty p{margin:6px auto 0;max-width:460px;font-size:13px;color:var(--muted,#5b6b82)}",
+      ".epd-panel{padding:18px;border:1px solid var(--line,#d8e2ef);border-radius:12px;background:var(--surface,#fff)}",
+      ".epd-panel h3{margin:0;font-size:16px;color:var(--ink,#0f172a)}",
+      ".epd-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}",
+      ".epd-field{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink,#0f172a)}",
+      ".epd-field.wide{grid-column:1/-1}.epd-field.inline{min-width:180px}",
+      ".epd-sub{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--ink,#0f172a)}",
+      ".epd-tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}",
+      ".epd-tpl{display:flex;gap:11px;align-items:center;text-align:left;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:var(--ink,#0f172a);cursor:pointer;font:inherit}",
+      ".epd-tpl.on{border-color:var(--blue,#1769d2);box-shadow:0 0 0 2px rgba(23,105,210,.25)}",
+      ".epd-tpl:disabled{cursor:default}",
+      ".epd-tpl strong{display:block;font-size:13px}.epd-tpl small{color:var(--muted,#5b6b82);font-size:12px}",
+      ".epd-swatch{flex:none;width:40px;height:52px;border-radius:6px}",
+      ".epd-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}",
+      ".epd-check{display:flex;gap:9px;align-items:center;padding:9px 11px;border:1px solid var(--line,#d8e2ef);border-radius:9px;font-size:13px;color:var(--ink,#0f172a);cursor:pointer}",
+      ".epd-form-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}",
+      ".epd-mini{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line,#d8e2ef);border-radius:12px;background:var(--surface,#fff);margin-bottom:14px}",
+      ".epd-mini div{display:grid}.epd-mini strong{font-size:14px;color:var(--ink,#0f172a)}.epd-mini span{font-size:12.5px;color:var(--muted,#5b6b82)}",
+      ".epd-modal{position:fixed;inset:0;z-index:9998;background:rgba(6,16,32,.62);display:none;align-items:center;justify-content:center;padding:16px}",
+      ".epd-modal-card{width:min(520px,100%);max-height:94vh;overflow:auto;background:var(--surface,#fff);color:var(--ink,#0f172a);border-radius:14px;padding:14px 16px}",
+      ".epd-modal-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}",
+      ".epd-preview-img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line,#d8e2ef)}",
+      ".epd-err{color:#b4351f}",
+      ".epd-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;max-width:min(560px,92vw);padding:12px 16px;border-radius:11px;background:#0f172a;color:#fff;font-size:13px;box-shadow:0 8px 28px rgba(0,0,0,.3);display:none}",
+      ".epd-toast.err{background:#8f2a1a}",
+      ".epd-nav-active{background:rgba(23,105,210,.12)!important;color:var(--blue,#1769d2)!important;font-weight:700!important}",
+      "@media(max-width:900px){.epd-row{grid-template-columns:1fr auto;grid-template-areas:'who state' 'sig sig' 'act act'}.epd-who{grid-area:who}.epd-state{grid-area:state;text-align:right}.epd-signals{grid-area:sig}.epd-actions{grid-area:act;justify-content:flex-start}.epd-gate{flex-wrap:wrap}}",
+      "@media(prefers-reduced-motion:no-preference){.epd-btn{transition:filter .15s,background .15s}}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "epdStyles"; st.textContent = css; document.head.appendChild(st);
+  }
+  function mountPage() {
+    if ($("evening-digest")) return;
+    var main = document.querySelector("main.main") || document.querySelector("main") || document.body;
+    var sec = document.createElement("section");
+    sec.id = "evening-digest"; sec.className = "page";
+    sec.innerHTML = '<div id="epdPageRoot"></div>';
+    main.appendChild(sec);
+  }
+  var firstOpen = true;
+  function showDigestPage() {
+    mountPage();
+    if (typeof window.showPage === "function") { try { window.showPage("evening-digest"); } catch (_e) {} }
+    Array.prototype.slice.call(document.querySelectorAll(".page")).forEach(function (p) { p.classList.remove("active"); });
+    var pg = $("evening-digest"); if (pg) pg.classList.add("active");
+    Array.prototype.slice.call(document.querySelectorAll("nav button[data-page]")).forEach(function (b) { b.classList.remove("active", "epd-nav-active"); });
+    var btn = $("epdSidebarMenuBtn"); if (btn) btn.classList.add("active", "epd-nav-active");
+    var titleEl = $("pageTitle") || $("title"); if (titleEl) titleEl.textContent = "WhatsApp Digest";
+    if (firstOpen) { firstOpen = false; refresh(true); } else { render(); }
+  }
+  function mountSidebar() {
+    if ($("epdSidebarMenuBtn")) return;
+    var smsBtn = document.querySelector('button[data-page="sms-broadcast"]');
+    var anchor = smsBtn || document.querySelector('button[data-page="settings"]') || document.querySelector('button[data-page="appearance"]') ||
+      document.querySelector('button[data-page="reports"]') || document.querySelector('button[data-page="homework"]');
+    if (!anchor || !anchor.parentElement) return;
+    var btn = document.createElement("button");
+    btn.id = "epdSidebarMenuBtn"; btn.type = "button"; btn.setAttribute("data-page", "evening-digest");
+    btn.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>WhatsApp Digest';
+    btn.onclick = showDigestPage;
+    Array.prototype.slice.call(anchor.parentElement.querySelectorAll("button[data-page]")).forEach(function (other) {
+      other.addEventListener("click", function () {
+        btn.classList.remove("active", "epd-nav-active");
+        var pg = $("evening-digest"); if (pg) pg.classList.remove("active");
+      });
+    });
+    if (smsBtn) smsBtn.parentElement.insertBefore(btn, smsBtn.nextSibling); else anchor.parentElement.insertBefore(btn, anchor);
+  }
+  function tick() {
+    if (!S.cfg || !$("epdPageRoot") || !($("evening-digest") || {}).classList || !$("evening-digest").classList.contains("active")) return;
+    var o = gate().open;
+    if (S.lastOpenState !== o) { S.lastOpenState = o; render(); }
+    else { var el = document.querySelector(".epd-gate span"); if (el) el.textContent = gate().text + (roleAllowed() ? "" : " Your role cannot send; you can still review."); }
+  }
+  function init() {
+    S.role = role();
+    injectStyles(); mountPage(); mountSidebar(); renderSummaryCards();
+    document.addEventListener("click", onClick);
+    document.addEventListener("change", onChange);
+    document.addEventListener("input", onInput);
+    setInterval(tick, 30000);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+</script>
 </body>
 </html>
