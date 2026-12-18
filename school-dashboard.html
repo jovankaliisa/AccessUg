@@ -9274,7 +9274,7 @@ $("exportPayCodesBtn")?.addEventListener("click", () => {
       const st = rowState[r.__row];
       let badge;
       if (st === "done") badge = '<span class="badge active">Registered ✓</span>';
-      else if (st === "failed") badge = '<span class="badge absent">Failed</span>';
+      else if (st === "failed" || String(st || "").startsWith("failed: ")) badge = `<span class="badge absent" title="${esc(String(st).replace(/^failed:\s*/, ""))}">Failed${String(st).startsWith("failed: ") ? ` — ${esc(String(st).slice(8))}` : ""}</span>`;
       else if (st === "working") badge = '<span class="badge">Registering…</span>';
       else if (issuesByRow[r.__row]) badge = `<span class="badge absent" title="${esc(issuesByRow[r.__row].join("; "))}">Error</span>`;
       else badge = '<span class="badge active">Ready</span>';
@@ -9336,12 +9336,29 @@ $("exportPayCodesBtn")?.addEventListener("click", () => {
         part.forEach((r) => { rowState[r.__row] = "working"; }); renderPreview();
         setProgress(Math.max(3, (i / total) * 100), `Registering students ${i + 1}–${i + part.length} of ${total}…`);
         try {
-          const payload = part.map((r) => ({ first_name: n(r.first_name), last_name: n(r.last_name), gender: n(r.gender) || null, date_of_birth: isoDate(r.date_of_birth), class_id: r.__class.id, parent_name: n(r.parent_name), parent_phone: n(r.parent_phone) || null, address: n(r.address) || null, payment_code: n(r.payment_code) || generateStudentPaymentCode() }));
+          const payload = part.map((r) => ({ first_name: n(r.first_name), last_name: n(r.last_name), gender: n(r.gender) || null, date_of_birth: isoDate(r.date_of_birth), class_id: r.__class.id, parent_name: n(r.parent_name), parent_phone: n(r.parent_phone) || null, address: n(r.address) || null, payment_code: n(r.payment_code) || generateStudentPaymentCode(), source_row: r.__row, student_username: n(r.student_username || r.username) || null, parent_username: n(r.parent_username) || null, student_email: n(r.student_email) || null, student_password: n(r.student_password) || null, parent_email: n(r.parent_email) || null, parent_password: n(r.parent_password) || null }));
           const res = await invokeSchoolEdge("school-bulk-register-students", { school_id: schoolId, rows: payload });
           if (res.error || res.data?.error) throw new Error(res.data?.error || res.error?.message || "Bulk import failed");
-          const reg = Number(res.data?.registered ?? part.length);
-          done += reg; failed += Math.max(0, part.length - reg);
-          part.forEach((r) => { rowState[r.__row] = "done"; });
+          const data = res.data || {};
+          const failures = Array.isArray(data.failures) ? data.failures : [];
+          const failureByRow = new Map(failures.map((f) => [Number(f.row), String(f.error || "Registration failed.")]));
+          const successRows = Array.isArray(data.results) ? data.results : [];
+          if (successRows.length || failures.length) {
+            part.forEach((r, index) => {
+              const resultRow = Number(r.__row);
+              const rowError = failureByRow.get(resultRow);
+              if (rowError) { rowState[r.__row] = "failed: " + rowError; }
+              else if (successRows.some((x) => Number(x.row) === resultRow)) { rowState[r.__row] = "done"; }
+              else { rowState[r.__row] = "failed: No result returned for this row."; }
+            });
+            done += Number(data.registered ?? successRows.length);
+            failed += Number(data.failed ?? failures.length);
+            if (failures.length) lastErr = failures.slice(0, 4).map((f) => `Row ${f.row}: ${f.error}`).join("; ");
+          } else {
+            const reg = Number(data.registered ?? part.length);
+            done += reg; failed += Math.max(0, part.length - reg);
+            part.forEach((r) => { rowState[r.__row] = "done"; });
+          }
         } catch (err) {
           failed += part.length; lastErr = safeError(err);
           part.forEach((r) => { rowState[r.__row] = "failed"; });
