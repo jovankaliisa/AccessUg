@@ -7001,7 +7001,7 @@ init();
       box.oninput = function (e) { if (e.target.id === "agQ") { var q = e.target.value.toLowerCase(); box.querySelectorAll("tbody tr").forEach(function (tr) { tr.style.display = tr.getAttribute("data-n").indexOf(q) >= 0 ? "" : "none"; }); } else if (e.target.hasAttribute("data-note")) rows[+e.target.getAttribute("data-note")].note = e.target.value; };
     }
     async function loadGrid() {
-      var notice = g("notice"), val = g("val"), errM = g("errorMessage"), db = g("supabaseClient"), sid = g("teacherSchoolId");
+      var notice = g("notice"), val = function (id) { var field = $(id); return String(field && field.value != null ? field.value : "").trim(); }, errM = g("errorMessage"), db = g("supabaseClient"), sid = g("teacherSchoolId");
       try { g("clearNotice")("attendanceNotice"); g("clearSaveState")("attendanceSaveState"); } catch (e) {}
       try {
         var classId = val("attendanceClass"), date = val("attendanceDate"); if (!classId || !date) throw new Error("Select a class and date first.");
@@ -7016,7 +7016,7 @@ init();
       } catch (e) { notice("attendanceNotice", "Could not load attendance: " + errM(e), "err"); $("saveAttendance").style.display = "none"; }
     }
     async function saveGrid() {
-      var notice = g("notice"), val = g("val"), errM = g("errorMessage"), db = g("supabaseClient"), sid = g("teacherSchoolId"), t = g("teacher");
+      var notice = g("notice"), val = function (id) { var field = $(id); return String(field && field.value != null ? field.value : "").trim(); }, errM = g("errorMessage"), db = g("supabaseClient"), sid = g("teacherSchoolId"), t = g("teacher");
       if (g("isModulePaused")("attendance_paused")) return notice("attendanceNotice", "Student attendance submissions are currently paused by school administration.", "err");
       if (!t || !t.id) return notice("attendanceNotice", "Admin Preview mode has no teacher ID yet. Select a registered teacher first to save attendance.", "err");
       var classId = val("attendanceClass"), date = val("attendanceDate"); if (!classId || !date || !rows.length) return notice("attendanceNotice", "Load students first.", "err");
