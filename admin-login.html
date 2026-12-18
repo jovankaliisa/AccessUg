@@ -758,7 +758,7 @@ footer{border-top:1px solid var(--line);background:var(--surface)}
   .login-card{padding:22px}
 }
 </style>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
 <header class="topbar">
@@ -899,6 +899,12 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, 
   global: { fetch: AccessOffline.fetch }
 });
 AccessOffline.initBanner({ context: "login" });
+
+window.AccessApp = window.AccessApp || {};
+window.AccessApp.state = {
+  get sb() { return sb; },
+  get supabaseClient() { return sb; }
+};
 
 function $(id){ return document.getElementById(id); }
 
@@ -1171,7 +1177,11 @@ $("adminLoginForm").addEventListener("submit", async e => {
   var E = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
-  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }   // read a page-level let/const/function by name
+  function g(name) {
+    var st = window.AccessApp && window.AccessApp.state;
+    if (st && name in st) return st[name];
+    return typeof window[name] !== "undefined" ? window[name] : undefined;
+  }
 
   /* ================= 1) PASSWORD RESET FORM ================= */
   function initRecovery() {

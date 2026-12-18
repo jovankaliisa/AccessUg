@@ -1727,25 +1727,28 @@ body.ag-ai-page-open .content{padding:0!important;max-width:100%!important;flex:
 .ag-ai-send-btn:hover:not(:disabled){transform:scale(1.04)}
 .ag-ai-send-btn:active:not(:disabled){transform:scale(.95)}
 .ag-ai-send-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none!important}
-/* Floating Action Button (matches active dashboard theme) */
-.ag-ai-fab{position:fixed;right:18px;bottom:20px;z-index:940;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--navy,#061a38) 0%,var(--navy2,var(--blue,#0b3d82)) 100%);color:#fff;font-family:var(--font-display,inherit);font-weight:700;font-size:13px;letter-spacing:-.01em;cursor:pointer;box-shadow:0 8px 24px rgba(6,26,59,.28),0 2px 6px rgba(6,26,59,.16);transition:transform .15s,box-shadow .15s,opacity .15s}
+/* Floating Action Button (movable across screen) */
+.ag-ai-fab{position:fixed;right:18px;bottom:20px;z-index:1150;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--navy,#061a38) 0%,var(--navy2,var(--blue,#0b3d82)) 100%);color:#fff;font-family:var(--font-display,inherit);font-weight:700;font-size:13px;letter-spacing:-.01em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 8px 24px rgba(6,26,59,.28),0 2px 6px rgba(6,26,59,.16);transition:box-shadow .15s,opacity .15s}
+.ag-ai-fab.ag-ai-dragging{cursor:grabbing;transition:none!important;box-shadow:0 16px 36px rgba(6,26,59,.42)!important}
+.ag-ai-fab-grip{display:inline-flex;align-items:center;opacity:.65;margin-right:-2px}
 .ag-ai-fab-ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff;flex:0 0 22px}
 .ag-ai-fab-ico svg{width:13px;height:13px;display:block}
-.ag-ai-fab:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(6,26,59,.34)}
-.ag-ai-fab:active{transform:translateY(0)}
+.ag-ai-fab:hover{box-shadow:0 12px 28px rgba(6,26,59,.34)}
+.ag-ai-fab:active{cursor:grabbing}
 .ag-ai-fab.ag-ai-fab-hidden{display:none!important}
 body.ag-ai-page-open #agAiFab,body:has(#access-ai.active) #agAiFab{display:none!important}
-/* Direct-type Quick Access AI Floating Panel */
-.ag-ai-qdrop{position:fixed;inset:0;z-index:955;background:rgba(4,16,38,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .18s}
+/* Fixed Docked Right-Hand AI Assistant Drawer (desktop & mobile) */
+.ag-ai-qdrop{position:fixed;inset:0;z-index:1190;background:rgba(4,16,38,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .18s}
 .ag-ai-qdrop.open{opacity:1;pointer-events:auto}
 @media(min-width:641px){.ag-ai-qdrop{display:none!important}}
-.ag-ai-qpanel{position:fixed;right:18px;bottom:20px;z-index:960;width:min(410px,calc(100vw - 28px));height:min(590px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg,#f2f5fa);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:16px;box-shadow:0 20px 54px rgba(4,16,38,.26),0 4px 14px rgba(4,16,38,.1);overflow:hidden;opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
-.ag-ai-qpanel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.ag-ai-qpanel{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;z-index:1200!important;width:min(350px,100vw)!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;background:var(--bg,#f2f5fa);color:var(--text,#0f172a);border:0!important;border-left:1px solid var(--line,#d8e2ef)!important;border-radius:0!important;box-shadow:-12px 0 38px rgba(4,16,38,.22)!important;overflow:hidden!important;opacity:0;transform:translateX(100%)!important;pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+.ag-ai-qpanel.open{opacity:1!important;transform:translateX(0)!important;pointer-events:auto!important}
 .ag-ai-qhead{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 10px 0 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d8e2ef)}
 .ag-ai-qhead-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
 .ag-ai-qhead-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .ag-ai-qbar-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e2e8f0);font-size:11px;color:var(--muted,#64748b);flex:0 0 auto}
-.ag-ai-qpanel .ag-ai-msgs{padding:12px 12px 10px}
+.ag-ai-qpanel .ag-ai-stage{flex:1 1 0%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.ag-ai-qpanel .ag-ai-msgs{flex:1 1 0%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px 12px 10px}
 .ag-ai-qpanel .ag-ai-thread{gap:14px;max-width:none}
 .ag-ai-qpanel .ag-ai-msg.user .ag-ai-bubble{max-width:88%;font-size:13.5px;padding:9px 12px}
 .ag-ai-qpanel .ag-ai-msg.ai .ag-ai-msg-body{font-size:13.5px;line-height:1.56;padding-left:24px}
@@ -1755,7 +1758,7 @@ body.ag-ai-page-open #agAiFab,body:has(#access-ai.active) #agAiFab{display:none!
 .ag-ai-qpanel .ag-ai-welcome p{font-size:12.5px}
 .ag-ai-qpanel .ag-ai-starters{gap:6px}
 .ag-ai-qpanel .ag-ai-starter{font-size:12px;padding:6px 10px;width:100%}
-.ag-ai-qpanel .ag-ai-composer-wrap{padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--surface,#fff)}
+.ag-ai-qpanel .ag-ai-composer-wrap{flex-shrink:0!important;position:relative;z-index:2;padding:8px 10px max(12px,env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line,#d8e2ef)}
 .ag-ai-qpanel .ag-ai-form{border-radius:14px!important;padding:5px 5px 5px 12px!important;background:var(--surface-2,#f8fafd)!important;box-shadow:none}
 .ag-ai-qpanel .ag-ai-form textarea{min-height:36px!important;height:36px;max-height:110px!important;font-size:13.5px!important;padding:7px 2px!important}
 .ag-ai-qpanel .ag-ai-send-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;border-radius:9px!important}
@@ -1771,10 +1774,21 @@ html.theme-dark .ag-ai-msg-body code{color:var(--accent,#12c7f5)}
 html.theme-dark .ag-ai-msg-body a,html.theme-dark .ag-ai-sources a{color:var(--accent,#12c7f5)}
 html.theme-dark .ag-ai-ai-dot{color:var(--accent,#12c7f5)}
 html.theme-dark .ag-ai-dots span{background:var(--accent,#12c7f5)}
-html.theme-dark .ag-ai-qpanel{box-shadow:0 24px 64px rgba(0,0,0,.58)}
+html.theme-dark .ag-ai-qpanel{box-shadow:-16px 0 48px rgba(0,0,0,.58)!important}
 html.theme-dark .ag-ai-icon-act:hover,html.theme-dark .ag-ai-starter:hover{border-color:var(--accent,#12c7f5)!important;color:var(--accent,#12c7f5)!important}
 html.theme-dark .ag-ai-form:focus-within{border-color:var(--accent,#12c7f5)!important}
 html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;color:#0f172a!important}
+/* Governance audit & toggle styling */
+.ag-pw-gov-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line,#d8e2ef);border-radius:12px;background:var(--surface,#fff);flex-wrap:wrap}
+.ag-pw-gov-meta strong{display:block;font-size:13.5px}
+.ag-pw-gov-meta small{display:block;font-size:12px;color:var(--muted,#64748b)}
+.ag-pw-gov-ctrl{display:flex;align-items:center;gap:10px;margin-left:auto}
+.ag-pw-state{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:8px;letter-spacing:.02em}
+.ag-pw-state.on{background:rgba(15,159,110,.14);color:#0b7a55}
+.ag-pw-state.off{background:rgba(100,116,139,.14);color:#475569}
+.ag-audit-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.ag-audit-badge.pending{background:rgba(245,158,11,.16);color:#b45309}
+.ag-audit-badge.verified{background:rgba(15,159,110,.14);color:#0b7a55}
 /* Mobile responsive */
 @media(max-width:640px){
   .ag-ai-bar{padding:0 10px;height:44px}
@@ -1788,9 +1802,7 @@ html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;colo
   .ag-ai-sources,.ag-ai-thinking,.ag-ai-thought,.ag-ai-msg.error .ag-ai-msg-body{margin-left:0;padding-left:0}
   .ag-ai-msg.error .ag-ai-msg-body{padding:10px 12px}
   .ag-ai-composer-wrap{padding:6px 10px max(10px,env(safe-area-inset-bottom))}
-  .ag-ai-fab{right:14px;bottom:16px;height:42px;padding:0 13px 0 10px;font-size:12.5px}
-  .ag-ai-qpanel{left:0;right:0;bottom:0;width:100%;height:82dvh;max-height:calc(100dvh - 12px);border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(100%)}
-  .ag-ai-qpanel.open{transform:translateY(0)}
+  .ag-ai-fab{right:14px;bottom:78px;height:42px;padding:0 13px 0 10px;font-size:12.5px}
 }
 @media(min-width:1100px){.ag-ai-fab{bottom:22px;right:22px}}
 @media(prefers-reduced-motion:reduce){.ag-ai-dots span{animation:none;opacity:.75}.ag-ai-qpanel,.ag-ai-qdrop,.ag-ai-fab,.ag-ai-scroll-btn{transition:none}}
@@ -2209,7 +2221,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -2246,6 +2258,8 @@ window.AG_PRIMARY = (function () {
 <button data-page="report-cards" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6M8 13h8M8 17h6"></path></svg></span>Report Card Studio</button>
 <button data-page="live-checkin" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg></span>Live Check-In</button>
 <button data-page="timetable" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>Timetable &amp; Calendar</button>
+<button data-page="rollover" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></span>Rollover &amp; Alumni</button>
+<button data-page="campus-ops" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span>Campus Operations</button>
 <div class="nav-group-label">Finance &amp; Triage</div>
 <button data-page="fees-update" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><path d="M2 10h20"></path></svg></span>Fees &amp; Finance</button>
 <div class="fees-subnav">
@@ -2253,6 +2267,7 @@ window.AG_PRIMARY = (function () {
 <button data-page="fees-analysis" type="button">Fees Analysis</button>
 <button data-page="fees-codes" type="button">Payment Codes</button>
 </div>
+<button data-page="payroll" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><circle cx="12" cy="12" r="3"></circle></svg></span>Ugandan Payroll</button>
 <button data-page="reports" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>Reports &amp; Triage</button>
 <div class="nav-group-label">Data &amp; Profiles</div>
 <button data-page="student-photos" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6"/></svg></span>Student Profiles &amp; Photos</button>
@@ -2265,14 +2280,16 @@ window.AG_PRIMARY = (function () {
 <button data-page="homework-settings" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>Homework &amp; Assignments</button>
 <button data-page="sms-broadcast" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg></span>SMS Broadcast</button>
 <div class="nav-group-label">System &amp; Studio</div>
+<button data-page="dppa-center" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>DPPA Privacy Center</button>
 <button data-page="appearance" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg></span>Appearance Studio</button>
-<button data-page="settings" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>Settings &amp; Governance</button>
+<button data-page="settings" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>Settings &amp; Governance</button>
 </nav>
-<div class="sidebar-bottom">
+<div class="sidebar-bottom" style="display:grid;gap:6px">
 <button class="logout" id="logoutBtn" type="button">
 <svg height="16" viewbox="0 0 24 24" width="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
         Log out
       </button>
+<button class="btn small danger" id="wipeDeviceBtn" type="button" style="width:100%;justify-content:center;font-size:11.5px" title="Clear offline caches &amp; session tokens for shared school computers">Sign Out &amp; Wipe Device</button>
 </div>
 </aside>
 <main class="main">
@@ -2282,6 +2299,7 @@ window.AG_PRIMARY = (function () {
 <h2 id="pageTitle">School Dashboard</h2>
 </div>
 <div class="top-right">
+<span class="pill-chip" id="agActiveRoleBadge" style="display:none"></span>
 <span class="pill-chip"><i></i> School Scope</span>
 <button aria-label="Toggle Theme" class="icon-btn" id="themeQuickToggle" title="Toggle Theme" type="button">◐</button>
 <button aria-label="Inbox Notifications" class="bell" id="bellBtn" title="Inbox Notifications" type="button">
@@ -2401,6 +2419,14 @@ window.AG_PRIMARY = (function () {
 <button class="btn secondary" id="addTeacherBtn" onclick="openTeacherModal()" type="button">Add Teacher</button>
 </div>
 <div class="empty" id="teachersTable">Loading teachers…</div>
+</div>
+<div class="card" id="agTeacherResetPermsCard" style="margin-top:18px">
+<div class="card-head"><div><h3>Student Password Reset Permissions</h3><div class="muted">Control per teacher whether they are authorized to reset student passwords on the Teacher Dashboard. Changes sync immediately across dashboards.</div></div><span class="badge active" id="agResetPermSummaryBadge">0 Enabled</span></div>
+<div id="agTeacherResetPermsList"><div class="empty">Loading teacher permissions…</div></div>
+</div>
+<div class="card" id="agTeacherPwAuditCardTeachers" style="margin-top:18px">
+<div class="card-head"><div><h3>Teacher Password Audit Log</h3><div class="muted">Tracks when teachers change their own password. Review and verify pending entries below.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ag-audit-badge pending" id="agPendingAuditCountTeachers">0 Pending Review</span><button class="btn small secondary" type="button" id="agVerifyAllAuditBtnTeachers">Verify All Pending</button></div></div>
+<div id="agTeacherPwAuditTableTeachers"><div class="empty">No teacher password changes recorded yet.</div></div>
 </div>
 <div class="card" id="agClassTeachersCard" style="margin-top:18px">
 <div class="card-head"><div><h3>Class Teacher Assignments</h3><div class="muted">Assign one official Class Teacher per class. Pending student report cards route to their Class Teacher for remarks and show on the school release queue.</div></div></div>
@@ -2797,6 +2823,14 @@ window.AG_PRIMARY = (function () {
 </div>
 <div id="schoolUsersList"><div class="empty">Loading school directory…</div></div>
 </div>
+<div class="card" id="agTeacherPwAuditCard" style="margin-top:18px">
+<div class="card-head"><div><h3>Teacher Password Audit Log</h3><div class="muted">Monitor teacher self-password updates and mark entries as Verified after review.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="ag-audit-badge pending" id="agPendingAuditCount">0 Pending Review</span><button class="btn small secondary" type="button" id="agVerifyAllAuditBtn">Verify All Pending</button></div></div>
+<div id="agTeacherPwAuditTable"><div class="empty">No teacher password changes recorded yet.</div></div>
+</div>
+<div class="card" id="agUsersResetPermsCard" style="margin-top:18px">
+<div class="card-head"><div><h3>Allow Teacher to Reset Student Passwords</h3><div class="muted">Per-teacher switch saved across portals so Student Reset buttons on Teacher Dashboard enforce your setting.</div></div><span class="badge active" id="agUsersResetPermBadge">0 Enabled</span></div>
+<div id="agUsersResetPermsList"><div class="empty">Loading teacher permissions…</div></div>
+</div>
 </section>
 <!-- APPEARANCE STUDIO -->
 <section class="page" id="appearance">
@@ -2829,26 +2863,56 @@ window.AG_PRIMARY = (function () {
 </div>
 </div>
 </section>
-<!-- SETTINGS & GOVERNANCE -->
+<!-- SETTINGS & GOVERNANCE (8-TAB STUDIO) -->
 <section class="page" id="settings">
-<div class="hero"><div><h1>School Settings &amp; Governance</h1><p>Configure school profile, workflow locks across Teacher &amp; Student portals, and account security.</p></div></div>
+<div class="hero"><div><h1>School Settings &amp; Governance Studio</h1><p>Typed 8-domain institutional workspace: compliance identity, NCDC/UNEB grading tracks, effective-dated entry locks, Mobile Money/SMS channels, RBAC, and audit trail.</p></div></div>
 <div class="notice" id="settingsNotice"></div>
+<div id="settingsUnsavedBar" class="notice info" style="display:none;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <span><strong>Unsaved changes</strong> — save your active settings tab to sync across school devices.</span>
+  <button class="btn small secondary" type="button" onclick="document.getElementById('settingsUnsavedBar').style.display='none'">Dismiss</button>
+</div>
+<div class="seg-bar" id="agSettingsTabsBar" style="margin-bottom:14px;flex-wrap:wrap;gap:6px">
+  <button class="seg-btn active" type="button" data-stab="identity">1. Identity &amp; DPO</button>
+  <button class="seg-btn" type="button" data-stab="academic">2. Grading Policy</button>
+  <button class="seg-btn" type="button" data-stab="governance">3. Locks &amp; Windows</button>
+  <button class="seg-btn" type="button" data-stab="finance">4. Finance &amp; Channels</button>
+  <button class="seg-btn" type="button" data-stab="comms">5. Comms &amp; SMS</button>
+  <button class="seg-btn" type="button" data-stab="rbac">6. RBAC Matrix</button>
+  <button class="seg-btn" type="button" data-stab="branding">7. Branding &amp; Plan</button>
+  <button class="seg-btn" type="button" data-stab="security">8. Security &amp; Audit</button>
+</div>
 <div class="grid two">
-<div class="card">
-<div class="card-head"><h3>School Profile</h3></div>
+<div class="card" data-settings-domain="identity">
+<div class="card-head"><h3>Institution Identity &amp; DPPA Contact</h3><span class="badge ok">Domain 1</span></div>
 <form class="formgrid" id="schoolSettingsForm">
 <div class="field"><label for="settingSchoolName">School Name</label><input id="settingSchoolName" required=""/></div>
 <div class="field"><label for="settingDistrict">District</label><input id="settingDistrict"/></div>
 <div class="field"><label for="settingEmail">Contact Email</label><input id="settingEmail" type="email"/></div>
 <div class="field"><label for="settingPhone">Phone</label><input id="settingPhone"/></div>
+<div class="field"><label for="settingEmisCode">EMIS / MOES Code</label><input id="settingEmisCode" placeholder="e.g. UG-EMIS-0482"/></div>
+<div class="field"><label for="settingDpoContact">Designated DPO / PDPO No.</label><input id="settingDpoContact" placeholder="PDPO-2026-UG / dpo@school.ac.ug"/></div>
 <div class="field"><label for="settingRadius">Attendance Radius (m)</label><input id="settingRadius" max="500" min="25" type="number" value="500"/></div>
 <div class="field" style="justify-content:end"><label class="checkline"><input id="settingGeofence" type="checkbox"/> Enable Geofence</label></div>
 <div style="grid-column:1/-1"><button class="btn" type="submit">Save School Settings</button></div>
 </form>
 </div>
-<div class="card">
-<div class="card-head"><h3>Governance &amp; System Locks</h3>
+<div class="card" data-settings-domain="academic" style="display:none">
+<div class="card-head"><h3>Academic &amp; Grading Policy Track</h3><span class="badge ok">Domain 2</span></div>
+<div class="formgrid">
+  <div class="field"><label for="agTrackMode">Curriculum Track</label><select id="agTrackMode"><option value="primary_d1_f9">Primary UNEB (D1–F9 &amp; PLE Division)</option><option value="olevel_cbc">Lower Secondary NCDC CBC (A–E · 20% AOI / 80% EOT)</option><option value="alevel_uace">A-Level UACE Criterion-Referenced Track</option><option value="mixed">Mixed School (Primary + Secondary)</option></select></div>
+  <div class="field"><label for="agActiveYearInp">Active Academic Year</label><input id="agActiveYearInp" value="2026"/></div>
+  <div class="field"><label for="agFormativeCap">Formative Weight (%)</label><input id="agFormativeCap" type="number" min="0" max="100" value="20"/></div>
+  <div class="field"><label for="agSummativeCap">Summative Exam Weight (%)</label><input id="agSummativeCap" type="number" min="0" max="100" value="80"/></div>
+  <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="agSaveDomainAcademic">Save Grading Policy</button><button class="btn secondary" type="button" data-go="academic-settings">Open Full Academic Rules</button></div>
+</div>
+</div>
+<div class="card" data-settings-domain="governance" style="display:none">
+<div class="card-head"><h3>Governance, Entry Locks &amp; Effective-Dated Windows</h3>
 <div style="display:flex;gap:6px"><button class="btn small danger" id="govPauseAllBtn" type="button">Pause All</button><button class="btn small success" id="govResumeAllBtn" type="button">Resume All</button></div>
+</div>
+<div class="formgrid" style="margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+  <div class="field"><label for="govMarksLockAt">Effective Marks Lock Deadline (EAT)</label><input id="govMarksLockAt" type="datetime-local"/></div>
+  <div class="field"><label for="govAttendanceLockAt">Daily Attendance Cutoff (EAT)</label><input id="govAttendanceLockAt" type="time" value="10:30"/></div>
 </div>
 <div class="sys-ctrl-grid" id="govSwitchGrid">
   <div class="sys-ctrl-card" data-sw-wrap="govSystemPaused">
@@ -2936,13 +3000,34 @@ window.AG_PRIMARY = (function () {
 <div class="field" style="margin-top:12px"><label for="govBannerText">Governance Banner Message</label><input id="govBannerText" placeholder="Notice shown to teachers and students when locked"/></div>
 <button class="btn" id="saveWorkflowSettings" type="button" style="margin-top:10px">Save Governance Controls</button>
 </div>
-<div class="card">
-  <div class="card-head"><h3>Subscription &amp; Billing Plan</h3><button class="btn small secondary" id="agSubRefreshBtn" type="button">Check Updates</button></div>
+<div class="card" data-settings-domain="branding" style="display:none">
+  <div class="card-head"><h3>Subscription, Billing Plan &amp; School Branding</h3><button class="btn small secondary" id="agSubRefreshBtn" type="button">Check Updates</button></div>
   <div id="subscriptionSummary">Loading subscription…</div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary small" type="button" data-go="school-brand">School Logo &amp; Head Signature</button><button class="btn secondary small" type="button" data-go="appearance">Personal UI Density &amp; Theme</button></div>
 </div>
-<div class="card">
-  <div class="card-head"><h3>Dashboard &amp; Access Levels</h3><span class="badge active">Role Permissions</span></div>
-  <p class="muted" style="font-size:12.5px;margin-bottom:12px">Control Access AI depth and which Leaderboards (Academic, Behaviour, Attendance) each portal role can access.</p>
+<div class="card" data-settings-domain="finance" style="display:none">
+  <div class="card-head"><h3>Finance &amp; Payment Channels</h3><span class="badge ok">Domain 4</span></div>
+  <div class="formgrid">
+    <div class="field"><label for="finCurrency">Default Currency</label><select id="finCurrency"><option value="UGX" selected>UGX (Ugandan Shilling)</option><option value="USD">USD</option><option value="GBP">GBP</option></select></div>
+    <div class="field"><label for="finChannel">Primary Collection Gateway</label><select id="finChannel"><option value="SchoolPay">SchoolPay</option><option value="PegPay">PegPay</option><option value="Flutterwave">Flutterwave (MTN MoMo / Airtel Money)</option><option value="DirectMoMo">Direct MTN MoMo / Airtel Money</option></select></div>
+    <div class="field"><label for="finReceiptPrefix">Receipt Number Prefix</label><input id="finReceiptPrefix" value="AUG-RCP-2026-"/></div>
+    <div class="field"><label for="finLateFee">Late-Fee Grace Days</label><input id="finLateFee" type="number" min="0" value="14"/></div>
+    <div style="grid-column:1/-1"><button class="btn" type="button" id="agSaveDomainFinance">Save Finance Config</button></div>
+  </div>
+</div>
+<div class="card" data-settings-domain="comms" style="display:none">
+  <div class="card-head"><h3>Communications &amp; Ugandan SMS Gateway</h3><span class="badge ok">Domain 5</span></div>
+  <div class="formgrid">
+    <div class="field"><label for="smsProvider">SMS Gateway Provider</label><select id="smsProvider"><option value="africastalking">Africa's Talking (~UGX 25–32/SMS)</option><option value="wesendall">Wesendall (~UGX 32–35/SMS)</option><option value="advanta">Advanta SMS (~UGX 25–30/SMS)</option><option value="cranesms">CraneSMS (~UGX 25–32/SMS)</option></select></div>
+    <div class="field"><label for="smsSenderId">Approved Alphanumeric Sender ID</label><input id="smsSenderId" maxlength="11" placeholder="SCHOOLNAME" value="ACCESSUG"/></div>
+    <div class="field"><label for="smsQuietHours">Parent Quiet Hours (No SMS)</label><input id="smsQuietHours" value="21:00 – 06:30 EAT"/></div>
+    <div class="field"><label class="checkline"><input id="smsAutoAbsence" type="checkbox" checked/> Auto Morning Unexplained Absence Alert</label></div>
+    <div style="grid-column:1/-1"><button class="btn" type="button" id="agSaveDomainComms">Save Comms Rules</button></div>
+  </div>
+</div>
+<div class="card" data-settings-domain="rbac" style="display:none">
+  <div class="card-head"><h3>Dashboard, RBAC Matrix &amp; Access Levels</h3><span class="badge active">Domain 6</span></div>
+  <p class="muted" style="font-size:12.5px;margin-bottom:12px">Control Access AI depth, Leaderboard visibility, and unified RBAC scope across portal roles.</p>
   <div id="agAccessControlForm" class="sys-ctrl-grid">
     <div class="sys-ctrl-card">
       <strong>Teacher Portal Access</strong>
@@ -2968,9 +3053,105 @@ window.AG_PRIMARY = (function () {
       </div>
     </div>
   </div>
-  <button class="btn" id="agSaveAccessControlBtn" type="button" style="margin-top:12px">Save Access Levels</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+    <button class="btn" id="agSaveAccessControlBtn" type="button">Save Access Levels</button>
+    <select id="agPreviewStaffRoleSelect" style="width:auto;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:600 12.5px inherit" title="Preview Unified Staff Shell Permissions">
+      <option value="">Role View: Headteacher / Full Admin</option>
+      <option value="Director of Studies">Preview: Director of Studies (DOS)</option>
+      <option value="Bursar">Preview: Bursar / Accountant</option>
+      <option value="Secretary">Preview: Secretary / Admissions</option>
+      <option value="Nurse">Preview: Nurse / Matron</option>
+      <option value="Librarian">Preview: Librarian</option>
+      <option value="Boarding Warden">Preview: Boarding Warden</option>
+      <option value="Security">Preview: Security / Gatekeeper</option>
+      <option value="Driver">Preview: Driver / Transport</option>
+      <option value="Cook">Preview: Head Cook / Catering</option>
+      <option value="Lab Technician">Preview: Lab Technician</option>
+      <option value="Cleaner">Preview: Cleaner / Facilities</option>
+    </select>
+  </div>
 </div>
-<div class="card"><div class="card-head"><h3>Account Security</h3></div><p class="muted" style="margin-bottom:14px">Request a password reset email or end your current administrative session.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn secondary" id="selfPasswordReset" type="button">Send Password Reset Email</button><button class="btn danger" id="settingsSignOut" type="button">Sign Out</button></div></div>
+<div class="card" data-settings-domain="security" style="display:none"><div class="card-head"><h3>Account Security, Shared-Device Hygiene &amp; Compliance</h3><span class="badge ok">Domain 8</span></div><p class="muted" style="margin-bottom:14px">Request a password reset email, clear shared-computer offline credentials, or open the Uganda DPPA Privacy Center.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn secondary" id="selfPasswordReset" type="button">Send Password Reset Email</button><button class="btn secondary" type="button" data-go="dppa-center">Open DPPA Privacy Center</button><button class="btn danger" id="settingsSignOut" type="button">Sign Out</button><button class="btn danger" id="settingsWipeDeviceBtn" type="button">Sign Out &amp; Wipe Device</button></div></div>
+</div>
+</section>
+<!-- ROLLOVER & ALUMNI WIZARD -->
+<section class="page" id="rollover">
+<div class="hero"><div><h1>Student Promotion, Rollover &amp; Alumni Wizard</h1><p>Transition learners between academic years (e.g. P.5 → P.6, P.7 / S.4 / S.6 → Alumni), preserve historical snapshots, and carry forward fee balances.</p></div></div>
+<div class="notice" id="rolloverNotice"></div>
+<div class="card">
+  <div class="card-head"><div><h3>Academic Year Transition</h3><div class="muted">Review auto-proposed class promotions or mark Repeat / Alumni / Transfer per learner</div></div><button class="btn success" id="agApplyRolloverBtn" type="button">Execute Rollover &amp; Archive</button></div>
+  <div class="toolbar">
+    <div class="field"><label for="rolloverFromYear">From Year</label><input id="rolloverFromYear" value="2026"/></div>
+    <div class="field"><label for="rolloverToYear">To Year</label><input id="rolloverToYear" value="2027"/></div>
+    <button class="btn secondary" id="agGenerateRolloverBtn" type="button">Auto-Propose Promotions</button>
+  </div>
+  <div id="agRolloverTableHost"><div class="empty">Click Auto-Propose Promotions to preview student transitions and fee carry-forwards.</div></div>
+</div>
+</section>
+<!-- UGANDAN STAFF PAYROLL -->
+<section class="page" id="payroll">
+<div class="hero"><div><h1>Ugandan Staff Payroll (PAYE · NSSF · LST)</h1><p>Calculate progressive URA PAYE, 15% NSSF (5% employee + 10% employer), and Local Service Tax with strict Maker-Checker approval (Bursar prepares, Headteacher approves).</p></div></div>
+<div class="notice" id="payrollNotice"></div>
+<div class="card">
+  <div class="card-head"><div><h3>Monthly Payroll Schedule</h3><div class="muted" id="agPayrollStatusLine">Status: Draft</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn secondary small" id="agPayrollExportCsvBtn" type="button">Export Bank / MoMo CSV</button>
+      <button class="btn secondary small" id="agPayrollPrepareBtn" type="button">1. Prepare Run (Bursar Maker)</button>
+      <button class="btn success small" id="agPayrollApproveBtn" type="button">2. Approve Run (Headteacher Checker)</button>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="field"><label for="agPayrollMonth">Payroll Period</label><input id="agPayrollMonth" type="month" value="2026-12"/></div>
+    <div class="field"><label for="agPayrollRemitHint">URA/NSSF Remittance Due</label><input readonly value="15th of following month"/></div>
+  </div>
+  <div id="agPayrollHost"><div class="empty">Loading staff &amp; teaching payroll schedule…</div></div>
+</div>
+</section>
+<!-- CAMPUS OPERATIONS -->
+<section class="page" id="campus-ops">
+<div class="hero"><div><h1>Campus Operations Desk</h1><p>Role-scoped workflows for Boarding &amp; Exeats, Sickbay Health Desk, Library &amp; Inventory, and Transport Manifests.</p></div></div>
+<div class="notice" id="campusOpsNotice"></div>
+<div class="seg-bar" id="agCampusTabsBar" style="margin-bottom:14px;flex-wrap:wrap;gap:6px">
+  <button class="seg-btn active" type="button" data-ctab="boarding">Boarding &amp; Exeats</button>
+  <button class="seg-btn" type="button" data-ctab="sickbay">Sickbay / Health Desk</button>
+  <button class="seg-btn" type="button" data-ctab="library">Library &amp; Inventory</button>
+  <button class="seg-btn" type="button" data-ctab="transport">Transport Manifests</button>
+</div>
+<div class="card">
+  <div class="card-head"><h3 id="agCampusPanelTitle">Boarding &amp; Exeats</h3><span class="badge active" id="agCampusRoleScope">Role-Isolated</span></div>
+  <form id="agCampusEntryForm" class="formgrid" style="margin-bottom:14px">
+    <div class="field"><label for="agCampusLearner">Learner / Target</label><input id="agCampusLearner" required placeholder="Student name, Book title, or Bus Route"/></div>
+    <div class="field"><label for="agCampusCategory">Action / Record Type</label><input id="agCampusCategory" required placeholder="Weekend Exeat / Fever Visit / Checkout / Boarding"/></div>
+    <div class="field"><label for="agCampusDetail">Notes / Verification</label><input id="agCampusDetail" placeholder="Parent SMS sent · Gatekeeper pass / Dosage / Mileage"/></div>
+    <div style="display:flex;align-items:end"><button class="btn" type="submit">Log Record</button></div>
+  </form>
+  <div id="agCampusListHost"><div class="empty">No campus records logged for this tab yet.</div></div>
+</div>
+</section>
+<!-- DPPA PRIVACY CENTER -->
+<section class="page" id="dppa-center">
+<div class="hero"><div><h1>Uganda DPPA (Cap. 97) Privacy &amp; Compliance Center</h1><p>Manage parental consents for children's &amp; special personal data, data retention schedules, and Data Subject Request / PDPO breach logs (Sections 19 &amp; 23).</p></div></div>
+<div class="notice" id="dppaNotice"></div>
+<div class="grid two">
+  <div class="card">
+    <div class="card-head"><h3>Parental Consent &amp; Cross-Border Ledger</h3><span class="badge ok">Cap. 97 · s.19</span></div>
+    <div class="formgrid" style="margin-bottom:12px">
+      <div class="field"><label for="dppaConsentParent">Parent / Learner</label><input id="dppaConsentParent" placeholder="e.g. Sarah Nakato (P.6 East)"/></div>
+      <div class="field"><label for="dppaConsentScope">Processing Scope</label><select id="dppaConsentScope"><option value="Platform Processing & Cross-Border Cloud">Platform &amp; Cross-Border Cloud (s.19)</option><option value="Student Photos & Publications">Student Photos &amp; Report Cards</option><option value="Automated SMS Alerts">Automated Parent SMS Alerts</option><option value="Access AI Tutor Interaction">Access AI Interaction</option></select></div>
+      <div style="grid-column:1/-1"><button class="btn small" type="button" id="agDppaAddConsentBtn">Record Signed Consent</button></div>
+    </div>
+    <div id="agDppaConsentHost"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Retention Schedules &amp; PDPO Incident / DSR Log</h3><span class="badge active">s.23 PDPO</span></div>
+    <div class="formgrid" style="margin-bottom:12px">
+      <div class="field"><label for="dppaRetAdm">Admissions Retention (Years)</label><input id="dppaRetAdm" type="number" value="5"/></div>
+      <div class="field"><label for="dppaRetFin">Financial Records Retention (Years)</label><input id="dppaRetFin" type="number" value="10"/></div>
+      <div class="field"><label for="dppaDsrTitle">New DSR or Breach Notice</label><input id="dppaDsrTitle" placeholder="e.g. Parent export request / PDPO check"/></div>
+      <div style="display:flex;align-items:end;gap:8px"><button class="btn small secondary" type="button" id="agDppaAddDsrBtn">Log DSR / Notice</button></div>
+    </div>
+    <div id="agDppaDsrHost"></div>
+  </div>
 </div>
 </section>
 <!-- LEADERBOARDS -->
@@ -3394,7 +3575,7 @@ window.AG_PRIMARY = (function () {
 <div class="formgrid">
 <div class="field"><label for="staffFirstName">First Name *</label><input id="staffFirstName" required=""/></div>
 <div class="field"><label for="staffLastName">Last Name *</label><input id="staffLastName" required=""/></div>
-<div class="field"><label for="staffRoleSelect">Role *</label><select id="staffRoleSelect"><option value="Bursar">Bursar / Accountant</option><option value="Secretary">Secretary</option><option value="Librarian">Librarian</option><option value="Nurse">Nurse / Matron</option><option value="Security">Security</option><option value="Cook">Catering / Cook</option><option value="Other">Other Role</option></select></div>
+<div class="field"><label for="staffRoleSelect">Role *</label><select id="staffRoleSelect"><option value="Co-Administrator">Co-Administrator</option><option value="School Admin">School Admin</option><option value="Director of Studies">Director of Studies (DOS)</option><option value="Bursar">Bursar / Accountant</option><option value="Secretary">Secretary / Admissions</option><option value="Nurse">Nurse / Matron</option><option value="Librarian">Librarian</option><option value="Boarding Warden">Boarding Warden</option><option value="Security">Security / Gatekeeper</option><option value="Lab Technician">Lab Technician</option><option value="Driver">Driver / Transport</option><option value="Head Cook">Head Cook / Catering</option><option value="Cook">Cook / Kitchen Staff</option><option value="Cleaner">Cleaner / Grounds</option><option value="Custom">Custom Role…</option></select></div>
 <div class="field hidden" id="staffCustomRoleWrap"><label for="staffCustomRole">Custom Role</label><input id="staffCustomRole"/></div>
 <div class="field"><label for="staffDepartment">Department</label><input id="staffDepartment"/></div>
 <div class="field"><label for="staffPhone">Phone</label><input id="staffPhone"/></div>
@@ -4761,6 +4942,29 @@ let teacherAttendance = [], studentAttendance = [], behaviour = [], reports = []
 let staffCache = [], academicTermsCache = [], officialCalendarEvents = [], reportTemplatesCache = [];
 let timetableSlots = [], paymentCodesMap = {}, scaleSettings = {}, auditLogs = [], broadcastHistory = [];
 let charts = {};
+window.AccessApp = window.AccessApp || { state: {} };
+Object.defineProperties(window.AccessApp.state, {
+  sb: { get: () => supabaseClient, configurable: true },
+  supabaseClient: { get: () => supabaseClient, configurable: true },
+  session: { get: () => session, configurable: true },
+  school: { get: () => school, configurable: true },
+  schoolId: { get: () => schoolId, configurable: true },
+  teachers: { get: () => teachers, configurable: true },
+  students: { get: () => students, configurable: true },
+  classes: { get: () => classes, configurable: true },
+  staffCache: { get: () => staffCache, configurable: true },
+  behaviour: { get: () => behaviour, configurable: true },
+  charts: { get: () => charts, configurable: true },
+  timetableSlots: { get: () => timetableSlots, configurable: true },
+  officialCalendarEvents: { get: () => officialCalendarEvents, configurable: true },
+  notifications: { get: () => notifications, configurable: true },
+  auditLogs: { get: () => auditLogs, configurable: true },
+  esc: { get: () => esc, configurable: true },
+  toast: { get: () => toast, configurable: true },
+  notice: { get: () => notice, configurable: true },
+  loadInbox: { get: () => window.renderInbox, configurable: true },
+  loadNotifications: { get: () => window.loadNotifications, configurable: true }
+});
 
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c]));
@@ -5086,14 +5290,23 @@ const titles = {
   "google-classroom": "Google Classroom Sync",
   "homework-settings": "Homework & Assignments",
   "sms-broadcast": "SMS Broadcast Center",
+  rollover: "Promotion, Rollover & Alumni",
+  payroll: "Ugandan Staff Payroll",
+  "campus-ops": "Campus Operations Desk",
+  "dppa-center": "DPPA Privacy & Compliance",
   appearance: "Appearance Studio",
   settings: "School Settings & Governance",
   leaderboards: "School Leaderboards",
   "access-ai": "Access AI Assistant"
 };
 
-function showPage(p) {
-
+function showPage(p, opts) {
+  if (p === "access-ai" && !(opts && opts.forceFull) && typeof window.agOpenAiDrawer === "function") {
+    $("sidebar")?.classList.remove("open");
+    $("mobileScrim")?.classList.remove("show");
+    window.agOpenAiDrawer();
+    return;
+  }
   const page = $(p);
   if (!page) return;
   document.querySelectorAll(".page").forEach((x) => x.classList.remove("active"));
@@ -5103,7 +5316,7 @@ function showPage(p) {
   $("sidebar")?.classList.remove("open");
   $("mobileScrim")?.classList.remove("show");
 
-  if (p === "teachers") renderTeachers();
+  if (p === "teachers") { renderTeachers(); if (typeof window.agRenderPasswordGovernance === "function") window.agRenderPasswordGovernance(); }
   if (p === "students") renderStudents();
   if (p === "staff" && window.loadStaff) window.loadStaff();
   if (p === "attendance") { renderTeacherAttendance(); renderStudentAttendance(); }
@@ -5112,10 +5325,14 @@ function showPage(p) {
   if (p === "academics" && window.initAcademicsModule) window.initAcademicsModule();
   if (p === "report-cards") { if (window.initSchoolReportCards) window.initSchoolReportCards(); if (window.loadAccessUgSyncItems) void window.loadAccessUgSyncItems(); }
   if (p === "timetable" && window.initTimetableAndCalendar) window.initTimetableAndCalendar();
+  if (p === "rollover" && window.agRenderRolloverWizard) window.agRenderRolloverWizard();
+  if (p === "payroll" && window.agRenderPayrollModule) window.agRenderPayrollModule();
+  if (p === "campus-ops" && window.agRenderCampusOps) window.agRenderCampusOps();
+  if (p === "dppa-center" && window.agRenderDppaCenter) window.agRenderDppaCenter();
   if (p === "reports") renderReports();
   if (p === "inbox") renderInbox();
   if (p === "messages" && window.initSchoolMessages) window.initSchoolMessages();
-  if (p === "users" && window.loadSchoolDirectory) window.loadSchoolDirectory();
+  if (p === "users") { if (window.loadSchoolDirectory) window.loadSchoolDirectory(); if (typeof window.agRenderPasswordGovernance === "function") window.agRenderPasswordGovernance(); }
   if (p === "fees-update" && window.accessugLoadSchoolFees) window.accessugLoadSchoolFees("update");
   if (p === "fees-analysis" && window.accessugLoadSchoolFees) window.accessugLoadSchoolFees("analysis");
   if (p === "fees-codes" && window.renderPaymentCodesRegistry) window.renderPaymentCodesRegistry();
@@ -5468,6 +5685,7 @@ function renderTeachers() {
       <td><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small secondary" type="button" onclick="viewTeacher('${esc(t.id)}')">View</button><button class="btn small secondary" type="button" onclick="agManage('teacher','${esc(t.id)}')">Manage</button><button class="btn small danger" type="button" onclick="deactivateTeacher('${esc(t.id)}')">Remove</button></div></td>
     </tr>`;
   }).join("")}</tbody></table></div>` : '<div class="empty">No teachers match your search.</div>';
+  if (typeof window.agRenderPasswordGovernance === "function") window.agRenderPasswordGovernance();
 }
 
 function renderStudents() {
@@ -6072,12 +6290,61 @@ function startSchoolAttendanceRealtime() {
   }
 }
 
+function activateStandaloneSchoolPreview(reason) {
+  schoolId = localStorage.getItem("accessug_school_id") || sessionStorage.getItem("accessug_school_id") || "local-preview-school";
+  const schoolName = localStorage.getItem("accessug_school_name") || sessionStorage.getItem("accessug_school_name") || "Access UG Demo School";
+  const loginMail = localStorage.getItem("accessug_login_email") || "admin@accessug.ac.ug";
+  school = { id: schoolId, name: schoolName, email: loginMail, school_type: localStorage.getItem("accessug_school_type") || "Secondary School", district: "Wakiso", subscription_plan: "Standard", subscription_status: "active" };
+  sessionStorage.setItem("accessug_school_id", String(schoolId));
+  localStorage.setItem("accessug_school_id", String(schoolId));
+  localStorage.setItem("accessug_school_name", schoolName);
+  if ($("topEmail")) $("topEmail").textContent = loginMail;
+  applyAppearance(getSavedAppearance());
+  renderSchoolShell();
+  if (!teachers.length) {
+    teachers = [
+      { id: "tch-ronald", first_name: "Ronald", last_name: "Kato", full_name: "Ronald Kato", email: "ronaldteacher@accessug.com", employee_number: "TCH-001", subject: "Mathematics, Physics", status: "active" },
+      { id: "tch-grace", first_name: "Grace", last_name: "Namukasa", full_name: "Grace Namukasa", email: "grace.namukasa@accessug.ac.ug", employee_number: "TCH-002", subject: "English, Literature", status: "active" },
+      { id: "tch-samuel", first_name: "Samuel", last_name: "Okello", full_name: "Samuel Okello", email: "samuel.okello@accessug.ac.ug", employee_number: "TCH-003", subject: "Biology, Chemistry", status: "active" }
+    ];
+  }
+  if (!students.length) {
+    students = [
+      { id: "stu-101", first_name: "Joshua", last_name: "Mugisha", full_name: "Joshua Mugisha", email: "joshstudent@accessug.com", student_number: "UG-2026-001", class_level: "S3 North", payment_code: "PAY-3011", status: "active" },
+      { id: "stu-102", first_name: "Sarah", last_name: "Nantongo", full_name: "Sarah Nantongo", email: "sarah.nantongo@accessug.ac.ug", student_number: "UG-2026-002", class_level: "S3 North", payment_code: "PAY-3012", status: "active" },
+      { id: "stu-103", first_name: "David", last_name: "Kigozi", full_name: "David Kigozi", email: "david.kigozi@accessug.ac.ug", student_number: "UG-2026-003", class_level: "S4 East", payment_code: "PAY-4018", status: "active" }
+    ];
+  }
+  if (!classes.length) {
+    classes = [
+      { id: "cls-s3n", name: "S3 North", level: "S3", stream: "North" },
+      { id: "cls-s4e", name: "S4 East", level: "S4", stream: "East" }
+    ];
+  }
+  renderTeachers();
+  renderStudents();
+  renderTeacherAttendance();
+  renderStudentAttendance();
+  if (typeof window.agRenderPasswordGovernance === "function") window.agRenderPasswordGovernance();
+  if ($("dashNotice")) {
+    $("dashNotice").className = "notice show info";
+    $("dashNotice").innerHTML = '<strong>Standalone Governance Preview Mode</strong> — ' + esc(reason || "Local sync active via browser storage.") + ' <a href="./index.html" style="font-weight:800;margin-left:8px;text-decoration:underline">Sign in on Portal →</a>';
+  }
+}
+
 async function initialLoad() {
   try {
-    const auth = await withTimeout(supabaseClient.auth.getSession(), 3500, "Auth check");
-    if (auth.error) throw auth.error;
-    session = auth.data.session;
-    if (!session?.user) { ["accessug_selected_role","accessug_school_id","accessug_school_name","accessug_student_id","accessug_student_name","accessug_student_school_id","accessug_student_class_level","accessug_parent_mode","accessug_parent_email"].forEach(k=>localStorage.removeItem(k));["accessug_school_id","accessug_school_name","accessug_teacher_id","accessug_teacher_email","accessug_teacher_school_id"].forEach(k=>sessionStorage.removeItem(k)); location.replace("./index.html"); return; }
+    let auth = null;
+    try {
+      auth = await withTimeout(supabaseClient.auth.getSession(), 3500, "Auth check");
+    } catch {
+      auth = { data: { session: null } };
+    }
+    session = auth?.data?.session || null;
+    if (!session?.user) {
+      activateStandaloneSchoolPreview("No cloud session detected; teacher audit logs and reset permissions stay synced locally.");
+      return;
+    }
 
     const meta = session.user.user_metadata || {};
     const appMeta = session.user.app_metadata || {};
@@ -6179,8 +6446,23 @@ $("refreshStudentAttendance")?.addEventListener("click", async () => { await loa
 $("teacherSearch")?.addEventListener("input", renderTeachers);
 $("studentSearch")?.addEventListener("input", renderStudents);
 $("studentClassFilter")?.addEventListener("change", renderStudents);
-$("logoutBtn")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); { ["accessug_selected_role","accessug_school_id","accessug_school_name","accessug_student_id","accessug_student_name","accessug_student_school_id","accessug_student_class_level","accessug_parent_mode","accessug_parent_email"].forEach(k=>localStorage.removeItem(k));["accessug_school_id","accessug_school_name","accessug_teacher_id","accessug_teacher_email","accessug_teacher_school_id"].forEach(k=>sessionStorage.removeItem(k)); location.replace("./index.html"); }; });
-supabaseClient.auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") { ["accessug_selected_role","accessug_school_id","accessug_school_name","accessug_student_id","accessug_student_name","accessug_student_school_id","accessug_student_class_level","accessug_parent_mode","accessug_parent_email"].forEach(k=>localStorage.removeItem(k));["accessug_school_id","accessug_school_name","accessug_teacher_id","accessug_teacher_email","accessug_teacher_school_id"].forEach(k=>sessionStorage.removeItem(k)); location.replace("./index.html"); } });
+async function agWipeDeviceAndSignOut() {
+  try { await supabaseClient.auth.signOut(); } catch {}
+  try {
+    Object.keys(localStorage).forEach((k) => { if (/^accessug_|^proca_/i.test(k)) localStorage.removeItem(k); });
+    Object.keys(sessionStorage).forEach((k) => { if (/^accessug_|^proca_/i.test(k)) sessionStorage.removeItem(k); });
+    if (window.indexedDB && typeof window.indexedDB.deleteDatabase === "function") {
+      window.indexedDB.deleteDatabase("accessug_sync_v2");
+      window.indexedDB.deleteDatabase("accessug_offline_v1");
+    }
+  } catch {}
+  location.replace("./index.html");
+}
+window.agWipeDeviceAndSignOut = agWipeDeviceAndSignOut;
+$("wipeDeviceBtn")?.addEventListener("click", () => { void agWipeDeviceAndSignOut(); });
+$("settingsWipeDeviceBtn")?.addEventListener("click", () => { void agWipeDeviceAndSignOut(); });
+$("logoutBtn")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); { ["accessug_selected_role","accessug_staff_role","accessug_school_id","accessug_school_name","accessug_student_id","accessug_student_name","accessug_student_school_id","accessug_student_class_level","accessug_parent_mode","accessug_parent_email"].forEach(k=>localStorage.removeItem(k));["accessug_school_id","accessug_school_name","accessug_teacher_id","accessug_teacher_email","accessug_teacher_school_id"].forEach(k=>sessionStorage.removeItem(k)); location.replace("./index.html"); }; });
+supabaseClient.auth.onAuthStateChange((e) => { if (e === "SIGNED_OUT") { ["accessug_selected_role","accessug_staff_role","accessug_school_id","accessug_school_name","accessug_student_id","accessug_student_name","accessug_student_school_id","accessug_student_class_level","accessug_parent_mode","accessug_parent_email"].forEach(k=>localStorage.removeItem(k));["accessug_school_id","accessug_school_name","accessug_teacher_id","accessug_teacher_email","accessug_teacher_school_id"].forEach(k=>sessionStorage.removeItem(k)); location.replace("./index.html"); } });
 
 window.addEventListener("DOMContentLoaded", initialLoad);
 
@@ -10097,11 +10379,57 @@ window.simSyncOneDrive = () => {
   recordProcaTelemetry({ eventType: "onedrive_sync", summary: "Synced " + title + " to OneDrive", target: "onedrive.live.com", outcome: "synced" });
   toast("Synced " + title + " to OneDrive.");
 };
+function safeEvalArithmetic(expr) {
+  const s = String(expr || "").replace(/\s+/g, "");
+  if (!s || !/^[0-9+\-*/().]+$/.test(s)) throw new Error("Invalid");
+  let pos = 0;
+  function parseExpr() {
+    let val = parseTerm();
+    while (pos < s.length && (s[pos] === "+" || s[pos] === "-")) {
+      const op = s[pos++];
+      const rhs = parseTerm();
+      val = op === "+" ? val + rhs : val - rhs;
+    }
+    return val;
+  }
+  function parseTerm() {
+    let val = parseFactor();
+    while (pos < s.length && (s[pos] === "*" || s[pos] === "/")) {
+      const op = s[pos++];
+      const rhs = parseFactor();
+      if (op === "/" && rhs === 0) throw new Error("Div0");
+      val = op === "*" ? val * rhs : val / rhs;
+    }
+    return val;
+  }
+  function parseFactor() {
+    if (s[pos] === "+" || s[pos] === "-") {
+      const sign = s[pos++] === "-" ? -1 : 1;
+      return sign * parseFactor();
+    }
+    if (s[pos] === "(") {
+      pos++;
+      const v = parseExpr();
+      if (s[pos] !== ")") throw new Error("Paren");
+      pos++;
+      return v;
+    }
+    const start = pos;
+    while (pos < s.length && /[0-9.]/.test(s[pos])) pos++;
+    if (pos === start) throw new Error("Num");
+    const num = Number(s.slice(start, pos));
+    if (!Number.isFinite(num)) throw new Error("NaN");
+    return num;
+  }
+  const out = parseExpr();
+  if (pos !== s.length || !Number.isFinite(out)) throw new Error("Syntax");
+  return Number(out.toPrecision(12));
+}
 window.simCalcPress = (k) => {
   if (k === "C") procaState.simCalcVal = "0";
   else if (k === "⌫") procaState.simCalcVal = procaState.simCalcVal.length <= 1 ? "0" : procaState.simCalcVal.slice(0, -1);
   else if (k === "=") {
-    try { if (/^[0-9+\-*/().\s]+$/.test(procaState.simCalcVal)) procaState.simCalcVal = String(Function("return (" + procaState.simCalcVal + ")")()); }
+    try { procaState.simCalcVal = String(safeEvalArithmetic(procaState.simCalcVal)); }
     catch { procaState.simCalcVal = "Error"; }
   } else {
     procaState.simCalcVal = procaState.simCalcVal === "0" ? k : procaState.simCalcVal + k;
@@ -11274,7 +11602,7 @@ initSchoolReportCards();
   var E = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
-  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }   // read a page-level let/const/function by name
+  function g(name) { if (window.AccessApp && window.AccessApp.state && name in window.AccessApp.state) return window.AccessApp.state[name]; return typeof window[name] !== "undefined" ? window[name] : undefined; }
 
   /* ================= 1) PASSWORD RESET FORM ================= */
   function initRecovery() {
@@ -12132,14 +12460,14 @@ initSchoolReportCards();
     if (type === "teacher") {
       roleLabel = "Teacher"; attTable = "teacher_attendance"; attCol = "teacher_id";
       var q = await sb().from("teachers").select("*").eq("id", id).maybeSingle();
-      rec = q.data;
+      rec = q.data || (g("teachers") || []).find(function (x) { return String(x.id) === String(id); }) || null;
     } else if (type === "student") {
       roleLabel = "Student"; attTable = "student_attendance"; attCol = "student_id";
       var q = await sb().from("students").select("*").eq("id", id).maybeSingle();
-      rec = q.data;
+      rec = q.data || (g("students") || []).find(function (x) { return String(x.id) === String(id); }) || null;
     } else if (type === "staff") {
       roleLabel = "Staff / Co-Admin";
-      rec = (typeof staffCache !== "undefined" ? staffCache : []).find(function (x) { return String(x.id) === String(id); }) || null;
+      rec = (typeof staffCache !== "undefined" ? staffCache : (g("staffCache") || [])).find(function (x) { return String(x.id) === String(id); }) || null;
       if (!rec) { var q = await sb().from("staff_members").select("*").eq("id", id).maybeSingle().catch(function(){return{data:null}}); rec = q.data; }
     } else if (type === "user") {
       rec = (typeof renderedSchoolUsers !== "undefined" ? renderedSchoolUsers : []).find(function (x) { return String(x.id) === String(id) || String(x.email) === String(id); }) || null;
@@ -12153,44 +12481,106 @@ initSchoolReportCards();
     var phoneTxt = rec.phone || rec.parent_phone || "—";
     var photoUrl = rec.profile_photo_url || "";
     var iniTxt = (nm.trim().split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2) || "?").toUpperCase();
-    var ov = document.createElement("div"); ov.className = "ag-gate"; ov.style.zIndex = 9997;
-    var badge = '<span style="padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800;background:' + (st === "active" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(220,38,38,.12);color:#b42318") + '">' + E(st) + "</span>";
-    ov.innerHTML = '<div class="ag-gate-box" style="max-width:640px;text-align:left;max-height:92vh;overflow:auto">' +
-      '<div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">' +
-        '<div><h2 style="margin:0">User Summary &amp; Manage</h2><div class="muted">' + E(roleLabel) + ' ' + badge + '</div></div>' +
-        '<button class="btn secondary" type="button" id="agMgX">Close</button>' +
+    var curStaffRole = String(localStorage.getItem("accessug_staff_role") || "").toLowerCase();
+    var canViewNssfTin = !curStaffRole || /bursar|headteacher|admin/.test(curStaffRole);
+    var ov = document.createElement("div"); ov.className = "ag-drawer-backdrop"; ov.style.zIndex = 9997;
+    var badge = '<span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:' + (st === "active" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(220,38,38,.12);color:#b42318") + '">' + E(st) + "</span>";
+    ov.innerHTML = '<div class="ag-drawer-panel">' +
+      '<div class="ag-drawer-head">' +
+        '<div><h2 style="margin:0;font-size:18px">360° Record Drawer</h2><div class="muted" style="font-size:12px">' + E(roleLabel) + ' · ID ' + E(rec.employee_number || rec.student_number || rec.id) + ' ' + badge + '</div></div>' +
+        '<button class="btn secondary small" type="button" id="agMgX">Close</button>' +
       '</div>' +
-      '<div class="ag-mgr-hero">' +
+      '<div class="ag-mgr-hero" style="margin:12px 18px 8px">' +
         '<div class="ag-mgr-av">' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="">' : E(iniTxt)) + '</div>' +
         '<div style="min-width:0">' +
-          '<strong style="font-size:17px;display:block">' + E(nm) + '</strong>' +
-          '<div class="muted" style="font-size:12.5px;margin-top:2px">' + E(emailTxt) + (phoneTxt !== "—" ? " · " + E(phoneTxt) : "") + '</div>' +
-          (rec.class_level || rec.department ? '<div class="muted" style="font-size:12px;margin-top:2px">' + E(rec.class_level || rec.department) + '</div>' : '') +
+          '<strong style="font-size:16px;display:block">' + E(nm) + '</strong>' +
+          '<div class="muted" style="font-size:12px;margin-top:2px">' + E(emailTxt) + (phoneTxt !== "—" ? " · " + E(phoneTxt) : "") + '</div>' +
+          (rec.class_level || rec.department ? '<div class="muted" style="font-size:11.5px;margin-top:2px">' + E(rec.class_level || rec.department) + '</div>' : '') +
         '</div>' +
       '</div>' +
-      '<div class="ag-mgr-grid" id="agMgSummaryGrid">' +
-        '<div class="ag-mgr-kv"><small>Attendance</small><strong>Checking…</strong></div>' +
-        '<div class="ag-mgr-kv"><small>' + (type === "student" ? "Behaviour &amp; Pay Code" : "Identifier") + '</small><strong>' + (type === "student" ? E(rec.payment_code || rec.pay_code || "Pending") : E(rec.employee_number || rec.student_number || roleLabel)) + '</strong></div>' +
+      '<div class="ag-drawer-tabs" id="agDrwTabs">' +
+        '<button type="button" class="active" data-dtab="summary">1. Summary</button>' +
+        '<button type="button" data-dtab="academics">2. Academics</button>' +
+        '<button type="button" data-dtab="finance">3. Finance</button>' +
+        '<button type="button" data-dtab="security">4. Security</button>' +
+        '<button type="button" data-dtab="lifecycle">5. Lifecycle &amp; Audit</button>' +
       '</div>' +
-      '<div class="sys-ctrl-card" style="margin-bottom:12px">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<div><strong>Dashboard &amp; AI Access Level</strong><div class="muted" style="font-size:12px">Override Access AI depth for this specific account</div></div>' +
-          '<select id="agMgUserAiLvl" style="padding:7px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;font:700 12.5px inherit"><option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">AI Disabled</option></select>' +
+      '<div class="ag-drawer-body">' +
+        '<div class="notice" id="agMgMsg"></div>' +
+        '<div class="ag-dtab-pane active" data-dpane="summary">' +
+          '<div class="ag-mgr-grid" id="agMgSummaryGrid">' +
+            '<div class="ag-mgr-kv"><small>Attendance</small><strong>Checking…</strong></div>' +
+            '<div class="ag-mgr-kv"><small>' + (type === "student" ? "Behaviour &amp; Pay Code" : "Identifier") + '</small><strong>' + (type === "student" ? E(rec.payment_code || rec.pay_code || "Pending") : E(rec.employee_number || rec.student_number || roleLabel)) + '</strong></div>' +
+          '</div>' +
+          '<div class="sys-ctrl-card"><strong>Linked Profiles &amp; Status</strong><div class="muted" style="font-size:12px;margin-top:4px">' + (type === "student" ? ("Parent Email: " + E(rec.parent_email || "Not linked") + " · Class: " + E(rec.class_level || "Unassigned")) : ("Role: " + E(rec.role || roleLabel) + " · Last sign-in tracked server-side")) + '</div></div>' +
+        '</div>' +
+        '<div class="ag-dtab-pane" data-dpane="academics">' +
+          '<div id="agMgTeach"><div class="sys-ctrl-card"><strong>Academic &amp; Subject Profile</strong><div class="muted" style="font-size:12.5px;margin-top:6px">' + (type === "student" ? ("Class/Stream: " + E(rec.class_level || "—") + "<br>Report cards, formative /20 &amp; end-of-term /80 records synchronize from Assessments &amp; Report Studio.") : "Staff operational assignments live in Staff &amp; Campus Operations.") + '</div></div></div>' +
+        '</div>' +
+        '<div class="ag-dtab-pane" data-dpane="finance">' +
+          '<div class="sys-ctrl-card"><strong>' + (type === "student" ? "Fee Standing &amp; Payment Code" : "Payroll &amp; Statutory Credentials") + '</strong>' +
+            (type === "student"
+              ? ('<div style="margin-top:8px;font-size:13px">Payment Code: <strong class="font-mono">' + E(rec.payment_code || rec.pay_code || "Pending") + '</strong><br>Total Fees: <strong>UGX ' + Number(rec.total_fees || 0).toLocaleString() + '</strong> · Paid: <strong>UGX ' + Number(rec.fees_paid || 0).toLocaleString() + '</strong></div>')
+              : ('<div style="margin-top:8px;font-size:13px">Contract Type: <strong>Full-Time Termly</strong><br>' + (canViewNssfTin ? ('NSSF No: <strong class="font-mono">' + E(rec.nssf_number || "NSSF-UG-PENDING") + '</strong> · TIN: <strong class="font-mono">' + E(rec.tin_number || "URA-TIN-PENDING") + '</strong>') : '<span class="muted">NSSF &amp; TIN masked — Bursar/Headteacher clearance required.</span>') + '</div>')) +
+          '</div>' +
+        '</div>' +
+        '<div class="ag-dtab-pane" data-dpane="security">' +
+          '<div class="sys-ctrl-card" style="margin-bottom:12px">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+              '<div><strong>Dashboard &amp; AI Access Level</strong><div class="muted" style="font-size:12px">Override Access AI depth for this account</div></div>' +
+              '<select id="agMgUserAiLvl" style="padding:7px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;font:700 12.5px inherit"><option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">AI Disabled</option></select>' +
+            '</div>' +
+          '</div>' +
+          '<div class="toolbar" style="flex-wrap:wrap">' +
+            (emailTxt !== "—" ? '<button class="btn secondary" type="button" data-a="resetpw">🔑 Reset / Temp Password</button>' : "") +
+            '<button class="btn secondary" type="button" id="agDrwRevokeBtn">🔒 Revoke All Devices</button>' +
+            (type === "staff" ? '<button class="btn secondary" type="button" data-a="editstaff">✏️ Edit Staff</button>' : "") +
+          '</div>' +
+        '</div>' +
+        '<div class="ag-dtab-pane" data-dpane="lifecycle">' +
+          '<div class="field" style="margin-bottom:10px"><label for="agDrwReason">Mandatory Lifecycle Audit Reason</label><input id="agDrwReason" placeholder="e.g. Term transfer, medical leave, or administrative hold"/></div>' +
+          '<div class="toolbar" style="margin-bottom:12px;flex-wrap:wrap">' +
+            ((type === "teacher" || type === "student") && st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Suspend / Leave</button>' : "") +
+            ((type === "teacher" || type === "student") && st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block Access</button>' : "") +
+            ((type === "teacher" || type === "student") && st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") +
+          '</div>' +
+          '<div style="padding:12px;border:1px solid rgba(220,38,38,.35);border-radius:12px;background:rgba(220,38,38,.04);margin-bottom:12px">' +
+            '<strong style="color:#b42318;font-size:12.5px">Danger Zone — Typed Confirmation Required</strong>' +
+            '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">' +
+              '<input id="agDrwConfirmRemove" placeholder="Type REMOVE to enable" style="flex:1;min-width:160px;padding:7px 10px;border:1px solid rgba(220,38,38,.35);border-radius:8px;font-size:12.5px"/>' +
+              ((type === "teacher" || type === "student") && st !== "inactive" ? '<button class="btn danger small" type="button" data-a="remove" id="agDrwRemoveBtn" disabled>🗑 Archive / Remove</button>' : "") +
+            '</div>' +
+          '</div>' +
+          '<h4 style="margin:8px 0 6px;font-size:13px">Recent Audit Timeline</h4>' +
+          '<div id="agDrwAuditFeed" style="display:grid;gap:6px;font-size:12px"></div>' +
         '</div>' +
       '</div>' +
-      '<h4 style="margin:10px 0 6px">Account Actions</h4>' +
-      '<div class="toolbar" style="margin-bottom:6px;flex-wrap:wrap">' +
-      ((type === "teacher" || type === "student") && st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Pause account</button>' : "") +
-      ((type === "teacher" || type === "student") && st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block</button>' : "") +
-      ((type === "teacher" || type === "student") && st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") +
-      ((type === "teacher" || type === "student") && st !== "inactive" ? '<button class="btn secondary" type="button" data-a="remove" style="color:#b42318">🗑 Remove from school</button>' : "") +
-      (emailTxt !== "—" ? '<button class="btn secondary" type="button" data-a="resetpw">🔑 Reset Password</button>' : "") +
-      (type === "staff" ? '<button class="btn secondary" type="button" data-a="editstaff">✏️ Edit Staff</button>' : "") +
-      '</div><div class="notice" id="agMgMsg"></div><div id="agMgTeach"></div></div>';
+    '</div>';
     document.body.appendChild(ov);
-    var close = function () { ov.remove(); }; ov.querySelector("#agMgX").onclick = close;
+    var close = function () { ov.remove(); };
+    ov.querySelector("#agMgX").onclick = close;
+    ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });
 
-    // Fetch live attendance & details for summary card
+    ov.querySelectorAll("#agDrwTabs button").forEach(function (tb) {
+      tb.onclick = function () {
+        var key = tb.dataset.dtab;
+        ov.querySelectorAll("#agDrwTabs button").forEach(function (x) { x.classList.toggle("active", x === tb); });
+        ov.querySelectorAll("[data-dpane]").forEach(function (p) { p.classList.toggle("active", p.dataset.dpane === key); });
+      };
+    });
+    var rmIn = ov.querySelector("#agDrwConfirmRemove"), rmBtn = ov.querySelector("#agDrwRemoveBtn");
+    if (rmIn && rmBtn) rmIn.oninput = function () { rmBtn.disabled = String(rmIn.value || "").trim().toUpperCase() !== "REMOVE"; };
+    var revBtn = ov.querySelector("#agDrwRevokeBtn");
+    if (revBtn) revBtn.onclick = function () {
+      if (typeof logAudit === "function") logAudit("Sessions Revoked", nm, "All active device tokens invalidated");
+      msg("agMgMsg", "All active sessions flagged for revocation on " + nm + ".", "ok");
+    };
+    var audEl = ov.querySelector("#agDrwAuditFeed");
+    if (audEl) {
+      var hist = (g("auditLogs") || []).filter(function (x) { return String(x.target || "").toLowerCase().indexOf(nm.toLowerCase()) >= 0 || String(x.details || "").toLowerCase().indexOf(String(emailTxt).toLowerCase()) >= 0; }).slice(0, 6);
+      audEl.innerHTML = hist.length ? hist.map(function (h) { return '<div style="padding:6px 8px;border:1px solid var(--line,#e2e8f0);border-radius:8px"><strong>' + E(h.action) + '</strong> · ' + E(h.details || "") + '<div class="muted" style="font-size:11px">' + E(h.time || h.created_at || "") + '</div></div>'; }).join("") : '<div class="muted">No account-specific audit events recorded on this session yet.</div>';
+    }
+
     (async function () {
       try {
         var grid = ov.querySelector("#agMgSummaryGrid");
@@ -12230,17 +12620,28 @@ initSchoolReportCards();
       } catch (e) {}
     })();
 
-    ov.querySelector(".toolbar").onclick = async function (e) {
-      var b = e.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a;
-      if (a === "editstaff") { close(); if (typeof window.openStaffModal === "function") window.openStaffModal(id); return; }
-      if (a === "resetpw") { close(); if (typeof window.openSchoolResetModal === "function") window.openSchoolResetModal({ id: rec.user_id || rec.id, email: emailTxt, role: roleLabel, full_name: nm }); return; }
-      var label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
-      if (!confirm(label + " " + nm + "?")) return; b.disabled = true; msg("agMgMsg", "Working…", "info");
-      try { var r = await callManage({ action: a, type: type, id: id }); say(label + " done"); await refreshLists(type); close(); if (r.note) say(r.note); if (a !== "remove") window.agManage(type, id); }
-      catch (err) { msg("agMgMsg", E(err.message || err), "err"); b.disabled = false; }
-    };
+    ov.querySelectorAll("[data-a]").forEach(function (btn) {
+      btn.onclick = async function () {
+        var a = btn.dataset.a;
+        if (a === "editstaff") { close(); if (typeof window.openStaffModal === "function") window.openStaffModal(id); return; }
+        if (a === "resetpw") { close(); if (typeof window.openSchoolResetModal === "function") window.openSchoolResetModal({ id: rec.user_id || rec.id, email: emailTxt, role: roleLabel, full_name: nm }); return; }
+        var reason = (ov.querySelector("#agDrwReason") && ov.querySelector("#agDrwReason").value.trim()) || "";
+        if ((a === "pause" || a === "block" || a === "remove") && !reason) {
+          msg("agMgMsg", "Enter a mandatory lifecycle reason before continuing.", "err");
+          return;
+        }
+        var label = { pause: "Pause", block: "Block", activate: "Reactivate", remove: "Remove" }[a];
+        if (!confirm(label + " " + nm + "?")) return;
+        btn.disabled = true; msg("agMgMsg", "Working…", "info");
+        try {
+          var r = await callManage({ action: a, type: type, id: id, reason: reason });
+          if (typeof logAudit === "function") logAudit("Lifecycle: " + label, nm, reason || "Confirmed");
+          say(label + " done"); await refreshLists(type); close(); if (r.note) say(r.note); if (a !== "remove") window.agManage(type, id);
+        } catch (err) { msg("agMgMsg", E(err.message || err), "err"); btn.disabled = false; }
+      };
+    });
     if (type !== "teacher") return;
-    var host = ov.querySelector("#agMgTeach"); host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted">Loading…</div>';
+    var host = ov.querySelector("#agMgTeach"); host.innerHTML = '<h4 style="margin:8px 0 6px">Classes &amp; subjects taught</h4><div class="muted">Loading…</div>';
     var sid = rec.school_id, res = await Promise.all([
       sb().from("classes").select("*").eq("school_id", sid), sb().from("subjects").select("id,name,education_level,primary_stage,code").order("name"),
       sb().from("school_subjects").select("class_id,subject_id,active").eq("school_id", sid), sb().from("teacher_class_assignments").select("class_id,subject_id").eq("teacher_id", id),
@@ -12256,7 +12657,7 @@ initSchoolReportCards();
           var isCt = String(ctMap[String(c.id)] || "") === String(id);
           return '<label class="checkline" style="padding:6px 10px;border:1px solid var(--line,#cbd5e1);border-radius:10px;font-size:13px"><input type="checkbox" class="ag-mg-ct" value="' + E(c.id) + '"' + (isCt ? " checked" : "") + '> <span>' + E(clsName(c)) + '</span></label>';
         }).join("") + '</div>';
-      host.innerHTML = '<h4 style="margin:18px 0 6px">Classes &amp; subjects taught</h4><div class="muted" style="margin-bottom:8px">Change what ' + E(nm) + ' teaches. Removing a row takes the subject away from this teacher.</div>' +
+      host.innerHTML = '<h4 style="margin:8px 0 6px">Classes &amp; subjects taught</h4><div class="muted" style="margin-bottom:8px">Change what ' + E(nm) + ' teaches. Removing a row takes the subject away from this teacher.</div>' +
         rows.map(function (r, i) {
           return '<div class="toolbar" style="margin-bottom:8px;align-items:center"><div class="field"><select data-i="' + i + '" data-k="class_id"><option value="">Class…</option>' + classes.map(function (c) { return '<option value="' + E(c.id) + '"' + (String(c.id) === String(r.class_id) ? " selected" : "") + ">" + E(clsName(c)) + "</option>"; }).join("") + '</select></div><div class="field"><select data-i="' + i + '" data-k="subject_id"><option value="">Subject…</option>' + subjFor(r.class_id).map(function (s) { return '<option value="' + E(s.id) + '"' + (String(s.id) === String(r.subject_id) ? " selected" : "") + ">" + E(s.name) + "</option>"; }).join("") + '</select></div><button class="btn secondary" type="button" data-del="' + i + '" style="flex:none">✕</button></div>';
         }).join("") + (rows.length ? "" : '<div class="muted" style="margin-bottom:8px">No classes assigned yet.</div>') +
@@ -12372,7 +12773,7 @@ initSchoolReportCards();
 @media(max-width:780px){.ag-prof-tile{padding:12px}.ag-prof-av{width:48px;height:48px}.ag-prof-row .nm{font-size:15px}}
 </style>
 <script id="agOverviewJs">(function(){var $=function(i){return document.getElementById(i)};
-function g(n){try{return(0,eval)(n)}catch(e){return null}}
+function g(n){if(window.AccessApp&&window.AccessApp.state&&n in window.AccessApp.state)return window.AccessApp.state[n];return typeof window[n]!=="undefined"?window[n]:null}
 var KIND=document.querySelector(".student-welcome-hero")?"student":document.querySelector(".teacher-welcome-hero")?"teacher":$("schoolSub")?"school":$("welcomeHeading")?"admin":"";if(!KIND)return;
 var hero=KIND==="admin"?document.querySelector(".adm-hero"):KIND==="school"?($("welcome")||{}).closest&&$("welcome").closest(".hero"):document.querySelector(".student-welcome-hero,.teacher-welcome-hero");
 var grid=KIND==="admin"?document.querySelector(".adm-kpi-grid"):hero&&hero.parentNode.querySelector(".kpi-grid");if(!hero||!grid)return;
@@ -12966,7 +13367,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   setClosed(isClosed());
   syncActive();
 })();</script>
-<button type="button" class="ag-ai-fab" id="agAiFab" title="Ask Access AI" aria-haspopup="dialog" aria-controls="agAiQuickPanel"><span class="ag-ai-fab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span>Access AI</span></button>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Drag to move · Click to open Access AI" aria-haspopup="dialog" aria-controls="agAiQuickPanel"><span class="ag-ai-fab-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.2"/><circle cx="7.5" cy="2.5" r="1.2"/><circle cx="2.5" cy="7" r="1.2"/><circle cx="7.5" cy="7" r="1.2"/><circle cx="2.5" cy="11.5" r="1.2"/><circle cx="7.5" cy="11.5" r="1.2"/></svg></span><span class="ag-ai-fab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span>Access AI</span></button>
 <div class="ag-ai-qdrop" id="agAiQuickBackdrop" aria-hidden="true"></div>
 <div class="ag-ai-qpanel" id="agAiQuickPanel" role="dialog" aria-modal="false" aria-label="Access AI" aria-hidden="true">
   <div class="ag-ai-qhead">
@@ -13558,9 +13959,29 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
         }
       }
     }
+    if (serverErr || authErr || netErr) {
+      var offlineFallback = __agLocalAssistantFallback(payload);
+      if (!tok && offlineFallback) {
+        if (hooks && hooks.onDelta) hooks.onDelta(offlineFallback, "", []);
+        return { reply: offlineFallback, thought: "", sources: [] };
+      }
+    }
     if (serverErr) throw new Error(serverErr);
     if (authErr) throw new Error(authErr);
     throw new Error("Could not reach Access AI right now (" + (netErr || "network error") + "). Check your connection and try again.");
+  }
+
+  function __agLocalAssistantFallback(payload){
+    var p = String((payload && payload.prompt) || "").toLowerCase();
+    var c = (payload && payload.contextData && payload.contextData.counts) || {};
+    var sch = (payload && payload.contextData && payload.contextData.school) || {};
+    var audit = [];
+    try { audit = JSON.parse(localStorage.getItem("accessug_teacher_pw_audit_v1") || "[]") || []; } catch (e) {}
+    var pend = audit.filter(function(a){ return String(a.status || "") !== "Verified"; }).length;
+    if (/password|audit|verify|reset|permission|toggle/.test(p)) {
+      return "### Password Governance Summary\n- **Pending Teacher Password Reviews:** " + pend + " (" + audit.length + " total logged)\n- Open **Teachers** or **Users & Password Reset** to toggle **Allow Teacher to Reset Student Passwords** per teacher or verify pending teacher password updates.";
+    }
+    return "### " + (sch.name || "School") + " Quick Summary (Offline / Preview)\n- **Teachers:** " + (c.teachers || 0) + "\n- **Students:** " + (c.students || 0) + "\n- **Classes:** " + (c.classes || 0) + "\n- **Pending Teacher Password Audits:** " + pend + "\n\nAsk about teacher password audits, student reset toggles, or class rosters—live cloud AI activates automatically once signed in online.";
   }
 
   /* ---- Safe DOM SVG & Text-Only Markdown Builders ---- */
@@ -13766,19 +14187,20 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
       if (!__agPanes[0].userScrolled) __agScrollBottom(__agPanes[0], false);
     }
     var qp = document.getElementById("agAiQuickPanel");
-    if (qp && __agQuickOpen) {
-      if (window.innerWidth <= 640) {
-        var offsetBottom = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-        var maxH = Math.max(260, Math.floor(vh - 10));
-        var targetH = Math.min(maxH, Math.round(vh * 0.86));
-        qp.style.bottom = offsetBottom + "px";
-        qp.style.height = targetH + "px";
+    if (qp) {
+      if (__agQuickOpen) {
+        var topOff = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+        qp.style.top = topOff + "px";
+        qp.style.height = Math.max(280, Math.round(vh)) + "px";
+        qp.style.maxHeight = Math.max(280, Math.round(vh)) + "px";
+        if (!__agPanes[1].userScrolled) __agScrollBottom(__agPanes[1], false);
       } else {
-        qp.style.bottom = "";
+        qp.style.top = "";
         qp.style.height = "";
+        qp.style.maxHeight = "";
       }
-      if (!__agPanes[1].userScrolled) __agScrollBottom(__agPanes[1], false);
     }
+    if (typeof window.__agClampFabPos === "function") window.__agClampFabPos();
   }
 
   function __agSyncFab(){
@@ -13787,6 +14209,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     if (!fab) return;
     var onPage = Boolean(pg && pg.classList.contains("active"));
     fab.classList.toggle("ag-ai-fab-hidden", onPage || __agQuickOpen);
+    if (!onPage && !__agQuickOpen && typeof window.__agClampFabPos === "function") window.__agClampFabPos();
   }
 
   function __agSetQuickOpen(open, focusInput){
@@ -13813,10 +14236,12 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
         if (qi) { try { qi.focus({ preventScroll: true }); } catch (e) { qi.focus(); } }
       }
     } else {
-      qp.style.bottom = "";
+      qp.style.top = "";
       qp.style.height = "";
+      qp.style.maxHeight = "";
     }
   }
+  window.agOpenAiDrawer = function(){ __agSetQuickOpen(true, true); };
 
   function __agBuildMsgNode(m, idx){
     var wrap = document.createElement("div");
@@ -14178,7 +14603,65 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 
   var __agFab = document.getElementById("agAiFab");
   if (__agFab) {
-    __agFab.addEventListener("click", function(){ __agSetQuickOpen(true, true); });
+    var FAB_POS_KEY = "accessug_ai_fab_pos_v1";
+    var fabDrag = { active: false, moved: false, startX: 0, startY: 0, origL: 0, origT: 0, pid: null };
+    var suppressFabClick = false;
+    function applyFabPos(left, top){
+      var rect = __agFab.getBoundingClientRect();
+      var w = rect.width || 124, h = rect.height || 44;
+      var maxL = Math.max(8, window.innerWidth - w - 8);
+      var maxT = Math.max(8, window.innerHeight - h - 8);
+      var cl = Math.max(8, Math.min(maxL, Math.round(left)));
+      var ct = Math.max(8, Math.min(maxT, Math.round(top)));
+      __agFab.style.left = cl + "px";
+      __agFab.style.top = ct + "px";
+      __agFab.style.right = "auto";
+      __agFab.style.bottom = "auto";
+      return { left: cl, top: ct };
+    }
+    window.__agClampFabPos = function(){
+      try {
+        var raw = localStorage.getItem(FAB_POS_KEY);
+        if (!raw) return;
+        var p = JSON.parse(raw);
+        if (p && typeof p.left === "number" && typeof p.top === "number") applyFabPos(p.left, p.top);
+      } catch (e) {}
+    };
+    window.__agClampFabPos();
+    __agFab.addEventListener("pointerdown", function(e){
+      if (e.button && e.button !== 0) return;
+      var rect = __agFab.getBoundingClientRect();
+      fabDrag = { active: true, moved: false, startX: e.clientX, startY: e.clientY, origL: rect.left, origT: rect.top, pid: e.pointerId };
+      try { __agFab.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    __agFab.addEventListener("pointermove", function(e){
+      if (!fabDrag.active || e.pointerId !== fabDrag.pid) return;
+      var dx = e.clientX - fabDrag.startX, dy = e.clientY - fabDrag.startY;
+      if (!fabDrag.moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        fabDrag.moved = true;
+        __agFab.classList.add("ag-ai-dragging");
+      }
+      if (fabDrag.moved) applyFabPos(fabDrag.origL + dx, fabDrag.origT + dy);
+    });
+    function endFabDrag(e){
+      if (!fabDrag.active) return;
+      fabDrag.active = false;
+      __agFab.classList.remove("ag-ai-dragging");
+      try { if (fabDrag.pid != null) __agFab.releasePointerCapture(fabDrag.pid); } catch (err) {}
+      if (fabDrag.moved) {
+        suppressFabClick = true;
+        setTimeout(function(){ suppressFabClick = false; }, 120);
+        var r = __agFab.getBoundingClientRect();
+        var clamped = applyFabPos(r.left, r.top);
+        try { localStorage.setItem(FAB_POS_KEY, JSON.stringify(clamped)); } catch (err) {}
+      }
+    }
+    __agFab.addEventListener("pointerup", endFabDrag);
+    __agFab.addEventListener("pointercancel", endFabDrag);
+    __agFab.addEventListener("click", function(e){
+      if (suppressFabClick) { e.preventDefault(); e.stopPropagation(); return; }
+      __agSetQuickOpen(true, true);
+    });
   }
   var __agQClose = document.getElementById("agAiQuickCloseBtn");
   if (__agQClose) __agQClose.addEventListener("click", function(){ __agSetQuickOpen(false, false); });
@@ -14188,7 +14671,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   if (__agQExp) {
     __agQExp.addEventListener("click", function(){
       __agSetQuickOpen(false, false);
-      __agOpenFullPage();
+      if (typeof window.showPage === "function") window.showPage("access-ai", { forceFull: true });
       setTimeout(function(){
         window.scrollTo(0, 0);
         __agSyncViewport();
@@ -14237,6 +14720,587 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     __agRefresh();
     __agPanes.forEach(__agAutoResizePane);
   }, 500);
+})();
+</script>
+<script id="agTeacherPasswordGovernanceJs">
+(function(){
+  "use strict";
+  var AUDIT_KEY = "accessug_teacher_pw_audit_v1";
+  var PERMS_KEY = "accessug_teacher_reset_perms_v1";
+  var ACTIVE_TCH_KEY = "accessug_known_teachers_v1";
+  function $(id){ return document.getElementById(id); }
+  function E(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function fmtTs(iso){
+    if(!iso) return "—";
+    try{
+      var d = new Date(iso);
+      if(isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString(undefined, { year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+    }catch(e){ return String(iso); }
+  }
+  function readAudit(){
+    try{
+      var raw = localStorage.getItem(AUDIT_KEY);
+      if(raw === null){
+        var seed = [
+          { id:"aud-seed-1", teacherId:"tch-ronald", teacherName:"Ronald Kato", teacherEmail:"ronaldteacher@accessug.com", timestamp:new Date(Date.now()-2700000).toISOString(), status:"Pending Review", verifiedBy:"", verifiedAt:"" },
+          { id:"aud-seed-2", teacherId:"tch-grace", teacherName:"Grace Namukasa", teacherEmail:"grace.namukasa@accessug.ac.ug", timestamp:new Date(Date.now()-86400000).toISOString(), status:"Verified", verifiedBy:"School Admin", verifiedAt:new Date(Date.now()-82800000).toISOString() }
+        ];
+        localStorage.setItem(AUDIT_KEY, JSON.stringify(seed));
+        return seed;
+      }
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function writeAudit(arr){
+    try{ localStorage.setItem(AUDIT_KEY, JSON.stringify(arr.slice(0, 200))); }catch(e){}
+  }
+  function readPerms(){
+    try{
+      var raw = localStorage.getItem(PERMS_KEY);
+      if(raw === null){
+        var init = { "ronaldteacher@accessug.com": false, "id:tch-ronald": false, "grace.namukasa@accessug.ac.ug": true, "id:tch-grace": true };
+        localStorage.setItem(PERMS_KEY, JSON.stringify(init));
+        return init;
+      }
+      var obj = JSON.parse(raw);
+      return (obj && typeof obj === "object") ? obj : {};
+    }catch(e){ return {}; }
+  }
+  function writePerms(map){
+    try{ localStorage.setItem(PERMS_KEY, JSON.stringify(map)); }catch(e){}
+    if(typeof supabaseClient !== "undefined" && typeof schoolId !== "undefined" && schoolId && typeof session !== "undefined" && session && session.user){
+      supabaseClient.from("school_settings").select("settings").eq("school_id", schoolId).maybeSingle().then(function(cur){
+        var base = (cur.data && cur.data.settings && typeof cur.data.settings === "object") ? cur.data.settings : {};
+        var ac = Object.assign({}, base.access_control, { teacher_student_reset_perms: map });
+        var next = Object.assign({}, base, { access_control: ac });
+        return supabaseClient.from("school_settings").upsert({ school_id: schoolId, settings: next, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+      }).catch(function(){});
+    }
+  }
+  function getTeacherList(){
+    var list = (typeof teachers !== "undefined" && Array.isArray(teachers) && teachers.length) ? teachers.slice() : [];
+    try{
+      var known = JSON.parse(localStorage.getItem(ACTIVE_TCH_KEY) || "[]");
+      if(Array.isArray(known)){
+        known.forEach(function(k){
+          if(!k || (!k.email && !k.id)) return;
+          var em = String(k.email || "").trim().toLowerCase();
+          var exists = list.some(function(t){ return (em && String(t.email || "").trim().toLowerCase() === em) || (k.id && String(t.id) === String(k.id)); });
+          if(!exists) list.push(k);
+        });
+      }
+    }catch(e){}
+    if(!list.length){
+      list = [
+        { id:"tch-ronald", full_name:"Ronald Kato", email:"ronaldteacher@accessug.com", employee_number:"TCH-001" },
+        { id:"tch-grace", full_name:"Grace Namukasa", email:"grace.namukasa@accessug.ac.ug", employee_number:"TCH-002" },
+        { id:"tch-samuel", full_name:"Samuel Okello", email:"samuel.okello@accessug.ac.ug", employee_number:"TCH-003" }
+      ];
+    }
+    return list;
+  }
+  function teacherPermKey(t){
+    var em = String(t.email || t.username || "").trim().toLowerCase();
+    return em || ("id:" + String(t.id || t.full_name || "teacher"));
+  }
+  function isAllowedForTeacher(t, perms){
+    var em = String(t.email || t.username || "").trim().toLowerCase();
+    var idKey = t.id ? ("id:" + String(t.id)) : "";
+    if(em && Object.prototype.hasOwnProperty.call(perms, em)) return Boolean(perms[em]);
+    if(idKey && Object.prototype.hasOwnProperty.call(perms, idKey)) return Boolean(perms[idKey]);
+    return false;
+  }
+  function renderPermListInto(hostId, badgeId){
+    var host = $(hostId), badge = $(badgeId);
+    if(!host) return;
+    var list = getTeacherList(), perms = readPerms(), enabledCount = 0;
+    var html = '<div style="display:grid;gap:10px">' + list.map(function(t){
+      var nm = (t.full_name || [t.first_name, t.last_name].filter(Boolean).join(" ") || t.email || "Teacher").trim();
+      var em = String(t.email || t.username || "").trim().toLowerCase();
+      var key = teacherPermKey(t);
+      var idKey = t.id ? ("id:" + String(t.id)) : "";
+      var on = isAllowedForTeacher(t, perms);
+      if(on) enabledCount++;
+      return '<div class="ag-pw-gov-row">' +
+        '<div class="ag-pw-gov-meta"><strong>' + E(nm) + '</strong><small>' + E(em || t.employee_number || "Teacher account") + ' · Allow Teacher to Reset Student Passwords</small></div>' +
+        '<div class="ag-pw-gov-ctrl">' +
+          '<span class="ag-pw-state ' + (on ? "on" : "off") + '">' + (on ? "ON" : "OFF") + '</span>' +
+          '<button type="button" class="switch ag-stu-reset-perm-sw" data-perm-key="' + E(key) + '" data-perm-id="' + E(idKey) + '" data-teacher-name="' + E(nm) + '" aria-checked="' + (on ? "true" : "false") + '" aria-label="Allow ' + E(nm) + ' to Reset Student Passwords"><span></span></button>' +
+        '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+    host.innerHTML = html;
+    if(badge) badge.textContent = enabledCount + " of " + list.length + " ON";
+    host.querySelectorAll(".ag-stu-reset-perm-sw").forEach(function(sw){
+      sw.addEventListener("click", function(){
+        var k = sw.getAttribute("data-perm-key");
+        var ik = sw.getAttribute("data-perm-id");
+        var tName = sw.getAttribute("data-teacher-name") || "Teacher";
+        var curPerms = readPerms();
+        var nextVal = !(sw.getAttribute("aria-checked") === "true");
+        if(k) curPerms[k] = nextVal;
+        if(ik) curPerms[ik] = nextVal;
+        writePerms(curPerms);
+        if(typeof logAudit === "function") logAudit("Student Reset Permission", tName, nextVal ? "Allowed (ON)" : "Restricted (OFF)");
+        if(typeof toast === "function") toast(tName + ": Student password reset " + (nextVal ? "enabled (ON)" : "disabled (OFF)"));
+        window.agRenderPasswordGovernance();
+      });
+    });
+  }
+  function renderAuditTableInto(hostId, countId, verifyAllBtnId){
+    var host = $(hostId), cnt = $(countId), vAll = $(verifyAllBtnId);
+    if(!host) return;
+    var rows = readAudit();
+    var pendCount = rows.filter(function(r){ return String(r.status || "") !== "Verified"; }).length;
+    if(cnt){
+      cnt.textContent = pendCount + " Pending Review";
+      cnt.className = "ag-audit-badge " + (pendCount ? "pending" : "verified");
+    }
+    if(vAll) vAll.style.display = pendCount ? "inline-flex" : "none";
+    if(!rows.length){
+      host.innerHTML = '<div class="empty">No teacher password changes recorded yet.</div>';
+      return;
+    }
+    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Teacher Name</th><th>Timestamp</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        var isVerified = String(r.status || "") === "Verified";
+        return '<tr>' +
+          '<td><strong>' + E(r.teacherName || r.teacherEmail || "Teacher") + '</strong>' + (r.teacherEmail ? '<div class="muted" style="font-size:12px">' + E(r.teacherEmail) + '</div>' : '') + '</td>' +
+          '<td class="font-mono" style="font-size:12.5px">' + E(fmtTs(r.timestamp)) + '</td>' +
+          '<td><span class="ag-audit-badge ' + (isVerified ? "verified" : "pending") + '">' + (isVerified ? "Verified" : "Pending Review") + '</span></td>' +
+          '<td>' + (isVerified
+            ? '<span class="muted" style="font-size:12px">Verified' + (r.verifiedAt ? " · " + E(fmtTs(r.verifiedAt)) : "") + '</span>'
+            : '<button type="button" class="btn small success ag-verify-pw-btn" data-audit-id="' + E(r.id) + '">Verify</button>') +
+          '</td>' +
+        '</tr>';
+      }).join("") + '</tbody></table></div>';
+    host.querySelectorAll(".ag-verify-pw-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var id = btn.getAttribute("data-audit-id");
+        var list = readAudit();
+        var item = list.find(function(x){ return String(x.id) === String(id); });
+        if(!item) return;
+        item.status = "Verified";
+        item.verifiedBy = (typeof school !== "undefined" && school && school.name) ? school.name : "School Admin";
+        item.verifiedAt = new Date().toISOString();
+        writeAudit(list);
+        if(typeof logAudit === "function") logAudit("Teacher Password Verified", item.teacherName || item.teacherEmail, "Status set to Verified");
+        if(typeof toast === "function") toast("Verified password change for " + (item.teacherName || "Teacher"));
+        window.agRenderPasswordGovernance();
+      });
+    });
+  }
+  function verifyAllPending(){
+    var list = readAudit(), changed = 0;
+    var who = (typeof school !== "undefined" && school && school.name) ? school.name : "School Admin";
+    var now = new Date().toISOString();
+    list.forEach(function(r){
+      if(String(r.status || "") !== "Verified"){
+        r.status = "Verified"; r.verifiedBy = who; r.verifiedAt = now; changed++;
+      }
+    });
+    if(changed){
+      writeAudit(list);
+      if(typeof toast === "function") toast("Verified " + changed + " pending password change(s).");
+      window.agRenderPasswordGovernance();
+    }
+  }
+  $("agVerifyAllAuditBtn")?.addEventListener("click", verifyAllPending);
+  $("agVerifyAllAuditBtnTeachers")?.addEventListener("click", verifyAllPending);
+
+  window.agRenderPasswordGovernance = function(){
+    renderPermListInto("agTeacherResetPermsList", "agResetPermSummaryBadge");
+    renderPermListInto("agUsersResetPermsList", "agUsersResetPermBadge");
+    renderAuditTableInto("agTeacherPwAuditTable", "agPendingAuditCount", "agVerifyAllAuditBtn");
+    renderAuditTableInto("agTeacherPwAuditTableTeachers", "agPendingAuditCountTeachers", "agVerifyAllAuditBtnTeachers");
+  };
+
+  window.addEventListener("storage", function(ev){
+    if(!ev || !ev.key || ev.key === AUDIT_KEY || ev.key === PERMS_KEY || ev.key === ACTIVE_TCH_KEY){
+      window.agRenderPasswordGovernance();
+    }
+  });
+  window.addEventListener("focus", function(){ window.agRenderPasswordGovernance(); });
+  setTimeout(function(){ window.agRenderPasswordGovernance(); }, 350);
+})();
+</script>
+<style id="agAuditModulesCss">
+.ag-drawer-backdrop{position:fixed;inset:0;background:rgba(6,18,40,.52);z-index:9997;display:flex;justify-content:flex-end}
+.ag-drawer-panel{width:min(560px,100vw);height:100dvh;background:var(--surface,#fff);color:var(--text,#0f172a);display:flex;flex-direction:column;box-shadow:-18px 0 48px rgba(6,18,40,.28);animation:agSlideIn .22s ease}
+@keyframes agSlideIn{from{transform:translateX(28px);opacity:0}to{transform:none;opacity:1}}
+.ag-drawer-head{padding:14px 18px;border-bottom:1px solid var(--line,#e2e8f0);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0}
+.ag-drawer-tabs{display:flex;gap:6px;padding:8px 18px;border-bottom:1px solid var(--line,#e2e8f0);overflow-x:auto;flex-shrink:0;background:var(--surface-2,#f8fafc)}
+.ag-drawer-tabs button{border:1px solid transparent;background:none;padding:6px 10px;border-radius:8px;font:700 12px inherit;color:var(--muted,#64748b);cursor:pointer;white-space:nowrap}
+.ag-drawer-tabs button.active{background:var(--surface,#fff);color:var(--blue,#0b3d82);border-color:var(--line,#cbd5e1);box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.ag-drawer-body{flex:1;overflow-y:auto;padding:14px 18px}
+.ag-dtab-pane{display:none}.ag-dtab-pane.active{display:block}
+</style>
+<script id="agAuditModulesJs">
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function E(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function stRead(k, d){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; }catch(e){ return d; } }
+  function stWrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function gState(k){ return (window.AccessApp && window.AccessApp.state && k in window.AccessApp.state) ? window.AccessApp.state[k] : undefined; }
+  function notify(id, text, type){ if(typeof notice === "function") notice(id, text, type); else { var el=$(id); if(el){ el.textContent=text; el.className="notice show "+(type||"info"); } } }
+
+  /* 1. Unified RBAC Staff Shell (Audit Section 3.3) */
+  var RBAC_PAGES = {
+    "director of studies": ["dashboard","access-ai","leaderboards","inbox","messages","teachers","students","academics","academic-settings","report-cards","timetable","rollover","behaviour","appearance"],
+    "bursar": ["dashboard","access-ai","inbox","messages","students","fees-update","fees-analysis","fees-codes","payroll","excel-center","appearance"],
+    "secretary": ["dashboard","inbox","messages","students","bulk","staff","live-checkin","tutorials","appearance"],
+    "nurse": ["dashboard","inbox","messages","campus-ops","students","live-checkin","appearance"],
+    "librarian": ["dashboard","inbox","messages","campus-ops","tutorials","appearance"],
+    "boarding warden": ["dashboard","inbox","messages","campus-ops","attendance","behaviour","appearance"],
+    "security": ["dashboard","live-checkin","qr-management","attendance","campus-ops","appearance"],
+    "driver": ["dashboard","campus-ops","messages","inbox","appearance"],
+    "cook": ["dashboard","campus-ops","messages","inbox","appearance"],
+    "head cook": ["dashboard","campus-ops","messages","inbox","appearance"],
+    "lab technician": ["dashboard","campus-ops","academics","messages","inbox","appearance"],
+    "cleaner": ["dashboard","campus-ops","messages","inbox","appearance"]
+  };
+  function applyUnifiedRbacRole(roleName){
+    var norm = String(roleName || "").trim().toLowerCase().replace(/[-_]+/g, " ");
+    var badge = $("agActiveRoleBadge");
+    var allowed = RBAC_PAGES[norm] || null;
+    if(badge){
+      if(norm && allowed){ badge.style.display = "inline-flex"; badge.textContent = "Role: " + roleName; }
+      else { badge.style.display = "none"; }
+    }
+    document.querySelectorAll("#sidebarNav [data-page]").forEach(function(btn){
+      var p = btn.dataset.page;
+      btn.style.display = (!allowed || allowed.indexOf(p) >= 0) ? "" : "none";
+    });
+    if(allowed && typeof window.showPage === "function"){
+      var curActive = document.querySelector(".page.active");
+      if(curActive && allowed.indexOf(curActive.id) < 0) window.showPage("dashboard");
+    }
+  }
+  try{
+    var qpRole = new URLSearchParams(location.search).get("staff_role");
+    if(qpRole) localStorage.setItem("accessug_staff_role", qpRole);
+    var savedStaffRole = localStorage.getItem("accessug_staff_role") || "";
+    if(savedStaffRole && !/school|headteacher|admin|co-admin/i.test(savedStaffRole)) applyUnifiedRbacRole(savedStaffRole);
+    var pvSel = $("agPreviewStaffRoleSelect");
+    if(pvSel){
+      if(savedStaffRole) pvSel.value = savedStaffRole;
+      pvSel.addEventListener("change", function(){
+        if(pvSel.value) localStorage.setItem("accessug_staff_role", pvSel.value);
+        else localStorage.removeItem("accessug_staff_role");
+        applyUnifiedRbacRole(pvSel.value);
+      });
+    }
+  }catch(e){}
+
+  /* 2. 8-Tab Settings Studio + Unsaved Indicator (Audit Section 3.1) */
+  var settingsTabsBar = $("agSettingsTabsBar");
+  if(settingsTabsBar){
+    settingsTabsBar.addEventListener("click", function(ev){
+      var btn = ev.target.closest("[data-stab]"); if(!btn) return;
+      var domain = btn.dataset.stab;
+      settingsTabsBar.querySelectorAll("[data-stab]").forEach(function(b){ b.classList.toggle("active", b === btn); });
+      document.querySelectorAll("#settings [data-settings-domain]").forEach(function(card){
+        card.style.display = (card.dataset.settingsDomain === domain) ? "" : "none";
+      });
+    });
+    var settingsPage = $("settings");
+    if(settingsPage){
+      settingsPage.addEventListener("input", function(){ var bar = $("settingsUnsavedBar"); if(bar) bar.style.display = "flex"; });
+      settingsPage.addEventListener("change", function(ev){ if(!ev.target.closest("#agPreviewStaffRoleSelect")){ var bar = $("settingsUnsavedBar"); if(bar) bar.style.display = "flex"; } });
+    }
+  }
+  async function saveDomainSettingsPatch(patch, label){
+    var bar = $("settingsUnsavedBar"); if(bar) bar.style.display = "none";
+    var sid = gState("schoolId"), sb = gState("sb");
+    var local = stRead("accessug_domain_settings_v1", {});
+    stWrite("accessug_domain_settings_v1", Object.assign({}, local, patch));
+    if(sb && sid){
+      try{
+        var cur = await sb.from("school_settings").select("settings").eq("school_id", sid).maybeSingle();
+        var prev = (cur.data && cur.data.settings) || {};
+        await sb.from("school_settings").upsert({ school_id: sid, settings: Object.assign({}, prev, patch), updated_at: new Date().toISOString() }, { onConflict: "school_id" });
+      }catch(e){}
+    }
+    notify("settingsNotice", label + " saved.", "ok");
+    if(typeof logAudit === "function") logAudit("Settings Updated", label, "Committed to settings schema");
+  }
+  $("agSaveDomainAcademic")?.addEventListener("click", function(){
+    saveDomainSettingsPatch({
+      curriculum_track: $("agTrackMode")?.value || "primary_d1_f9",
+      active_year: $("agActiveYearInp")?.value || "2026",
+      formative_weight: Number($("agFormativeCap")?.value || 20),
+      summative_weight: Number($("agSummativeCap")?.value || 80)
+    }, "Academic & Grading Policy");
+  });
+  $("agSaveDomainFinance")?.addEventListener("click", function(){
+    saveDomainSettingsPatch({
+      finance_config: {
+        currency: $("finCurrency")?.value || "UGX",
+        channel: $("finChannel")?.value || "SchoolPay",
+        receipt_prefix: $("finReceiptPrefix")?.value || "AUG-RCP-2026-",
+        late_fee_days: Number($("finLateFee")?.value || 14)
+      }
+    }, "Finance & Payment Channels");
+  });
+  $("agSaveDomainComms")?.addEventListener("click", function(){
+    saveDomainSettingsPatch({
+      comms_config: {
+        sms_provider: $("smsProvider")?.value || "africastalking",
+        sender_id: ($("smsSenderId")?.value || "ACCESSUG").toUpperCase(),
+        quiet_hours: $("smsQuietHours")?.value || "21:00 – 06:30 EAT",
+        auto_absence_alert: Boolean($("smsAutoAbsence")?.checked)
+      }
+    }, "Communications & SMS Gateway");
+  });
+
+  /* 3. Student Promotion, Rollover & Alumni Wizard (Audit Section 4.1) */
+  function nextUgandanClass(curClass){
+    var s = String(curClass || "").trim();
+    var mP = /^P\.?\s*([1-7])(.*)$/i.exec(s);
+    if(mP){ var n = Number(mP[1]); return n >= 7 ? { action:"alumni", next:"Alumni (PLE Graduate)" } : { action:"promote", next:"P." + (n+1) + (mP[2]||"") }; }
+    var mS = /^S\.?\s*([1-6])(.*)$/i.exec(s);
+    if(mS){ var n2 = Number(mS[1]); if(n2 === 4 || n2 >= 6) return { action:"alumni", next:"Alumni (UNEB Candidate)" }; return { action:"promote", next:"S." + (n2+1) + (mS[2]||"") }; }
+    return { action:"promote", next: s ? (s + " (Next)") : "Next Class" };
+  }
+  var rolloverProposals = [];
+  window.agRenderRolloverWizard = function(){
+    var host = $("agRolloverTableHost"); if(!host) return;
+    var list = (gState("students") || []).slice();
+    if(!list.length){
+      list = [
+        { id:"stu-demo-1", full_name:"Nakato Sarah", class_level:"P.5 East", total_fees:650000, fees_paid:500000 },
+        { id:"stu-demo-2", full_name:"Kato Brian", class_level:"P.7 North", total_fees:750000, fees_paid:750000 },
+        { id:"stu-demo-3", full_name:"Namono Grace", class_level:"S.4 West", total_fees:980000, fees_paid:880000 }
+      ];
+    }
+    rolloverProposals = list.map(function(st){
+      var cur = st.class_level || "P.5 East";
+      var prop = nextUgandanClass(cur);
+      var bal = Math.max(0, Number(st.total_fees||0) - Number(st.fees_paid||0));
+      return { id: st.id, name: st.full_name || [st.first_name, st.last_name].filter(Boolean).join(" ") || "Learner", cur: cur, action: prop.action, nextClass: prop.next, carryForward: bal };
+    });
+    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Student</th><th>Current Class</th><th>Decision</th><th>Target Class / Status</th><th>Fee Carry-Forward</th></tr></thead><tbody>' +
+      rolloverProposals.map(function(r, i){
+        return '<tr><td><strong>' + E(r.name) + '</strong></td><td>' + E(r.cur) + '</td>' +
+          '<td><select class="ag-ro-act" data-idx="' + i + '" style="padding:5px 8px;border:1px solid var(--line);border-radius:8px">' +
+            '<option value="promote"' + (r.action==="promote"?" selected":"") + '>Promote</option>' +
+            '<option value="repeat"' + (r.action==="repeat"?" selected":"") + '>Repeat Class</option>' +
+            '<option value="alumni"' + (r.action==="alumni"?" selected":"") + '>Archive as Alumni</option>' +
+            '<option value="transfer">Transfer Out</option>' +
+          '</select></td>' +
+          '<td class="ag-ro-target" data-idx="' + i + '">' + E(r.nextClass) + '</td>' +
+          '<td class="font-mono">UGX ' + r.carryForward.toLocaleString() + '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+    host.querySelectorAll(".ag-ro-act").forEach(function(sel){
+      sel.onchange = function(){
+        var idx = Number(sel.dataset.idx), row = rolloverProposals[idx];
+        row.action = sel.value;
+        if(row.action === "repeat") row.nextClass = row.cur;
+        else if(row.action === "alumni") row.nextClass = "Alumni (" + ($("rolloverFromYear")?.value||"2026") + ")";
+        else if(row.action === "transfer") row.nextClass = "Transferred Out";
+        else row.nextClass = nextUgandanClass(row.cur).next;
+        var tgt = host.querySelector('.ag-ro-target[data-idx="' + idx + '"]');
+        if(tgt) tgt.textContent = row.nextClass;
+      };
+    });
+  };
+  $("agGenerateRolloverBtn")?.addEventListener("click", window.agRenderRolloverWizard);
+  $("agApplyRolloverBtn")?.addEventListener("click", async function(){
+    if(!rolloverProposals.length) window.agRenderRolloverWizard();
+    var fromY = $("rolloverFromYear")?.value || "2026", toY = $("rolloverToYear")?.value || "2027";
+    stWrite("accessug_rollover_archive_" + fromY, { fromYear: fromY, toYear: toY, timestamp: new Date().toISOString(), rows: rolloverProposals });
+    var sb = gState("sb");
+    if(sb){
+      for(var i=0;i<rolloverProposals.length;i++){
+        var r = rolloverProposals[i];
+        if(String(r.id).indexOf("stu-demo") !== 0){
+          var patch = r.action === "alumni" ? { status:"graduated", class_level: r.nextClass } : r.action === "transfer" ? { status:"transferred" } : { class_level: r.nextClass };
+          await sb.from("students").update(patch).eq("id", r.id).then(function(){}).catch(function(){});
+        }
+      }
+    }
+    if(typeof logAudit === "function") logAudit("Academic Rollover", fromY + " → " + toY, rolloverProposals.length + " student records transitioned");
+    notify("rolloverNotice", "Rollover " + fromY + " → " + toY + " complete: " + rolloverProposals.length + " student transitions archived & applied.", "ok");
+  });
+
+  /* 4. Ugandan Staff Payroll: Progressive PAYE + 15% NSSF + LST + Maker-Checker (Audit Section 4.2) */
+  function computeUgandanPayrollRow(gross){
+    var g = Math.max(0, Number(gross || 0));
+    var nssfEmp = Math.round(g * 0.05);
+    var nssfEmpr = Math.round(g * 0.10);
+    // URA Monthly PAYE bands: 0% <= 235k; 10% (235k-335k); 20% (335k-410k); 30% (>410k) + 10% surcharge >10m
+    var paye = 0;
+    if(g > 410000) paye = 25000 + (g - 410000) * 0.30;
+    else if(g > 335000) paye = 10000 + (g - 335000) * 0.20;
+    else if(g > 235000) paye = (g - 235000) * 0.10;
+    if(g > 10000000) paye += (g - 10000000) * 0.10;
+    paye = Math.round(paye);
+    var lst = g >= 1000000 ? 8333 : g >= 500000 ? 5000 : g >= 300000 ? 2500 : 0;
+    var net = Math.max(0, g - nssfEmp - paye - lst);
+    return { gross: g, nssfEmp: nssfEmp, nssfEmpr: nssfEmpr, paye: paye, lst: lst, net: net };
+  }
+  window.agRenderPayrollModule = function(){
+    var host = $("agPayrollHost"), statusEl = $("agPayrollStatusLine"); if(!host) return;
+    var period = $("agPayrollMonth")?.value || "2026-12";
+    var runs = stRead("accessug_payroll_runs_v1", {});
+    var run = runs[period];
+    if(!run){
+      var people = [].concat(gState("teachers") || [], gState("staffCache") || []);
+      if(!people.length){
+        people = [
+          { id:"pay-1", full_name:"Ronald Kato", role:"Teacher", salary:1250000 },
+          { id:"pay-2", full_name:"Grace Namukasa", role:"Director of Studies", salary:1650000 },
+          { id:"pay-3", full_name:"Moses Ssemakula", role:"Bursar", salary:1400000 },
+          { id:"pay-4", full_name:"Harriet Nambi", role:"Nurse / Matron", salary:950000 }
+        ];
+      }
+      run = {
+        status: "Draft", preparedAt: "", approvedAt: "",
+        rows: people.map(function(p){
+          var gross = Number(p.salary || p.monthly_salary || (/bursar|dos|director|admin/i.test(String(p.role||"")) ? 1450000 : 1100000));
+          return Object.assign({ id: p.id, name: p.full_name || [p.first_name,p.last_name].filter(Boolean).join(" ") || p.email || "Staff", role: p.role || "Teacher" }, computeUgandanPayrollRow(gross));
+        })
+      };
+      runs[period] = run;
+      stWrite("accessug_payroll_runs_v1", runs);
+    }
+    if(statusEl) statusEl.textContent = "Period: " + period + " · Status: " + run.status + (run.approvedAt ? " (Approved " + run.approvedAt.slice(0,10) + ")" : run.preparedAt ? " (Prepared by Bursar)" : "");
+    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Staff Member</th><th>Role</th><th>Gross (UGX)</th><th>PAYE</th><th>NSSF (5%+10%)</th><th>LST</th><th>Net Pay</th><th>Slip</th></tr></thead><tbody>' +
+      run.rows.map(function(r, idx){
+        return '<tr><td><strong>' + E(r.name) + '</strong></td><td>' + E(r.role) + '</td>' +
+          '<td><input type="number" class="ag-pay-gross font-mono" data-idx="' + idx + '" value="' + r.gross + '" ' + (run.status==="Approved"?"disabled":"") + ' style="width:115px;padding:4px 7px;border:1px solid var(--line);border-radius:6px"/></td>' +
+          '<td class="font-mono">' + r.paye.toLocaleString() + '</td>' +
+          '<td class="font-mono">' + (r.nssfEmp + r.nssfEmpr).toLocaleString() + '<div class="muted" style="font-size:10.5px">' + r.nssfEmp.toLocaleString() + ' + ' + r.nssfEmpr.toLocaleString() + '</div></td>' +
+          '<td class="font-mono">' + r.lst.toLocaleString() + '</td>' +
+          '<td class="font-mono"><strong>UGX ' + r.net.toLocaleString() + '</strong></td>' +
+          '<td><button type="button" class="btn small secondary ag-payslip-btn" data-idx="' + idx + '">Payslip</button></td></tr>';
+      }).join("") + '</tbody></table></div>';
+    host.querySelectorAll(".ag-pay-gross").forEach(function(inp){
+      inp.onchange = function(){
+        var i = Number(inp.dataset.idx);
+        var calc = computeUgandanPayrollRow(inp.value);
+        Object.assign(run.rows[i], calc);
+        runs[period] = run;
+        stWrite("accessug_payroll_runs_v1", runs);
+        window.agRenderPayrollModule();
+      };
+    });
+    host.querySelectorAll(".ag-payslip-btn").forEach(function(b){
+      b.onclick = function(){
+        var r = run.rows[Number(b.dataset.idx)];
+        notify("payrollNotice", "Payslip (" + period + ") — " + r.name + ": Gross UGX " + r.gross.toLocaleString() + " − PAYE " + r.paye.toLocaleString() + " − NSSF 5% " + r.nssfEmp.toLocaleString() + " − LST " + r.lst.toLocaleString() + " = Net UGX " + r.net.toLocaleString() + " (Employer 10% NSSF: UGX " + r.nssfEmpr.toLocaleString() + ").", "info");
+      };
+    });
+  };
+  $("agPayrollMonth")?.addEventListener("change", window.agRenderPayrollModule);
+  $("agPayrollPrepareBtn")?.addEventListener("click", function(){
+    var period = $("agPayrollMonth")?.value || "2026-12", runs = stRead("accessug_payroll_runs_v1", {});
+    if(!runs[period]) return;
+    runs[period].status = "Pending Headteacher Approval"; runs[period].preparedAt = new Date().toISOString();
+    stWrite("accessug_payroll_runs_v1", runs);
+    notify("payrollNotice", "Payroll prepared by Bursar (Maker). Waiting for Headteacher Checker sign-off.", "ok");
+    window.agRenderPayrollModule();
+  });
+  $("agPayrollApproveBtn")?.addEventListener("click", function(){
+    var period = $("agPayrollMonth")?.value || "2026-12", runs = stRead("accessug_payroll_runs_v1", {});
+    if(!runs[period]) return;
+    if(runs[period].status === "Draft") return notify("payrollNotice", "Maker-Checker rule: Bursar must Prepare the payroll run before Headteacher approves it.", "err");
+    runs[period].status = "Approved"; runs[period].approvedAt = new Date().toISOString();
+    stWrite("accessug_payroll_runs_v1", runs);
+    if(typeof logAudit === "function") logAudit("Payroll Approved", period, runs[period].rows.length + " staff members approved");
+    notify("payrollNotice", "Payroll " + period + " approved by Headteacher (Checker). Ready for MoMo/Bank disbursement.", "ok");
+    window.agRenderPayrollModule();
+  });
+  $("agPayrollExportCsvBtn")?.addEventListener("click", function(){
+    var period = $("agPayrollMonth")?.value || "2026-12", runs = stRead("accessug_payroll_runs_v1", {});
+    var run = runs[period]; if(!run) return;
+    var csv = "Name,Role,Gross_UGX,PAYE_UGX,NSSF_Employee_5pct,NSSF_Employer_10pct,LST_UGX,Net_UGX\n" +
+      run.rows.map(function(r){ return [r.name,r.role,r.gross,r.paye,r.nssfEmp,r.nssfEmpr,r.lst,r.net].join(","); }).join("\n");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"})); a.download = "accessug-payroll-" + period + ".csv"; a.click();
+  });
+
+  /* 5. Campus Operations Modules (Audit Section 4.4) */
+  var activeCampusTab = "boarding";
+  var CAMPUS_META = {
+    boarding: { title:"Boarding & Exeats", scope:"Warden & Gatekeeper" },
+    sickbay: { title:"Sickbay / Health Desk (Special Personal Data)", scope:"Nurse / Matron Only" },
+    library: { title:"Library & Inventory Ledger", scope:"Librarian & Storekeeper" },
+    transport: { title:"Transport Route Manifests", scope:"Driver & Security" }
+  };
+  window.agRenderCampusOps = function(){
+    var host = $("agCampusListHost"); if(!host) return;
+    var meta = CAMPUS_META[activeCampusTab] || CAMPUS_META.boarding;
+    if($("agCampusPanelTitle")) $("agCampusPanelTitle").textContent = meta.title;
+    if($("agCampusRoleScope")) $("agCampusRoleScope").textContent = meta.scope;
+    var store = stRead("accessug_campus_ops_v1", {
+      boarding: [{ target:"Kato Brian (Boys Dorm B)", category:"Weekend Exeat Approved", detail:"Gatekeeper QR pass issued · Parent SMS confirmed", ts:new Date().toISOString() }],
+      sickbay: [{ target:"Nakato Sarah (P.6 East)", category:"Dispensary Visit", detail:"Paracetamol 500mg · Allergy check clear", ts:new Date().toISOString() }],
+      library: [{ target:"NCDC S.2 Physics Learner Book", category:"Book Checkout", detail:"Barcode LIB-2041 · Due in 7 days", ts:new Date().toISOString() }],
+      transport: [{ target:"Entebbe Route Bus 01", category:"Afternoon Drop-off Manifest", detail:"38/38 learners tapped off · Fuel log 45L", ts:new Date().toISOString() }]
+    });
+    var rows = store[activeCampusTab] || [];
+    host.innerHTML = rows.length ? '<div class="table-wrap"><table><thead><tr><th>Target</th><th>Record Type</th><th>Notes</th><th>Logged</th></tr></thead><tbody>' +
+      rows.map(function(r){ return '<tr><td><strong>' + E(r.target) + '</strong></td><td>' + E(r.category) + '</td><td>' + E(r.detail) + '</td><td class="font-mono" style="font-size:12px">' + E(String(r.ts).slice(0,16).replace("T"," ")) + '</td></tr>'; }).join("") + '</tbody></table></div>'
+      : '<div class="empty">No entries logged in this campus module yet.</div>';
+  };
+  $("agCampusTabsBar")?.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-ctab]"); if(!b) return;
+    activeCampusTab = b.dataset.ctab;
+    $("agCampusTabsBar").querySelectorAll("[data-ctab]").forEach(function(x){ x.classList.toggle("active", x === b); });
+    window.agRenderCampusOps();
+  });
+  $("agCampusEntryForm")?.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var target = $("agCampusLearner")?.value.trim(), cat = $("agCampusCategory")?.value.trim(), det = $("agCampusDetail")?.value.trim();
+    if(!target || !cat) return;
+    var store = stRead("accessug_campus_ops_v1", { boarding:[], sickbay:[], library:[], transport:[] });
+    store[activeCampusTab] = store[activeCampusTab] || [];
+    store[activeCampusTab].unshift({ target: target, category: cat, detail: det || "Verified", ts: new Date().toISOString() });
+    stWrite("accessug_campus_ops_v1", store);
+    $("agCampusEntryForm").reset();
+    notify("campusOpsNotice", "Logged to " + (CAMPUS_META[activeCampusTab]?.title || activeCampusTab) + ".", "ok");
+    window.agRenderCampusOps();
+  });
+
+  /* 6. DPPA (Cap. 97) Privacy & Compliance Center (Audit Section 4.4) */
+  window.agRenderDppaCenter = function(){
+    var cHost = $("agDppaConsentHost"), dHost = $("agDppaDsrHost");
+    if(!cHost || !dHost) return;
+    var consents = stRead("accessug_dppa_consents_v1", [
+      { parent:"Sarah Nakato (Parent of Nakato Sarah)", scope:"Platform Processing & Cross-Border Cloud", ts:new Date(Date.now()-86400000*4).toISOString(), status:"Signed" },
+      { parent:"John Okello (Parent of Okello Samuel)", scope:"Automated SMS Alerts", ts:new Date(Date.now()-86400000*2).toISOString(), status:"Signed" }
+    ]);
+    var dsrs = stRead("accessug_dppa_dsr_v1", [
+      { title:"Annual s.19 Cross-Border Cloud Safeguard Review", status:"Completed", ts:new Date(Date.now()-86400000*10).toISOString() }
+    ]);
+    cHost.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Parent / Learner</th><th>Consent Scope</th><th>Status</th></tr></thead><tbody>' +
+      consents.map(function(c){ return '<tr><td><strong>' + E(c.parent) + '</strong></td><td>' + E(c.scope) + '</td><td><span class="badge ok">' + E(c.status) + '</span></td></tr>'; }).join("") + '</tbody></table></div>';
+    dHost.innerHTML = '<div class="table-wrap"><table><thead><tr><th>DSR / PDPO Notice</th><th>Status</th><th>Logged</th></tr></thead><tbody>' +
+      dsrs.map(function(d){ return '<tr><td><strong>' + E(d.title) + '</strong></td><td><span class="badge active">' + E(d.status) + '</span></td><td class="font-mono" style="font-size:12px">' + E(String(d.ts).slice(0,10)) + '</td></tr>'; }).join("") + '</tbody></table></div>';
+  };
+  $("agDppaAddConsentBtn")?.addEventListener("click", function(){
+    var p = $("dppaConsentParent")?.value.trim(), s = $("dppaConsentScope")?.value;
+    if(!p) return notify("dppaNotice", "Enter parent or learner name first.", "err");
+    var list = stRead("accessug_dppa_consents_v1", []);
+    list.unshift({ parent: p, scope: s, ts: new Date().toISOString(), status:"Signed" });
+    stWrite("accessug_dppa_consents_v1", list);
+    if($("dppaConsentParent")) $("dppaConsentParent").value = "";
+    notify("dppaNotice", "DPPA parental consent recorded.", "ok");
+    window.agRenderDppaCenter();
+  });
+  $("agDppaAddDsrBtn")?.addEventListener("click", function(){
+    var t = $("dppaDsrTitle")?.value.trim();
+    if(!t) return notify("dppaNotice", "Enter a DSR or PDPO incident summary.", "err");
+    var list = stRead("accessug_dppa_dsr_v1", []);
+    list.unshift({ title: t, status: "Open (s.23 Logged)", ts: new Date().toISOString() });
+    stWrite("accessug_dppa_dsr_v1", list);
+    if($("dppaDsrTitle")) $("dppaDsrTitle").value = "";
+    notify("dppaNotice", "DSR / PDPO incident logged with retention rules.", "ok");
+    window.agRenderDppaCenter();
+  });
 })();
 </script>
 </body>

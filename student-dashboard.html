@@ -2202,7 +2202,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -2244,6 +2244,10 @@ window.AG_PRIMARY = (function () {
 <button class="logout" id="logoutBtn" type="button">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
         Log out
+      </button>
+<button class="logout" id="wipeDeviceBtn" type="button" style="margin-top:6px;background:rgba(220,38,38,.12);color:#fca5a5;border:1px solid rgba(248,113,113,.35)" title="Sign out and clear offline data from this shared device">
+<svg fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M3 6h18M8 6V4h8v2m1 0v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6"></path></svg>
+        Sign Out &amp; Wipe Device
       </button>
 </div>
 </aside>
@@ -2289,6 +2293,16 @@ window.AG_PRIMARY = (function () {
 <strong>School Administration Notice</strong>
 <div class="muted" id="studentGovernanceText"></div>
 </div>
+</div>
+<div class="card hidden" id="agParentChildSwitcherBar" style="margin-bottom:14px;padding:12px 16px;border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface)">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <span class="badge active" style="background:rgba(21,150,107,.14);color:#0f766e">Parent Guardian View</span>
+    <label for="agParentChildSelect" style="font-size:12px;font-weight:700;color:var(--muted)">Viewing Child:</label>
+    <select id="agParentChildSelect" style="min-width:220px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:13px"></select>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="font-size:12px;color:var(--muted)">Combined Family Fee Balance: <strong class="font-mono" id="agParentFamilyFeeBadge" style="color:var(--ink)">—</strong></div>
+  </div>
 </div>
 <!-- DASHBOARD HOME -->
 <section class="page active" id="home">
@@ -2493,6 +2507,29 @@ window.AG_PRIMARY = (function () {
 <div class="card stat"><div class="kpi-icon kpi-green"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9 12l2 2 4-4"></path></svg></div><div class="label" style="margin-top:8px">Attended</div><div class="value font-mono" id="attPresent">0</div><div class="sub" id="attPresentPct">0%</div></div>
 <div class="card stat"><div class="kpi-icon kpi-amber"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><line x1="15" x2="9" y1="9" y2="15"></line><line x1="9" x2="15" y1="9" y2="15"></line></svg></div><div class="label" style="margin-top:8px">Absent</div><div class="value font-mono" id="attAbsent">0</div><div class="sub" id="attAbsentPct">0%</div></div>
 <div class="card stat"><div class="kpi-icon kpi-blue"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4l2 2"></path></svg></div><div class="label" style="margin-top:8px">Authorized Absence</div><div class="value font-mono" id="attAuthorized">0</div><div class="sub" id="attAuthorizedPct">0%</div></div>
+</div>
+<div class="card" id="agStudentAbsenceCard" style="margin-top:18px">
+  <div class="card-head">
+    <div><h3>Structured Absence Request &amp; Excuse Notes</h3><div class="muted">Submit medical or family absence excuses directly to your Class Teacher for approval into Authorized Absence.</div></div>
+    <span class="badge neutral" id="agAbsCountBadge">0 requests</span>
+  </div>
+  <div class="notice" id="agAbsNotice"></div>
+  <form id="agAbsForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px;align-items:end">
+    <div class="field"><label for="agAbsDateFrom">Start Date *</label><input id="agAbsDateFrom" type="date" required style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"/></div>
+    <div class="field"><label for="agAbsDateTo">End Date</label><input id="agAbsDateTo" type="date" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"/></div>
+    <div class="field"><label for="agAbsType">Excuse Category *</label>
+      <select id="agAbsType" required style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)">
+        <option value="Medical / Sickbay">Medical / Hospital</option>
+        <option value="Family Bereavement">Family Bereavement</option>
+        <option value="Official Travel / Visa">Official Travel</option>
+        <option value="Religious / Cultural">Religious / Cultural</option>
+        <option value="Other Authorized Reason">Other Excuse</option>
+      </select>
+    </div>
+    <div class="field" style="grid-column:1/-1"><label for="agAbsReason">Detailed Excuse Note / Parent Explanation *</label><input id="agAbsReason" placeholder="e.g. Clinic visit with Dr. Mukasa at Mengo Hospital; medical chit attached at gate." required style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)"/></div>
+    <div><button class="btn" id="agAbsSubmitBtn" type="submit">Submit Absence Request</button></div>
+  </form>
+  <div id="agAbsList" style="margin-top:14px;display:grid;gap:8px"></div>
 </div>
 </section>
 <!-- BEHAVIOUR & SCALE -->
@@ -4127,6 +4164,43 @@ let calViewDate = new Date();
 let officialCalendarEvents = [];
 let timetableSlots = [];
 let charts = {};
+
+window.AccessApp = window.AccessApp || {};
+window.AccessApp.state = {
+  get sb() { return supabaseClient; },
+  get supabaseClient() { return supabaseClient; },
+  get session() { return session; },
+  get authUser() { return authUser; },
+  get student() { return student; },
+  get school() { return school; },
+  get studentSchoolId() { return studentSchoolId; },
+  get parentMode() { return parentMode; },
+  get attendance() { return attendance; },
+  get behaviour() { return behaviour; },
+  get assessments() { return assessments; },
+  get endResults() { return endResults; },
+  get feeSummary() { return feeSummary; },
+  get notificationsCache() { return notificationsCache; },
+  get governanceState() { return governanceState; },
+  get officialCalendarEvents() { return officialCalendarEvents; },
+  get timetableSlots() { return timetableSlots; },
+  get charts() { return charts; },
+  get esc() { return esc; },
+  get toast() { return toast; },
+  get notice() { return typeof notice === "function" ? notice : undefined; },
+  get weekKey() { return typeof weekKey === "function" ? weekKey : undefined; },
+  get gradeFromPercent() { return typeof gradeFromPercent === "function" ? gradeFromPercent : undefined; },
+  get renderBehaviour() { return typeof renderBehaviour === "function" ? renderBehaviour : undefined; },
+  get loadAssessments() { return typeof loadAssessments === "function" ? loadAssessments : undefined; },
+  get loadEndTerm() { return typeof loadEndTerm === "function" ? loadEndTerm : undefined; },
+  get loadStudentResults() { return typeof loadStudentResults === "function" ? loadStudentResults : undefined; },
+  get loadAttendance() { return typeof loadAttendance === "function" ? loadAttendance : undefined; },
+  get loadFees() { return typeof loadFees === "function" ? loadFees : undefined; },
+  get loadInbox() { return typeof loadInbox === "function" ? loadInbox : undefined; },
+  get loadNotifications() { return typeof loadNotifications === "function" ? loadNotifications : undefined; },
+  get renderStudentHomeOverviewSchedule() { return typeof renderStudentHomeOverviewSchedule === "function" ? renderStudentHomeOverviewSchedule : undefined; },
+  get studentName() { return typeof studentName === "function" ? studentName : undefined; }
+};
 
 const $ = (id) => document.getElementById(id);
 const val = (id) => String($(id)?.value ?? "").trim();
@@ -6307,6 +6381,19 @@ $("dashSyncBtn")?.addEventListener("click", async () => {
 });
 
 $("logoutBtn")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); redirectLogin(); });
+$("wipeDeviceBtn")?.addEventListener("click", async () => {
+  if (!confirm("Sign out and wipe all cached offline school data from this shared device?")) return;
+  try { await supabaseClient.auth.signOut(); } catch {}
+  try { if (window.AccessOffline?.forgetDevice) await AccessOffline.forgetDevice(); } catch {}
+  try {
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith("accessug_") || k.startsWith("proca_") || k.startsWith("sb-")) localStorage.removeItem(k);
+    });
+    sessionStorage.clear();
+  } catch {}
+  try { indexedDB.deleteDatabase("accessug_sync_v2"); indexedDB.deleteDatabase("accessug_offline_v1"); } catch {}
+  redirectLogin();
+});
 $("errorLogout")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); redirectLogin(); });
 $("closeError")?.addEventListener("click", () => $("errorModal")?.classList.remove("show"));
 supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") redirectLogin(); });
@@ -6326,7 +6413,11 @@ init();
   var E = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
-  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }   // read a page-level let/const/function by name
+  function g(name) {
+    var st = window.AccessApp && window.AccessApp.state;
+    if (st && name in st) return st[name];
+    return typeof window[name] !== "undefined" ? window[name] : undefined;
+  }
 
   /* ================= 1) PASSWORD RESET FORM ================= */
   function initRecovery() {
@@ -6736,7 +6827,7 @@ var tries=0,t=setInterval(async function(){try{if(typeof timetableSlots!=="undef
 @media(max-width:780px){.ag-prof-tile{padding:12px}.ag-prof-av{width:48px;height:48px}.ag-prof-row .nm{font-size:15px}}
 </style>
 <script id="agOverviewJs">(function(){var $=function(i){return document.getElementById(i)};
-function g(n){try{return(0,eval)(n)}catch(e){return null}}
+function g(n){var st=window.AccessApp&&window.AccessApp.state;if(st&&n in st)return st[n];return typeof window[n]!=="undefined"?window[n]:null}
 var KIND=document.querySelector(".student-welcome-hero")?"student":document.querySelector(".teacher-welcome-hero")?"teacher":$("schoolSub")?"school":$("welcomeHeading")?"admin":"";if(!KIND)return;
 var hero=KIND==="admin"?document.querySelector(".adm-hero"):KIND==="school"?($("welcome")||{}).closest&&$("welcome").closest(".hero"):document.querySelector(".student-welcome-hero,.teacher-welcome-hero");
 var grid=KIND==="admin"?document.querySelector(".adm-kpi-grid"):hero&&hero.parentNode.querySelector(".kpi-grid");if(!hero||!grid)return;
@@ -8451,6 +8542,199 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
     __agRefresh();
     __agPanes.forEach(__agAutoResizePane);
   }, 500);
+})();
+</script>
+<script id="agStudentAuditExtrasJs">
+(function () {
+  "use strict";
+  if (window.__agStudentAuditExtrasInit) return;
+  window.__agStudentAuditExtrasInit = true;
+
+  var ABS_KEY = "accessug_absence_requests_v1";
+  var CHILDREN_KEY = "accessug_parent_children_v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  function stGet(k) {
+    var st = window.AccessApp && window.AccessApp.state;
+    return st && k in st ? st[k] : undefined;
+  }
+
+  function readAbsRequests() {
+    try { return JSON.parse(localStorage.getItem(ABS_KEY) || "[]"); } catch { return []; }
+  }
+  function writeAbsRequests(list) {
+    try { localStorage.setItem(ABS_KEY, JSON.stringify(list)); } catch {}
+  }
+
+  function renderAbsenceRequests() {
+    var box = $("agAbsList");
+    var badge = $("agAbsCountBadge");
+    if (!box) return;
+    var stu = stGet("student");
+    var all = readAbsRequests();
+    var mine = stu && stu.id
+      ? all.filter(function (r) { return !r.studentId || String(r.studentId) === String(stu.id); })
+      : all;
+    if (badge) badge.textContent = mine.length + " request" + (mine.length === 1 ? "" : "s");
+    if (!mine.length) {
+      box.innerHTML = '<div class="empty">No absence excuse requests submitted yet.</div>';
+      return;
+    }
+    box.innerHTML = mine.map(function (r) {
+      var st = String(r.status || "Pending");
+      var badgeCls = st.toLowerCase().indexOf("approved") >= 0 ? "active" : st.toLowerCase().indexOf("declined") >= 0 ? "danger" : "warn";
+      return '<div style="padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">' +
+        '<div><strong>' + esc(r.reasonType || "Absence Excuse") + '</strong> · <span class="font-mono" style="font-size:12px">' + esc(r.dateFrom) + (r.dateTo && r.dateTo !== r.dateFrom ? " → " + esc(r.dateTo) : "") + '</span>' +
+        '<div class="muted" style="font-size:13px;margin-top:3px">' + esc(r.reasonDetail || r.note || "") + '</div>' +
+        '<div class="muted" style="font-size:11px;margin-top:4px">Submitted ' + esc(r.submittedAt || "") + (r.reviewedBy ? " · Reviewed by " + esc(r.reviewedBy) : "") + '</div></div>' +
+        '<span class="badge ' + badgeCls + '">' + esc(st) + '</span></div>';
+    }).join("");
+  }
+
+  function wireAbsenceForm() {
+    var form = $("agAbsForm");
+    if (!form) return;
+    var df = $("agAbsDateFrom");
+    if (df && !df.value) df.value = new Date().toISOString().slice(0, 10);
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var dateFrom = $("agAbsDateFrom")?.value || "";
+      var dateTo = $("agAbsDateTo")?.value || dateFrom;
+      var reasonType = $("agAbsType")?.value || "Medical / Sickbay";
+      var reasonDetail = ($("agAbsReason")?.value || "").trim();
+      var noticeEl = $("agAbsNotice");
+      if (!dateFrom || !reasonDetail) return;
+
+      var stu = stGet("student") || {};
+      var schoolId = stGet("studentSchoolId") || stu.school_id || localStorage.getItem("accessug_school_id") || "";
+      var parentMode = !!stGet("parentMode");
+      var sName = [stu.first_name, stu.last_name].filter(Boolean).join(" ").trim() || stu.full_name || localStorage.getItem("accessug_student_name") || "Student";
+      var req = {
+        id: "abs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        studentId: stu.id || localStorage.getItem("accessug_student_id") || "",
+        studentName: sName,
+        className: stu._resolvedClassName || stu.class_level || "",
+        classId: stu.class_id || "",
+        schoolId: schoolId,
+        dateFrom: dateFrom,
+        dateTo: dateTo,
+        reasonType: reasonType,
+        reasonDetail: reasonDetail,
+        submittedBy: parentMode ? "Parent / Guardian" : sName,
+        status: "Pending",
+        submittedAt: new Date().toLocaleString()
+      };
+
+      var list = readAbsRequests();
+      list.unshift(req);
+      writeAbsRequests(list);
+
+      var db = stGet("sb");
+      if (db && stu.id && schoolId && !(window.AccessOffline && AccessOffline.isOffline && AccessOffline.isOffline())) {
+        try {
+          await db.from("attendance_requests").insert({
+            school_id: schoolId,
+            student_id: stu.id,
+            class_id: stu.class_id || null,
+            request_date: dateFrom,
+            end_date: dateTo,
+            reason: reasonType + ": " + reasonDetail,
+            status: "pending"
+          });
+        } catch {}
+      }
+
+      if ($("agAbsReason")) $("agAbsReason").value = "";
+      if (noticeEl) {
+        noticeEl.className = "notice show ok";
+        noticeEl.textContent = "Absence request submitted to Class Teacher for review.";
+      }
+      renderAbsenceRequests();
+      var tst = stGet("toast");
+      if (typeof tst === "function") tst("Absence request sent to Class Teacher.");
+    });
+  }
+
+  async function initParentMultiChildSwitcher() {
+    var bar = $("agParentChildSwitcherBar");
+    var sel = $("agParentChildSelect");
+    var feeBadge = $("agParentFamilyFeeBadge");
+    if (!bar || !sel) return;
+
+    var isParent = !!stGet("parentMode") || localStorage.getItem("accessug_parent_mode") === "true" || new URLSearchParams(location.search).get("parent") === "1";
+    var db = stGet("sb");
+    var user = stGet("authUser");
+    var currentStudent = stGet("student");
+    var children = [];
+
+    if (db && user && !(window.AccessOffline && AccessOffline.isOffline && AccessOffline.isOffline())) {
+      try {
+        var links = await db.from("parent_student_links").select("student_id").eq("parent_user_id", user.id);
+        var ids = (links.data || []).map(function (l) { return l.student_id; }).filter(Boolean);
+        if (ids.length) {
+          var sr = await db.from("students").select("id,first_name,last_name,full_name,class_level,fees_balance,fee_balance,parent_email").in("id", ids);
+          if (!sr.error && sr.data) children = sr.data;
+        }
+      } catch {}
+      if (!children.length && user.email) {
+        try {
+          var sr2 = await db.from("students").select("id,first_name,last_name,full_name,class_level,fees_balance,fee_balance,parent_email").ilike("parent_email", user.email);
+          if (!sr2.error && sr2.data) children = sr2.data;
+        } catch {}
+      }
+    }
+
+    if (!children.length) {
+      try {
+        var stored = JSON.parse(localStorage.getItem(CHILDREN_KEY) || "[]");
+        if (Array.isArray(stored)) children = stored;
+      } catch {}
+    }
+
+    if (currentStudent && currentStudent.id && !children.some(function (c) { return String(c.id) === String(currentStudent.id); })) {
+      children.unshift(currentStudent);
+    }
+
+    if (children.length > 0) {
+      try { localStorage.setItem(CHILDREN_KEY, JSON.stringify(children)); } catch {}
+    }
+
+    if (!isParent && children.length < 2) return;
+
+    bar.classList.remove("hidden");
+    var activeId = String((currentStudent && currentStudent.id) || localStorage.getItem("accessug_student_id") || "");
+    sel.innerHTML = children.map(function (c) {
+      var nm = [c.first_name, c.last_name].filter(Boolean).join(" ").trim() || c.full_name || "Learner";
+      var cls = c._resolvedClassName || c.class_level || "";
+      return '<option value="' + esc(c.id) + '"' + (String(c.id) === activeId ? " selected" : "") + '>' + esc(nm + (cls ? " (" + cls + ")" : "")) + '</option>';
+    }).join("");
+
+    var totalBal = children.reduce(function (sum, c) {
+      var b = Number(c.fees_balance ?? c.fee_balance ?? 0);
+      return sum + (isFinite(b) ? b : 0);
+    }, 0);
+    if (feeBadge) feeBadge.textContent = "UGX " + totalBal.toLocaleString();
+
+    sel.onchange = function () {
+      var nextId = sel.value;
+      if (!nextId || nextId === activeId) return;
+      localStorage.setItem("accessug_parent_mode", "true");
+      localStorage.setItem("accessug_student_id", nextId);
+      location.reload();
+    };
+  }
+
+  wireAbsenceForm();
+  renderAbsenceRequests();
+  window.addEventListener("storage", function (e) {
+    if (e.key === ABS_KEY) renderAbsenceRequests();
+  });
+  setTimeout(renderAbsenceRequests, 900);
+  setTimeout(initParentMultiChildSwitcher, 1200);
 })();
 </script>
 </body>

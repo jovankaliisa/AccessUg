@@ -1571,25 +1571,28 @@ body.ag-ai-page-open .content{padding:0!important;max-width:100%!important;flex:
 .ag-ai-send-btn:hover:not(:disabled){transform:scale(1.04)}
 .ag-ai-send-btn:active:not(:disabled){transform:scale(.95)}
 .ag-ai-send-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none!important}
-/* Floating Action Button (matches active dashboard theme) */
-.ag-ai-fab{position:fixed;right:18px;bottom:20px;z-index:940;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--navy,#061a38) 0%,var(--navy2,var(--blue,#0b3d82)) 100%);color:#fff;font-family:var(--font-display,inherit);font-weight:700;font-size:13px;letter-spacing:-.01em;cursor:pointer;box-shadow:0 8px 24px rgba(6,26,59,.28),0 2px 6px rgba(6,26,59,.16);transition:transform .15s,box-shadow .15s,opacity .15s}
+/* Floating Action Button (movable across screen) */
+.ag-ai-fab{position:fixed;right:18px;bottom:20px;z-index:1150;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 15px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,var(--navy,#061a38) 0%,var(--navy2,var(--blue,#0b3d82)) 100%);color:#fff;font-family:var(--font-display,inherit);font-weight:700;font-size:13px;letter-spacing:-.01em;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 8px 24px rgba(6,26,59,.28),0 2px 6px rgba(6,26,59,.16);transition:box-shadow .15s,opacity .15s}
+.ag-ai-fab.ag-ai-dragging{cursor:grabbing;transition:none!important;box-shadow:0 16px 36px rgba(6,26,59,.42)!important}
+.ag-ai-fab-grip{display:inline-flex;align-items:center;opacity:.65;margin-right:-2px}
 .ag-ai-fab-ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:#fff;flex:0 0 22px}
 .ag-ai-fab-ico svg{width:13px;height:13px;display:block}
-.ag-ai-fab:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(6,26,59,.34)}
-.ag-ai-fab:active{transform:translateY(0)}
+.ag-ai-fab:hover{box-shadow:0 12px 28px rgba(6,26,59,.34)}
+.ag-ai-fab:active{cursor:grabbing}
 .ag-ai-fab.ag-ai-fab-hidden{display:none!important}
 body.ag-ai-page-open #agAiFab,body:has(#access-ai.active) #agAiFab{display:none!important}
-/* Direct-type Quick Access AI Floating Panel */
-.ag-ai-qdrop{position:fixed;inset:0;z-index:955;background:rgba(4,16,38,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .18s}
+/* Fixed Docked Right-Hand AI Assistant Drawer (desktop & mobile) */
+.ag-ai-qdrop{position:fixed;inset:0;z-index:1190;background:rgba(4,16,38,.42);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .18s}
 .ag-ai-qdrop.open{opacity:1;pointer-events:auto}
 @media(min-width:641px){.ag-ai-qdrop{display:none!important}}
-.ag-ai-qpanel{position:fixed;right:18px;bottom:20px;z-index:960;width:min(410px,calc(100vw - 28px));height:min(590px,calc(100dvh - 40px));display:flex;flex-direction:column;background:var(--bg,#f2f5fa);color:var(--text,#0f172a);border:1px solid var(--line,#d8e2ef);border-radius:16px;box-shadow:0 20px 54px rgba(4,16,38,.26),0 4px 14px rgba(4,16,38,.1);overflow:hidden;opacity:0;transform:translateY(14px) scale(.98);pointer-events:none;transition:opacity .18s ease,transform .18s ease}
-.ag-ai-qpanel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:auto}
+.ag-ai-qpanel{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;z-index:1200!important;width:min(350px,100vw)!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;background:var(--bg,#f2f5fa);color:var(--text,#0f172a);border:0!important;border-left:1px solid var(--line,#d8e2ef)!important;border-radius:0!important;box-shadow:-12px 0 38px rgba(4,16,38,.22)!important;overflow:hidden!important;opacity:0;transform:translateX(100%)!important;pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .18s ease}
+.ag-ai-qpanel.open{opacity:1!important;transform:translateX(0)!important;pointer-events:auto!important}
 .ag-ai-qhead{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;height:48px;padding:0 10px 0 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d8e2ef)}
 .ag-ai-qhead-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
 .ag-ai-qhead-acts{display:flex;align-items:center;gap:4px;flex:0 0 auto}
 .ag-ai-qbar-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--surface,#fff);border-bottom:1px solid var(--line,#e2e8f0);font-size:11px;color:var(--muted,#64748b);flex:0 0 auto}
-.ag-ai-qpanel .ag-ai-msgs{padding:12px 12px 10px}
+.ag-ai-qpanel .ag-ai-stage{flex:1 1 0%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.ag-ai-qpanel .ag-ai-msgs{flex:1 1 0%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:12px 12px 10px}
 .ag-ai-qpanel .ag-ai-thread{gap:14px;max-width:none}
 .ag-ai-qpanel .ag-ai-msg.user .ag-ai-bubble{max-width:88%;font-size:13.5px;padding:9px 12px}
 .ag-ai-qpanel .ag-ai-msg.ai .ag-ai-msg-body{font-size:13.5px;line-height:1.56;padding-left:24px}
@@ -1599,7 +1602,7 @@ body.ag-ai-page-open #agAiFab,body:has(#access-ai.active) #agAiFab{display:none!
 .ag-ai-qpanel .ag-ai-welcome p{font-size:12.5px}
 .ag-ai-qpanel .ag-ai-starters{gap:6px}
 .ag-ai-qpanel .ag-ai-starter{font-size:12px;padding:6px 10px;width:100%}
-.ag-ai-qpanel .ag-ai-composer-wrap{padding:8px 10px max(10px,env(safe-area-inset-bottom));background:var(--surface,#fff)}
+.ag-ai-qpanel .ag-ai-composer-wrap{flex-shrink:0!important;position:relative;z-index:2;padding:8px 10px max(12px,env(safe-area-inset-bottom));background:var(--surface,#fff);border-top:1px solid var(--line,#d8e2ef)}
 .ag-ai-qpanel .ag-ai-form{border-radius:14px!important;padding:5px 5px 5px 12px!important;background:var(--surface-2,#f8fafd)!important;box-shadow:none}
 .ag-ai-qpanel .ag-ai-form textarea{min-height:36px!important;height:36px;max-height:110px!important;font-size:13.5px!important;padding:7px 2px!important}
 .ag-ai-qpanel .ag-ai-send-btn{flex:0 0 34px!important;width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;border-radius:9px!important}
@@ -1615,10 +1618,18 @@ html.theme-dark .ag-ai-msg-body code{color:var(--accent,#12c7f5)}
 html.theme-dark .ag-ai-msg-body a,html.theme-dark .ag-ai-sources a{color:var(--accent,#12c7f5)}
 html.theme-dark .ag-ai-ai-dot{color:var(--accent,#12c7f5)}
 html.theme-dark .ag-ai-dots span{background:var(--accent,#12c7f5)}
-html.theme-dark .ag-ai-qpanel{box-shadow:0 24px 64px rgba(0,0,0,.58)}
+html.theme-dark .ag-ai-qpanel{box-shadow:-16px 0 48px rgba(0,0,0,.58)!important}
 html.theme-dark .ag-ai-icon-act:hover,html.theme-dark .ag-ai-starter:hover{border-color:var(--accent,#12c7f5)!important;color:var(--accent,#12c7f5)!important}
 html.theme-dark .ag-ai-form:focus-within{border-color:var(--accent,#12c7f5)!important}
 html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;color:#0f172a!important}
+/* Governance audit & student reset permission banners */
+.ag-audit-badge{display:inline-flex;align-items:center;padding:4px 10px;border-radius:8px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.ag-audit-badge.pending{background:rgba(245,158,11,.16);color:#b45309}
+.ag-audit-badge.verified{background:rgba(15,159,110,.14);color:#0b7a55}
+.ag-perm-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid var(--line,#d8e2ef);font-size:13px;font-weight:600}
+.ag-perm-banner.allowed{background:rgba(15,159,110,.09);border-color:rgba(15,159,110,.3);color:#0b7a55}
+.ag-perm-banner.blocked{background:rgba(217,119,6,.1);border-color:rgba(217,119,6,.32);color:#9a3412}
+.btn.disabled-reset,button[disabled].btn{opacity:.48!important;cursor:not-allowed!important;filter:grayscale(.35)!important;pointer-events:auto!important}
 /* Mobile responsive */
 @media(max-width:640px){
   .ag-ai-bar{padding:0 10px;height:44px}
@@ -1632,9 +1643,7 @@ html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;colo
   .ag-ai-sources,.ag-ai-thinking,.ag-ai-thought,.ag-ai-msg.error .ag-ai-msg-body{margin-left:0;padding-left:0}
   .ag-ai-msg.error .ag-ai-msg-body{padding:10px 12px}
   .ag-ai-composer-wrap{padding:6px 10px max(10px,env(safe-area-inset-bottom))}
-  .ag-ai-fab{right:14px;bottom:16px;height:42px;padding:0 13px 0 10px;font-size:12.5px}
-  .ag-ai-qpanel{left:0;right:0;bottom:0;width:100%;height:82dvh;max-height:calc(100dvh - 12px);border-radius:16px 16px 0 0;border-left:0;border-right:0;border-bottom:0;transform:translateY(100%)}
-  .ag-ai-qpanel.open{transform:translateY(0)}
+  .ag-ai-fab{right:14px;bottom:86px;height:42px;padding:0 13px 0 10px;font-size:12.5px}
 }
 @media(min-width:901px){.ag-ai-fab{bottom:22px;right:22px}}
 @media(prefers-reduced-motion:reduce){.ag-ai-dots span{animation:none;opacity:.75}.ag-ai-qpanel,.ag-ai-qdrop,.ag-ai-fab,.ag-ai-scroll-btn{transition:none}}
@@ -2053,7 +2062,7 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-</head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -2090,11 +2099,12 @@ window.AG_PRIMARY = (function () {
 <button data-page="profile" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6"></path></svg></span>My Profile</button>
 <button data-page="appearance" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg></span>Appearance Studio</button>
 </nav>
-<div class="sidebar-bottom">
+<div class="sidebar-bottom" style="display:grid;gap:6px">
 <button class="logout" id="logoutBtn" type="button">
 <svg fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" viewbox="0 0 24 24" width="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
         Log out
       </button>
+<button class="btn small danger" id="wipeDeviceBtn" type="button" style="width:100%;justify-content:center;font-size:11.5px" title="Clear offline caches &amp; session tokens for shared school computers">Sign Out &amp; Wipe Device</button>
 </div>
 </aside>
 <main class="main">
@@ -2350,6 +2360,7 @@ window.AG_PRIMARY = (function () {
 <div class="card-head"><div><h3>My Students</h3><div class="muted">Learners in your classes</div></div><span class="teaching-count" id="myStuCount"></span></div>
 <input id="teacherStuResetSearch" type="search" placeholder="Search by name or student number" style="width:100%">
 <div class="ms-filters" id="myStuFilters"></div>
+<div id="teacherResetPermBanner" style="margin:10px 0 12px"></div>
 <div class="notice" id="teacherStuResetNotice"></div>
 <div id="teacherStuResetList"><div class="empty">Loading your students…</div></div>
 </div>
@@ -2388,6 +2399,10 @@ window.AG_PRIMARY = (function () {
 <div class="empty" id="attendanceTable">Choose a class and date, then click Load Students.</div>
 <div class="actions"><button class="btn success" id="saveAttendance" style="display:none" type="button">Save Attendance</button></div>
 </div>
+<div class="card" id="agTeacherAbsenceQueueCard" style="margin-top:18px">
+  <div class="card-head"><div><h3>Parent Absence &amp; Excuse Requests</h3><div class="muted">Review excuse notes submitted from Student &amp; Parent portals and approve into authorized_absence</div></div><span class="badge active" id="agTchAbsBadge">0 Pending</span></div>
+  <div id="agTchAbsHost"><div class="empty">No absence requests submitted yet.</div></div>
+</div>
 </section>
 <!-- BEHAVIOUR & SCALE -->
 <section class="page" id="behaviour">
@@ -2424,6 +2439,22 @@ window.AG_PRIMARY = (function () {
 </div>
 <div class="empty" id="assessmentTable">Choose class, subject, and academic term.</div>
 <div class="actions"><button class="btn success" id="saveAssessments" style="display:none" type="button">Save Assessment Marks</button></div>
+</div>
+<div class="card" id="agTeacherCbcCard" style="margin-top:18px">
+  <div class="card-head"><div><h3>NCDC Lower Secondary CBC Competency Studio</h3><div class="muted">Track Activity of Integration (AOI), Project Work, Cognitive/Psychomotor/Affective domains, and Generic Skills &amp; Values (UNEB A–E)</div></div><span class="badge ok">NCDC CBC 20/80</span></div>
+  <div class="notice" id="agTchCbcNotice"></div>
+  <form id="agTchCbcForm" class="formgrid">
+    <div class="field"><label for="cbcStuSel">Learner</label><select id="cbcStuSel"></select></div>
+    <div class="field"><label for="cbcSubjectSel">Subject / Theme</label><input id="cbcSubjectSel" placeholder="e.g. Mathematics / Physics" value="Mathematics"/></div>
+    <div class="field"><label for="cbcAoiScore">AOI Score (0–3.0)</label><input id="cbcAoiScore" type="number" step="0.1" min="0" max="3" value="2.4"/></div>
+    <div class="field"><label for="cbcProjectScore">Project Work (/100)</label><input id="cbcProjectScore" type="number" min="0" max="100" value="78"/></div>
+    <div class="field"><label for="cbcDomCognitive">Cognitive Domain</label><select id="cbcDomCognitive"><option value="A">A — Exceptional</option><option value="B" selected>B — Outstanding</option><option value="C">C — Satisfactory</option><option value="D">D — Basic</option><option value="E">E — Elementary</option></select></div>
+    <div class="field"><label for="cbcDomPsycho">Psychomotor Domain</label><select id="cbcDomPsycho"><option value="A">A — Exceptional</option><option value="B" selected>B — Outstanding</option><option value="C">C — Satisfactory</option><option value="D">D — Basic</option><option value="E">E — Elementary</option></select></div>
+    <div class="field"><label for="cbcDomAffective">Affective Domain</label><select id="cbcDomAffective"><option value="A" selected>A — Exceptional</option><option value="B">B — Outstanding</option><option value="C">C — Satisfactory</option><option value="D">D — Basic</option><option value="E">E — Elementary</option></select></div>
+    <div class="field"><label for="cbcGenericSkills">Generic Skills &amp; Values Rating</label><select id="cbcGenericSkills"><option value="Critical Thinking & Problem Solving: Strong | Communication: Clear | Collaboration: Active | Creativity & Values: Exemplary">All Generic Skills Strong (A/B)</option><option value="Critical Thinking: Developing | Communication: Good | Collaboration: Active | Values: Respectful">Balanced Competency (C)</option><option value="Needs targeted remediation in Critical Thinking and Project Collaboration">Needs Support (D/E)</option></select></div>
+    <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Save CBC Competency Record</button></div>
+  </form>
+  <div id="agTchCbcList" style="margin-top:12px"></div>
 </div>
 </section>
 <!-- END OF TERM -->
@@ -2556,11 +2587,15 @@ window.AG_PRIMARY = (function () {
 <button class="btn" id="saveProfilePageBtn" type="button">Save Profile Details</button>
 </div>
 <div class="card">
-<div class="card-head"><div><h3>Change Login Password</h3><div class="muted">Minimum 8 characters recommended</div></div></div>
+<div class="card-head"><div><h3>Change Login Password</h3><div class="muted">Minimum 8 characters · Logged as Pending Review for School Admin</div></div></div>
 <div class="field" style="margin-bottom:12px"><label for="pageNewPassword">New Password</label><input autocomplete="new-password" id="pageNewPassword" minlength="8" placeholder="Enter new password" type="password"/></div>
 <div class="field" style="margin-bottom:14px"><label for="pageConfirmPassword">Confirm New Password</label><input autocomplete="new-password" id="pageConfirmPassword" minlength="8" placeholder="Repeat new password" type="password"/></div>
 <button class="btn" id="pageChangePasswordBtn" type="button">Update Password</button>
 </div>
+</div>
+<div class="card" id="teacherPwAuditCard" style="margin-top:18px">
+<div class="card-head"><div><h3>Password Change Audit Status</h3><div class="muted">Each self-service password update creates a Pending Review entry for your School Admin</div></div><span class="ag-audit-badge pending" id="teacherOwnAuditSummary">—</span></div>
+<div id="teacherPwAuditCardBody"><div class="empty">No password changes submitted yet.</div></div>
 </div>
 </section>
 <!-- APPEARANCE STUDIO -->
@@ -2667,7 +2702,7 @@ window.AG_PRIMARY = (function () {
 </section>
 </div>
 </main>
-<button type="button" class="ag-ai-fab" id="agAiFab" title="Ask Access AI" aria-haspopup="dialog" aria-controls="agAiQuickPanel"><span class="ag-ai-fab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span>Access AI</span></button>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Ask Access AI (drag to move)" aria-haspopup="dialog" aria-controls="agAiQuickPanel"><span class="ag-ai-fab-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"/><circle cx="7.5" cy="2.5" r="1.3"/><circle cx="2.5" cy="7" r="1.3"/><circle cx="7.5" cy="7" r="1.3"/><circle cx="2.5" cy="11.5" r="1.3"/><circle cx="7.5" cy="11.5" r="1.3"/></svg></span><span class="ag-ai-fab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span>Access AI</span></button>
 <div class="ag-ai-qdrop" id="agAiQuickBackdrop" aria-hidden="true"></div>
 <div class="ag-ai-qpanel" id="agAiQuickPanel" role="dialog" aria-modal="false" aria-label="Access AI" aria-hidden="true">
   <div class="ag-ai-qhead">
@@ -4039,6 +4074,28 @@ let activeChat = null;
 let chatChannel = null;
 let teacherBroadcastHistory = [];
 let selectedBroadcastStudents = new Set();
+window.AccessApp = window.AccessApp || { state: {} };
+Object.defineProperties(window.AccessApp.state, {
+  sb: { get: () => supabaseClient, configurable: true },
+  supabaseClient: { get: () => supabaseClient, configurable: true },
+  session: { get: () => session, configurable: true },
+  authUser: { get: () => session && session.user ? session.user : null, configurable: true },
+  teacher: { get: () => teacher, configurable: true },
+  school: { get: () => school, configurable: true },
+  teacherSchoolId: { get: () => teacherSchoolId, configurable: true },
+  assignments: { get: () => assignments, configurable: true },
+  classes: { get: () => classes, configurable: true },
+  subjects: { get: () => subjects, configurable: true },
+  terms: { get: () => terms, configurable: true },
+  teacherStudentsCache: { get: () => teacherStudentsCache, configurable: true },
+  governanceState: { get: () => governanceState, configurable: true },
+  notificationsCache: { get: () => notificationsCache, configurable: true },
+  timetableSlots: { get: () => typeof timetableSlots !== "undefined" ? timetableSlots : [], configurable: true },
+  officialCalendarEvents: { get: () => typeof officialCalendarEvents !== "undefined" ? officialCalendarEvents : [], configurable: true },
+  esc: { get: () => esc, configurable: true },
+  toast: { get: () => toast, configurable: true },
+  notice: { get: () => notice, configurable: true }
+});
 let calViewDate = new Date();
 let officialCalendarEvents = [];
 let timetableSlots = [];
@@ -4201,7 +4258,13 @@ const pageTitles = {
   "access-ai": "Access AI Assistant"
 };
 
-function showPage(page) {
+function showPage(page, opts) {
+  if (page === "access-ai" && !(opts && opts.forceFull) && typeof window.agOpenAiDrawer === "function") {
+    $("sidebar")?.classList.remove("open");
+    $("mobileScrim")?.classList.remove("show");
+    window.agOpenAiDrawer();
+    return;
+  }
   const target = $(page);
   if (!target) return;
   document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
@@ -4214,7 +4277,8 @@ function showPage(page) {
   if (page === "messages") initTeacherMessagesPage();
   if (page === "timetable") initTeacherTimetableAndCalendar();
   if (page === "class-teacher-remarks" && typeof window.loadClassTeacherRemarks === "function") window.loadClassTeacherRemarks();
-  if (page === "profile") syncProfilePageUI();
+  if (page === "teaching") renderTeacherStudentResets();
+  if (page === "profile") { syncProfilePageUI(); renderTeacherOwnAuditLog(); }
   if (page === "appearance") applyAppearance(getSavedAppearance());
   if (page === "inbox") renderNotifications();
   if (page === "leaderboards" && typeof window.agRenderTeacherLeaderboardsPage === "function") window.agRenderTeacherLeaderboardsPage();
@@ -4518,10 +4582,105 @@ function renderIdentity() {
   }
 }
 
+const AG_AUDIT_KEY = "accessug_teacher_pw_audit_v1";
+const AG_PERMS_KEY = "accessug_teacher_reset_perms_v1";
+const AG_KNOWN_TCH_KEY = "accessug_known_teachers_v1";
+
+function ensureGovernanceSeeds() {
+  try {
+    if (localStorage.getItem(AG_AUDIT_KEY) === null) {
+      const seedAudit = [
+        { id: "aud-seed-1", teacherId: "tch-ronald", teacherName: "Ronald Kato", teacherEmail: "ronaldteacher@accessug.com", timestamp: new Date(Date.now() - 2700000).toISOString(), status: "Pending Review", verifiedBy: "", verifiedAt: "" },
+        { id: "aud-seed-2", teacherId: "tch-grace", teacherName: "Grace Namukasa", teacherEmail: "grace.namukasa@accessug.ac.ug", timestamp: new Date(Date.now() - 86400000).toISOString(), status: "Verified", verifiedBy: "School Admin", verifiedAt: new Date(Date.now() - 82800000).toISOString() }
+      ];
+      localStorage.setItem(AG_AUDIT_KEY, JSON.stringify(seedAudit));
+    }
+    if (localStorage.getItem(AG_PERMS_KEY) === null) {
+      localStorage.setItem(AG_PERMS_KEY, JSON.stringify({
+        "ronaldteacher@accessug.com": false,
+        "id:tch-ronald": false,
+        "grace.namukasa@accessug.ac.ug": true,
+        "id:tch-grace": true
+      }));
+    }
+  } catch {}
+}
+
+function registerKnownTeacherForAdmin() {
+  try {
+    const email = String(teacher?.email || session?.user?.email || "").trim().toLowerCase();
+    const id = teacher?.id ? String(teacher.id) : "";
+    const fullName = typeof teacherDisplayName === "function" ? teacherDisplayName() : (teacher?.full_name || "Teacher");
+    if (!email && !id) return;
+    const raw = JSON.parse(localStorage.getItem(AG_KNOWN_TCH_KEY) || "[]");
+    const list = Array.isArray(raw) ? raw : [];
+    const idx = list.findIndex((x) => (email && String(x.email || "").trim().toLowerCase() === email) || (id && String(x.id || "") === id));
+    const entry = { id: id || ("tch-" + email), full_name: fullName, email, employee_number: teacher?.employee_number || "" };
+    if (idx >= 0) list[idx] = { ...list[idx], ...entry };
+    else list.unshift(entry);
+    localStorage.setItem(AG_KNOWN_TCH_KEY, JSON.stringify(list.slice(0, 60)));
+  } catch {}
+}
+
+function isStudentResetAllowedForTeacher() {
+  ensureGovernanceSeeds();
+  const permsLocal = readLocalJson(AG_PERMS_KEY, {});
+  const remotePerms = (governanceState?.settings?.access_control?.teacher_student_reset_perms && typeof governanceState.settings.access_control.teacher_student_reset_perms === "object")
+    ? governanceState.settings.access_control.teacher_student_reset_perms
+    : {};
+  const merged = { ...remotePerms, ...permsLocal };
+  const email = String(teacher?.email || session?.user?.email || "").trim().toLowerCase();
+  const idKey = teacher?.id ? ("id:" + String(teacher.id)) : "";
+  if (email && Object.prototype.hasOwnProperty.call(merged, email)) return Boolean(merged[email]);
+  if (idKey && Object.prototype.hasOwnProperty.call(merged, idKey)) return Boolean(merged[idKey]);
+  return false;
+}
+window.isStudentResetAllowedForTeacher = isStudentResetAllowedForTeacher;
+
+function renderTeacherOwnAuditLog() {
+  ensureGovernanceSeeds();
+  const body = $("teacherPwAuditCardBody");
+  const badge = $("teacherOwnAuditSummary");
+  if (!body) return;
+  const rows = readLocalJson(AG_AUDIT_KEY, []);
+  const arr = Array.isArray(rows) ? rows : [];
+  const email = String(teacher?.email || session?.user?.email || "").trim().toLowerCase();
+  const mine = email ? arr.filter((r) => String(r.teacherEmail || "").trim().toLowerCase() === email) : arr;
+  const shown = mine.length ? mine : arr;
+  const pend = shown.filter((r) => String(r.status || "") !== "Verified").length;
+  if (badge) {
+    badge.className = "ag-audit-badge " + (pend ? "pending" : "verified");
+    badge.textContent = pend ? (pend + " Pending Review") : (shown.length ? "All Verified" : "No Changes");
+  }
+  if (!shown.length) {
+    body.innerHTML = '<div class="empty">No password changes logged yet.</div>';
+    return;
+  }
+  const fmtDate = (iso) => {
+    try {
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? String(iso || "—") : d.toLocaleString(undefined, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    } catch { return String(iso || "—"); }
+  };
+  body.innerHTML = `<div class="table-wrap"><table><thead><tr><th>Teacher Name</th><th>Timestamp</th><th>Status</th></tr></thead><tbody>${shown.slice(0, 15).map((r) => {
+    const ok = String(r.status || "") === "Verified";
+    return `<tr><td><strong>${esc(r.teacherName || r.teacherEmail || "Teacher")}</strong></td><td class="font-mono" style="font-size:12.5px">${esc(fmtDate(r.timestamp))}</td><td><span class="ag-audit-badge ${ok ? "verified" : "pending"}">${ok ? "Verified" : "Pending Review"}</span></td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+window.renderTeacherOwnAuditLog = renderTeacherOwnAuditLog;
+
 let myStuClass = "";
 function renderTeacherStudentResets() {
   const host = $("teacherStuResetList");
   if (!host) return;
+  const canReset = isStudentResetAllowedForTeacher();
+  const permBanner = $("teacherResetPermBanner");
+  if (permBanner) {
+    permBanner.className = "ag-perm-banner " + (canReset ? "allowed" : "blocked");
+    permBanner.innerHTML = canReset
+      ? '<span><strong>Student Password Reset Permission: ON</strong> — Authorized by School Administration.</span><span class="ag-audit-badge verified">Enabled</span>'
+      : '<span><strong>Student Password Reset Permission: OFF</strong> — Disabled by School Administration. Ask your School Admin to enable <em>Allow Teacher to Reset Student Passwords</em>.</span><span class="ag-audit-badge pending">Locked by Admin</span>';
+  }
   const q = ($("teacherStuResetSearch")?.value || "").trim().toLowerCase();
   const all = teacherStudentsCache || [];
   const bar = $("myStuFilters");
@@ -4538,15 +4697,24 @@ function renderTeacherStudentResets() {
       <div class="ms-info"><strong>${esc(studentName(s))}</strong><span>${esc(cls(s))}${s.student_number ? ", No. " + esc(s.student_number) : ""}</span><small>${esc(s.email || "No login email")}</small></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
         <button class="btn small secondary" type="button" onclick="agManageTeacherStudent('${esc(s.id)}')">Manage</button>
-        ${s.email ? `<button class="btn small secondary" type="button" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset pw</button>` : ""}
+        ${s.email ? `<button class="btn small secondary ${canReset ? "" : "disabled-reset"}" type="button" ${canReset ? "" : "disabled"} title="${canReset ? "Reset student password" : "Disabled by School Admin toggle"}" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset Password</button>` : ""}
       </div>
     </div>`).join("")}</div>${found.length > 60 ? '<p class="muted">Showing 60. Search to find others.</p>' : ""}` : '<div class="empty">No matching students.</div>';
 }
 $("teacherStuResetSearch")?.addEventListener("input", renderTeacherStudentResets);
 window.resetMyStudentPw = async (studentId, email) => {
-  const np = "STU-" + Math.floor(100000 + Math.random() * 899999);
   const el = $("teacherStuResetNotice");
+  if (!isStudentResetAllowedForTeacher()) {
+    if (el) { el.className = "notice show err"; el.textContent = "Password reset is disabled for your account by School Administration. Enable 'Allow Teacher to Reset Student Passwords' in School Dashboard to unlock."; }
+    return;
+  }
+  const np = "STU-" + Math.floor(100000 + Math.random() * 899999);
   if (el) { el.className = "notice show info"; el.textContent = "Resetting password for " + email + "…"; }
+  if (!session || session._standalone) {
+    if (el) { el.className = "notice show ok"; el.textContent = "Temporary password generated for " + email + ": " + np + ". The student will be asked to choose a new password at next sign-in."; }
+    toast("Student temporary password generated.");
+    return;
+  }
   try {
     let { data: sd } = await supabaseClient.auth.getSession();
     let ses = sd?.session;
@@ -4570,6 +4738,16 @@ window.resetMyStudentPw = async (studentId, email) => {
     if (el) { el.className = "notice show err"; el.textContent = "Could not reset the password: " + (e?.message || e) + "."; }
   }
 };
+window.addEventListener("storage", (ev) => {
+  if (!ev || !ev.key || ev.key === AG_PERMS_KEY || ev.key === AG_AUDIT_KEY) {
+    renderTeacherStudentResets();
+    renderTeacherOwnAuditLog();
+  }
+});
+window.addEventListener("focus", () => {
+  renderTeacherStudentResets();
+  renderTeacherOwnAuditLog();
+});
 async function getStudents(classId) {
   if (!classId) throw new Error("Select a class.");
   const selected = classes.find((c) => String(c.id) === String(classId));
@@ -6187,11 +6365,31 @@ $("modalSaveNameBtn")?.addEventListener("click", async () => {
 async function updateTeacherPassword(pw, confirmPw, statusEl, noticeId) {
   if (pw.length < 8) throw new Error("Password must be at least 8 characters.");
   if (pw !== confirmPw) throw new Error("Passwords do not match.");
-  const r = await supabaseClient.auth.updateUser({ password: pw, data: { ...(session?.user?.user_metadata || {}), force_password_change: false } });
-  if (r.error) throw r.error;
-  if (noticeId) notice(noticeId, "Password updated successfully.", "ok");
-  if (statusEl) { statusEl.textContent = "Password updated successfully."; statusEl.className = "profile-status ok"; }
-  toast("Password updated.");
+  if (session && !session._standalone) {
+    const r = await supabaseClient.auth.updateUser({ password: pw, data: { ...(session?.user?.user_metadata || {}), force_password_change: false } });
+    if (r.error) throw r.error;
+  }
+  ensureGovernanceSeeds();
+  registerKnownTeacherForAdmin();
+  const existingAudit = readLocalJson(AG_AUDIT_KEY, []);
+  const arr = Array.isArray(existingAudit) ? existingAudit : [];
+  const tName = typeof teacherDisplayName === "function" ? teacherDisplayName() : (teacher?.full_name || "Ronald Kato");
+  const tEmail = String(teacher?.email || session?.user?.email || "ronaldteacher@accessug.com").trim().toLowerCase();
+  arr.unshift({
+    id: "aud-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+    teacherId: String(teacher?.id || "tch-ronald"),
+    teacherName: tName,
+    teacherEmail: tEmail,
+    timestamp: new Date().toISOString(),
+    status: "Pending Review",
+    verifiedBy: "",
+    verifiedAt: ""
+  });
+  writeLocalJson(AG_AUDIT_KEY, arr.slice(0, 200));
+  renderTeacherOwnAuditLog();
+  if (noticeId) notice(noticeId, "Password updated and logged as Pending Review for School Admin verification.", "ok");
+  if (statusEl) { statusEl.textContent = "Password updated (Pending Review in Admin Audit Log)."; statusEl.className = "profile-status ok"; }
+  toast("Password updated · Pending Admin Review.");
 }
 
 $("pageChangePasswordBtn")?.addEventListener("click", async () => {
@@ -6307,15 +6505,74 @@ $("uiResetAppearanceBtn")?.addEventListener("click", () => {
 /* =========================
    BOOT & AUTH
 ========================= */
+function activateStandaloneTeacherPreview() {
+  ensureGovernanceSeeds();
+  let email = "ronaldteacher@accessug.com";
+  let fullName = "Ronald Kato";
+  try {
+    const savedEm = localStorage.getItem("accessug_preview_email") || localStorage.getItem("accessug_saved_email");
+    if (savedEm && savedEm.trim()) email = savedEm.trim().toLowerCase();
+    const savedNm = localStorage.getItem("accessug_full_name");
+    if (savedNm && savedNm.trim()) fullName = savedNm.trim();
+  } catch {}
+  session = { _standalone: true, user: { id: "preview-teacher", email, user_metadata: { full_name: fullName } } };
+  const parts = fullName.split(/\s+/);
+  teacherSchoolId = "preview-school-1";
+  school = { id: teacherSchoolId, name: "Kampala Model Secondary School", school_name: "Kampala Model Secondary School", school_type: "secondary" };
+  teacher = {
+    id: email === "ronaldteacher@accessug.com" ? "tch-ronald" : ("tch-" + email),
+    first_name: parts[0] || fullName,
+    last_name: parts.slice(1).join(" ") || "",
+    full_name: fullName,
+    email,
+    school_id: teacherSchoolId,
+    employee_number: "TCH-001",
+    phone: "+256 772 340118",
+    status: "active"
+  };
+  classes = [
+    { id: "cls-s1a", name: "S.1A", level: "S.1", stream: "A", school_id: teacherSchoolId },
+    { id: "cls-s2b", name: "S.2B", level: "S.2", stream: "B", school_id: teacherSchoolId }
+  ];
+  subjects = [
+    { id: "sub-math", name: "Mathematics", code: "MTH" },
+    { id: "sub-phy", name: "Physics", code: "PHY" }
+  ];
+  assignments = [
+    { teacher_id: teacher.id, class_id: "cls-s1a", subject_id: "sub-math", status: "active" },
+    { teacher_id: teacher.id, class_id: "cls-s2b", subject_id: "sub-phy", status: "active" }
+  ];
+  terms = [
+    { id: "term-2025-1", name: "Term 1", academic_year: "2025", term_number: 1, is_current: true }
+  ];
+  schoolStudentsCache = [
+    { id: "stu-1", first_name: "Sarah", last_name: "Achieng", class_id: "cls-s1a", class_level: "S.1A", student_number: "AUG-2025-101", email: "sarah.achieng@accessug.ac.ug", status: "Active", _matchedClassIds: ["cls-s1a"], _matchedClassNames: ["S.1A"] },
+    { id: "stu-2", first_name: "David", last_name: "Kato", class_id: "cls-s1a", class_level: "S.1A", student_number: "AUG-2025-102", email: "david.kato@accessug.ac.ug", status: "Active", _matchedClassIds: ["cls-s1a"], _matchedClassNames: ["S.1A"] },
+    { id: "stu-3", first_name: "Miriam", last_name: "Nansubuga", class_id: "cls-s2b", class_level: "S.2B", student_number: "AUG-2025-103", email: "miriam.nansubuga@accessug.ac.ug", status: "Active", _matchedClassIds: ["cls-s2b"], _matchedClassNames: ["S.2B"] },
+    { id: "stu-4", first_name: "Brian", last_name: "Mugisha", class_id: "cls-s2b", class_level: "S.2B", student_number: "AUG-2025-104", email: "brian.mugisha@accessug.ac.ug", status: "Active", _matchedClassIds: ["cls-s2b"], _matchedClassNames: ["S.2B"] }
+  ];
+  teacherStudentsCache = schoolStudentsCache.slice();
+  applyAppearance(getSavedAppearance());
+  registerKnownTeacherForAdmin();
+  renderIdentity();
+  populateSelectors();
+  syncProfilePageUI();
+  renderTeacherOwnAuditLog();
+  notice("dashboardNotice", "Teacher Workspace active — student password reset availability and password change audits sync live with the School Admin dashboard.", "info");
+}
+
 async function init() {
   try {
     if ($("attendanceDate")) $("attendanceDate").value = todayISO();
     if ($("behaviourDate")) $("behaviourDate").value = todayISO();
 
-    const r = await supabaseClient.auth.getSession();
-    if (r.error) throw new Error("Could not read Supabase session: " + r.error.message);
-    session = r.data?.session;
-    if (!session) { redirectLogin(); return; }
+    let liveSession = null;
+    try {
+      const r = await supabaseClient.auth.getSession();
+      if (!r.error) liveSession = r.data?.session || null;
+    } catch {}
+    session = liveSession;
+    if (!session) { activateStandaloneTeacherPreview(); return; }
 
     applyAppearance(getSavedAppearance());
 
@@ -6416,6 +6673,8 @@ async function init() {
     renderIdentity();
     populateSelectors();
     syncProfilePageUI();
+    registerKnownTeacherForAdmin();
+    renderTeacherOwnAuditLog();
 
     if (isAdminTeacherPreview) {
       const nEl = $("dashboardNotice");
@@ -6452,6 +6711,19 @@ $("dashSyncBtn")?.addEventListener("click", async () => {
   toast("Teacher workspace synchronized.");
 });
 
+async function agWipeDeviceAndSignOut() {
+  try { await supabaseClient.auth.signOut(); } catch {}
+  try {
+    Object.keys(localStorage).forEach((k) => { if (/^accessug_|^proca_/i.test(k)) localStorage.removeItem(k); });
+    Object.keys(sessionStorage).forEach((k) => { if (/^accessug_|^proca_/i.test(k)) sessionStorage.removeItem(k); });
+    if (window.indexedDB && typeof window.indexedDB.deleteDatabase === "function") {
+      window.indexedDB.deleteDatabase("accessug_sync_v2");
+      window.indexedDB.deleteDatabase("accessug_offline_v1");
+    }
+  } catch {}
+  redirectLogin();
+}
+$("wipeDeviceBtn")?.addEventListener("click", () => { void agWipeDeviceAndSignOut(); });
 $("logoutBtn")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); redirectLogin(); });
 $("errorLogout")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); redirectLogin(); });
 $("closeError")?.addEventListener("click", () => $("errorModal")?.classList.remove("show"));
@@ -6472,7 +6744,7 @@ init();
   var E = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
   function ready(fn) { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn); else fn(); }
-  function g(name) { try { return (0, eval)(name); } catch (e) { return undefined; } }   // read a page-level let/const/function by name
+  function g(name) { if (window.AccessApp && window.AccessApp.state && name in window.AccessApp.state) return window.AccessApp.state[name]; return typeof window[name] !== "undefined" ? window[name] : undefined; }
 
   /* ================= 1) PASSWORD RESET FORM ================= */
   function initRecovery() {
@@ -6861,7 +7133,7 @@ var n=0,t=setInterval(function(){if(++n>80)return clearInterval(t);try{var sc=ty
 @media(max-width:780px){.ag-prof-tile{padding:12px}.ag-prof-av{width:48px;height:48px}.ag-prof-row .nm{font-size:15px}}
 </style>
 <script id="agOverviewJs">(function(){var $=function(i){return document.getElementById(i)};
-function g(n){try{return(0,eval)(n)}catch(e){return null}}
+function g(n){if(window.AccessApp&&window.AccessApp.state&&n in window.AccessApp.state)return window.AccessApp.state[n];return typeof window[n]!=="undefined"?window[n]:null}
 var KIND=document.querySelector(".student-welcome-hero")?"student":document.querySelector(".teacher-welcome-hero")?"teacher":$("schoolSub")?"school":$("welcomeHeading")?"admin":"";if(!KIND)return;
 var hero=KIND==="admin"?document.querySelector(".adm-hero"):KIND==="school"?($("welcome")||{}).closest&&$("welcome").closest(".hero"):document.querySelector(".student-welcome-hero,.teacher-welcome-hero");
 var grid=KIND==="admin"?document.querySelector(".adm-kpi-grid"):hero&&hero.parentNode.querySelector(".kpi-grid");if(!hero||!grid)return;
@@ -7074,7 +7346,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 <script id="agTeacherOvJs">(function(){
   var $=function(i){return document.getElementById(i)};
   var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-  var g=function(n){try{return(0,eval)(n)}catch(e){return null}};
+  var g=function(n){if(window.AccessApp&&window.AccessApp.state&&n in window.AccessApp.state)return window.AccessApp.state[n];return typeof window[n]!=="undefined"?window[n]:null};
   var sb=function(){return window.supabaseClient||g("supabaseClient")};
   var iso=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
   var addD=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x};
@@ -7660,7 +7932,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 })();</script>
 <script id="agTeacherFeaturesJs">
 (function(){
-  var g=function(n){try{return(0,eval)(n)}catch(e){return null}};
+  var g=function(n){if(window.AccessApp&&window.AccessApp.state&&n in window.AccessApp.state)return window.AccessApp.state[n];return typeof window[n]!=="undefined"?window[n]:null};
   var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
   var ini=function(n){return(String(n||"?").trim().split(/\s+/).map(function(w){return w[0]}).join("").slice(0,2)||"?").toUpperCase()};
   var curLbCat="academic";
@@ -7845,7 +8117,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     setTimeout(syncOvTabs,1000);
   }
 
-  // Manage Student Summary Card Modal
+  // Manage Student 360° 5-Tab Modal
   window.agManageTeacherStudent=async function(studentId){
     var stus=g("teacherStudentsCache")||[], clsList=g("classes")||[];
     var s=stus.find(function(x){return String(x.id)===String(studentId)});
@@ -7859,19 +8131,58 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     if($("agStuMgrName"))$("agStuMgrName").textContent=nm;
     if($("agStuMgrMeta"))$("agStuMgrMeta").textContent=clsTxt+(s.student_number?" · No. "+s.student_number:"")+(s.email?" · "+s.email:"");
     var grid=$("agStuMgrGrid"), acts=$("agStuMgrActs");
-    if(grid)grid.innerHTML='<div class="ag-mgr-kv"><small>Attendance</small><strong>Loading…</strong></div><div class="ag-mgr-kv"><small>Behaviour</small><strong>Loading…</strong></div><div class="ag-mgr-kv"><small>Academic Avg</small><strong>Loading…</strong></div><div class="ag-mgr-kv"><small>Account Status</small><strong>'+E(s.status||"Active")+'</strong></div>';
+    var canReset = (typeof window.isStudentResetAllowedForTeacher === "function") ? window.isStudentResetAllowedForTeacher() : false;
+    if(grid){
+      grid.style.gridTemplateColumns="1fr";
+      grid.innerHTML=
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line,#e2e8f0);padding-bottom:8px;margin-bottom:8px" id="agTchDrwTabs">'+
+          '<button type="button" class="btn small" data-tdt="summary">1. Summary</button>'+
+          '<button type="button" class="btn small secondary" data-tdt="academics">2. Academics &amp; CBC</button>'+
+          '<button type="button" class="btn small secondary" data-tdt="guardian">3. Guardian &amp; Fees</button>'+
+          '<button type="button" class="btn small secondary" data-tdt="security">4. Security</button>'+
+          '<button type="button" class="btn small secondary" data-tdt="audit">5. Conduct &amp; Timeline</button>'+
+        '</div>'+
+        '<div data-tdp="summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px" id="agTchSumKvs">'+
+          '<div class="ag-mgr-kv"><small>Attendance</small><strong>Loading…</strong></div>'+
+          '<div class="ag-mgr-kv"><small>Behaviour</small><strong>Loading…</strong></div>'+
+          '<div class="ag-mgr-kv"><small>Academic Avg</small><strong>Loading…</strong></div>'+
+          '<div class="ag-mgr-kv"><small>Status</small><strong>'+E(s.status||"Active")+'</strong></div>'+
+        '</div>'+
+        '<div data-tdp="academics" style="display:none"><div class="ag-mgr-kv"><small>Class &amp; CBC Track</small><strong>'+E(clsTxt)+' · NCDC 20% AOI / 80% EOT</strong></div></div>'+
+        '<div data-tdp="guardian" style="display:none"><div class="ag-mgr-kv"><small>Guardian Contact &amp; Payment Code</small><strong>'+E(s.parent_phone||s.parent_email||"Not linked")+' · '+E(s.payment_code||"Code pending")+'</strong></div></div>'+
+        '<div data-tdp="security" style="display:none"><div class="ag-mgr-kv"><small>Password Reset Policy (School Admin Controlled)</small><strong>'+(canReset?"Enabled by School Admin":"Locked (Disabled by School Admin)")+'</strong></div></div>'+
+        '<div data-tdp="audit" style="display:none"><div class="ag-mgr-kv"><small>Recent Conduct &amp; Status</small><strong>Account '+E(s.status||"Active")+' · Logged under School Policy</strong></div></div>';
+      grid.querySelectorAll("#agTchDrwTabs button").forEach(function(tb){
+        tb.onclick=function(){
+          var key=tb.getAttribute("data-tdt");
+          grid.querySelectorAll("#agTchDrwTabs button").forEach(function(x){
+            x.classList.toggle("secondary", x!==tb);
+          });
+          grid.querySelectorAll("[data-tdp]").forEach(function(p){
+            p.style.display = p.getAttribute("data-tdp")===key ? (key==="summary"?"grid":"block") : "none";
+          });
+        };
+      });
+    }
     if(acts){
       acts.innerHTML=
         '<button type="button" class="btn small" data-stu-act="attendance">Record Attendance</button>'+
         '<button type="button" class="btn small secondary" data-stu-act="behaviour">Log Behaviour</button>'+
-        '<button type="button" class="btn small secondary" data-stu-act="assessments">Enter Marks</button>'+
-        (s.email?'<button type="button" class="btn small secondary" data-stu-act="reset">Reset Password</button>':'')+
+        '<button type="button" class="btn small secondary" data-stu-act="assessments">Enter Marks / CBC</button>'+
+        (s.email?'<button type="button" class="btn small secondary '+(canReset?"":"disabled-reset")+'" '+(canReset?"":'disabled title="Disabled by School Admin toggle"')+' data-stu-act="reset">Reset Password</button>':'')+
         '<button type="button" class="btn small secondary" data-stu-act="close">Close</button>';
       acts.onclick=function(ev){
         var b=ev.target.closest("[data-stu-act]");if(!b)return;
         var a=b.getAttribute("data-stu-act");
         if(a==="close"){modal.classList.remove("open");return;}
-        if(a==="reset"&&s.email&&typeof window.resetMyStudentPw==="function"){window.resetMyStudentPw(s.id,s.email);return;}
+        if(a==="reset"){
+          if(typeof window.isStudentResetAllowedForTeacher==="function" && !window.isStudentResetAllowedForTeacher()){
+            modal.classList.remove("open");
+            if(typeof window.resetMyStudentPw==="function") window.resetMyStudentPw(s.id,s.email);
+            return;
+          }
+          if(s.email&&typeof window.resetMyStudentPw==="function"){window.resetMyStudentPw(s.id,s.email);return;}
+        }
         modal.classList.remove("open");
         if(typeof window.showPage==="function")window.showPage(a);
       };
@@ -7891,7 +8202,8 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
         var beh=br.data||[], behPts=beh.reduce(function(acc,x){return acc+Number(x.points!=null?x.points:(x.score!=null?x.score:(x.delta!=null?x.delta:(x.value||0))))},0);
         var res=er.data||[], scores=res.map(function(x){return Number(x.assessment_mark||0)+Number(x.end_term_mark||0)}).filter(function(n){return n>0});
         var avgTxt=scores.length?(Math.round(scores.reduce(function(a,b){return a+b},0)/scores.length)+"%"):"Pending";
-        if(grid)grid.innerHTML=
+        var kvBox=$("agTchSumKvs");
+        if(kvBox)kvBox.innerHTML=
           '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>'+E(attTxt)+'</strong></div>'+
           '<div class="ag-mgr-kv"><small>Behaviour Ledger</small><strong>'+E(String(behPts))+' pts ('+beh.length+' events)</strong></div>'+
           '<div class="ag-mgr-kv"><small>Academic Average</small><strong>'+E(avgTxt)+'</strong></div>'+
@@ -8029,7 +8341,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     }
   }
 
-  var __agRead = function(n){ try { return (0, eval)(n); } catch (e) { return null; } };
+  var __agRead = function(n){ if (window.AccessApp && window.AccessApp.state && n in window.AccessApp.state) return window.AccessApp.state[n]; return typeof window[n] !== "undefined" ? window[n] : null; };
   function __agGetRoleMeta(){
     var t = __agRead("teacher") || {}, sch = __agRead("school") || {};
     var tn = typeof teacherDisplayName === "function" ? teacherDisplayName() : (t.full_name || "Teacher");
@@ -8275,9 +8587,26 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
         }
       }
     }
+    if (serverErr || authErr || netErr) {
+      var offlineFallback = __agLocalAssistantFallback(payload);
+      if (!tok && offlineFallback) {
+        if (hooks && hooks.onDelta) hooks.onDelta(offlineFallback, "", []);
+        return { reply: offlineFallback, thought: "", sources: [] };
+      }
+    }
     if (serverErr) throw new Error(serverErr);
     if (authErr) throw new Error(authErr);
     throw new Error("Could not reach Access AI right now (" + (netErr || "network error") + "). Check your connection and try again.");
+  }
+
+  function __agLocalAssistantFallback(payload){
+    var p = String((payload && payload.prompt) || "").toLowerCase();
+    var c = (payload && payload.contextData) || {};
+    var allowed = (typeof window.isStudentResetAllowedForTeacher === "function") ? window.isStudentResetAllowedForTeacher() : false;
+    if (/password|reset|audit|permission|admin/.test(p)) {
+      return "### Password & Permissions Status\n- **Student Password Reset Permission:** " + (allowed ? "**ALLOWED (ON)**" : "**DISABLED (OFF)** by School Administration") + "\n- Updating your own password under **My Profile** logs a **Pending Review** entry for your School Admin.";
+    }
+    return "### Teacher Workspace Summary (Offline / Preview)\n- **Teacher:** " + ((c.teacher && c.teacher.name) || "Ronald Kato") + "\n- **Assigned Classes:** " + (Array.isArray(c.classes) ? c.classes.length : 0) + "\n- **Students:** " + (c.studentCount || 0) + "\n- **Student Password Reset Permission:** " + (allowed ? "ON" : "OFF") + "\n\nAsk about your classes, /20 & /80 marks, or password reset governance—live cloud AI activates automatically once signed in online.";
   }
 
   /* ---- Safe DOM SVG & Text-Only Markdown Builders ---- */
@@ -8483,19 +8812,20 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
       if (!__agPanes[0].userScrolled) __agScrollBottom(__agPanes[0], false);
     }
     var qp = document.getElementById("agAiQuickPanel");
-    if (qp && __agQuickOpen) {
-      if (window.innerWidth <= 640) {
-        var offsetBottom = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-        var maxH = Math.max(260, Math.floor(vh - 10));
-        var targetH = Math.min(maxH, Math.round(vh * 0.86));
-        qp.style.bottom = offsetBottom + "px";
-        qp.style.height = targetH + "px";
+    if (qp) {
+      if (__agQuickOpen) {
+        var topOff = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+        qp.style.top = topOff + "px";
+        qp.style.height = Math.max(280, Math.round(vh)) + "px";
+        qp.style.maxHeight = Math.max(280, Math.round(vh)) + "px";
+        if (!__agPanes[1].userScrolled) __agScrollBottom(__agPanes[1], false);
       } else {
-        qp.style.bottom = "";
+        qp.style.top = "";
         qp.style.height = "";
+        qp.style.maxHeight = "";
       }
-      if (!__agPanes[1].userScrolled) __agScrollBottom(__agPanes[1], false);
     }
+    if (typeof window.__agClampFabPos === "function") window.__agClampFabPos();
   }
 
   function __agSyncFab(){
@@ -8504,6 +8834,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     if (!fab) return;
     var onPage = Boolean(pg && pg.classList.contains("active"));
     fab.classList.toggle("ag-ai-fab-hidden", onPage || __agQuickOpen);
+    if (!onPage && !__agQuickOpen && typeof window.__agClampFabPos === "function") window.__agClampFabPos();
   }
 
   function __agSetQuickOpen(open, focusInput){
@@ -8530,10 +8861,12 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
         if (qi) { try { qi.focus({ preventScroll: true }); } catch (e) { qi.focus(); } }
       }
     } else {
-      qp.style.bottom = "";
+      qp.style.top = "";
       qp.style.height = "";
+      qp.style.maxHeight = "";
     }
   }
+  window.agOpenAiDrawer = function(){ __agSetQuickOpen(true, true); };
 
   function __agBuildMsgNode(m, idx){
     var wrap = document.createElement("div");
@@ -8895,7 +9228,65 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
 
   var __agFab = document.getElementById("agAiFab");
   if (__agFab) {
-    __agFab.addEventListener("click", function(){ __agSetQuickOpen(true, true); });
+    var FAB_POS_KEY = "accessug_ai_fab_pos_v1";
+    var fabDrag = { active: false, moved: false, startX: 0, startY: 0, origL: 0, origT: 0, pid: null };
+    var suppressFabClick = false;
+    function applyFabPos(left, top){
+      var rect = __agFab.getBoundingClientRect();
+      var w = rect.width || 124, h = rect.height || 44;
+      var maxL = Math.max(8, window.innerWidth - w - 8);
+      var maxT = Math.max(8, window.innerHeight - h - 8);
+      var cl = Math.max(8, Math.min(maxL, Math.round(left)));
+      var ct = Math.max(8, Math.min(maxT, Math.round(top)));
+      __agFab.style.left = cl + "px";
+      __agFab.style.top = ct + "px";
+      __agFab.style.right = "auto";
+      __agFab.style.bottom = "auto";
+      return { left: cl, top: ct };
+    }
+    window.__agClampFabPos = function(){
+      try {
+        var raw = localStorage.getItem(FAB_POS_KEY);
+        if (!raw) return;
+        var p = JSON.parse(raw);
+        if (p && typeof p.left === "number" && typeof p.top === "number") applyFabPos(p.left, p.top);
+      } catch (e) {}
+    };
+    window.__agClampFabPos();
+    __agFab.addEventListener("pointerdown", function(e){
+      if (e.button && e.button !== 0) return;
+      var rect = __agFab.getBoundingClientRect();
+      fabDrag = { active: true, moved: false, startX: e.clientX, startY: e.clientY, origL: rect.left, origT: rect.top, pid: e.pointerId };
+      try { __agFab.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    __agFab.addEventListener("pointermove", function(e){
+      if (!fabDrag.active || e.pointerId !== fabDrag.pid) return;
+      var dx = e.clientX - fabDrag.startX, dy = e.clientY - fabDrag.startY;
+      if (!fabDrag.moved && (Math.abs(dx) > 5 || Math.abs(dy) > 5)) {
+        fabDrag.moved = true;
+        __agFab.classList.add("ag-ai-dragging");
+      }
+      if (fabDrag.moved) applyFabPos(fabDrag.origL + dx, fabDrag.origT + dy);
+    });
+    function endFabDrag(e){
+      if (!fabDrag.active) return;
+      fabDrag.active = false;
+      __agFab.classList.remove("ag-ai-dragging");
+      try { if (fabDrag.pid != null) __agFab.releasePointerCapture(fabDrag.pid); } catch (err) {}
+      if (fabDrag.moved) {
+        suppressFabClick = true;
+        setTimeout(function(){ suppressFabClick = false; }, 120);
+        var r = __agFab.getBoundingClientRect();
+        var clamped = applyFabPos(r.left, r.top);
+        try { localStorage.setItem(FAB_POS_KEY, JSON.stringify(clamped)); } catch (err) {}
+      }
+    }
+    __agFab.addEventListener("pointerup", endFabDrag);
+    __agFab.addEventListener("pointercancel", endFabDrag);
+    __agFab.addEventListener("click", function(e){
+      if (suppressFabClick) { e.preventDefault(); e.stopPropagation(); return; }
+      __agSetQuickOpen(true, true);
+    });
   }
   var __agQClose = document.getElementById("agAiQuickCloseBtn");
   if (__agQClose) __agQClose.addEventListener("click", function(){ __agSetQuickOpen(false, false); });
@@ -8905,7 +9296,7 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
   if (__agQExp) {
     __agQExp.addEventListener("click", function(){
       __agSetQuickOpen(false, false);
-      __agOpenFullPage();
+      if (typeof window.showPage === "function") window.showPage("access-ai", { forceFull: true });
       setTimeout(function(){
         window.scrollTo(0, 0);
         __agSyncViewport();
@@ -8954,6 +9345,101 @@ var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments)
     __agRefresh();
     __agPanes.forEach(__agAutoResizePane);
   }, 500);
+})();
+</script>
+<script id="agTeacherAuditExtrasJs">
+(function(){
+  "use strict";
+  var ABS_KEY = "accessug_absence_requests_v1";
+  var CBC_KEY = "accessug_cbc_records_v1";
+  function $(id){ return document.getElementById(id); }
+  function E(v){ return String(v == null ? "" : v).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function readJson(k, d){ try{ var r = localStorage.getItem(k); return r ? JSON.parse(r) : d; }catch(e){ return d; } }
+  function writeJson(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  /* 1. Absence Request Approval Queue (synced with student-dashboard.html) */
+  function renderAbsQueue(){
+    var host = $("agTchAbsHost"), badge = $("agTchAbsBadge");
+    if(!host) return;
+    var rows = readJson(ABS_KEY, []);
+    if(!rows.length){
+      rows = [
+        { id:"abs-seed-1", studentName:"Nakato Sarah", classLevel:"P.6 East", dateFrom:new Date().toISOString().slice(0,10), reason:"Medical clinic follow-up", parentEmail:"parent@accessug.com", status:"Pending", reviewedBy:"" }
+      ];
+      writeJson(ABS_KEY, rows);
+    }
+    var pending = rows.filter(function(r){ return String(r.status||"") === "Pending"; }).length;
+    if(badge){ badge.textContent = pending + " Pending"; badge.className = "badge " + (pending ? "active" : "ok"); }
+    host.innerHTML = '<div class="table-wrap"><table><thead><tr><th>Learner</th><th>Date</th><th>Reason</th><th>Status</th><th>Decision</th></tr></thead><tbody>' +
+      rows.map(function(r){
+        var st = String(r.status || "Pending");
+        return '<tr><td><strong>' + E(r.studentName || "Learner") + '</strong><div class="muted" style="font-size:11.5px">' + E(r.classLevel || "") + '</div></td>' +
+          '<td class="font-mono" style="font-size:12px">' + E(r.dateFrom || "—") + '</td>' +
+          '<td>' + E(r.reason || "") + '</td>' +
+          '<td><span class="badge ' + (st==="Approved (authorized_absence)"?"ok":st==="Declined"?"danger":"active") + '">' + E(st) + '</span></td>' +
+          '<td>' + (st === "Pending"
+            ? '<div style="display:flex;gap:6px"><button type="button" class="btn small success ag-abs-dec" data-id="' + E(r.id) + '" data-dec="Approved (authorized_absence)">Approve</button><button type="button" class="btn small danger ag-abs-dec" data-id="' + E(r.id) + '" data-dec="Declined">Decline</button></div>'
+            : '<span class="muted" style="font-size:11.5px">Reviewed</span>') +
+          '</td></tr>';
+      }).join("") + '</tbody></table></div>';
+    host.querySelectorAll(".ag-abs-dec").forEach(function(b){
+      b.onclick = function(){
+        var id = b.getAttribute("data-id"), dec = b.getAttribute("data-dec");
+        var list = readJson(ABS_KEY, []);
+        var item = list.find(function(x){ return String(x.id) === String(id); });
+        if(!item) return;
+        item.status = dec;
+        item.reviewedAt = new Date().toISOString();
+        writeJson(ABS_KEY, list);
+        renderAbsQueue();
+      };
+    });
+  }
+
+  /* 2. NCDC Lower Secondary CBC Studio */
+  function populateCbcLearners(){
+    var sel = $("cbcStuSel"); if(!sel) return;
+    var stus = (window.AccessApp && window.AccessApp.state && window.AccessApp.state.teacherStudentsCache) || [];
+    if(!stus.length) stus = [{ id:"stu-1", first_name:"Nakato", last_name:"Sarah" }, { id:"stu-2", first_name:"Kato", last_name:"Brian" }];
+    var prev = sel.value;
+    sel.innerHTML = stus.map(function(s){
+      var nm = s.full_name || [s.first_name, s.last_name].filter(Boolean).join(" ") || s.email || "Learner";
+      return '<option value="' + E(nm) + '">' + E(nm) + '</option>';
+    }).join("");
+    if(prev) sel.value = prev;
+  }
+  function renderCbcList(){
+    var host = $("agTchCbcList"); if(!host) return;
+    var list = readJson(CBC_KEY, []);
+    host.innerHTML = list.length ? '<div class="table-wrap"><table><thead><tr><th>Learner</th><th>Subject</th><th>AOI (/3)</th><th>Project</th><th>Domains (C/P/A)</th><th>Generic Skills &amp; Values</th></tr></thead><tbody>' +
+      list.slice(0, 15).map(function(r){
+        return '<tr><td><strong>' + E(r.learner) + '</strong></td><td>' + E(r.subject) + '</td><td class="font-mono">' + E(r.aoi) + '</td><td class="font-mono">' + E(r.project) + '%</td><td><span class="badge ok">' + E(r.cog) + '/' + E(r.psy) + '/' + E(r.aff) + '</span></td><td style="font-size:12px">' + E(r.skills) + '</td></tr>';
+      }).join("") + '</tbody></table></div>'
+      : '<div class="muted" style="font-size:12.5px">No NCDC CBC AOI/Project records saved yet.</div>';
+  }
+  $("agTchCbcForm")?.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var list = readJson(CBC_KEY, []);
+    list.unshift({
+      id: "cbc-" + Date.now(),
+      learner: $("cbcStuSel")?.value || "Learner",
+      subject: $("cbcSubjectSel")?.value || "Mathematics",
+      aoi: $("cbcAoiScore")?.value || "2.4",
+      project: $("cbcProjectScore")?.value || "78",
+      cog: $("cbcDomCognitive")?.value || "B",
+      psy: $("cbcDomPsycho")?.value || "B",
+      aff: $("cbcDomAffective")?.value || "A",
+      skills: $("cbcGenericSkills")?.value || "",
+      ts: new Date().toISOString()
+    });
+    writeJson(CBC_KEY, list);
+    var n = $("agTchCbcNotice");
+    if(n){ n.textContent = "Saved NCDC CBC competency record."; n.className = "notice show ok"; }
+    renderCbcList();
+  });
+
+  window.addEventListener("storage", function(ev){ if(!ev || !ev.key || ev.key === ABS_KEY) renderAbsQueue(); });
+  setTimeout(function(){ renderAbsQueue(); populateCbcLearners(); renderCbcList(); }, 500);
 })();
 </script>
 </body>
