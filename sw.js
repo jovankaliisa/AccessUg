@@ -190,10 +190,16 @@ function buildTableQuery(client, m) {
 
 async function applyOne(client, m) {
   if (m.kind === "invoke") {
-    const r = await client.functions.invoke(m.fn, { body: m.payload });
-    if (r.error) { const e = await fnError(r); return { error: { message: e.message, status: e.status, net: e.net } }; }
-    if (r.data && r.data.error) return { error: { message: String(r.data.error), status: 400 } };
-    return { ok: true };
+    // plain fetch: the edge functions' CORS list only allows authorization / apikey / content-type (no x-client-info)
+    const ses = ((await client.auth.getSession()).data || {}).session;
+    if (!ses) return { error: { message: "not signed in", status: 401 }, status: 401 };
+    let resp;
+    try {
+      resp = await fetch(SUPABASE_URL + "/functions/v1/" + m.fn, { method: "POST", headers: { Authorization: "Bearer " + ses.access_token, apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(m.payload) });
+    } catch (e) { return { error: { message: String((e && e.message) || e), status: 0, net: true }, status: 0 }; }
+    const j = await resp.json().catch(() => null);
+    if (resp.ok && !(j && j.error)) return { ok: true };
+    return { error: { message: String((j && (j.error || j.message)) || ("Edge service returned " + resp.status)), status: resp.status }, status: resp.status };
   }
   const res = await buildTableQuery(client, m);
   return res && res.error ? { error: res.error, status: res.status } : { ok: true };

@@ -436,10 +436,11 @@
               var body = o && o.body;
               if (!canQueueFn(name, body)) return client.functions.invoke(name, o);
               if (isOffline()) return queueInvoke(name, body);                 // offline → save it, it syncs by itself later
-              return client.functions.invoke(name, o).then(function (res) {
-                if (res && res.error && (res.error.name === "FunctionsFetchError" || isNetworkError(res.error))) { suspectOffline(); return queueInvoke(name, body); }
-                return res;
-              }, function (e) { if (isNetworkError(e)) { suspectOffline(); return queueInvoke(name, body); } throw e; });
+              return runInvoke({ fn: name, payload: body }).then(function (res) {
+                if (res.error && res.status === 0) { suspectOffline(); return queueInvoke(name, body); }
+                if (res.error) { var er = new Error(res.error.message); er.status = res.error.status; return { data: null, error: er }; }
+                return { data: res.data, error: null };
+              });
             };
           }
         });
@@ -470,14 +471,20 @@
     });
   }
   function runInvoke(m) {
-    return rawClient.functions.invoke(m.fn, { body: m.payload }).then(function (r) {
-      if (r.error) {
-        var e = { message: r.error.message || "Function failed", status: r.error.name === "FunctionsFetchError" ? 0 : ((r.error.context && r.error.context.status) || 500) };
-        if (r.error.context && r.error.context.json) return r.error.context.json().then(function (j) { e.message = (j && (j.error || j.message)) || e.message; return { error: e, status: e.status }; }, function () { return { error: e, status: e.status }; });
-        return { error: e, status: e.status };
-      }
-      if (r.data && r.data.error) return { error: { message: String(r.data.error) , status: 400 } };
-      return { data: r.data, error: null };
+    return rawClient.auth.getSession().then(function (s) {
+      var ses = s && s.data && s.data.session;
+      if (ses && ses.expires_at && ses.expires_at * 1000 < Date.now() + 60000) return rawClient.auth.refreshSession().then(function (r) { return (r && r.data && r.data.session) || ses; }, function () { return ses; });
+      return ses;
+    }).then(function (ses) {
+      if (!ses || !ses.access_token) return { error: { message: "jwt expired - please sign in again", status: 401 }, status: 401 };
+      var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 60000);
+      return fetch(SUPABASE_URL + "/functions/v1/" + m.fn, { method: "POST", headers: { Authorization: "Bearer " + ses.access_token, apikey: SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify(m.payload), signal: c.signal }).then(function (resp) {
+        clearTimeout(t);
+        return resp.json().catch(function () { return null; }).then(function (j) {
+          if (resp.ok && !(j && j.error)) return { data: j, error: null };
+          return { error: { message: String((j && (j.error || j.message)) || ("Edge service returned " + resp.status)), status: resp.status }, status: resp.status };
+        });
+      }, function (e) { clearTimeout(t); return { error: { message: String((e && e.message) || "Failed to fetch"), status: 0 }, status: 0 }; });
     });
   }
   function buildReal(m) {
