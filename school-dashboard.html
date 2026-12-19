@@ -18490,7 +18490,8 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     L.push("");
     L.push("Dear Parent/Guardian of *" + d.student.name + "*" + (d.student.classStream ? " (" + d.student.classStream + ")" : "") + ",");
     L.push("");
-    L.push("Greetings from " + sc + ". We write to inform you of your child’s summary for today:");
+    L.push("Greetings from " + sc + ". Here is your child’s summary for today.");
+    if (link) { L.push(""); L.push("📄 *Open today’s digest card:*"); L.push(link); }
     L.push("");
     var att = String(a.status || "Not marked");
     var attLine = /not marked/i.test(att) ? "not yet recorded today" : att;
@@ -18511,7 +18512,6 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     L.push("For full subject marks, teacher remarks, the timetable and fee receipts, please log in to the *Access UG Parent & Guardian Portal*:");
     L.push("https://" + portal);
     L.push(d.schoolCfg.loginInstruction || "Sign in with your registered email or parent phone number.");
-    if (link) { L.push(""); L.push("Today’s digest card (tap to view):"); L.push(link); }
     L.push("");
     L.push("Yours faithfully,");
     L.push("The Administration");
@@ -18566,18 +18566,48 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
         '<p class="epd-muted">This is exactly what the parent will receive.</p></div>', row.student_name);
     } catch (e) { openModal('<div class="epd-modal-body"><p class="epd-err">Could not build the image: ' + esc(e.message || e) + '</p></div>', row.student_name); }
   }
-  // Upload the PNG card to private storage and return a 7-day link (WhatsApp links cannot carry an image).
+  // Upload the card as a small JPEG to the public bucket and return a SHORT link on the school's own portal site:
+  //   https://<portal>/d.html?c=<random code>     (the page d.html shows the image)
+  function portalBase() {
+    var u = String((S.cfg && S.cfg.portalUrl) || DEFAULTS.portalUrl).trim();
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    return u.replace(/[?#].*$/, "").replace(/[^\/]*\.html?$/i, "").replace(/\/*$/, "/");
+  }
+  function randomCode(n) {
+    var chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "", buf = new Uint8Array(n);
+    (window.crypto || window.msCrypto).getRandomValues(buf);
+    for (var i = 0; i < n; i++) out += chars.charAt(buf[i] % chars.length);
+    return out;
+  }
+  async function toJpeg(res) {
+    var src = res.blob || (res.dataUrl ? await (await fetch(res.dataUrl)).blob() : null);
+    if (!src && res.canvas) return await new Promise(function (ok) { res.canvas.toBlob(ok, "image/jpeg", 0.88); });
+    if (!src) return null;
+    var bmp = await createImageBitmap(src), cv = document.createElement("canvas");
+    cv.width = bmp.width; cv.height = bmp.height;
+    var cx = cv.getContext("2d"); cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0);
+    return await new Promise(function (ok) { cv.toBlob(ok, "image/jpeg", 0.88); });
+  }
+  var purged = false;
+  async function purgeOldCards() {   // delete this user's cards older than 7 days (once per page load)
+    if (purged) return; purged = true;
+    try {
+      var bucket = sb().storage.from("digest-public"), l = await bucket.list("", { limit: 1000 });
+      if (l.error || !l.data) return;
+      var cutoff = Date.now() - 7 * 24 * 3600 * 1000;
+      var old = l.data.filter(function (f) { return f.created_at && new Date(f.created_at).getTime() < cutoff; }).map(function (f) { return f.name; });
+      if (old.length) await bucket.remove(old);
+    } catch (_e) {}
+  }
   async function cardLink(row, res) {
     try {
-      var blob = res.blob;
-      if (!blob && res.dataUrl) blob = await (await fetch(res.dataUrl)).blob();
-      if (!blob) return "";
-      var path = S.sid + "/" + row.digest_date + "/" + row.student_id + ".png";
-      var up = await sb().storage.from("digest-cards").upload(path, blob, { contentType: "image/png", upsert: true });
+      var jpg = await toJpeg(res);
+      if (!jpg) return "";
+      var code = randomCode(12);
+      var up = await sb().storage.from("digest-public").upload(code + ".jpg", jpg, { contentType: "image/jpeg", upsert: false });
       if (up.error) throw up.error;
-      var sg = await sb().storage.from("digest-cards").createSignedUrl(path, 60 * 60 * 24 * 7);
-      if (sg.error) throw sg.error;
-      return sg.data.signedUrl;
+      purgeOldCards();
+      return portalBase() + "d.html?c=" + code;
     } catch (_e) { return ""; }
   }
   function canShareFiles() {
