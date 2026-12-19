@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
-/* Access UG — Offline layer v2
+/* Access UG — Offline layer v3 (stay-signed-in, background sync, shared session)
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
  * 4) Automatic background sync  5) Offline / syncing banner
  * Load AFTER supabase-js and BEFORE the page's own scripts.
@@ -36,6 +36,24 @@
 
   var state = { forced: false, hbTimer: null, flushing: false, listeners: {}, lastSync: null, needsLogin: false };
   var rawClient = null;
+
+  /* ---------- stay signed in (v3) ---------- */
+  var KEEP_KEY = "ag_keep_signed_in", KEEP_UID = "ag_keep_uid";
+  var authReady = Promise.resolve();            // page auth storage waits for this (used when a "not now" session has ended)
+  function liveCookie() { try { return /(?:^|;\s*)ag_live=1/.test(document.cookie || ""); } catch (e) { return true; } }
+  function markLive() { try { document.cookie = "ag_live=1; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); } catch (e) {} }
+  function clearKeep() { try { localStorage.removeItem(KEEP_KEY); localStorage.removeItem(KEEP_UID); } catch (e) {} }
+  function endLocalSession() {
+    try {
+      var del = [], i, k;
+      for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (/^sb-.+-auth-token/.test(k)) del.push(k); }
+      del.forEach(function (x) { localStorage.removeItem(x); });
+      localStorage.removeItem("accessug_offline_active"); localStorage.removeItem("accessug_selected_role"); clearKeep();
+      authReady = kvDelPrefix("authstore:").catch(function () {});
+    } catch (e) {}
+  }
+  /* The person chose "Not now": their sign-in lasts until the browser is fully closed (the ag_live session cookie disappears). */
+  try { if (localStorage.getItem(KEEP_KEY) === "0" && !liveCookie()) endLocalSession(); } catch (e) {}
 
   /* ---------- tiny utils ---------- */
   function uuid() { return (crypto.randomUUID ? crypto.randomUUID() : "m-" + Date.now() + "-" + Math.random().toString(36).slice(2)); }
@@ -82,7 +100,8 @@
   function kvPut(k, v) { return tx("kv", "readwrite", function (s) { s.put(v, k); }); }
   function kvDel(k) { return tx("kv", "readwrite", function (s) { s.delete(k); }); }
   function outAll() { return tx("outbox", "readonly", function (s) { return s.getAll(); }).then(function (a) { return (a || []).sort(function (x, y) { return x.seq - y.seq; }); }); }
-  function outAdd(item) { return tx("outbox", "readwrite", function (s) { s.add(item); }); }
+  function outAdd(item) { return tx("outbox", "readwrite", function (s) { s.add(item); }).then(function (r) { bgSync(); return r; }); }
+  function kvDelPrefix(prefix) { return tx("kv", "readwrite", function (s) { var r = s.openCursor(); r.onsuccess = function () { var c = r.result; if (c) { if (String(c.key).indexOf(prefix) === 0) c.delete(); c.continue(); } }; return r; }); }
   function outPut(item) { return tx("outbox", "readwrite", function (s) { s.put(item); }); }
   function outDel(seq) { return tx("outbox", "readwrite", function (s) { s.delete(seq); }); }
   function credsAll() { return tx("creds", "readonly", function (s) { return s.getAll(); }); }
@@ -286,8 +305,18 @@
       }
     });
   }
+  var inflight = {};
+  function cloneRes(r) { if (!r || r.error) return r; try { return typeof structuredClone === "function" ? structuredClone(r) : JSON.parse(JSON.stringify(r)); } catch (e) { return r; } }
   function runRead(table, ops, real) {
     if (isOffline()) return offlineRead(table, ops);
+    var dk = null;
+    if (!ops.some(function (o) { return o[0] === "abortSignal"; })) { try { dk = keyFor(table, ops); } catch (e) {} }
+    if (dk && inflight[dk]) return inflight[dk].then(cloneRes);
+    var p = runReadNet(table, ops, real);
+    if (dk) { inflight[dk] = p; var done = function () { if (inflight[dk] === p) delete inflight[dk]; }; p.then(done, done); }
+    return p;
+  }
+  function runReadNet(table, ops, real) {
     return Promise.resolve(real).then(function (res) {
       if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return offlineRead(table, ops); }
       if (res && !res.error) cacheRead(table, ops, res);
@@ -351,7 +380,7 @@
           return auth.onAuthStateChange(function (ev, s) { if (ev === "SIGNED_OUT" && (isOffline() || sessionStorage.getItem("accessug_offline_session") === "1") && !state.userSignOut) return; cb(ev, s); });
         };
         if (p === "signOut") return function (o) {
-          state.userSignOut = true;
+          state.userSignOut = true; clearKeep();
           localStorage.removeItem("accessug_offline_active"); sessionStorage.removeItem("accessug_offline_session");
           return (isOffline() ? auth.signOut({ scope: "local" }) : auth.signOut(o)).catch(function () { return auth.signOut({ scope: "local" }); });
         };
@@ -372,6 +401,20 @@
     return new Proxy(client, {
       get: function (t, p) {
         if (p === "auth") return offlineAuth;
+        if (p === "functions") return new Proxy(client.functions, {
+          get: function (ft, q) {
+            if (q !== "invoke") { var fv = client.functions[q]; return typeof fv === "function" ? fv.bind(client.functions) : fv; }
+            return function (name, o) {
+              var body = o && o.body;
+              if (!canQueueFn(name, body)) return client.functions.invoke(name, o);
+              if (isOffline()) return queueInvoke(name, body);                 // offline → save it, it syncs by itself later
+              return client.functions.invoke(name, o).then(function (res) {
+                if (res && res.error && (res.error.name === "FunctionsFetchError" || isNetworkError(res.error))) { suspectOffline(); return queueInvoke(name, body); }
+                return res;
+              }, function (e) { if (isNetworkError(e)) { suspectOffline(); return queueInvoke(name, body); } throw e; });
+            };
+          }
+        });
         if (p === "from") return function (table) { return recorder(table, client.from(table), [], client); };
         if (p === "rpc") return function (fn, args, o) {
           var key = "r:" + uid() + ":" + fn + ":" + JSON.stringify(args || {});
@@ -423,6 +466,11 @@
   }
   function flush() {
     if (state.flushing || isOffline() || !rawClient) return Promise.resolve({ skipped: true });
+    if (!navigator.locks || !navigator.locks.request) return flushInner();
+    return navigator.locks.request("accessug-outbox", { ifAvailable: true }, function (lock) { return lock ? flushInner() : { skipped: true }; });
+  }
+  function flushInner() {
+    if (state.flushing || isOffline() || !rawClient) return Promise.resolve({ skipped: true });
     state.flushing = true; var synced = 0, failed = 0;
     state.flushSlow = false; clearTimeout(state.fsT); state.fsT = setTimeout(function () { state.flushSlow = true; renderBanner(); }, 5000);
     var run = function () {
@@ -436,7 +484,7 @@
               var err = res && res.error;
               if (!err) { return finish(m, res, items.slice(idx + 1)); }
               if (isNetworkError(err)) { suspectOffline(); stop = true; return; }
-              if (err.code === "23505" && /client_mutation_id/.test(err.message + (err.details || ""))) return finish(m, null, []);   // already applied earlier
+              if (err.code === "23505" && (/client_mutation_id/.test(err.message + (err.details || "")) || (m.kind === "insert" && /_pkey/.test(err.message + (err.details || ""))))) return finish(m, null, []);   // already applied earlier
               if (res.status === 401 || /jwt|expired|PGRST30/i.test(err.message || "") || err.code === "PGRST301") {
                 return rawClient.auth.refreshSession().then(function (r) { if (r.error || !r.data.session) { state.needsLogin = true; } stop = true; if (!state.needsLogin) setTimeout(flush, 800); });
               }
@@ -476,7 +524,34 @@
     });
   }
   function snap(store, prefix) { var o = {}; for (var i = 0; i < store.length; i++) { var k = store.key(i); if (k.indexOf("accessug_") === 0 && k.indexOf("accessug_offline_") !== 0 && k !== "accessug_landing_theme") o[k] = store.getItem(k); } return o; }
+  function askStaySignedIn(user) {
+    return new Promise(function (resolve) {
+      try {
+        if (!user || !document.body) { resolve(); return; }
+        if (localStorage.getItem(KEEP_KEY) === "1" && localStorage.getItem(KEEP_UID) === user.id) { markLive(); resolve(); return; }
+        var st = document.createElement("style");
+        st.textContent = ".agk-m{position:fixed;inset:0;z-index:2147483002;background:rgba(6,26,59,.62);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}" +
+          ".agk-b{background:#fff;color:#0f172a;border-radius:18px;max-width:420px;width:100%;padding:24px 22px;box-shadow:0 24px 70px rgba(0,0,0,.35);font:15px/1.5 Inter,system-ui,sans-serif;text-align:center}" +
+          ".agk-b h3{margin:0 0 8px;font:800 21px/1.2 Manrope,Inter,system-ui,sans-serif}.agk-b p{margin:0 0 10px;color:#334155}.agk-b .s{font-size:13px;color:#64748b}" +
+          ".agk-b button{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;padding:13px 16px;border-radius:12px;font-weight:700;text-align:center;margin-top:10px}" +
+          ".agk-y{background:#1457a6;color:#fff}.agk-n{background:#eef2f7;color:#0f172a}.agk-b button:focus-visible{outline:3px solid #7fb2ff}";
+        var m = document.createElement("div"); m.className = "agk-m"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-labelledby", "agkT");
+        m.innerHTML = '<div class="agk-b"><h3 id="agkT">Stay signed in?</h3><p>Next time you open Access UG, it will take you straight to your dashboard — even after you close the browser or app — until you press <b>Log out</b>.</p><p class="s">Only choose this on your own phone or computer.</p><button type="button" class="agk-y" data-v="1">Stay signed in</button><button type="button" class="agk-n" data-v="0">Not now</button></div>';
+        var finished = false;
+        m.onclick = function (e) {
+          var v = e.target && e.target.getAttribute && e.target.getAttribute("data-v"); if (v == null || finished) return; finished = true;
+          try { localStorage.setItem(KEEP_KEY, v); if (v === "1") localStorage.setItem(KEEP_UID, user.id); else localStorage.removeItem(KEEP_UID); } catch (x) {}
+          markLive(); m.remove(); st.remove(); resolve();
+        };
+        document.head.appendChild(st); document.body.appendChild(m);
+        var y = m.querySelector(".agk-y"); if (y) y.focus();
+      } catch (e) { resolve(); }
+    });
+  }
   function rememberLogin(identifier, password, mail, user) {
+    return askStaySignedIn(user).then(function () { return rememberLoginCore(identifier, password, mail, user); });
+  }
+  function rememberLoginCore(identifier, password, mail, user) {
     if (!crypto.subtle || !user) return Promise.resolve(false);
     sessionStorage.removeItem("accessug_offline_session");   // a real online sign-in replaces any offline session
     var salt = crypto.getRandomValues(new Uint8Array(16));
@@ -528,7 +603,7 @@
         localStorage.setItem("accessug_offline_uid", rec.uid);
         localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
         localStorage.setItem("accessug_offline_active", "1");
-        sessionStorage.setItem("accessug_offline_session", "1");
+        markLive(); sessionStorage.setItem("accessug_offline_session", "1");
         return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html" }[rec.role] || "index.html") };
       });
     });
@@ -614,13 +689,63 @@
     window.addEventListener("pagehide", refreshSnapshot);
   }
 
-  /* ---------- service worker ---------- */
-  function registerSW() { if ("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("./sw.js").catch(function (e) { console.warn("[AccessOffline] SW not registered", e); }); }
+  /* ---------- service worker + background sync ---------- */
+  function bgSync() {
+    try { if (!("serviceWorker" in navigator)) return; navigator.serviceWorker.ready.then(function (reg) { if (reg && reg.sync) return reg.sync.register("accessug-outbox"); }).catch(function () {}); } catch (e) {}
+  }
+  function registerSW() {
+    if (!("serviceWorker" in navigator) || !/^https?:/.test(location.protocol)) return;
+    navigator.serviceWorker.addEventListener("message", function (e) {
+      var d = e.data || {};
+      if (d.type === "accessug:synced") { emit("accessug:synced", { synced: d.synced, failed: d.failed, background: true }); renderBanner(); }
+    });
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
+      document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") { try { reg.update(); } catch (e) {} } });
+      window.addEventListener("online", function () { try { reg.update(); } catch (e) {} });
+      try {
+        if (reg.periodicSync && navigator.permissions) navigator.permissions.query({ name: "periodic-background-sync" }).then(function (st) {
+          if (st.state === "granted") reg.periodicSync.register("accessug-outbox-periodic", { minInterval: 15 * 60 * 1000 }).catch(function () {});
+        }).catch(function () {});
+      } catch (e) {}
+      outAll().then(function (a) { if (a.some(function (i) { return i.status !== "failed"; })) bgSync(); }).catch(function () {});
+    }).catch(function (e) { console.warn("[AccessOffline] SW not registered", e); });
+  }
+
+  /* ---------- one shared sign-in store: IndexedDB (+ localStorage mirror) so the background worker can use & refresh the session ---------- */
+  var authStorage = {
+    getItem: function (key) {
+      return authReady.then(function () { return kvGet("authstore:" + key); }).then(function (v) {
+        if (v != null) { try { if (localStorage.getItem(key) !== v) localStorage.setItem(key, v); } catch (e) {} return v; }
+        var ls = null; try { ls = localStorage.getItem(key); } catch (e) {}
+        if (ls != null) kvPut("authstore:" + key, ls).catch(function () {});
+        return ls;
+      }, function () { try { return localStorage.getItem(key); } catch (e) { return null; } });
+    },
+    setItem: function (key, val) { try { localStorage.setItem(key, val); } catch (e) {} return kvPut("authstore:" + key, val).catch(function () {}); },
+    removeItem: function (key) { try { localStorage.removeItem(key); } catch (e) {} return kvDel("authstore:" + key).catch(function () {}); }
+  };
+  (function patchCreateClient() {
+    var s = window.supabase; if (!s || typeof s.createClient !== "function" || s.createClient.__ag) return;
+    var orig = s.createClient;
+    var patched = function (url, key, opts) {
+      opts = opts || {}; var a = opts.auth || {};
+      if (a.persistSession === false || a.storage) return orig.apply(this, arguments);      // temporary / custom clients are left alone
+      var c = orig.call(this, url, key, Object.assign({}, opts, { auth: Object.assign({}, a, { storage: authStorage }) }));
+      try { c.auth.onAuthStateChange(function (ev) { if (ev === "SIGNED_OUT" && !isOffline() && sessionStorage.getItem("accessug_offline_session") !== "1") clearKeep(); }); } catch (e) {}
+      return c;
+    };
+    patched.__ag = 1; try { s.createClient = patched; } catch (e) {}
+  })();
+  try {   // open the connection to Supabase early (saves a second or two on slow mobile networks)
+    var pc = document.createElement("link"); pc.rel = "preconnect"; pc.href = SUPABASE_URL; pc.crossOrigin = ""; (document.head || document.documentElement).appendChild(pc);
+  } catch (e) {}
 
   window.AccessOffline = {
     fetch: netFetch, wrapClient: wrapClient, isOffline: isOffline, isNetworkError: isNetworkError,
     rememberLogin: rememberLogin, offlineLogin: offlineLogin, forgetDevice: forgetDevice,
-    initBanner: initBanner, flush: flush, ping: ping, registerSW: registerSW,
+    initBanner: initBanner, flush: flush, ping: ping, registerSW: registerSW, bgSync: bgSync,
+    keepSignedIn: function () { try { return localStorage.getItem(KEEP_KEY) === "1"; } catch (e) { return false; } }, clearKeep: clearKeep,
     refreshSnapshot: refreshSnapshot, queue: outAll, readyRoles: OFFLINE_READY_ROLES, canQueueFn: canQueueFn, queueInvoke: queueInvoke
   };
   registerSW();
