@@ -18240,7 +18240,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   var DEFAULTS = {
     enabled: true, sendTime: "18:00", allowEarlySend: false, templateId: "gold-letterhead",
     allowedRoles: ["school", "admin", "teacher"], requireApproval: true, whatsappOnly: true,
-    includeFees: true, includeSickbay: true, portalUrl: "",
+    includeFees: true, includeSickbay: true, portalUrl: "https://jovankaliisa.github.io/AccessUg/",
     loginInstruction: "Sign in with your registered email or parent phone number.",
     defaultNotice: "Log in to the Access UG Parent Portal for full marks and fee receipts."
   };
@@ -18319,7 +18319,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
       enabled: r.enabled, sendTime: String(r.send_time || "18:00").slice(0, 5), allowEarlySend: r.allow_early_send,
       templateId: r.template_id, allowedRoles: r.allowed_roles || DEFAULTS.allowedRoles,
       requireApproval: r.require_approval, whatsappOnly: r.whatsapp_only, includeFees: r.include_fees,
-      includeSickbay: r.include_sickbay, portalUrl: r.portal_url || "", loginInstruction: r.login_instruction || DEFAULTS.loginInstruction,
+      includeSickbay: r.include_sickbay, portalUrl: r.portal_url || DEFAULTS.portalUrl, loginInstruction: r.login_instruction || DEFAULTS.loginInstruction,
       defaultNotice: r.default_notice || DEFAULTS.defaultNotice
     };
   }
@@ -18454,7 +18454,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
     var schoolCfg = {
       name: sc.name || localStorage.getItem("accessug_school_name") || "Access UG Partner School",
       motto: sc.motto || "", primaryColor: t.primaryColor, accentColor: t.accentColor, badgeTheme: t.badgeTheme,
-      logoUrl: sc.logo_url || sc.logoUrl || "", portalUrl: cfg.portalUrl || "portal.accessug.edu", loginInstruction: cfg.loginInstruction
+      logoUrl: sc.logo_url || sc.logoUrl || "", portalUrl: String(cfg.portalUrl || DEFAULTS.portalUrl).replace(/^https?:\/\//i, "").replace(/\/+$/, ""), loginInstruction: cfg.loginInstruction
     };
     var student = {
       name: r.student_name, parentName: r.parent_name || "Parent / Guardian", classStream: r.class_name || "",
@@ -18646,8 +18646,12 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
       return out + '<button type="button" class="epd-btn wa" data-act="confirm" data-id="' + id + '"' + (busy ? " disabled" : "") + '>Confirm sent</button>' +
         '<button type="button" class="epd-btn ghost" data-act="open" data-id="' + id + '"' + (canSend ? "" : " disabled") + '>Open again</button>';
     }
-    return out + '<button type="button" class="epd-btn wa" data-act="open" data-id="' + id + '"' + (canSend && !busy ? "" : " disabled") + (why ? ' title="' + esc(why) + '"' : "") + '>' + (busy ? "Preparing…" : "Send on WhatsApp") + '</button>' +
-      (canShareFiles() ? '<button type="button" class="epd-btn ghost" data-act="share" data-id="' + id + '"' + (canSend && !busy ? "" : " disabled") + '>Share image</button>' : "");
+    var ok = canSend && !busy ? "" : " disabled", tt = why ? ' title="' + esc(why) + '"' : "";
+    if (canShareFiles()) {
+      return out + '<button type="button" class="epd-btn wa" data-act="share" data-id="' + id + '"' + ok + tt + '>' + (busy ? "Preparing…" : "Send image") + '</button>' +
+        '<button type="button" class="epd-btn ghost" data-act="open" data-id="' + id + '"' + ok + tt + '>Send as link</button>';
+    }
+    return out + '<button type="button" class="epd-btn wa" data-act="open" data-id="' + id + '"' + ok + tt + '>' + (busy ? "Preparing…" : "Send on WhatsApp") + '</button>';
   }
   function rowHtml(r) {
     var showPhone = r.has_whatsapp && r.whatsapp_phone;
