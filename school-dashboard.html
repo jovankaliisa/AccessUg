@@ -6271,7 +6271,7 @@ $("teacherForm")?.addEventListener("submit", async (e) => {
     }
 
     if (teacherId) {
-      await supabaseClient.from("teachers").update({ email: finalEmail, username }).eq("id", teacherId).then(() => {}).catch(() => {});
+      await supabaseClient.from("teachers").update({ email: finalEmail }).eq("id", teacherId).then(() => {}).catch(() => {});
       const ctClassIds = [...document.querySelectorAll(".teacher-ct-check:checked")].map((x) => String(x.value));
       const rows = plan.flatMap((p) => p.subjectIds.map((subject_id) => {
         const c = teacherAvailableClasses.find((x) => String(x.id) === String(p.classId));
@@ -6382,7 +6382,7 @@ $("studentForm")?.addEventListener("submit", async (e) => {
     if (sid) {
       paymentCodesMap[String(sid)] = { code: payCode, provider: payProvider };
       writeSchoolJson("accessug_payment_codes", paymentCodesMap);
-      await supabaseClient.from("students").update({ email: sEmail, username, parent_username: parentUsername, payment_code: payCode, payment_provider: payProvider }).eq("id", sid).then(() => {}).catch(() => {});
+      await supabaseClient.from("students").update({ email: sEmail, payment_code: payCode, payment_provider: payProvider }).eq("id", sid).then(() => {}).catch(() => {});
     }
     showMessage("studentMessage", `✓ ${first} ${last} registered${note}.\nPayment Code: ${payCode} (${payProvider})\nStudent Login: ${sEmail} | Password: ${sPw}\nParent Login: ${pEmail} | Password: ${pPw}`, "ok");
     logAudit("Student Registered", `${first} ${last}`, `Code: ${payCode} · ${sEmail}`);
