@@ -12772,8 +12772,8 @@ initSchoolReportCards();
     var canViewNssfTin = !curStaffRole || /bursar|headteacher|admin/.test(curStaffRole);
     var ov = document.createElement("div"); ov.className = "ag-drawer-backdrop"; ov.style.zIndex = 9997;
     /* ===== 360° profile drawer v2: photo, live stats, parallel loading with timeouts ===== */
-    var dT = function (p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("took too long")); }, ms || 9000); })]); };
-    var dSafe = function (p) { return dT(p).then(function (r) { return r || { data: null, error: new Error("No response") }; }, function (e) { return { data: null, error: e }; }); };
+    var dT = function (p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("took too long")); }, ms || 20000); })]); };
+    var dSafe = function (p) { return dT(p).then(function (r) { if (r && r.error) console.warn("[360 profile]", r.error); return r || { data: null, error: new Error("No response") }; }, function (e) { console.warn("[360 profile]", e); return { data: null, error: e }; }); };
     var dFmt = function (d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
     var dShort = function (d) { var x = new Date(d); return isNaN(x) ? String(d || "") : x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
     var dAge = function (d) { var x = d ? new Date(d) : null; if (!x || isNaN(x)) return ""; var a = Math.floor((Date.now() - x.getTime()) / 31557600000); return a > 0 && a < 120 ? a + " yrs" : ""; };
@@ -12806,7 +12806,7 @@ initSchoolReportCards();
     var chips = "";
     if (intl) { chips += '<a class="agd-chip" href="tel:+' + intl + '">📞 ' + (isStu ? "Call parent" : "Call") + '</a><a class="agd-chip wa" target="_blank" rel="noopener" href="https://wa.me/' + intl + '">💬 WhatsApp</a>'; }
     if (hasMail) chips += '<a class="agd-chip" href="mailto:' + E(emailTxt) + '">✉️ Email</a>';
-    var subLine = [isTch ? rec.subject : isStu ? rec.class_level : (rec.department || ""), emailTxt !== "—" ? emailTxt : ""].filter(Boolean).join(" · ");
+    var subLine = emailTxt !== "—" ? String(emailTxt) : "";
     var idShow = String(rec.employee_number || rec.student_number || rec.staff_code || rec.id || "").slice(0, 26);
     var aiOpts = '<option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option>';
     ov.innerHTML = '<div class="ag-drawer-panel agd" role="dialog" aria-modal="true" aria-label="360 degree profile">' +
@@ -15369,11 +15369,11 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 .agd-ini{font:800 28px/1 Manrope,Inter,system-ui,sans-serif;color:#fff}
 .agd-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .agd-id{min-width:0}
-.agd-id h3{margin:0 0 6px;font:800 22px/1.15 Manrope,Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.agd-hero,.agd-hero h3,.agd-id h3{color:#fff}.agd-id h3{margin:0 0 6px;font:800 22px/1.15 Manrope,Inter,system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:-.01em}
 .agd-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .agd-role{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
 .agd-code{font:600 12px/1 ui-monospace,Menlo,monospace;opacity:.85}
-.agd-sub{margin-top:6px;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.agd-sub{margin-top:6px;font-size:13px;color:#cfe0ff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .agd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .agd-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
 .agd-chip:hover{background:rgba(255,255,255,.25)}
@@ -15429,12 +15429,12 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 .agd-track{height:9px;border-radius:99px;background:#e5eaf2;overflow:hidden}.agd-track.big{height:12px;margin:10px 0 6px}
 .agd-track i{display:block;height:100%;border-radius:99px;background:#94a3b8}.agd-track i.ok{background:#22c55e}.agd-track i.warn{background:#f59e0b}.agd-track i.bad{background:#ef4444}
 .agd-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.agd-fin small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted,#64748b)}.agd-fin b{font:800 15px/1.3 Manrope,Inter,system-ui,sans-serif;overflow-wrap:anywhere}.agd-fin b.ok{color:#16a34a}.agd-fin b.bad{color:#dc2626}
-@media (prefers-color-scheme:dark){
-  .agd-sk,.agd-skl i{background:linear-gradient(90deg,#1e293b 25%,#273449 50%,#1e293b 75%);background-size:200% 100%}
-  .agd-track{background:#1e293b}.agd-chips span{background:#16325c;color:#bcd6ff}.agd .ag-drawer-tabs button.active{color:#8fb9ff;border-bottom-color:#8fb9ff}
-  .agd-today.ok{background:#0f2a1b}.agd-today.warn{background:#2c230d}.agd-today.bad{background:#2d1414}.agd-today.info{background:#10223f}
-  .agd-empty.err{background:#2d1414;color:#fca5a5}.agd-pill{background:#1e293b;color:#cbd5e1}.agd-pill.ok{background:#12301f;color:#86efac}.agd-pill.warn{background:#3a2c0b;color:#fcd34d}.agd-pill.bad{background:#3b1717;color:#fca5a5}.agd-pill.info{background:#122848;color:#93c5fd}
-}
+html.theme-dark .agd-sk,html.theme-dark .agd-skl i{background:linear-gradient(90deg,#1e293b 25%,#273449 50%,#1e293b 75%);background-size:200% 100%}
+html.theme-dark .agd-track{background:#1e293b}html.theme-dark .agd-chips span{background:#16325c;color:#bcd6ff}html.theme-dark .agd .ag-drawer-tabs button.active{color:#8fb9ff;border-bottom-color:#8fb9ff}
+html.theme-dark .agd-today.ok{background:#0f2a1b}html.theme-dark .agd-today.warn{background:#2c230d}html.theme-dark .agd-today.bad{background:#2d1414}html.theme-dark .agd-today.info{background:#10223f}
+html.theme-dark .agd-empty.err{background:#2d1414;color:#fca5a5}html.theme-dark .agd-pill{background:#1e293b;color:#cbd5e1}html.theme-dark .agd-pill.ok{background:#12301f;color:#86efac}html.theme-dark .agd-pill.warn{background:#3a2c0b;color:#fcd34d}html.theme-dark .agd-pill.bad{background:#3b1717;color:#fca5a5}html.theme-dark .agd-pill.info{background:#122848;color:#93c5fd}
+html.theme-dark .agd-stat,html.theme-dark .agd-card{background:var(--surface,#0f172a);border-color:var(--line,#1e293b)}
+.agd-hero .agd-pill.ok{background:#16a34a;color:#fff}.agd-hero .agd-pill.warn{background:#f59e0b;color:#1f2937}.agd-hero .agd-pill.bad{background:#dc2626;color:#fff}
 @media (max-width:560px){
   .agd-stats{grid-template-columns:repeat(2,1fr)}.agd-kvs{grid-template-columns:1fr}.agd-av{width:72px;height:72px}.agd-id h3{font-size:19px}.agd-fin{grid-template-columns:1fr}
 }
