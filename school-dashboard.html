@@ -19292,7 +19292,7 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
   }
   function mountPage() {
     if ($("evening-digest")) return;
-    var main = document.querySelector("main.main") || document.querySelector("main") || document.body;
+    var main = document.querySelector("main.main .content") || document.querySelector(".content") || document.querySelector("main.main") || document.querySelector("main") || document.body;
     var sec = document.createElement("section");
     sec.id = "evening-digest"; sec.className = "page";
     sec.innerHTML = '<div id="epdPageRoot"></div>';
