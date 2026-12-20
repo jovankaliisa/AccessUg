@@ -5190,6 +5190,23 @@ $("closeModal")?.addEventListener("click", () => $("modal").classList.remove("sh
 $("modal")?.addEventListener("click", (e) => {
   if (e.target === $("modal")) $("modal").classList.remove("show");
 });
+/* Strict plan limit: refuse BEFORE any login is created. The database enforces the same limit as a hard backstop. */
+async function agEnsureUserSeat() {
+  let lim = null, used = null;
+  try {
+    if (!AccessOffline.isOffline()) {
+      const r = await withTimeout(supabaseClient.rpc("school_user_limit_status", { p_school_id: schoolId }), 6000, "Plan check");
+      if (r && !r.error && r.data) { lim = r.data.limit; used = Number(r.data.used); try { localStorage.setItem("accessug_user_limit_" + schoolId, lim == null ? "" : String(lim)); } catch {} }
+    }
+  } catch {}
+  if (used === null) {   /* offline / check unavailable: last known limit + what this device has loaded (includes pending offline registrations) */
+    let c = null; try { c = localStorage.getItem("accessug_user_limit_" + schoolId); } catch {}
+    lim = (c === null || c === "") ? null : Number(c);
+    const live = (a) => (a || []).filter((x) => !/^(inactive|removed|archived)$/i.test(String(x.status || "active"))).length;
+    used = live(students) + live(teachers);
+  }
+  if (lim != null && used >= lim) throw new Error("Plan limit reached: your school already has " + used + " of " + lim + " allowed users (learners and teachers). Upgrade your plan to register more.");
+}
 const _agRun = {};
 function agFresh(key, fn, ttl = 45000) {
   const r = _agRun[key]; if (r && Date.now() - r.t < ttl) return r.p;
@@ -6241,6 +6258,7 @@ $("teacherForm")?.addEventListener("submit", async (e) => {
     const subjectNames = [...new Set(plan.flatMap((p) => p.subjectIds.map((id) => subjectDisplayName(teacherAvailableSubjects.find((s) => String(s.id) === String(id))))))];
     const empNo = $("teacherEmployeeNumber").value.trim() || `TCH-${Math.floor(1000 + Math.random() * 8999)}`;
 
+    await agEnsureUserSeat();
     const payload = {
       type: "teacher", school_id: schoolId, username, email, password, teacher_email: email, teacher_password: password,
       first_name: first, last_name: last, gender: $("teacherGender").value || null,
@@ -6344,6 +6362,7 @@ $("studentForm")?.addEventListener("submit", async (e) => {
       throw new Error("Provide a valid Student Login Email and Password (min 6 chars).");
     }
 
+    await agEnsureUserSeat();
     const body = {
       type: "student", school_id: schoolId, username, email: studentEmail, password: studentPassword,
       student_email: studentEmail, student_password: studentPassword, first_name: first, last_name: last,
@@ -12752,88 +12771,107 @@ initSchoolReportCards();
     var curStaffRole = String(localStorage.getItem("accessug_staff_role") || "").toLowerCase();
     var canViewNssfTin = !curStaffRole || /bursar|headteacher|admin/.test(curStaffRole);
     var ov = document.createElement("div"); ov.className = "ag-drawer-backdrop"; ov.style.zIndex = 9997;
-    var badge = '<span style="padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;background:' + (st === "active" ? "rgba(15,159,110,.14);color:#0b7a55" : "rgba(220,38,38,.12);color:#b42318") + '">' + E(st) + "</span>";
-    ov.innerHTML = '<div class="ag-drawer-panel">' +
-      '<div class="ag-drawer-head">' +
-        '<div><h2 style="margin:0;font-size:18px">360° Record Drawer</h2><div class="muted" style="font-size:12px">' + E(roleLabel) + ' · ID ' + E(rec.employee_number || rec.student_number || rec.id) + ' ' + badge + '</div></div>' +
-        '<button class="btn secondary small" type="button" id="agMgX">Close</button>' +
-      '</div>' +
-      '<div class="ag-mgr-hero" style="margin:12px 18px 8px">' +
-        '<div class="ag-mgr-av">' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="">' : E(iniTxt)) + '</div>' +
-        '<div style="min-width:0">' +
-          '<strong style="font-size:16px;display:block">' + E(nm) + '</strong>' +
-          '<div class="muted" style="font-size:12px;margin-top:2px">' + E(emailTxt) + (phoneTxt !== "—" ? " · " + E(phoneTxt) : "") + '</div>' +
-          (rec.class_level || rec.department ? '<div class="muted" style="font-size:11.5px;margin-top:2px">' + E(rec.class_level || rec.department) + '</div>' : '') +
-        '</div>' +
-      '</div>' +
+    /* ===== 360° profile drawer v2: photo, live stats, parallel loading with timeouts ===== */
+    var dT = function (p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("took too long")); }, ms || 9000); })]); };
+    var dSafe = function (p) { return dT(p).then(function (r) { return r || { data: null, error: new Error("No response") }; }, function (e) { return { data: null, error: e }; }); };
+    var dFmt = function (d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+    var dShort = function (d) { var x = new Date(d); return isNaN(x) ? String(d || "") : x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
+    var dAge = function (d) { var x = d ? new Date(d) : null; if (!x || isNaN(x)) return ""; var a = Math.floor((Date.now() - x.getTime()) / 31557600000); return a > 0 && a < 120 ? a + " yrs" : ""; };
+    var dUgx = function (n) { return "UGX " + Math.round(Number(n || 0)).toLocaleString("en-US"); };
+    var dTime = function (v) { var m = String(v || "").match(/(\d{2}:\d{2})/); return m ? m[1] : ""; };
+    var dRow = function (l, v) { return (v === undefined || v === null || v === "" || v === "—") ? "" : '<div class="agd-kv"><small>' + l + '</small><span>' + v + '</span></div>'; };
+    var dCls = function (s) { s = String(s || "").toLowerCase(); return /authori|excus|leave/.test(s) ? "info" : /late/.test(s) ? "warn" : /^present|^in$|^on.?time/.test(s) ? "ok" : "bad"; };
+    var isStu = type === "student", isTch = type === "teacher", hasAtt = isStu || isTch;
+    var dPill = st === "active" ? "ok" : (st === "paused" ? "warn" : "bad");
+    photoUrl = rec.profile_photo_url || rec.avatar_url || rec.photo_url || "";
+    if (photoUrl && !/^(https?:|data:|blob:)/i.test(photoUrl)) { try { photoUrl = sb().storage.from("avatars").getPublicUrl(photoUrl).data.publicUrl; } catch (e) {} }
+    var phoneRaw = isStu ? (rec.parent_whatsapp_phone || rec.parent_phone || "") : (rec.phone || "");
+    var dg = String(phoneRaw).replace(/\D/g, "");
+    var intl = dg ? (dg.indexOf("256") === 0 ? dg : dg.length === 9 ? "256" + dg : dg.replace(/^0+/, "256")) : "";
+    var hasMail = /@/.test(String(emailTxt));
+    var skl = '<div class="agd-skl"><i></i><i></i><i></i></div>';
+    var tile = function (k, l) { return '<div class="agd-stat" data-k="' + k + '"><div class="agd-stat-l">' + l + '</div><div class="agd-stat-v agd-sk">&nbsp;</div><div class="agd-stat-s">&nbsp;</div></div>'; };
+    var tiles = isTch ? tile("att", "Attendance") + tile("cls", "Classes") + tile("sub", "Subjects") + tile("les", "Lessons / week")
+      : isStu ? tile("att", "Attendance") + tile("avg", "Average mark") + tile("beh", "Behaviour") + tile("fee", "Fee balance")
+      : tile("role", "Role") + tile("dept", "Department") + tile("login", "Login") + tile("idn", "Identifier");
+    var dobTxt = rec.date_of_birth ? E(dFmt(rec.date_of_birth)) + (dAge(rec.date_of_birth) ? " · " + dAge(rec.date_of_birth) : "") : "";
+    var joinedTxt = rec.created_at ? E(dFmt(rec.created_at)) : "";
+    var profileRows = isTch
+      ? dRow("Gender", E(rec.gender || "")) + dRow("Date of birth", dobTxt) + dRow("Phone", E(rec.phone || "")) + dRow("Email", E(rec.email || "")) + dRow("Username", E(rec.username || "")) + dRow("Main subject", E(rec.subject || "")) + dRow("Class", E(rec.Class || "")) + dRow("Employee no.", E(rec.employee_number || "")) + dRow("Address", E(rec.address || "")) + dRow("Joined", joinedTxt)
+      : isStu
+      ? dRow("Gender", E(rec.gender || "")) + dRow("Date of birth", dobTxt) + dRow("Class", E(rec.class_level || "")) + dRow("Student no.", E(rec.student_number || "")) + dRow("Email", E(rec.student_email || rec.email || "")) + dRow("Username", E(rec.username || "")) + dRow("Residency", E(rec.residency_status || "")) + dRow("Smart-Pass ID", E(rec.smart_pass_id || "")) + dRow("Address", E(rec.address || "")) + dRow("Joined", joinedTxt)
+      : dRow("Role", E(rec.staff_role || rec.role || roleLabel)) + dRow("Department", E(rec.department || "")) + dRow("Phone", E(rec.phone || "")) + dRow("Email", E(emailTxt)) + dRow("Staff code", E(rec.staff_code || rec.employee_number || "")) + dRow("Date of birth", dobTxt) + dRow("Joined", joinedTxt);
+    var parentCard = isStu ? '<div class="agd-card"><h4>Parent / guardian</h4><div class="agd-kvs">' +
+      (dRow("Name", E(rec.parent_name || "")) + dRow("Phone", E(rec.parent_phone || "")) + dRow("WhatsApp", E(rec.parent_whatsapp_phone || "")) + dRow("Email", E(rec.parent_email || "")) + dRow("Username", E(rec.parent_username || "")) || '<div class="agd-muted">No parent details recorded.</div>') + '</div></div>' : "";
+    var chips = "";
+    if (intl) { chips += '<a class="agd-chip" href="tel:+' + intl + '">📞 ' + (isStu ? "Call parent" : "Call") + '</a><a class="agd-chip wa" target="_blank" rel="noopener" href="https://wa.me/' + intl + '">💬 WhatsApp</a>'; }
+    if (hasMail) chips += '<a class="agd-chip" href="mailto:' + E(emailTxt) + '">✉️ Email</a>';
+    var subLine = [isTch ? rec.subject : isStu ? rec.class_level : (rec.department || ""), emailTxt !== "—" ? emailTxt : ""].filter(Boolean).join(" · ");
+    var idShow = String(rec.employee_number || rec.student_number || rec.staff_code || rec.id || "").slice(0, 26);
+    var aiOpts = '<option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option>';
+    ov.innerHTML = '<div class="ag-drawer-panel agd" role="dialog" aria-modal="true" aria-label="360 degree profile">' +
+      '<div class="agd-top"><div class="agd-kicker">360° ' + E(roleLabel) + ' profile</div><button class="agd-x" type="button" id="agMgX" aria-label="Close">✕</button></div>' +
+      '<div class="agd-hero"><div class="agd-hero-row">' +
+        '<div class="agd-av"><span class="agd-ini">' + E(iniTxt) + '</span>' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="' + E(nm) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</div>' +
+        '<div class="agd-id"><h3>' + E(nm) + '</h3><div class="agd-tags"><span class="agd-role">' + E(roleLabel) + '</span><span class="agd-pill ' + dPill + '">' + E(st) + '</span><span class="agd-code">ID ' + E(idShow) + '</span></div>' +
+        '<div class="agd-sub">' + E(subLine) + '</div></div></div>' +
+        (chips ? '<div class="agd-actions">' + chips + '</div>' : '') + '</div>' +
+      '<div class="agd-stats" id="agdStats">' + tiles + '</div>' +
       '<div class="ag-drawer-tabs" id="agDrwTabs">' +
-        '<button type="button" class="active" data-dtab="summary">1. Summary</button>' +
-        '<button type="button" data-dtab="academics">2. Academics</button>' +
-        '<button type="button" data-dtab="finance">3. Finance</button>' +
-        '<button type="button" data-dtab="security">4. Security</button>' +
-        '<button type="button" data-dtab="lifecycle">5. Lifecycle &amp; Audit</button>' +
+        '<button type="button" class="active" data-dtab="summary">Overview</button>' +
+        (hasAtt ? '<button type="button" data-dtab="academics">' + (isTch ? "Teaching" : "Academics") + '</button><button type="button" data-dtab="attendance">Attendance</button>' : '') +
+        (type !== "user" ? '<button type="button" data-dtab="finance">' + (isStu ? "Fees" : "Payroll") + '</button>' : '') +
+        '<button type="button" data-dtab="security">Security</button>' +
+        '<button type="button" data-dtab="lifecycle">Lifecycle</button>' +
       '</div>' +
       '<div class="ag-drawer-body">' +
         '<div class="notice" id="agMgMsg"></div>' +
         '<div class="ag-dtab-pane active" data-dpane="summary">' +
-          '<div class="ag-mgr-grid" id="agMgSummaryGrid">' +
-            '<div class="ag-mgr-kv"><small>Attendance</small><strong>Checking…</strong></div>' +
-            '<div class="ag-mgr-kv"><small>' + (type === "student" ? "Behaviour &amp; Pay Code" : "Identifier") + '</small><strong>' + (type === "student" ? E(rec.payment_code || rec.pay_code || "Pending") : E(rec.employee_number || rec.student_number || roleLabel)) + '</strong></div>' +
-          '</div>' +
-          '<div class="sys-ctrl-card"><strong>Linked Profiles &amp; Status</strong><div class="muted" style="font-size:12px;margin-top:4px">' + (type === "student" ? ("Parent Email: " + E(rec.parent_email || "Not linked") + " · Class: " + E(rec.class_level || "Unassigned")) : ("Role: " + E(rec.role || roleLabel) + " · Last sign-in tracked server-side")) + '</div></div>' +
+          (hasAtt ? '<div class="agd-card"><h4>Today</h4><div id="agdToday">' + skl + '</div></div>' : '') +
+          '<div class="agd-card"><h4>Profile</h4><div class="agd-kvs">' + (profileRows || '<div class="agd-muted">No details recorded yet.</div>') + '</div></div>' + parentCard +
         '</div>' +
-        '<div class="ag-dtab-pane" data-dpane="academics">' +
-          '<div id="agMgTeach"><div class="sys-ctrl-card"><strong>Academic &amp; Subject Profile</strong><div class="muted" style="font-size:12.5px;margin-top:6px">' + (type === "student" ? ("Class/Stream: " + E(rec.class_level || "—") + "<br>Report cards, formative /20 &amp; end-of-term /80 records synchronize from Assessments &amp; Report Studio.") : "Staff operational assignments live in Staff &amp; Campus Operations.") + '</div></div></div>' +
-        '</div>' +
-        '<div class="ag-dtab-pane" data-dpane="finance">' +
-          '<div class="sys-ctrl-card"><strong>' + (type === "student" ? "Fee Standing &amp; Payment Code" : "Payroll &amp; Statutory Credentials") + '</strong>' +
-            (type === "student"
-              ? ('<div style="margin-top:8px;font-size:13px">Payment Code: <strong class="font-mono">' + E(rec.payment_code || rec.pay_code || "Pending") + '</strong><br>Total Fees: <strong>UGX ' + Number(rec.total_fees || 0).toLocaleString() + '</strong> · Paid: <strong>UGX ' + Number(rec.fees_paid || 0).toLocaleString() + '</strong></div>')
-              : ('<div style="margin-top:8px;font-size:13px">Contract Type: <strong>Full-Time Termly</strong><br>' + (canViewNssfTin ? ('NSSF No: <strong class="font-mono">' + E(rec.nssf_number || "NSSF-UG-PENDING") + '</strong> · TIN: <strong class="font-mono">' + E(rec.tin_number || "URA-TIN-PENDING") + '</strong>') : '<span class="muted">NSSF &amp; TIN masked — Bursar/Headteacher clearance required.</span>') + '</div>')) +
-          '</div>' +
-        '</div>' +
+        (hasAtt ? '<div class="ag-dtab-pane" data-dpane="academics">' +
+          (isTch ? '<div class="agd-card"><h4>Teaching load</h4><div id="agdAcad">' + skl + '</div></div><div class="agd-card"><h4>Weekly timetable</h4><div id="agdTT">' + skl + '</div></div><div class="agd-card"><div id="agMgTeach"></div></div>'
+                 : '<div class="agd-card"><h4>Subject performance</h4><div id="agdAcad">' + skl + '</div></div><div class="agd-card"><h4>Behaviour record</h4><div id="agdBeh">' + skl + '</div></div>') +
+        '</div><div class="ag-dtab-pane" data-dpane="attendance"><div class="agd-card"><h4>Attendance</h4><div id="agdAtt">' + skl + '</div></div></div>' : '') +
+        (type !== "user" ? '<div class="ag-dtab-pane" data-dpane="finance">' + (isStu ? '<div id="agdFin">' + skl + '</div>'
+          : '<div class="agd-card"><h4>Payroll &amp; statutory</h4><div class="agd-kvs">' + ((canViewNssfTin ? dRow("NSSF no.", E(rec.nssf_number || "")) + dRow("TIN", E(rec.tin_number || "")) : "") || '<div class="agd-muted">Payroll isn’t tracked in Access UG yet. NSSF and TIN numbers will show here once they are added to the record.</div>') + '</div></div>') + '</div>' : '') +
         '<div class="ag-dtab-pane" data-dpane="security">' +
-          '<div class="sys-ctrl-card" style="margin-bottom:12px">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-              '<div><strong>Dashboard &amp; AI Access Level</strong><div class="muted" style="font-size:12px">Override Access AI depth for this account</div></div>' +
-              '<select id="agMgUserAiLvl" style="padding:7px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;font:700 12.5px inherit"><option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">AI Disabled</option></select>' +
-            '</div>' +
-          '</div>' +
-          '<div class="toolbar" style="flex-wrap:wrap">' +
-            (emailTxt !== "—" ? '<button class="btn secondary" type="button" data-a="resetpw">🔑 Reset / Temp Password</button>' : "") +
-            '<button class="btn secondary" type="button" id="agDrwRevokeBtn">🔒 Revoke All Devices</button>' +
-            (type === "staff" ? '<button class="btn secondary" type="button" data-a="editstaff">✏️ Edit Staff</button>' : "") +
-          '</div>' +
+          '<div class="agd-card"><h4>Login account</h4><div class="agd-kvs">' + dRow("Login email", E(emailTxt)) + dRow("Username", E(rec.username || "")) + dRow("Login linked", (rec.auth_user_id || rec.user_id) ? "Yes" : "Not linked yet") + dRow("Account created", joinedTxt) + '</div></div>' +
+          '<div class="agd-card"><div class="agd-row"><div><strong>Access AI level</strong><div class="agd-muted">Override Access AI depth for this account</div></div><select id="agMgUserAiLvl" class="agd-sel">' + aiOpts + '</select></div></div>' +
+          '<div class="agd-card"><h4>Account actions</h4><div class="agd-btns">' +
+            (emailTxt !== "—" ? '<button class="btn secondary" type="button" data-a="resetpw">🔑 Reset / temp password</button>' : "") +
+            '<button class="btn secondary" type="button" id="agDrwRevokeBtn">🔒 Revoke all devices</button>' +
+            (type === "staff" ? '<button class="btn secondary" type="button" data-a="editstaff">✏️ Edit staff</button>' : "") +
+          '</div></div>' +
         '</div>' +
         '<div class="ag-dtab-pane" data-dpane="lifecycle">' +
-          '<div class="field" style="margin-bottom:10px"><label for="agDrwReason">Mandatory Lifecycle Audit Reason</label><input id="agDrwReason" placeholder="e.g. Term transfer, medical leave, or administrative hold"/></div>' +
-          '<div class="toolbar" style="margin-bottom:12px;flex-wrap:wrap">' +
-            ((type === "teacher" || type === "student") && st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Suspend / Leave</button>' : "") +
-            ((type === "teacher" || type === "student") && st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block Access</button>' : "") +
+          '<div class="agd-card"><div class="field" style="margin:0 0 10px"><label for="agDrwReason">Reason (required to pause, block or remove)</label><input id="agDrwReason" placeholder="e.g. Term transfer, medical leave, or administrative hold"/></div>' +
+          '<div class="agd-btns">' +
+            ((type === "teacher" || type === "student") && st !== "paused" ? '<button class="btn secondary" type="button" data-a="pause">⏸ Suspend / leave</button>' : "") +
+            ((type === "teacher" || type === "student") && st !== "blocked" ? '<button class="btn secondary" type="button" data-a="block" style="color:#b42318">⛔ Block access</button>' : "") +
             ((type === "teacher" || type === "student") && st !== "active" ? '<button class="btn" type="button" data-a="activate">▶ Reactivate</button>' : "") +
-          '</div>' +
-          '<div style="padding:12px;border:1px solid rgba(220,38,38,.35);border-radius:12px;background:rgba(220,38,38,.04);margin-bottom:12px">' +
-            '<strong style="color:#b42318;font-size:12.5px">Danger Zone — Typed Confirmation Required</strong>' +
-            '<div style="display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap">' +
-              '<input id="agDrwConfirmRemove" placeholder="Type REMOVE to enable" style="flex:1;min-width:160px;padding:7px 10px;border:1px solid rgba(220,38,38,.35);border-radius:8px;font-size:12.5px"/>' +
-              ((type === "teacher" || type === "student") && st !== "inactive" ? '<button class="btn danger small" type="button" data-a="remove" id="agDrwRemoveBtn" disabled>🗑 Archive / Remove</button>' : "") +
-            '</div>' +
-          '</div>' +
-          '<h4 style="margin:8px 0 6px;font-size:13px">Recent Audit Timeline</h4>' +
-          '<div id="agDrwAuditFeed" style="display:grid;gap:6px;font-size:12px"></div>' +
+          '</div></div>' +
+          '<div class="agd-card agd-danger"><h4>Danger zone</h4><div class="agd-muted" style="margin-bottom:8px">Type REMOVE to enable. Removed accounts can no longer sign in.</div>' +
+            '<div class="agd-row"><input id="agDrwConfirmRemove" placeholder="Type REMOVE to enable" class="agd-inp"/>' +
+            ((type === "teacher" || type === "student") && st !== "inactive" ? '<button class="btn danger small" type="button" data-a="remove" id="agDrwRemoveBtn" disabled>🗑 Archive / remove</button>' : "") + '</div></div>' +
+          '<div class="agd-card"><h4>Recent audit timeline</h4><div id="agDrwAuditFeed" class="agd-list"></div></div>' +
         '</div>' +
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
-    var close = function () { ov.remove(); };
+    var onKey = function (ev) { if (ev.key === "Escape") close(); };
+    var close = function () { ov.remove(); document.removeEventListener("keydown", onKey); };
+    document.addEventListener("keydown", onKey);
     ov.querySelector("#agMgX").onclick = close;
     ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });
-
+    var dBody = ov.querySelector(".ag-drawer-body");
     ov.querySelectorAll("#agDrwTabs button").forEach(function (tb) {
       tb.onclick = function () {
         var key = tb.dataset.dtab;
         ov.querySelectorAll("#agDrwTabs button").forEach(function (x) { x.classList.toggle("active", x === tb); });
         ov.querySelectorAll("[data-dpane]").forEach(function (p) { p.classList.toggle("active", p.dataset.dpane === key); });
+        if (dBody) dBody.scrollTop = 0;
       };
     });
     var rmIn = ov.querySelector("#agDrwConfirmRemove"), rmBtn = ov.querySelector("#agDrwRemoveBtn");
@@ -12845,36 +12883,150 @@ initSchoolReportCards();
     };
     var audEl = ov.querySelector("#agDrwAuditFeed");
     if (audEl) {
-      var hist = (g("auditLogs") || []).filter(function (x) { return String(x.target || "").toLowerCase().indexOf(nm.toLowerCase()) >= 0 || String(x.details || "").toLowerCase().indexOf(String(emailTxt).toLowerCase()) >= 0; }).slice(0, 6);
-      audEl.innerHTML = hist.length ? hist.map(function (h) { return '<div style="padding:6px 8px;border:1px solid var(--line,#e2e8f0);border-radius:8px"><strong>' + E(h.action) + '</strong> · ' + E(h.details || "") + '<div class="muted" style="font-size:11px">' + E(h.time || h.created_at || "") + '</div></div>'; }).join("") : '<div class="muted">No account-specific audit events recorded on this session yet.</div>';
+      var hist = (g("auditLogs") || []).filter(function (x) { return String(x.target || "").toLowerCase().indexOf(nm.toLowerCase()) >= 0 || String(x.details || "").toLowerCase().indexOf(String(emailTxt).toLowerCase()) >= 0; }).slice(0, 8);
+      audEl.innerHTML = hist.length ? hist.map(function (h) { return '<div class="agd-li"><div><b>' + E(h.action) + '</b><small>' + E(h.details || "") + '</small></div><small>' + E(h.time || h.created_at || "") + '</small></div>'; }).join("") : '<div class="agd-muted">No audit events recorded for this account in this session yet.</div>';
     }
 
+    /* ---- helpers for the live panels ---- */
+    var setStat = function (k, v, sub, tone) {
+      var t = ov.querySelector('.agd-stat[data-k="' + k + '"]'); if (!t) return;
+      var vv = t.querySelector(".agd-stat-v"); vv.classList.remove("agd-sk"); vv.textContent = v;
+      t.querySelector(".agd-stat-s").textContent = sub || "";
+      t.classList.remove("ok", "warn", "bad"); if (tone) t.classList.add(tone);
+    };
+    var errBox = function (id, what, fn) {
+      var el = ov.querySelector("#" + id); if (!el) return;
+      el.innerHTML = '<div class="agd-empty err"><b>' + E(what) + '</b><span>Check your connection, then try again.</span><button type="button" class="btn secondary small agd-retry">Retry</button></div>';
+      var b = el.querySelector(".agd-retry"); if (b) b.onclick = function () { el.innerHTML = skl; fn(); };
+    };
+    var empty = function (title, sub) { return '<div class="agd-empty"><b>' + title + '</b><span>' + sub + '</span></div>'; };
+    var toneOf = function (p) { return p >= 70 ? "ok" : p >= 50 ? "warn" : "bad"; };
+
+    if (!hasAtt) {   /* staff / generic user: nothing to fetch, show facts straight away */
+      setStat("role", String(rec.staff_role || rec.role || roleLabel).slice(0, 18), "", "");
+      setStat("dept", String(rec.department || "—").slice(0, 18), "", "");
+      setStat("login", (rec.has_login || rec.auth_user_id || rec.user_id) ? "Active" : "None", (rec.has_login || rec.auth_user_id || rec.user_id) ? "can sign in" : "no login yet", (rec.has_login || rec.auth_user_id || rec.user_id) ? "ok" : "warn");
+      setStat("idn", String(rec.staff_code || rec.employee_number || "—").slice(0, 16), "", "");
+    }
+
+    /* ---- attendance (teacher & student) ---- */
+    var loadAtt = function () {
+      return dSafe(sb().from(attTable).select(isTch ? "attendance_date,status,clock_in,method,location_verified,distance_from_school_meters" : "attendance_date,status,notes").eq(attCol, rec.id).order("attendance_date", { ascending: false }).limit(120)).then(function (r) {
+        if (r.error) { errBox("agdAtt", "Attendance couldn't load", loadAtt); errBox("agdToday", "Today's status couldn't load", loadAtt); setStat("att", "—", "unavailable", ""); return; }
+        var list = r.data || [], c = { ok: 0, warn: 0, info: 0, bad: 0 };
+        list.forEach(function (x) { c[dCls(x.status)]++; });
+        var tot = list.length, pr = c.ok + c.warn, pct = tot ? Math.round(pr / tot * 100) : null, tone = pct === null ? "" : pct >= 90 ? "ok" : pct >= 75 ? "warn" : "bad";
+        setStat("att", pct === null ? "—" : pct + "%", tot ? pr + " of " + tot + " days" : "no records yet", tone);
+        var extra = function (x) {
+          if (isTch) return [dTime(x.clock_in) ? "In " + dTime(x.clock_in) : "", x.location_verified === true ? "verified on site" : x.location_verified === false ? "location not verified" : "", x.method || ""].filter(Boolean).join(" · ");
+          return x.notes ? String(x.notes).slice(0, 60) : "";
+        };
+        var el = ov.querySelector("#agdAtt");
+        if (el) el.innerHTML = !tot ? empty("No attendance recorded yet", "Records appear here once attendance is taken.") :
+          '<div class="agd-ring-row"><div class="agd-big ' + tone + '">' + pct + '%</div><div class="agd-mini"><span class="ok"><b>' + c.ok + '</b> present</span><span class="warn"><b>' + c.warn + '</b> late</span><span class="info"><b>' + c.info + '</b> authorised</span><span class="bad"><b>' + c.bad + '</b> absent</span></div></div>' +
+          '<div class="agd-lbl">Last ' + Math.min(30, tot) + ' records</div><div class="agd-strip">' + list.slice(0, 30).reverse().map(function (x) { return '<i class="agd-dot ' + dCls(x.status) + '" title="' + E(dShort(x.attendance_date) + " · " + (x.status || "")) + '"></i>'; }).join("") + '</div>' +
+          '<div class="agd-lbl">Recent</div><div class="agd-list">' + list.slice(0, 8).map(function (x) { return '<div class="agd-li"><div><b>' + E(dShort(x.attendance_date)) + '</b><small>' + E(extra(x)) + '</small></div><span class="agd-pill ' + dCls(x.status) + '">' + E(String(x.status || "—").replace(/_/g, " ")) + '</span></div>'; }).join("") + '</div>';
+        var today = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" }), tr = list.filter(function (x) { return String(x.attendance_date).slice(0, 10) === today; })[0];
+        var te = ov.querySelector("#agdToday");
+        if (te) te.innerHTML = tr ? '<div class="agd-today ' + dCls(tr.status) + '"><b>' + E(String(tr.status || "").replace(/_/g, " ")) + '</b><span>' + E(extra(tr) || "Recorded for today") + '</span></div>' : '<div class="agd-today"><b>Not marked yet</b><span>No attendance recorded for today.</span></div>';
+      });
+    };
+    if (hasAtt) loadAtt();
+
+    /* ---- teacher: classes, subjects, timetable ---- */
+    var loadTeach = function () {
+      return Promise.all([
+        dSafe(sb().from("teacher_class_assignments").select("class_id,subject_id,is_class_teacher,status").eq("teacher_id", rec.id)),
+        dSafe(sb().from("classes").select("id,name,level,stream,class_teacher_id").eq("school_id", rec.school_id)),
+        dSafe(sb().from("subjects").select("id,name")),
+        dSafe(sb().from("timetable_slots").select("class_id,subject_name,day_of_week,start_time,end_time,room").eq("teacher_id", rec.id).limit(300))
+      ]).then(function (r) {
+        if (r[0].error && r[3].error) { errBox("agdAcad", "Teaching load couldn't load", loadTeach); errBox("agdTT", "Timetable couldn't load", loadTeach); setStat("cls", "—", "unavailable", ""); setStat("sub", "—", "", ""); setStat("les", "—", "", ""); return; }
+        var asg = (r[0].data || []).filter(function (a) { return String(a.status || "active").toLowerCase() === "active"; });
+        var cmap = {}, smap = {}; (r[1].data || []).forEach(function (c) { cmap[String(c.id)] = c; }); (r[2].data || []).forEach(function (s) { smap[String(s.id)] = s.name; });
+        var byCls = {}; asg.forEach(function (a) { var k = String(a.class_id); (byCls[k] = byCls[k] || { subs: [], ct: false }); if (a.subject_id && smap[String(a.subject_id)]) byCls[k].subs.push(smap[String(a.subject_id)]); if (a.is_class_teacher) byCls[k].ct = true; });
+        (r[1].data || []).forEach(function (c) { if (String(c.class_teacher_id || "") === String(rec.id)) { var k = String(c.id); (byCls[k] = byCls[k] || { subs: [], ct: false }).ct = true; } });
+        var ck = Object.keys(byCls), subSet = {}; asg.forEach(function (a) { if (a.subject_id) subSet[a.subject_id] = 1; });
+        var slots = r[3].data || [];
+        setStat("cls", String(ck.length), ck.length === 1 ? "class" : "classes", ""); setStat("sub", String(Object.keys(subSet).length), "taught", ""); setStat("les", String(slots.length), "periods", "");
+        var ae = ov.querySelector("#agdAcad");
+        if (ae) ae.innerHTML = !ck.length ? empty("No classes assigned yet", "Use the editor below to assign classes and subjects.") :
+          ck.map(function (k) { var c = cmap[k], o = byCls[k]; return '<div class="agd-cls"><div class="agd-cls-h"><b>' + E(c ? clsName(c) : "Class") + '</b>' + (o.ct ? '<span class="agd-pill ok">Class teacher</span>' : '') + '</div><div class="agd-chips">' + (o.subs.length ? o.subs.map(function (s) { return '<span>' + E(s) + '</span>'; }).join("") : '<span class="mute">No subject set</span>') + '</div></div>'; }).join("");
+        var order = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], days = {};
+        slots.forEach(function (s) { var d = String(s.day_of_week || "").toLowerCase().slice(0, 3); (days[d] = days[d] || []).push(s); });
+        var te = ov.querySelector("#agdTT");
+        if (te) te.innerHTML = !slots.length ? empty("No lessons on the timetable", "Lessons appear here once the timetable is built.") :
+          order.filter(function (d) { return days[d]; }).map(function (d) {
+            return '<div class="agd-day"><b>' + d.charAt(0).toUpperCase() + d.slice(1) + '</b><div>' + days[d].sort(function (a, b) { return String(a.start_time).localeCompare(String(b.start_time)); }).map(function (s) { return '<div class="agd-li"><div><b>' + E(dTime(s.start_time) + "–" + dTime(s.end_time)) + '</b><small>' + E([s.subject_name, cmap[String(s.class_id)] ? clsName(cmap[String(s.class_id)]) : "", s.room ? "Room " + s.room : ""].filter(Boolean).join(" · ")) + '</small></div></div>'; }).join("") + '</div></div>';
+          }).join("");
+      });
+    };
+    if (isTch) loadTeach();
+
+    /* ---- student: marks, behaviour, fees ---- */
+    var loadMarks = function () {
+      return Promise.all([
+        dSafe(sb().from("assessments").select("subject_id,mark,max_mark").eq("student_id", rec.id).limit(500)),
+        dSafe(sb().from("end_term_results").select("subject_id,assessment_mark,end_term_mark,max_mark").eq("student_id", rec.id).limit(300)),
+        dSafe(sb().from("subjects").select("id,name"))
+      ]).then(function (r) {
+        if (r[0].error && r[1].error) { errBox("agdAcad", "Marks couldn't load", loadMarks); setStat("avg", "—", "unavailable", ""); return; }
+        var smap = {}; (r[2].data || []).forEach(function (s) { smap[String(s.id)] = s.name; });
+        var by = {};
+        (r[0].data || []).forEach(function (a) { if (a.mark == null || a.mark === "") return; var o = by[a.subject_id] = by[a.subject_id] || { am: 0, ax: 0 }; o.am += Number(a.mark); o.ax += Number(a.max_mark || 20) || 20; });
+        (r[1].data || []).forEach(function (e) { var o = by[e.subject_id] = by[e.subject_id] || { am: 0, ax: 0 }; if (e.end_term_mark != null && e.end_term_mark !== "") { o.e = Number(e.end_term_mark); o.ex = Number(e.max_mark || 80) || 80; } if (!o.ax && e.assessment_mark != null && e.assessment_mark !== "") { o.am = Number(e.assessment_mark); o.ax = 20; } });
+        var list = Object.keys(by).map(function (k) {
+          var o = by[k], fa = o.ax ? o.am / o.ax : null, fe = o.e != null ? o.e / Math.max(1, o.ex) : null;
+          var p = fa != null && fe != null ? fa * 20 + fe * 80 : fe != null ? fe * 100 : fa != null ? fa * 100 : null;
+          return p == null || isNaN(p) ? null : { name: smap[k] || "Subject", p: p };
+        }).filter(Boolean).sort(function (a, b) { return b.p - a.p; });
+        var ae = ov.querySelector("#agdAcad");
+        if (!list.length) { setStat("avg", "—", "no marks yet", ""); if (ae) ae.innerHTML = empty("No marks recorded yet", "Subject scores appear once teachers enter marks."); return; }
+        var avg = list.reduce(function (s, x) { return s + x.p; }, 0) / list.length;
+        setStat("avg", avg.toFixed(1) + "%", list.length + (list.length === 1 ? " subject" : " subjects"), toneOf(avg));
+        if (ae) ae.innerHTML = '<div class="agd-avg"><b class="' + toneOf(avg) + '">' + avg.toFixed(1) + '%</b><span>overall average</span></div>' + list.map(function (x) { return '<div class="agd-bar-row"><span>' + E(x.name) + '</span><div class="agd-track"><i class="' + toneOf(x.p) + '" style="width:' + Math.max(2, Math.min(100, x.p)).toFixed(0) + '%"></i></div><b>' + x.p.toFixed(0) + '%</b></div>'; }).join("");
+      });
+    };
+    var loadBeh = function () {
+      return dSafe(sb().from("behaviour_records").select("grade,points,comment,recorded_date,created_at").eq("student_id", rec.id).order("created_at", { ascending: false }).limit(300)).then(function (r) {
+        if (r.error) { errBox("agdBeh", "Behaviour record couldn't load", loadBeh); setStat("beh", "—", "unavailable", ""); return; }
+        var list = r.data || [], pts = list.reduce(function (s, b) { return s + (Number(b.points) || 0); }, 0);
+        setStat("beh", (pts > 0 ? "+" : "") + pts + " pts", list.length + (list.length === 1 ? " record" : " records"), list.length ? (pts >= 0 ? "ok" : "bad") : "");
+        var el = ov.querySelector("#agdBeh");
+        if (el) el.innerHTML = !list.length ? empty("No behaviour records", "Merits and demerits appear here once recorded.") : '<div class="agd-list">' + list.slice(0, 6).map(function (b) { var n = Number(b.points) || 0; return '<div class="agd-li"><div><b>' + E(b.grade ? "Grade " + b.grade : "Record") + '</b><small>' + E(String(b.comment || "No comment").slice(0, 90)) + ' · ' + E(dFmt(b.recorded_date || b.created_at)) + '</small></div><span class="agd-pill ' + (n >= 0 ? "ok" : "bad") + '">' + (n > 0 ? "+" : "") + n + '</span></div>'; }).join("") + '</div>';
+      });
+    };
+    var loadFees = function () {
+      return Promise.all([
+        rec.class_id ? dSafe(sb().from("fee_structures").select("academic_year,total_amount,active").eq("class_id", rec.class_id)) : Promise.resolve({ data: [] }),
+        dSafe(sb().from("fee_payments").select("amount,payment_date,academic_year,reference,note").eq("student_id", rec.id).order("payment_date", { ascending: false }).limit(100))
+      ]).then(function (r) {
+        var el = ov.querySelector("#agdFin");
+        if (r[1].error) { errBox("agdFin", "Fees couldn't load", loadFees); setStat("fee", "—", "unavailable", ""); return; }
+        var yr = new Date().getFullYear(), sts = r[0].data || [], pays = r[1].data || [];
+        var s = sts.filter(function (x) { return Number(x.academic_year) === yr && x.active !== false; })[0] || sts.filter(function (x) { return x.active !== false; })[0] || null;
+        var total = s ? Number(s.total_amount) : null;
+        var paid = pays.filter(function (p) { return Number(p.academic_year || String(p.payment_date || "").slice(0, 4)) === yr; }).reduce(function (a, p) { return a + (Number(p.amount) || 0); }, 0);
+        var bal = total != null ? Math.max(0, total - paid) : null, pct = total ? Math.min(100, Math.round(paid / total * 100)) : null;
+        setStat("fee", bal == null ? (paid ? dUgx(paid) : "—") : bal > 0 ? dUgx(bal) : "Cleared", bal == null ? (paid ? "paid this year" : "no fee set") : bal > 0 ? "outstanding" : "fully paid", bal == null ? "" : bal > 0 ? "warn" : "ok");
+        if (!el) return;
+        el.innerHTML = '<div class="agd-card"><h4>Fee standing · ' + yr + '</h4>' +
+          '<div class="agd-fin"><div><small>Fee due</small><b>' + (total != null ? dUgx(total) : "Not set") + '</b></div><div><small>Paid</small><b class="ok">' + dUgx(paid) + '</b></div><div><small>Balance</small><b class="' + (bal ? "bad" : "ok") + '">' + (bal != null ? dUgx(bal) : "—") + '</b></div></div>' +
+          (pct != null ? '<div class="agd-track big"><i class="ok" style="width:' + pct + '%"></i></div><div class="agd-muted">' + pct + '% paid</div>' : '<div class="agd-muted">No fee structure is set for this class yet.</div>') +
+          (rec.payment_code || rec.pay_code ? '<div class="agd-kvs" style="margin-top:10px">' + dRow("Payment code", '<span class="font-mono">' + E(rec.payment_code || rec.pay_code) + '</span>') + '</div>' : '') + '</div>' +
+          '<div class="agd-card"><h4>Recent payments</h4>' + (pays.length ? '<div class="agd-list">' + pays.slice(0, 8).map(function (p) { return '<div class="agd-li"><div><b>' + E(dUgx(p.amount)) + '</b><small>' + E([dFmt(p.payment_date), p.reference, p.note].filter(function (x) { return x && x !== "—"; }).join(" · ")) + '</small></div></div>'; }).join("") + '</div>' : empty("No payments yet", "Payments recorded by the bursar appear here.")) + '</div>';
+      });
+    };
+    if (isStu) { loadMarks(); loadBeh(); loadFees(); }
+
+    /* ---- per-user Access AI override ---- */
     (async function () {
       try {
-        var grid = ov.querySelector("#agMgSummaryGrid");
-        if (!grid) return;
-        var attSummary = "No attendance records";
-        if (type === "teacher" || type === "student") {
-          var ar = await sb().from(attTable).select("status").eq(attCol, rec.id).order("attendance_date", { ascending: false }).limit(120); if (ar.error) throw ar.error;
-          var list = ar.data || [];
-          var pr = list.filter(function (x) { return /present|late/i.test(String(x.status || "")); }).length;
-          if (list.length) attSummary = Math.round((pr / list.length) * 100) + "% (" + pr + "/" + list.length + " days)";
-        }
-        var extraLabel = type === "student" ? "Behaviour / Payment Code" : "Employee / Role";
-        var extraVal = type === "student"
-          ? ((typeof behaviour !== "undefined" ? behaviour.filter(function (b) { return String(b.student_id) === String(rec.id); }).reduce(function (n, b) { return n + Number(b.points ?? b.score ?? 0); }, 0) : 0) + " pts · " + (rec.payment_code || rec.pay_code || "No code"))
-          : (rec.employee_number || rec.employee_no || roleLabel);
-        grid.innerHTML =
-          '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>' + E(attSummary) + '</strong></div>' +
-          '<div class="ag-mgr-kv"><small>' + extraLabel + '</small><strong>' + E(extraVal) + '</strong></div>';
-
-        var sres = await sb().from("school_settings").select("settings").eq("school_id", schoolId).maybeSingle();
+        var sres = await dT(sb().from("school_settings").select("settings").eq("school_id", schoolId).maybeSingle());
         var setObj = (sres.data && sres.data.settings) || {};
         var emKey = String(emailTxt || "").trim().toLowerCase();
         var sel = ov.querySelector("#agMgUserAiLvl");
-        if (sel && emKey && setObj.access_control && setObj.access_control.user_overrides && setObj.access_control.user_overrides[emKey]) {
-          sel.value = setObj.access_control.user_overrides[emKey].ai_level || "";
-        }
+        if (sel && emKey && setObj.access_control && setObj.access_control.user_overrides && setObj.access_control.user_overrides[emKey]) sel.value = setObj.access_control.user_overrides[emKey].ai_level || "";
         if (sel) sel.onchange = async function () {
           if (!emKey || emKey === "—") return msg("agMgMsg", "Account needs an email for per-user overrides.", "err");
           var nextSet = Object.assign({}, setObj);
@@ -12883,12 +13035,10 @@ initSchoolReportCards();
           if (sel.value) nextSet.access_control.user_overrides[emKey] = Object.assign({}, nextSet.access_control.user_overrides[emKey], { ai_level: sel.value });
           else delete nextSet.access_control.user_overrides[emKey];
           await sb().from("school_settings").upsert({ school_id: schoolId, settings: nextSet, updated_at: new Date().toISOString() }, { onConflict: "school_id" });
-          msg("agMgMsg", "Saved Access AI override for " + nm + ".", "ok");
+          setObj = nextSet;
+          msg("agMgMsg", "Saved Access AI override for " + E(nm) + ".", "ok");
         };
-      } catch (e) {
-        var g2 = ov.querySelector("#agMgSummaryGrid");
-        if (g2) g2.innerHTML = '<div class="ag-mgr-kv"><small>Attendance Summary</small><strong>Unavailable — ' + E(String((e && e.message) || e).slice(0, 70)) + '</strong></div>';
-      }
+      } catch (e) {}
     })();
 
     ov.querySelectorAll("[data-a]").forEach(function (btn) {
@@ -15207,6 +15357,88 @@ A.nav({fn:"showPage",items:[{label:"Dashboard",page:"dashboard",icon:ic('<path d
 .ag-drawer-tabs button.active{background:var(--surface,#fff);color:var(--blue,#0b3d82);border-color:var(--line,#cbd5e1);box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .ag-drawer-body{flex:1;overflow-y:auto;padding:14px 18px}
 .ag-dtab-pane{display:none}.ag-dtab-pane.active{display:block}
+/* ===== 360° profile drawer v2 ===== */
+.ag-drawer-panel.agd{width:min(660px,100vw);display:flex;flex-direction:column;background:var(--bg,#f3f6fb);color:var(--text,#0f172a);overflow:hidden}
+.agd-top{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#061a38;color:#b9cff5}
+.agd-kicker{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.agd-x{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer}
+.agd-x:hover{background:rgba(255,255,255,.2)}
+.agd-hero{background:linear-gradient(135deg,#061a38 0%,#0b3d82 65%,#1769d2 100%);color:#fff;padding:6px 18px 40px;position:relative}
+.agd-hero-row{display:flex;gap:16px;align-items:center}
+.agd-av{position:relative;flex:none;width:86px;height:86px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#1457a6,#3b8cff);border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.agd-ini{font:800 28px/1 Manrope,Inter,system-ui,sans-serif;color:#fff}
+.agd-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.agd-id{min-width:0}
+.agd-id h3{margin:0 0 6px;font:800 22px/1.15 Manrope,Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.agd-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.agd-role{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.agd-code{font:600 12px/1 ui-monospace,Menlo,monospace;opacity:.85}
+.agd-sub{margin-top:6px;font-size:13px;opacity:.85;overflow-wrap:anywhere}
+.agd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.agd-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.agd-chip:hover{background:rgba(255,255,255,.25)}
+.agd-chip.wa{background:#12a150;border-color:#12a150}
+.agd-pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:800;text-transform:capitalize;background:#e2e8f0;color:#334155}
+.agd-pill.ok{background:#dcfce7;color:#166534}.agd-pill.warn{background:#fef3c7;color:#92400e}.agd-pill.bad{background:#fee2e2;color:#991b1b}.agd-pill.info{background:#dbeafe;color:#1e40af}
+.agd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 14px;margin-top:-26px;position:relative;z-index:2}
+.agd-stat{background:var(--surface,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:10px 11px;box-shadow:0 6px 18px rgba(15,23,42,.1);border-top:3px solid #cbd5e1;min-width:0}
+.agd-stat.ok{border-top-color:#16a34a}.agd-stat.warn{border-top-color:#f59e0b}.agd-stat.bad{border-top-color:#dc2626}
+.agd-stat-l{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#64748b)}
+.agd-stat-v{font:800 18px/1.25 Manrope,Inter,system-ui,sans-serif;margin-top:3px;overflow-wrap:anywhere}
+.agd-stat-s{font-size:11px;color:var(--muted,#64748b);min-height:14px}
+.agd-sk,.agd-skl i{background:linear-gradient(90deg,#e5eaf2 25%,#f3f6fb 50%,#e5eaf2 75%);background-size:200% 100%;animation:agdSh 1.2s infinite;border-radius:8px;color:transparent!important}
+.agd-stat-v.agd-sk{width:60%}
+@keyframes agdSh{to{background-position:-200% 0}}
+.agd-skl{display:grid;gap:8px}.agd-skl i{display:block;height:16px}.agd-skl i:nth-child(2){width:80%}.agd-skl i:nth-child(3){width:55%}
+.agd .ag-drawer-tabs{display:flex;gap:4px;overflow-x:auto;padding:12px 14px 0;margin-top:6px;border-bottom:1px solid var(--line,#e2e8f0);scrollbar-width:none;background:transparent}
+.agd .ag-drawer-tabs::-webkit-scrollbar{display:none}
+.agd .ag-drawer-tabs button{flex:none;border:0;background:transparent;padding:10px 14px;font-weight:700;font-size:13.5px;color:var(--muted,#64748b);border-bottom:3px solid transparent;cursor:pointer;border-radius:8px 8px 0 0}
+.agd .ag-drawer-tabs button.active{color:#0b3d82;border-bottom-color:#0b3d82;background:var(--surface,#fff)}
+.agd .ag-drawer-body{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}
+.agd .ag-dtab-pane{display:none}.agd .ag-dtab-pane.active{display:block}
+.agd-card{background:var(--surface,#fff);border:1px solid var(--line,#e2e8f0);border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.agd-card h4{margin:0 0 10px;font:800 13px/1 Manrope,Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#64748b)}
+.agd-danger{border-color:#fecaca}
+.agd-kvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.agd-kv small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted,#64748b);margin-bottom:2px}
+.agd-kv span{font-weight:600;overflow-wrap:anywhere}
+.agd-muted{color:var(--muted,#64748b);font-size:13px}
+.agd-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.agd-sel,.agd-inp{padding:9px 11px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:inherit;min-width:0}
+.agd-btns{display:flex;flex-wrap:wrap;gap:8px}
+.agd-empty{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg,#f3f6fb);font-size:13px}
+.agd-empty span{color:var(--muted,#64748b)}.agd-empty.err{background:#fef2f2;color:#991b1b}.agd-empty.err span{color:#b45353}
+.agd-list{display:grid;gap:6px}
+.agd-li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 11px;border-radius:12px;background:var(--bg,#f3f6fb)}
+.agd-li small{display:block;color:var(--muted,#64748b);font-size:12px}
+.agd-today{display:flex;flex-direction:column;gap:2px;padding:11px 13px;border-radius:12px;background:var(--bg,#f3f6fb);border-left:4px solid #94a3b8}
+.agd-today b{text-transform:capitalize}.agd-today span{font-size:13px;color:var(--muted,#64748b)}
+.agd-today.ok{border-left-color:#16a34a;background:#f0fdf4}.agd-today.warn{border-left-color:#f59e0b;background:#fffbeb}.agd-today.bad{border-left-color:#dc2626;background:#fef2f2}.agd-today.info{border-left-color:#2563eb;background:#eff6ff}
+.agd-ring-row{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.agd-big{font:800 36px/1 Manrope,Inter,system-ui,sans-serif}.agd-big.ok,.agd-avg b.ok{color:#16a34a}.agd-big.warn,.agd-avg b.warn{color:#d97706}.agd-big.bad,.agd-avg b.bad{color:#dc2626}
+.agd-mini{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13px}.agd-mini .ok{color:#15803d}.agd-mini .warn{color:#b45309}.agd-mini .info{color:#1d4ed8}.agd-mini .bad{color:#b91c1c}
+.agd-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted,#64748b);margin:12px 0 6px}
+.agd-strip{display:flex;flex-wrap:wrap;gap:4px}
+.agd-dot{width:16px;height:16px;border-radius:5px;background:#cbd5e1;display:block}.agd-dot.ok{background:#22c55e}.agd-dot.warn{background:#f59e0b}.agd-dot.bad{background:#ef4444}.agd-dot.info{background:#3b82f6}
+.agd-cls{padding:10px 0;border-bottom:1px solid var(--line,#e2e8f0)}.agd-cls:last-child{border-bottom:0}
+.agd-cls-h{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.agd-chips{display:flex;flex-wrap:wrap;gap:6px}.agd-chips span{padding:4px 10px;border-radius:999px;background:#e0ecff;color:#0b3d82;font-size:12.5px;font-weight:700}.agd-chips span.mute{background:var(--bg,#f3f6fb);color:var(--muted,#64748b)}
+.agd-day{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#e2e8f0)}.agd-day:last-child{border-bottom:0}.agd-day>b{padding-top:9px;color:#0b3d82}
+.agd-avg{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.agd-avg b{font:800 30px/1 Manrope,Inter,system-ui,sans-serif}.agd-avg span{color:var(--muted,#64748b);font-size:13px}
+.agd-bar-row{display:grid;grid-template-columns:minmax(80px,1.1fr) 2fr 44px;gap:10px;align-items:center;margin:8px 0;font-size:13px}.agd-bar-row b{text-align:right}
+.agd-track{height:9px;border-radius:99px;background:#e5eaf2;overflow:hidden}.agd-track.big{height:12px;margin:10px 0 6px}
+.agd-track i{display:block;height:100%;border-radius:99px;background:#94a3b8}.agd-track i.ok{background:#22c55e}.agd-track i.warn{background:#f59e0b}.agd-track i.bad{background:#ef4444}
+.agd-fin{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.agd-fin small{display:block;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted,#64748b)}.agd-fin b{font:800 15px/1.3 Manrope,Inter,system-ui,sans-serif;overflow-wrap:anywhere}.agd-fin b.ok{color:#16a34a}.agd-fin b.bad{color:#dc2626}
+@media (prefers-color-scheme:dark){
+  .agd-sk,.agd-skl i{background:linear-gradient(90deg,#1e293b 25%,#273449 50%,#1e293b 75%);background-size:200% 100%}
+  .agd-track{background:#1e293b}.agd-chips span{background:#16325c;color:#bcd6ff}.agd .ag-drawer-tabs button.active{color:#8fb9ff;border-bottom-color:#8fb9ff}
+  .agd-today.ok{background:#0f2a1b}.agd-today.warn{background:#2c230d}.agd-today.bad{background:#2d1414}.agd-today.info{background:#10223f}
+  .agd-empty.err{background:#2d1414;color:#fca5a5}.agd-pill{background:#1e293b;color:#cbd5e1}.agd-pill.ok{background:#12301f;color:#86efac}.agd-pill.warn{background:#3a2c0b;color:#fcd34d}.agd-pill.bad{background:#3b1717;color:#fca5a5}.agd-pill.info{background:#122848;color:#93c5fd}
+}
+@media (max-width:560px){
+  .agd-stats{grid-template-columns:repeat(2,1fr)}.agd-kvs{grid-template-columns:1fr}.agd-av{width:72px;height:72px}.agd-id h3{font-size:19px}.agd-fin{grid-template-columns:1fr}
+}
+
 </style>
 <script id="agAuditModulesJs">
 (function(){

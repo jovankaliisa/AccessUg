@@ -2132,8 +2132,8 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
       <p class="section-sub">Every plan includes Access AI, Report Card Studio, Ugandan payroll, DPPA tools, and all staff portals. Card and Mobile Money (UGX) accepted.</p></div></div>
       <div class="price-grid">
         <article class="price trial"><h3>1-month free trial</h3><div class="amt">Free</div><p>Full access for 30 days. No payment required to start.</p><button type="button" class="btn-primary" data-start-reg>Start free trial</button></article>
-        <article class="price"><h3>Standard</h3><div class="amt">£9.99<small> / term</small></div><p>For schools with fewer than 1,000 total users (up to 999).</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
-        <article class="price"><h3>Large school</h3><div class="amt">£19.99<small> / term</small></div><p>For schools with 1,000 or more learners and staff.</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
+        <article class="price"><h3>Standard</h3><div class="amt">UGX 50,000<small> / term</small></div><p>For schools with fewer than 1,000 total users. Registration stops at 999 users — upgrade to add more.</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
+        <article class="price"><h3>Large school</h3><div class="amt">UGX 100,000<small> / term</small></div><p>For schools with 1,000 or more learners and staff.</p><button type="button" class="btn-secondary" data-start-reg>Register your school</button></article>
       </div>
     </section>
     
@@ -2239,11 +2239,11 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
             <span style="font-size:11.5px;font-weight:700;color:var(--green)">No payment required · Email verified</span>
           </button>
           <button type="button" class="plan-card" data-plan="standard">
-            <div><strong style="font-size:14px">Standard · Per Term</strong><div class="font-mono" style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">£9.99</div><p style="font-size:12px;color:var(--muted)">For fewer than 1,000 total users. Mobile Money settles in UGX.</p></div>
+            <div><strong style="font-size:14px">Standard · Per Term</strong><div class="font-mono" style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">UGX 50,000</div><p style="font-size:12px;color:var(--muted)">For fewer than 1,000 total users. Mobile Money settles in UGX.</p></div>
             <span style="font-size:11.5px;font-weight:700;color:var(--blue)">Up to 999 users · Card or MoMo</span>
           </button>
           <button type="button" class="plan-card" data-plan="large">
-            <div><strong style="font-size:14px">Large School · Per Term</strong><div class="font-mono" style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">£19.99</div><p style="font-size:12px;color:var(--muted)">Built for campuses with 1,000 or more learners and staff.</p></div>
+            <div><strong style="font-size:14px">Large School · Per Term</strong><div class="font-mono" style="font-size:24px;font-weight:800;color:var(--blue);margin:8px 0">UGX 100,000</div><p style="font-size:12px;color:var(--muted)">Built for campuses with 1,000 or more learners and staff.</p></div>
             <span style="font-size:11.5px;font-weight:700;color:var(--blue)">1,000+ users · Card or MoMo</span>
           </button>
         </div>
@@ -2258,7 +2258,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
               <div class="method-cards" id="methodCards">
                 <button type="button" class="method-card active" data-method="MTN Mobile Money"><strong style="display:block;font-size:12px">MTN Mobile Money</strong><span style="font-size:11px;color:var(--muted)">UGX MoMo Push</span></button>
                 <button type="button" class="method-card" data-method="Airtel Money"><strong style="display:block;font-size:12px">Airtel Money</strong><span style="font-size:11px;color:var(--muted)">UGX Instant PIN</span></button>
-                <button type="button" class="method-card" data-method="Credit/Debit Card"><strong style="display:block;font-size:12px">Visa / Mastercard</strong><span style="font-size:11px;color:var(--muted)">GBP Card Checkout</span></button>
+                <button type="button" class="method-card" data-method="Credit/Debit Card"><strong style="display:block;font-size:12px">Visa / Mastercard</strong><span style="font-size:11px;color:var(--muted)">UGX Card Checkout</span></button>
               </div>
               <div id="momoFields" class="field">
                 <label for="momoPhoneInput">Mobile Money Phone Number</label>
@@ -2266,16 +2266,19 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
               </div>
               <div id="cardFields" class="hidden">
                 <div class="reg-grid">
-                  <div class="field"><label for="cardHolderInput">Cardholder Name</label><input id="cardHolderInput" placeholder="Name on card"></div>
-                  <div class="field"><label for="cardNumInput">Card Number</label><input id="cardNumInput" placeholder="•••• •••• •••• ••••"></div>
+                  <div class="field" style="grid-column:1/-1"><label for="cardNumInput">Card Number</label><input id="cardNumInput" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="1234 5678 9012 3456"><small id="cardBrand" style="color:var(--muted);font-size:11.5px"></small></div>
+                  <div class="field"><label for="cardExpInput">Expiry Date</label><input id="cardExpInput" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY"></div>
+                  <div class="field"><label for="cardCvcInput">CVC / CVV</label><input id="cardCvcInput" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••"></div>
                 </div>
+                <p id="cardErr" class="hidden" style="color:#b42318;font-size:12.5px;font-weight:600;margin:6px 0 0"></p>
+                <p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">🔒 Your card details are only checked on this device. They are not saved or sent to our database.</p>
               </div>
             </div>
             <div class="card" style="padding:16px">
               <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px">Registration Billing Summary</div>
               <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px"><span style="color:var(--muted)">Plan</span><strong id="sumPlan">1 Month Free Trial</strong></div>
               <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px"><span style="color:var(--muted)">Payment Channel</span><strong id="sumMethod">None required today</strong></div>
-              <div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px"><strong>Due Today</strong><strong class="font-mono" id="sumTotal">£0.00</strong></div>
+              <div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:8px"><strong>Due Today</strong><strong class="font-mono" id="sumTotal">UGX 0</strong></div>
             </div>
           </div>
         </div>
@@ -3213,6 +3216,7 @@ $("selectAllSubBtn").addEventListener("click",()=>{
 $("clearSubBtn").addEventListener("click",()=>{selectedSubs.clear();renderSubjects();});
 loadSubjects();
 
+const PLAN_PRICES={standard:50000,large:100000};   /* UGX per term — change prices here */
 let currentPlan="trial", currentMethod="MTN Mobile Money";
 function updateBillingSummary(){
   document.querySelectorAll("#planCards .plan-card").forEach(c=>c.classList.toggle("active",c.dataset.plan===currentPlan));
@@ -3222,7 +3226,7 @@ function updateBillingSummary(){
   $("payStudioTitle").textContent = currentPlan==="trial" ? "Available Payment Options After Trial (Preview)" : "Complete Payment Method Details";
   $("sumPlan").textContent = currentPlan==="trial" ? "1 Month Free Trial" : currentPlan==="large" ? "Large School" : "Standard School";
   $("sumMethod").textContent = currentPlan==="trial" ? "None required today" : currentMethod;
-  $("sumTotal").textContent = currentPlan==="trial" ? "£0.00" : currentPlan==="large" ? "£19.99" : "£9.99";
+  $("sumTotal").textContent = currentPlan==="trial" ? "UGX 0" : "UGX " + (PLAN_PRICES[currentPlan] || PLAN_PRICES.standard).toLocaleString("en-US") + " / term";
   $("regSubmitBtn").textContent = currentPlan!=="trial"
     ? "Continue to Payment Options →"
     : ($("requireOtpChk")?.checked ? "Send Verification Code →" : "Create School Account & Activate Login →");
@@ -3231,6 +3235,24 @@ document.querySelectorAll("#planCards .plan-card").forEach(c=>c.addEventListener
 document.querySelectorAll("#methodCards .method-card").forEach(c=>c.addEventListener("click",()=>{currentMethod=c.dataset.method;updateBillingSummary();}));
 $("requireOtpChk")?.addEventListener("change",updateBillingSummary);
 updateBillingSummary();
+
+/* ---- card details: formatted + validated on this device only (never stored, never sent anywhere) ---- */
+const cardDigits=()=>($("cardNumInput").value||"").replace(/\D/g,"");
+function cardBrand(d){ if(/^4/.test(d)) return "Visa"; if(/^(5[1-5]|2(2[2-9]|[3-6]|7[01]|720))/.test(d)) return "Mastercard"; if(/^3[47]/.test(d)) return "American Express"; return ""; }
+function luhnOk(d){ let sum=0,alt=false; for(let i=d.length-1;i>=0;i--){ let n=+d[i]; if(alt){ n*=2; if(n>9) n-=9; } sum+=n; alt=!alt; } return d.length>0 && sum%10===0; }
+function validateCard(){
+  const d=cardDigits(), b=cardBrand(d), exp=($("cardExpInput").value||"").trim(), cvc=($("cardCvcInput").value||"").replace(/\D/g,"");
+  if(d.length<13||d.length>19||!luhnOk(d)) return "Enter a valid card number.";
+  const m=/^(\d{2})\/(\d{2})$/.exec(exp); if(!m||+m[1]<1||+m[1]>12) return "Enter the expiry date as MM/YY.";
+  const now=new Date(), endOfMonth=new Date(2000+ +m[2], +m[1], 0, 23, 59, 59);
+  if(endOfMonth<now) return "This card has expired.";
+  const need=b==="American Express"?4:3; if(cvc.length!==need) return "Enter the "+need+"-digit security code (CVC).";
+  return "";
+}
+$("cardNumInput")?.addEventListener("input",e=>{ const d=cardDigits().slice(0,19), amex=/^3[47]/.test(d); const g=amex?[4,6,5]:[4,4,4,4,3]; let out="",i=0; for(const n of g){ if(d.length>i) out+=(out?" ":"")+d.slice(i,i+n); i+=n; } e.target.value=out; $("cardBrand").textContent=cardBrand(d); $("cardErr").classList.add("hidden"); });
+$("cardExpInput")?.addEventListener("input",e=>{ let v=e.target.value.replace(/\D/g,"").slice(0,4); if(v.length>=2) v=v.slice(0,2)+"/"+v.slice(2); e.target.value=v; $("cardErr").classList.add("hidden"); });
+$("cardCvcInput")?.addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); $("cardErr").classList.add("hidden"); });
+window.addEventListener("pagehide",()=>{ ["cardNumInput","cardExpInput","cardCvcInput"].forEach(id=>{ const el=$(id); if(el) el.value=""; }); });
 
 let lastSentEmail="";
 let lastAuthMode="otp";
@@ -3447,8 +3469,13 @@ $("schoolRegForm").addEventListener("submit",async e=>{
   if(!classes.length){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Add at least one class/stream.";return;}
   if(!selectedSubs.size){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Select at least one subject.";return;}
   if(currentPlan!=="trial"){
+    if(currentMethod==="Credit/Debit Card"){
+      const ce=validateCard(); const el=$("cardErr");
+      if(ce){ el.textContent=ce; el.classList.remove("hidden"); n.className="notice-box notice-error"; n.classList.remove("hidden"); n.textContent=ce; return; }
+      el.classList.add("hidden");
+    }
     n.className="notice-box notice-info"; n.classList.remove("hidden");
-    n.textContent="Live merchant payment checkout API is awaiting activation. Select the 1-Month Free Trial above to complete registration and email verification immediately.";
+    n.textContent=(currentMethod==="Credit/Debit Card"?"Card details look valid. ":"")+"Online payment is not switched on yet. Select the 1-Month Free Trial above to complete registration and email verification immediately.";
     return;
   }
 
