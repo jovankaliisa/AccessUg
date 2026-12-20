@@ -12746,12 +12746,12 @@ initSchoolReportCards();
     var rec = null, roleLabel = "Student", attTable = "student_attendance", attCol = "student_id";
     if (type === "teacher") {
       roleLabel = "Teacher"; attTable = "teacher_attendance"; attCol = "teacher_id";
-      var q = await sb().from("teachers").select("*").eq("id", id).maybeSingle();
-      rec = q.data || (g("teachers") || []).find(function (x) { return String(x.id) === String(id); }) || null;
+      rec = (g("teachers") || []).find(function (x) { return String(x.id) === String(id); }) || null;
+      if (!rec) { var q = await Promise.race([sb().from("teachers").select("*").eq("id", id).maybeSingle(), new Promise(function (r) { setTimeout(function () { r({ data: null }); }, 10000); })]).catch(function () { return { data: null }; }); rec = q.data; }
     } else if (type === "student") {
       roleLabel = "Student"; attTable = "student_attendance"; attCol = "student_id";
-      var q = await sb().from("students").select("*").eq("id", id).maybeSingle();
-      rec = q.data || (g("students") || []).find(function (x) { return String(x.id) === String(id); }) || null;
+      rec = (g("students") || []).find(function (x) { return String(x.id) === String(id); }) || null;
+      if (!rec) { var q = await Promise.race([sb().from("students").select("*").eq("id", id).maybeSingle(), new Promise(function (r) { setTimeout(function () { r({ data: null }); }, 10000); })]).catch(function () { return { data: null }; }); rec = q.data; }
     } else if (type === "staff") {
       roleLabel = "Staff / Co-Admin";
       rec = (typeof staffCache !== "undefined" ? staffCache : (g("staffCache") || [])).find(function (x) { return String(x.id) === String(id); }) || null;
@@ -12772,7 +12772,7 @@ initSchoolReportCards();
     var canViewNssfTin = !curStaffRole || /bursar|headteacher|admin/.test(curStaffRole);
     var ov = document.createElement("div"); ov.className = "ag-drawer-backdrop"; ov.style.zIndex = 9997;
     /* ===== 360° profile drawer v2: photo, live stats, parallel loading with timeouts ===== */
-    var dT = function (p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("took too long")); }, ms || 20000); })]); };
+    var dT = function (p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (_, rej) { setTimeout(function () { rej(new Error("took too long")); }, ms || 15000); })]); };
     var dSafe = function (p) { return dT(p).then(function (r) { if (r && r.error) console.warn("[360 profile]", r.error); return r || { data: null, error: new Error("No response") }; }, function (e) { console.warn("[360 profile]", e); return { data: null, error: e }; }); };
     var dFmt = function (d) { if (!d) return "—"; var x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
     var dShort = function (d) { var x = new Date(d); return isNaN(x) ? String(d || "") : x.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }); };
@@ -12790,11 +12790,14 @@ initSchoolReportCards();
     var intl = dg ? (dg.indexOf("256") === 0 ? dg : dg.length === 9 ? "256" + dg : dg.replace(/^0+/, "256")) : "";
     var hasMail = /@/.test(String(emailTxt));
     var skl = '<div class="agd-skl"><i></i><i></i><i></i></div>';
-    var tile = function (k, l) { return '<div class="agd-stat" data-k="' + k + '"><div class="agd-stat-l">' + l + '</div><div class="agd-stat-v agd-sk">&nbsp;</div><div class="agd-stat-s">&nbsp;</div></div>'; };
+    var IC = { cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>', cls: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', book: '<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', chart: '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>', wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', wa: '<path d="M3 21l1.6-5A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l.8-1.8-2-1-.9.9c-1-.4-2-1.4-2.4-2.4l.9-.9-1-2z"/>', id: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c0-1.5 1.5-2 3-2s3 .5 3 2"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>' };
+    var ic = function (n) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || "") + '</svg>'; };
+    var SI = { att: "cal", cls: "cls", sub: "book", les: "clock", avg: "chart", beh: "star", fee: "wallet", role: "user", dept: "cls", login: "clock", idn: "id" };
+    var tile = function (k, l) { return '<div class="agd-stat" data-k="' + k + '"><div class="agd-stat-l">' + ic(SI[k]) + l + '</div><div class="agd-stat-v agd-sk">&nbsp;</div><div class="agd-stat-s">&nbsp;</div></div>'; };
     var tiles = isTch ? tile("att", "Attendance") + tile("cls", "Classes") + tile("sub", "Subjects") + tile("les", "Lessons / week")
       : isStu ? tile("att", "Attendance") + tile("avg", "Average mark") + tile("beh", "Behaviour") + tile("fee", "Fee balance")
       : tile("role", "Role") + tile("dept", "Department") + tile("login", "Login") + tile("idn", "Identifier");
-    var dobTxt = rec.date_of_birth ? E(dFmt(rec.date_of_birth)) + (dAge(rec.date_of_birth) ? " · " + dAge(rec.date_of_birth) : "") : "";
+    var dobTxt = rec.date_of_birth ? E(dFmt(rec.date_of_birth)) + (dAge(rec.date_of_birth) ? " (" + dAge(rec.date_of_birth) + ")" : "") : "";
     var joinedTxt = rec.created_at ? E(dFmt(rec.created_at)) : "";
     var profileRows = isTch
       ? dRow("Gender", E(rec.gender || "")) + dRow("Date of birth", dobTxt) + dRow("Phone", E(rec.phone || "")) + dRow("Email", E(rec.email || "")) + dRow("Username", E(rec.username || "")) + dRow("Main subject", E(rec.subject || "")) + dRow("Class", E(rec.Class || "")) + dRow("Employee no.", E(rec.employee_number || "")) + dRow("Address", E(rec.address || "")) + dRow("Joined", joinedTxt)
@@ -12804,17 +12807,17 @@ initSchoolReportCards();
     var parentCard = isStu ? '<div class="agd-card"><h4>Parent / guardian</h4><div class="agd-kvs">' +
       (dRow("Name", E(rec.parent_name || "")) + dRow("Phone", E(rec.parent_phone || "")) + dRow("WhatsApp", E(rec.parent_whatsapp_phone || "")) + dRow("Email", E(rec.parent_email || "")) + dRow("Username", E(rec.parent_username || "")) || '<div class="agd-muted">No parent details recorded.</div>') + '</div></div>' : "";
     var chips = "";
-    if (intl) { chips += '<a class="agd-chip" href="tel:+' + intl + '">📞 ' + (isStu ? "Call parent" : "Call") + '</a><a class="agd-chip wa" target="_blank" rel="noopener" href="https://wa.me/' + intl + '">💬 WhatsApp</a>'; }
-    if (hasMail) chips += '<a class="agd-chip" href="mailto:' + E(emailTxt) + '">✉️ Email</a>';
+    if (intl) { chips += '<a class="agd-chip" href="tel:+' + intl + '">' + ic("phone") + ' ' + (isStu ? "Call parent" : "Call") + '</a><a class="agd-chip wa" target="_blank" rel="noopener" href="https://wa.me/' + intl + '">' + ic("wa") + ' WhatsApp</a>'; }
+    if (hasMail) chips += '<a class="agd-chip" href="mailto:' + E(emailTxt) + '">' + ic("mail") + ' Email</a>';
     var subLine = emailTxt !== "—" ? String(emailTxt) : "";
     var idShow = String(rec.employee_number || rec.student_number || rec.staff_code || rec.id || "").slice(0, 26);
     var aiOpts = '<option value="">Use Role Default</option><option value="full">Full Access</option><option value="standard">Standard</option><option value="restricted">Restricted</option><option value="off">Off</option>';
     ov.innerHTML = '<div class="ag-drawer-panel agd" role="dialog" aria-modal="true" aria-label="360 degree profile">' +
-      '<div class="agd-top"><div class="agd-kicker">360° ' + E(roleLabel) + ' profile</div><button class="agd-x" type="button" id="agMgX" aria-label="Close">✕</button></div>' +
+      '<div class="agd-top"><button class="agd-back" type="button" id="agMgBack" aria-label="Back">' + ic("back") + '</button><div class="agd-kicker">360° ' + E(roleLabel) + ' profile</div><button class="agd-x" type="button" id="agMgX" aria-label="Close">' + ic("x") + '</button></div>' +
       '<div class="agd-hero"><div class="agd-hero-row">' +
-        '<div class="agd-av"><span class="agd-ini">' + E(iniTxt) + '</span>' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="' + E(nm) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</div>' +
-        '<div class="agd-id"><h3>' + E(nm) + '</h3><div class="agd-tags"><span class="agd-role">' + E(roleLabel) + '</span><span class="agd-pill ' + dPill + '">' + E(st) + '</span><span class="agd-code">ID ' + E(idShow) + '</span></div>' +
-        '<div class="agd-sub">' + E(subLine) + '</div></div></div>' +
+        '<div class="agd-av"><span class="agd-ini">' + E(iniTxt) + '</span>' + (photoUrl ? '<img src="' + E(photoUrl) + '" alt="' + E(nm) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '<i class="agd-on ' + dPill + '"></i></div>' +
+        '<div class="agd-id"><h3>' + E(nm) + '</h3><div class="agd-tags"><span class="agd-role">' + E(roleLabel) + '</span><span class="agd-pill ' + dPill + '">' + E(st) + '</span><span class="agd-code">' + ic("id") + E(idShow) + '</span></div>' +
+        (subLine ? '<div class="agd-sub">' + ic("mail") + E(subLine) + '</div>' : '') + '</div></div>' +
         (chips ? '<div class="agd-actions">' + chips + '</div>' : '') + '</div>' +
       '<div class="agd-stats" id="agdStats">' + tiles + '</div>' +
       '<div class="ag-drawer-tabs" id="agDrwTabs">' +
@@ -12827,15 +12830,15 @@ initSchoolReportCards();
       '<div class="ag-drawer-body">' +
         '<div class="notice" id="agMgMsg"></div>' +
         '<div class="ag-dtab-pane active" data-dpane="summary">' +
-          (hasAtt ? '<div class="agd-card"><h4>Today</h4><div id="agdToday">' + skl + '</div></div>' : '') +
-          '<div class="agd-card"><h4>Profile</h4><div class="agd-kvs">' + (profileRows || '<div class="agd-muted">No details recorded yet.</div>') + '</div></div>' + parentCard +
+          (hasAtt ? '<div class="agd-card"><h4>' + ic("clock") + 'Today</h4>' + (isTch ? '<div id="agdLessons">' + skl + '</div><div class="agd-lbl">Attendance</div>' : '') + '<div id="agdToday">' + skl + '</div></div>' : '') +
+          '<div class="agd-card"><h4>' + ic("user") + 'Profile</h4><div class="agd-kvs">' + (profileRows || '<div class="agd-muted">No details recorded yet.</div>') + '</div></div>' + parentCard +
         '</div>' +
         (hasAtt ? '<div class="ag-dtab-pane" data-dpane="academics">' +
           (isTch ? '<div class="agd-card"><h4>Teaching load</h4><div id="agdAcad">' + skl + '</div></div><div class="agd-card"><h4>Weekly timetable</h4><div id="agdTT">' + skl + '</div></div><div class="agd-card"><div id="agMgTeach"></div></div>'
                  : '<div class="agd-card"><h4>Subject performance</h4><div id="agdAcad">' + skl + '</div></div><div class="agd-card"><h4>Behaviour record</h4><div id="agdBeh">' + skl + '</div></div>') +
         '</div><div class="ag-dtab-pane" data-dpane="attendance"><div class="agd-card"><h4>Attendance</h4><div id="agdAtt">' + skl + '</div></div></div>' : '') +
         (type !== "user" ? '<div class="ag-dtab-pane" data-dpane="finance">' + (isStu ? '<div id="agdFin">' + skl + '</div>'
-          : '<div class="agd-card"><h4>Payroll &amp; statutory</h4><div class="agd-kvs">' + ((canViewNssfTin ? dRow("NSSF no.", E(rec.nssf_number || "")) + dRow("TIN", E(rec.tin_number || "")) : "") || '<div class="agd-muted">Payroll isn’t tracked in Access UG yet. NSSF and TIN numbers will show here once they are added to the record.</div>') + '</div></div>') + '</div>' : '') +
+          : '<div class="agd-card"><h4>Pay history</h4><div id="agdPay">' + skl + '</div></div><div class="agd-card"><h4>Payroll &amp; statutory</h4><div class="agd-kvs">' + ((canViewNssfTin ? dRow("NSSF no.", E(rec.nssf_number || "")) + dRow("TIN", E(rec.tin_number || "")) : "") || '<div class="agd-muted">Payroll isn’t tracked in Access UG yet. NSSF and TIN numbers will show here once they are added to the record.</div>') + '</div></div>') + '</div>' : '') +
         '<div class="ag-dtab-pane" data-dpane="security">' +
           '<div class="agd-card"><h4>Login account</h4><div class="agd-kvs">' + dRow("Login email", E(emailTxt)) + dRow("Username", E(rec.username || "")) + dRow("Login linked", (rec.auth_user_id || rec.user_id) ? "Yes" : "Not linked yet") + dRow("Account created", joinedTxt) + '</div></div>' +
           '<div class="agd-card"><div class="agd-row"><div><strong>Access AI level</strong><div class="agd-muted">Override Access AI depth for this account</div></div><select id="agMgUserAiLvl" class="agd-sel">' + aiOpts + '</select></div></div>' +
@@ -12863,7 +12866,7 @@ initSchoolReportCards();
     var onKey = function (ev) { if (ev.key === "Escape") close(); };
     var close = function () { ov.remove(); document.removeEventListener("keydown", onKey); };
     document.addEventListener("keydown", onKey);
-    ov.querySelector("#agMgX").onclick = close;
+    ov.querySelector("#agMgX").onclick = close; ov.querySelector("#agMgBack").onclick = close;
     ov.addEventListener("click", function (ev) { if (ev.target === ov) close(); });
     var dBody = ov.querySelector(".ag-drawer-body");
     ov.querySelectorAll("#agDrwTabs button").forEach(function (tb) {
@@ -12937,7 +12940,7 @@ initSchoolReportCards();
     var loadTeach = function () {
       return Promise.all([
         dSafe(sb().from("teacher_class_assignments").select("class_id,subject_id,is_class_teacher,status").eq("teacher_id", rec.id)),
-        dSafe(sb().from("classes").select("id,name,level,stream,class_teacher_id").eq("school_id", rec.school_id)),
+        dSafe(sb().from("classes").select("id,name,level,stream,class_teacher_id").eq("school_id", rec.school_id || schoolId)),
         dSafe(sb().from("subjects").select("id,name")),
         dSafe(sb().from("timetable_slots").select("class_id,subject_name,day_of_week,start_time,end_time,room").eq("teacher_id", rec.id).limit(300))
       ]).then(function (r) {
@@ -12948,6 +12951,19 @@ initSchoolReportCards();
         (r[1].data || []).forEach(function (c) { if (String(c.class_teacher_id || "") === String(rec.id)) { var k = String(c.id); (byCls[k] = byCls[k] || { subs: [], ct: false }).ct = true; } });
         var ck = Object.keys(byCls), subSet = {}; asg.forEach(function (a) { if (a.subject_id) subSet[a.subject_id] = 1; });
         var slots = r[3].data || [];
+        var lsEl = ov.querySelector("#agdLessons");
+        if (lsEl) {
+          var dk = new Date().toLocaleDateString("en-US", { weekday: "short", timeZone: "Africa/Kampala" }).toLowerCase().slice(0, 3);
+          var np = new Date().toLocaleTimeString("en-GB", { timeZone: "Africa/Kampala", hour: "2-digit", minute: "2-digit", hour12: false }).split(":"), nowM = +np[0] * 60 + +np[1];
+          var tm = function (v) { var m = dTime(v).split(":"); return m.length < 2 ? 0 : +m[0] * 60 + +m[1]; };
+          var t12 = function (v) { var m = dTime(v).split(":"); if (m.length < 2) return ""; var h = +m[0]; return ((h % 12) || 12) + ":" + m[1] + " " + (h >= 12 ? "PM" : "AM"); };
+          var td = slots.filter(function (s) { return String(s.day_of_week || "").toLowerCase().slice(0, 3) === dk; }).sort(function (a, b) { return tm(a.start_time) - tm(b.start_time); }), nextShown = false;
+          lsEl.innerHTML = !td.length ? '<div class="agd-muted">No lessons scheduled today.</div>' : '<div class="agd-tl">' + td.map(function (s) {
+            var tag = nowM >= tm(s.end_time) ? '<em class="done">Done</em>' : nowM >= tm(s.start_time) ? '<em class="now">Now</em>' : (!nextShown && (nextShown = true) ? '<em>' + ic("clock") + 'Upcoming</em>' : "");
+            var c = cmap[String(s.class_id)];
+            return '<div class="agd-tl-i"><b>' + E(t12(s.start_time) + " – " + t12(s.end_time)) + '</b><span>' + E([c ? clsName(c) : "", s.subject_name].filter(Boolean).join(" ")) + '</span>' + (s.room ? '<span>' + E(s.room) + '</span>' : '') + tag + '</div>';
+          }).join("") + '</div>';
+        }
         setStat("cls", String(ck.length), ck.length === 1 ? "class" : "classes", ""); setStat("sub", String(Object.keys(subSet).length), "taught", ""); setStat("les", String(slots.length), "periods", "");
         var ae = ov.querySelector("#agdAcad");
         if (ae) ae.innerHTML = !ck.length ? empty("No classes assigned yet", "Use the editor below to assign classes and subjects.") :
@@ -12962,6 +12978,20 @@ initSchoolReportCards();
       });
     };
     if (isTch) loadTeach();
+    var loadPay = function () {
+      if (!isTch) return Promise.resolve();
+      return dSafe(sb().from("payroll_run_items").select("run_id,gross,paye,nssf_employee,net").eq("person_id", rec.id).limit(12)).then(function (r) {
+        var el = ov.querySelector("#agdPay"); if (!el) return;
+        if (r.error) { errBox("agdPay", "Pay history couldn't load", loadPay); return; }
+        var items = r.data || [];
+        if (!items.length) { el.innerHTML = empty("No payslips yet", "Payslips appear here once payroll is approved."); return; }
+        return dSafe(sb().from("payroll_runs").select("id,period,status").in("id", items.map(function (x) { return x.run_id; }))).then(function (rr) {
+          var pm = {}; (rr.data || []).forEach(function (x) { pm[x.id] = x; });
+          el.innerHTML = '<div class="agd-list">' + items.map(function (x) { var p = pm[x.run_id] || {}; return '<div class="agd-li"><div><b>' + E(p.period || "Pay run") + '</b><small>Gross ' + E(dUgx(x.gross)) + ' · PAYE ' + E(dUgx(x.paye)) + ' · NSSF ' + E(dUgx(x.nssf_employee)) + '</small></div><span class="agd-pill ok">' + E(dUgx(x.net)) + '</span></div>'; }).join("") + '</div>';
+        });
+      });
+    };
+    loadPay();
 
     /* ---- student: marks, behaviour, fees ---- */
     var loadMarks = function () {
@@ -13063,10 +13093,11 @@ initSchoolReportCards();
     });
     if (type !== "teacher") return;
     var host = ov.querySelector("#agMgTeach"); host.innerHTML = '<h4 style="margin:8px 0 6px">Classes &amp; subjects taught</h4><div class="muted">Loading…</div>';
-    var sid = rec.school_id, res = await Promise.all([
+    var sid = rec.school_id || schoolId, res = await dT(Promise.all([
       sb().from("classes").select("*").eq("school_id", sid), sb().from("subjects").select("id,name,education_level,primary_stage,code").order("name"),
       sb().from("school_subjects").select("class_id,subject_id,active").eq("school_id", sid), sb().from("teacher_class_assignments").select("class_id,subject_id").eq("teacher_id", id),
-      sb().from("school_settings").select("settings").eq("school_id", sid).maybeSingle()]);
+      sb().from("school_settings").select("settings").eq("school_id", sid).maybeSingle()]), 15000).catch(function () { return null; });
+    if (!res) { host.innerHTML = '<div class="agd-empty err"><b>Classes couldn\u2019t load</b><span>Check your connection, then try again.</span><button type="button" class="btn secondary small" id="agMgRetry">Retry</button></div>'; host.querySelector("#agMgRetry").onclick = function () { close(); window.agManage(type, id); }; return; }
     var classes = res[0].data || [], subs = res[1].data || [], ss = (res[2].data || []).filter(function (x) { return x.active !== false; }), rows = (res[3].data || []).map(function (x) { return { class_id: x.class_id, subject_id: x.subject_id }; });
     var setObj = (res[4] && res[4].data && res[4].data.settings) || {};
     var ctMap = Object.assign({}, setObj.class_teachers || {});
@@ -15439,6 +15470,57 @@ html.theme-dark .agd-stat,html.theme-dark .agd-card{background:var(--surface,#0f
   .agd-stats{grid-template-columns:repeat(2,1fr)}.agd-kvs{grid-template-columns:1fr}.agd-av{width:72px;height:72px}.agd-id h3{font-size:19px}.agd-fin{grid-template-columns:1fr}
 }
 
+
+/* ===== 360° profile: light sheet design ===== */
+.ag-drawer-panel.agd{width:min(720px,100vw);background:#fff;font-family:Inter,Manrope,system-ui,sans-serif}
+.agd svg{flex:none}
+.agd-top{display:flex;align-items:center;gap:12px;padding:16px 20px 36px;background:#0f2147 repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 38px,transparent 38px 76px);color:#dbe6fa}
+.agd-top .agd-kicker{flex:1;font-size:14px;letter-spacing:.12em;font-weight:700}
+.agd-top button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.agd-top button.agd-back{border:0;background:none}
+.agd-hero{background:linear-gradient(180deg,#fff 0,#e8eff9 100%);padding:24px 24px 12px;margin-top:-20px;border-radius:22px 22px 0 0;position:relative}
+.agd-hero,.agd-hero h3,.agd-id h3{color:#0f1b33}
+.agd-hero-row{gap:20px}
+.agd-av{width:112px;height:112px;overflow:visible;border:4px solid #fff;box-shadow:0 6px 20px rgba(15,33,71,.22)}
+.agd-av img,.agd-av .agd-ini{border-radius:50%}.agd-av .agd-ini{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,#1457a6,#3b8cff);font-size:34px}
+.agd-on{position:absolute;right:4px;bottom:6px;width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:#94a3b8;z-index:2}.agd-on.ok{background:#22c55e}.agd-on.warn{background:#f59e0b}.agd-on.bad{background:#ef4444}
+.agd-id h3{font-size:32px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+.agd-role,.agd-code{display:inline-flex;align-items:center;gap:7px;background:#f1f4f9;border:1px solid #ccd6e6;color:#2b3a55;padding:6px 14px;border-radius:999px;font:500 16px/1.2 Inter,system-ui,sans-serif}
+.agd-hero .agd-pill{display:inline-flex;align-items:center;font-size:16px;font-weight:500;padding:6px 14px;border:1px solid #ccd6e6}
+.agd-hero .agd-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}
+.agd-hero .agd-pill.ok{background:#dcf5e5;color:#15803d;border-color:#a7e0bd}.agd-hero .agd-pill.warn{background:#fef3c7;color:#92400e;border-color:#f3d98b}.agd-hero .agd-pill.bad{background:#fee2e2;color:#991b1b;border-color:#f5b5b5}
+.agd-sub{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:16px;color:#3b4a68}
+.agd-actions{gap:14px;margin-top:22px}
+.agd-chip{background:#eef2f8;border:1px solid #c5d0e3;color:#1f2f4d;padding:11px 22px;font-size:16px;font-weight:600;gap:9px}
+.agd-chip:hover{background:#e3e9f4}.agd-chip.wa{background:#effcf4;border-color:#8fd6ab;color:#15803d}
+.agd-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 24px 4px;margin-top:0;background:linear-gradient(180deg,#e8eff9 0,#fff 40px)}
+.agd-stat,.agd-stat.ok,.agd-stat.warn,.agd-stat.bad{border:1px solid #dfe6f1;border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(15,33,71,.06)}
+.agd-stat-l{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.06em;color:#4a5a78}.agd-stat-l svg{width:16px;height:16px}
+.agd-stat-v{font-size:32px;font-weight:800;color:#0f1b33;margin-top:6px}
+.agd-stat-s{font-size:13px;color:#4a5a78;margin-top:4px}
+.agd-stat.ok .agd-stat-s{display:inline-block;background:#dcf5e5;color:#15803d;padding:2px 10px;border-radius:6px}
+.agd-stat.warn .agd-stat-s{display:inline-block;background:#fef3c7;color:#92400e;padding:2px 10px;border-radius:6px}
+.agd-stat.bad .agd-stat-s{display:inline-block;background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:6px}
+.agd .ag-drawer-tabs{padding:4px 24px 0;gap:28px;margin-top:14px;border-bottom:1px solid #dfe6f1}
+.agd .ag-drawer-tabs button{padding:14px 0;font-size:17px;font-weight:500;color:#3b4a68;border-radius:0;background:none;border-bottom:3px solid transparent;margin-bottom:-1px}
+.agd .ag-drawer-tabs button.active{color:#1e3f7a;border-bottom-color:#1e3f7a;background:none;font-weight:600}
+.agd .ag-drawer-body{padding:20px 24px 40px;background:#fff}
+.agd-card{border:1px solid #dfe6f1;border-radius:16px;padding:20px 22px;box-shadow:0 2px 8px rgba(15,33,71,.05);margin-bottom:16px}
+.agd-card h4{display:flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.08em;color:#2b3a55;margin-bottom:16px}.agd-card h4 svg{color:#5b6a85}
+.agd-kvs{gap:20px 24px}.agd-kv small{font-size:13px;letter-spacing:.06em;color:#4a5a78}.agd-kv span{font-size:17px;font-weight:700;color:#0f1b33}
+.agd-tl{display:grid;gap:18px}
+.agd-tl-i{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;position:relative;padding-left:24px;font-size:16px;color:#4a5a78}
+.agd-tl-i::before{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:#c3cad8}
+.agd-tl-i:not(:last-child)::after{content:"";position:absolute;left:4px;top:calc(50% + 10px);height:calc(100% + 8px);width:1px;background:#d5dbe7}
+.agd-tl-i b{color:#0f1b33;font-weight:700}.agd-tl-i b+span::before,.agd-tl-i span+span::before{content:"\2022";margin-right:10px;color:#9aa6bb}
+.agd-tl-i em{margin-left:auto;font-style:normal;font-size:14px;font-weight:600;padding:5px 12px;border-radius:999px;background:#e3edfd;color:#1e4fa3;display:inline-flex;gap:6px;align-items:center}
+.agd-tl-i em svg{width:14px;height:14px}.agd-tl-i em.now{background:#dcfce7;color:#166534}.agd-tl-i em.done{background:#eef1f6;color:#64748b}
+@media (max-width:560px){.agd-id h3{font-size:24px}.agd-av{width:88px;height:88px}.agd-role,.agd-code,.agd-hero .agd-pill{font-size:14px;padding:5px 11px}.agd-stat-v{font-size:26px}.agd .ag-drawer-tabs{gap:20px;padding:4px 16px 0}.agd .ag-drawer-tabs button{font-size:15px}.agd-hero,.agd-stats,.agd .ag-drawer-body{padding-left:16px;padding-right:16px}.agd-chip{padding:10px 16px}}
+html.theme-dark .ag-drawer-panel.agd,html.theme-dark .agd .ag-drawer-body{background:#0b1220}
+html.theme-dark .agd-hero{background:linear-gradient(180deg,#101a2e,#0b1220)}html.theme-dark .agd-stats{background:#0b1220}
+html.theme-dark .agd-hero,html.theme-dark .agd-hero h3,html.theme-dark .agd-id h3,html.theme-dark .agd-stat-v,html.theme-dark .agd-kv span,html.theme-dark .agd-tl-i b{color:#e8eefb}
+html.theme-dark .agd-role,html.theme-dark .agd-code,html.theme-dark .agd-chip{background:#16233d;border-color:#2a3a5c;color:#cfdcf5}
+html.theme-dark .agd-stat,html.theme-dark .agd-card{background:#101a2e;border-color:#22314f}
 </style>
 <script id="agAuditModulesJs">
 (function(){
