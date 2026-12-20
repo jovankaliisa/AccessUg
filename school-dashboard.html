@@ -12742,7 +12742,8 @@ initSchoolReportCards();
   window.deactivateStudent = async function (id) { if (!confirm("Remove this student? They will no longer be able to sign in. You can reactivate them from Manage.")) return; try { await callManage({ action: "remove", type: "student", id: id }); say("Student removed"); refreshLists("student"); } catch (e) { say(e.message || e); } };
   window.deactivateTeacher = async function (id) { if (!confirm("Remove this teacher? They will no longer be able to sign in. You can reactivate them from Manage.")) return; try { await callManage({ action: "remove", type: "teacher", id: id }); say("Teacher removed"); refreshLists("teacher"); } catch (e) { say(e.message || e); } };
 
-  window.agManage = async function (type, id) {
+  async function agManageCore(type, id) {
+    var g = function (n) { var st = window.AccessApp && window.AccessApp.state; if (st && n in st) return st[n]; return typeof window[n] !== "undefined" ? window[n] : null; };
     var rec = null, roleLabel = "Student", attTable = "student_attendance", attCol = "student_id";
     if (type === "teacher") {
       roleLabel = "Teacher"; attTable = "teacher_attendance"; attCol = "teacher_id";
@@ -12760,7 +12761,7 @@ initSchoolReportCards();
       rec = (typeof renderedSchoolUsers !== "undefined" ? renderedSchoolUsers : []).find(function (x) { return String(x.id) === String(id) || String(x.email) === String(id); }) || null;
       roleLabel = (rec && (rec.roleLabel || rec.role)) || "User";
     }
-    if (!rec) return say("Record not found");
+    if (!rec) throw new Error("Couldn\u2019t find this " + type + " record. Reload the list and try again.");
 
     var st = String(rec.status || "active").toLowerCase();
     var nm = rec.full_name || fullName(rec) || rec.username || "this user";
@@ -12863,6 +12864,7 @@ initSchoolReportCards();
       '</div>' +
     '</div>';
     document.body.appendChild(ov);
+    var ld0 = document.getElementById("agMgLoading"); if (ld0) ld0.remove();
     var onKey = function (ev) { if (ev.key === "Escape") close(); };
     var close = function () { ov.remove(); document.removeEventListener("keydown", onKey); };
     document.addEventListener("keydown", onKey);
@@ -12874,7 +12876,7 @@ initSchoolReportCards();
         var key = tb.dataset.dtab;
         ov.querySelectorAll("#agDrwTabs button").forEach(function (x) { x.classList.toggle("active", x === tb); });
         ov.querySelectorAll("[data-dpane]").forEach(function (p) { p.classList.toggle("active", p.dataset.dpane === key); });
-        if (dBody) dBody.scrollTop = 0;
+        var pnl = ov.querySelector(".agd"), tb0 = ov.querySelector("#agDrwTabs"); if (pnl && tb0 && pnl.scrollTop > tb0.offsetTop) pnl.scrollTop = tb0.offsetTop;
       };
     });
     var rmIn = ov.querySelector("#agDrwConfirmRemove"), rmBtn = ov.querySelector("#agDrwRemoveBtn");
@@ -12919,7 +12921,8 @@ initSchoolReportCards();
         var list = r.data || [], c = { ok: 0, warn: 0, info: 0, bad: 0 };
         list.forEach(function (x) { c[dCls(x.status)]++; });
         var tot = list.length, pr = c.ok + c.warn, pct = tot ? Math.round(pr / tot * 100) : null, tone = pct === null ? "" : pct >= 90 ? "ok" : pct >= 75 ? "warn" : "bad";
-        setStat("att", pct === null ? "—" : pct + "%", tot ? pr + " of " + tot + " days" : "no records yet", tone);
+        var _td = new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Kampala" }), _tr = list.filter(function (x) { return String(x.attendance_date).slice(0, 10) === _td; })[0];
+        setStat("att", pct === null ? "—" : pct + "%", _tr ? (dCls(_tr.status) === "ok" ? "Present today" : String(_tr.status || "").replace(/_/g, " ") + " today") : (tot ? pr + " of " + tot + " days" : "no records yet"), tone);
         var extra = function (x) {
           if (isTch) return [dTime(x.clock_in) ? "In " + dTime(x.clock_in) : "", x.location_verified === true ? "verified on site" : x.location_verified === false ? "location not verified" : "", x.method || ""].filter(Boolean).join(" · ");
           return x.notes ? String(x.notes).slice(0, 60) : "";
@@ -12964,7 +12967,7 @@ initSchoolReportCards();
             return '<div class="agd-tl-i"><b>' + E(t12(s.start_time) + " – " + t12(s.end_time)) + '</b><span>' + E([c ? clsName(c) : "", s.subject_name].filter(Boolean).join(" ")) + '</span>' + (s.room ? '<span>' + E(s.room) + '</span>' : '') + tag + '</div>';
           }).join("") + '</div>';
         }
-        setStat("cls", String(ck.length), ck.length === 1 ? "class" : "classes", ""); setStat("sub", String(Object.keys(subSet).length), "taught", ""); setStat("les", String(slots.length), "periods", "");
+        setStat("cls", String(ck.length), ck.map(function (k) { return cmap[k] ? clsName(cmap[k]) : ""; }).filter(Boolean).join(", "), ""); setStat("sub", String(Object.keys(subSet).length), Object.keys(subSet).map(function (i) { return smap[String(i)]; }).filter(Boolean).join(", "), ""); setStat("les", String(slots.length), "Periods scheduled", "");
         var ae = ov.querySelector("#agdAcad");
         if (ae) ae.innerHTML = !ck.length ? empty("No classes assigned yet", "Use the editor below to assign classes and subjects.") :
           ck.map(function (k) { var c = cmap[k], o = byCls[k]; return '<div class="agd-cls"><div class="agd-cls-h"><b>' + E(c ? clsName(c) : "Class") + '</b>' + (o.ct ? '<span class="agd-pill ok">Class teacher</span>' : '') + '</div><div class="agd-chips">' + (o.subs.length ? o.subs.map(function (s) { return '<span>' + E(s) + '</span>'; }).join("") : '<span class="mute">No subject set</span>') + '</div></div>'; }).join("");
@@ -13150,6 +13153,22 @@ initSchoolReportCards();
       };
     };
     draw();
+  };
+  window.agManage = async function (type, id) {
+    var old = document.getElementById("agMgLoading"); if (old) old.remove();
+    var ld = document.createElement("div"); ld.id = "agMgLoading";
+    ld.style.cssText = "position:fixed;inset:0;z-index:9996;background:rgba(6,18,40,.52);display:flex;justify-content:flex-end";
+    ld.innerHTML = '<div style="width:min(720px,100vw);height:100dvh;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 16px Inter,system-ui,sans-serif;color:#2b3a55"><div style="width:34px;height:34px;border:4px solid #dfe6f1;border-top-color:#1e3f7a;border-radius:50%;animation:agMgSpin .8s linear infinite"></div>Loading ' + (type === "teacher" ? "teacher" : type === "student" ? "student" : "") + ' profile\u2026</div><style>@keyframes agMgSpin{to{transform:rotate(360deg)}}</style>';
+    ld.addEventListener("click", function (ev) { if (ev.target === ld) ld.remove(); });
+    document.body.appendChild(ld);
+    try { await agManageCore(type, id); }
+    catch (e) {
+      console.error("[360 profile]", e);
+      var l2 = document.getElementById("agMgLoading");
+      if (l2) l2.firstElementChild.innerHTML = '<div style="max-width:360px;text-align:center;padding:24px"><b style="color:#b42318;font-size:18px">Profile couldn\u2019t open</b><div style="margin:10px 0 18px;font-weight:500;color:#4a5a78;overflow-wrap:anywhere">' + String((e && e.message) || e).replace(/[<>&]/g, "") + '</div><button type="button" class="btn" id="agMgLdRetry">Try again</button> <button type="button" class="btn secondary" id="agMgLdClose">Close</button></div>';
+      var rb = document.getElementById("agMgLdRetry"); if (rb) rb.onclick = function () { window.agManage(type, id); };
+      var cb = document.getElementById("agMgLdClose"); if (cb) cb.onclick = function () { var x = document.getElementById("agMgLoading"); if (x) x.remove(); };
+    }
   };
 
   /* ---------- route hooks ---------- */
@@ -15521,6 +15540,14 @@ html.theme-dark .agd-hero{background:linear-gradient(180deg,#101a2e,#0b1220)}htm
 html.theme-dark .agd-hero,html.theme-dark .agd-hero h3,html.theme-dark .agd-id h3,html.theme-dark .agd-stat-v,html.theme-dark .agd-kv span,html.theme-dark .agd-tl-i b{color:#e8eefb}
 html.theme-dark .agd-role,html.theme-dark .agd-code,html.theme-dark .agd-chip{background:#16233d;border-color:#2a3a5c;color:#cfdcf5}
 html.theme-dark .agd-stat,html.theme-dark .agd-card{background:#101a2e;border-color:#22314f}
+
+/* ===== scroll fix: the whole sheet scrolls, tabs stay pinned ===== */
+.ag-drawer-panel.agd{display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.agd .ag-drawer-body{overflow:visible;flex:none;min-height:0}
+.agd .ag-drawer-tabs{position:sticky;top:0;z-index:5;background:#fff;overflow-x:auto;flex:none}
+.agd-top{position:relative}
+html.theme-dark .agd .ag-drawer-tabs{background:#0b1220}
+.agd-stat-s{min-height:18px}
 </style>
 <script id="agAuditModulesJs">
 (function(){
