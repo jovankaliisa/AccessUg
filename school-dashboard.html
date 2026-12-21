@@ -9,6 +9,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
 
+<link rel="preconnect" href="https://iotmozwesvmieqvsonov.supabase.co" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script data-embedded-from="accessug-offline.js">
 /* Access UG — Offline layer v3 (stay-signed-in, background sync, shared session)
@@ -761,9 +762,9 @@
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <style data-embedded-from="school-dashboard.css">
 :root{
   --navy:#061a38;
@@ -2354,6 +2355,74 @@ window.AG_PRIMARY = (function () {
 })();
 </script>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style id="agOpsAddonStyle">
+  .ag-ops-strip-card{margin-top:18px;border:1px solid var(--line,#e2e8f0);background:var(--surface,#fff);border-radius:14px;overflow:hidden}
+  .ag-ops-banner{background:linear-gradient(120deg,#061a38 0%,#0b3d82 72%,#1769d2 100%);color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .ag-ops-banner h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.01em;color:#fff}
+  .ag-ops-banner p{margin:4px 0 0;font-size:12.5px;color:#cbd5e1;max-width:680px}
+  .ag-ops-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 18px;border-bottom:1px solid var(--line,#e2e8f0)}
+  .ag-ops-kpi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:11px 13px;border-radius:10px;border:1px solid var(--line,#e2e8f0);background:var(--surface-2,#f8fafd);transition:border-color .15s,background .15s}
+  .ag-ops-kpi:hover{border-color:#1769d2}
+  .ag-ops-kpi .l{font-size:11.5px;color:var(--muted,#64748b);font-weight:600}
+  .ag-ops-kpi .v{font-family:'JetBrains Mono',monospace;font-size:21px;font-weight:700;color:var(--ink,#0f172a);font-variant-numeric:tabular-nums}
+  .ag-ops-kpi .s{font-size:11px;font-weight:600}
+  .ag-ops-kpi.crit .s{color:#dc2626}.ag-ops-kpi.warn .s{color:#d97706}.ag-ops-kpi.ok .s{color:#0f9f6e}.ag-ops-kpi.info .s{color:#1769d2}
+  .ag-ops-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;padding:16px 18px}
+  .ag-ops-chart-box{border:1px solid var(--line,#e2e8f0);border-radius:11px;padding:14px;background:var(--surface,#fff)}
+  .ag-ops-chart-box h4{margin:0 0 2px;font-size:14px;font-weight:700;color:var(--ink,#0f172a)}
+  .ag-ops-chart-box .sub{font-size:11.5px;color:var(--muted,#64748b);margin-bottom:10px}
+  .ag-ops-chart-canvas{position:relative;height:215px;width:100%}
+  .ag-ops-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+  .ag-ops-field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted,#64748b)}
+  .ag-ops-field input,.ag-ops-field select,.ag-ops-field textarea{padding:8px 10px;border:1px solid var(--line,#cbd5e1);border-radius:8px;background:var(--surface-2,#f8fafd);color:var(--ink,#0f172a);font:inherit;font-size:13px}
+  .ag-ops-sev-critical{color:#dc2626;font-weight:700}
+  .ag-ops-sev-warning{color:#d97706;font-weight:700}
+  .ag-ops-sev-info{color:#1769d2;font-weight:700}
+  .ag-ops-sev-ok{color:#0f9f6e;font-weight:700}
+  .ag-ops-notice{padding:10px 13px;border-radius:9px;border:1px solid var(--line,#e2e8f0);background:var(--surface-2,#f8fafd);font-size:12.5px;color:var(--muted,#475569);margin-bottom:14px}
+  .ag-ops-nav-badge{font-family:'JetBrains Mono',monospace;font-size:10.5px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff;margin-left:auto}
+  .ag-ops-rbac-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .ag-ops-chip{padding:5px 10px;border-radius:7px;border:1px solid var(--line,#cbd5e1);background:var(--surface-2,#f8fafd);font-size:12px;font-weight:600;cursor:pointer;color:var(--ink,#0f172a)}
+  .ag-ops-chip.on{background:#1769d2;border-color:#1769d2;color:#fff}
+</style>
+
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><style id="agOpsFixCss">
+/* Ops pages: spacing, toggles, stock bars and mobile card tables (colours unchanged) */
+.ag-ops-chart-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ag-ops-chart-head h4{margin:0 0 2px}.ag-ops-chart-head .sub{margin-bottom:0}
+.ag-ops-ctl{display:flex;gap:6px;flex-wrap:wrap}
+.ag-ops-seg{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--surface-2,#f8fafd);border:1px solid var(--line,#e2e8f0)}
+.ag-ops-seg button{border:0;background:none;padding:5px 11px;border-radius:7px;font:700 12px Inter,system-ui,sans-serif;color:var(--muted,#526277);cursor:pointer;white-space:nowrap}
+.ag-ops-seg button.on{background:#1769d2;color:#fff;box-shadow:0 1px 3px rgba(23,105,210,.35)}
+.ag-ops-empty{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:14px;font-size:12.5px;color:var(--muted,#64748b);background:color-mix(in srgb,var(--surface,#fff) 88%,transparent);border-radius:10px;pointer-events:none}
+.ag-ops-kpi-strip{border:1px solid var(--line,#e2e8f0);border-radius:12px;margin-bottom:16px;background:var(--surface,#fff)}
+.ag-ops-kpi-strip .ag-ops-kpi{cursor:default}
+.ag-ops-bar{height:6px;border-radius:99px;background:var(--line,#e2e8f0);margin-top:6px;overflow:hidden;max-width:220px}
+.ag-ops-bar i{display:block;height:100%;border-radius:99px}
+section.page[id^="ops-"]>.card:last-child{margin-bottom:0}
+section.page[id^="ops-"]{min-width:0;max-width:100%;box-sizing:border-box}
+section.page[id^="ops-"] .card{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden}
+section.page[id^="ops-"] h3,section.page[id^="ops-"] .muted,section.page[id^="ops-"] td,section.page[id^="ops-"] .font-mono{overflow-wrap:anywhere;word-break:break-word}
+section.page[id^="ops-"] .ag-ops-grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+section.page[id^="ops-"] .ag-ops-field select,section.page[id^="ops-"] .ag-ops-field input{width:100%;min-width:0;box-sizing:border-box}
+section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
+@media(max-width:720px){
+  section.page[id^="ops-"] .card{padding:14px}
+  section.page[id^="ops-"] .card-head{flex-direction:column;align-items:stretch;gap:8px}
+  section.page[id^="ops-"] .table-wrap{overflow:visible;border:0;background:none;box-shadow:none;padding:0}
+  section.page[id^="ops-"] .table-wrap table,section.page[id^="ops-"] .table-wrap tbody,section.page[id^="ops-"] .table-wrap tr,section.page[id^="ops-"] .table-wrap td{display:block;width:100%}
+  section.page[id^="ops-"] .table-wrap thead{display:none}
+  section.page[id^="ops-"] .table-wrap tbody tr{border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:var(--surface-2,#f8fafd);box-shadow:none}
+  section.page[id^="ops-"] .table-wrap td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border:0;text-align:right;font-size:13px}
+  section.page[id^="ops-"] .table-wrap td::before{content:attr(data-label);flex:none;text-align:left;font:700 11px Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted,#64748b)}
+  section.page[id^="ops-"] .table-wrap td:first-child{display:block;text-align:left;padding-bottom:4px;border-bottom:1px solid var(--line,#e2e8f0);margin-bottom:2px}
+  section.page[id^="ops-"] .table-wrap td:first-child::before{content:none}
+  section.page[id^="ops-"] .table-wrap tr.ag-ops-emptyrow td{display:block;text-align:center}
+  .ag-ops-seg button{padding:5px 9px}
+}
+</style>
+<style id="agFix">td[colspan]{display:block!important;width:100%!important;box-sizing:border-box;text-align:center!important;white-space:normal!important}td[colspan]::before{content:none!important}tr:has(>td[colspan]:only-child),tbody:has(>tr>td[colspan]:only-child){display:block;width:100%}table:has(td[colspan]:only-child){display:block;min-width:0!important;width:100%!important}table:has(td[colspan]:only-child) thead{display:none}</style>
 </head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
@@ -2416,6 +2485,17 @@ window.AG_PRIMARY = (function () {
 <button data-page="dppa-center" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></span>DPPA Privacy Center</button>
 <button data-page="appearance" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg></span>Appearance Studio</button>
 <button data-page="settings" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span>Settings &amp; Governance</button>
+
+<div class="nav-group-label" data-ag-ops-group="1" style="margin-top:8px">Campus Ops Sync</div>
+<button type="button" data-page="ops-alerts" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>Ops Alerts <span class="ag-ops-nav-badge" id="agOpsAlertBadge">0</span></button>
+<button type="button" data-page="ops-sickbay" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>Sickbay &amp; Medicine</button>
+<button type="button" data-page="ops-catering" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg></span>Kitchen &amp; Pantry</button>
+<button type="button" data-page="ops-visitors" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg></span>Visitors &amp; Front Desk</button>
+<button type="button" data-page="ops-transport" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>Transport &amp; Fleet</button>
+<button type="button" data-page="ops-facilities" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Sanitation &amp; Repairs</button>
+<button type="button" data-page="ops-lab" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v7.31M14 9.3V1.99M8.5 2h7M14 9.3a6.5 6.5 0 1 1-4 0"/></svg></span>Labs &amp; Reagents</button>
+<button type="button" data-page="ops-security" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>Security &amp; Exeats</button>
+<button type="button" data-page="ops-rbac" data-ag-ops-nav="1"><span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>Co-Admin RBAC &amp; Routes</button>
 </nav>
 <div class="sidebar-bottom" style="display:grid;gap:6px">
 <button class="logout" id="logoutBtn" type="button">
@@ -2539,6 +2619,47 @@ window.AG_PRIMARY = (function () {
 <div class="empty" id="recentInbox">Loading…</div>
 </div>
 </div>
+
+<!-- ACCESS UG ADDITIVE: Cross-Role Operations Strip & Further Analysis Graphs -->
+<div class="ag-ops-strip-card" id="agOpsOverviewAddon">
+  <div class="ag-ops-banner">
+    <div>
+      <h3>Cross-Role Operations Pulse</h3>
+      <p>Live sync from Nurse, Cook, Secretary, Bursar, Driver, Cleaner, Lab Technician, and Security portals. All existing overview cards above remain untouched.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn small" type="button" data-ag-ops-jump="ops-alerts" style="background:#1769d2;border-color:#1769d2;color:#fff">Triage Alerts</button>
+      <button class="btn small" type="button" data-ag-ops-jump="ops-rbac" style="background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff">Co-Admin Access</button>
+      <button class="btn small" type="button" id="agOpsRefreshOverviewBtn" style="background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.25);color:#fff">Refresh Sync</button>
+    </div>
+  </div>
+  <div class="ag-ops-kpi-row">
+    <button type="button" class="ag-ops-kpi crit" data-ag-ops-jump="ops-alerts"><span class="l">Open Alerts</span><span class="v" id="agOpsKpiAlerts">0</span><span class="s" id="agOpsKpiCrit">0 critical</span></button>
+    <button type="button" class="ag-ops-kpi warn" data-ag-ops-jump="ops-sickbay"><span class="l">Sickbay Today</span><span class="v" id="agOpsKpiSickbay">0</span><span class="s" id="agOpsKpiLowMed">0 low medicine</span></button>
+    <button type="button" class="ag-ops-kpi warn" data-ag-ops-jump="ops-catering"><span class="l">Low Pantry Items</span><span class="v" id="agOpsKpiLowPantry">0</span><span class="s">Cook stock alerts</span></button>
+    <button type="button" class="ag-ops-kpi info" data-ag-ops-jump="ops-visitors"><span class="l">Active Visitors</span><span class="v" id="agOpsKpiVisitors">0</span><span class="s">On campus now</span></button>
+    <button type="button" class="ag-ops-kpi warn" data-ag-ops-jump="ops-transport"><span class="l">Fleet Safety Flags</span><span class="v" id="agOpsKpiFleet">0</span><span class="s">Bus checks &amp; fuel</span></button>
+    <button type="button" class="ag-ops-kpi ok" data-ag-ops-jump="ops-facilities"><span class="l">Open Repairs</span><span class="v" id="agOpsKpiRepairs">0</span><span class="s">Facilities &amp; labs</span></button>
+  </div>
+  <div class="ag-ops-charts">
+    <div class="ag-ops-chart-box">
+      <div class="ag-ops-chart-head"><div><h4>Cross-Role Activity</h4><div class="sub">Visitors · Sickbay · Repairs · Gate events</div></div>
+        <div class="ag-ops-ctl"><div class="ag-ops-seg"><button type="button" data-seg="trend:line">Lines</button><button type="button" data-seg="trend:bar">Bars</button><button type="button" data-seg="trend:stack">Stacked</button></div><div class="ag-ops-seg"><button type="button" data-seg="days:7">7d</button><button type="button" data-seg="days:14">14d</button></div></div></div>
+      <div class="ag-ops-chart-canvas"><canvas id="agOpsTrendCanvas"></canvas><div class="ag-ops-empty" id="agOpsTrendEmpty"></div></div>
+    </div>
+    <div class="ag-ops-chart-box">
+      <div class="ag-ops-chart-head"><div><h4>Stock Health (% of Capacity)</h4><div class="sub">Medicine · Pantry · Cleaning · Lab</div></div>
+        <div class="ag-ops-ctl"><div class="ag-ops-seg"><button type="button" data-seg="stock:item">Lowest items</button><button type="button" data-seg="stock:dept">By department</button></div></div></div>
+      <div class="ag-ops-chart-canvas"><canvas id="agOpsStockCanvas"></canvas><div class="ag-ops-empty" id="agOpsStockEmpty"></div></div>
+    </div>
+    <div class="ag-ops-chart-box">
+      <div class="ag-ops-chart-head"><div><h4>Alerts by Staff Role</h4><div class="sub">Open escalations vs resolved</div></div>
+        <div class="ag-ops-ctl"><div class="ag-ops-seg"><button type="button" data-seg="role:donut">Donut</button><button type="button" data-seg="role:bar">Bars</button></div></div></div>
+      <div class="ag-ops-chart-canvas"><canvas id="agOpsRoleCanvas"></canvas><div class="ag-ops-empty" id="agOpsRoleEmpty"></div></div>
+    </div>
+  </div>
+</div>
+<!-- END ACCESS UG ADDITIVE OVERVIEW -->
 </section>
 <!-- TEACHERS -->
 <section class="page" id="teachers">
@@ -3635,7 +3756,100 @@ window.AG_PRIMARY = (function () {
         <div id="procaBrandingBody"></div>
       </div>
     </section>
+<!-- ACCESS UG ADDITIVE: Campus Operations Sync Pages -->
+<section class="page" id="ops-alerts">
+  <div class="card">
+    <div class="card-head"><div><h3>Cross-Role Alerts &amp; Escalations Queue</h3><div class="muted">Automatic escalations raised by Nurse, Cook, Driver, Cleaner, Lab Technician, Secretary, and Security portals.</div></div><button class="btn small" type="button" id="agOpsReloadAlertsBtn">Refresh</button></div>
+    <div class="ag-ops-notice" id="agOpsStatusNotice">Checking Supabase tables for live cross-role sync…</div>
+    <div class="table-wrap"><table><thead><tr><th>Severity</th><th>Source Role</th><th>Category</th><th>Issue &amp; Details</th><th>Status</th><th>Action</th></tr></thead><tbody id="agOpsAlertsTableBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-sickbay">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><div><h3>Sickbay &amp; Medicine Sync (DPPA Cap. 97)</h3><div class="muted">Hospital referrals and low medicine stock automatically notify school leadership in Ops Alerts.</div></div></div>
+    <div class="ag-ops-notice">Special Personal Data notice: Clinical notes stay restricted to Nurse, Headteacher, and explicitly authorized Co-Admins.</div>
+    <div class="table-wrap"><table><thead><tr><th>Student</th><th>Class</th><th>Symptom</th><th>Temp</th><th>Medicine</th><th>Action</th><th>Logged</th></tr></thead><tbody id="agOpsSickbayBody"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>Medicine Stock Levels</h3><div class="muted">Items at or below reorder level trigger automatic Nurse alerts.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Medicine</th><th>Qty</th><th>Reorder Level</th><th>Status</th><th>Restock</th></tr></thead><tbody id="agOpsMedStockBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-catering">
+  <div class="ag-ops-kpi-row ag-ops-kpi-strip" id="agOpsKitchenKpis"></div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><div><h3>Kitchen Pantry &amp; Fuel Stock</h3><div class="muted">Live stock synced from Cook &amp; Catering portal (maize flour, beans, oil, sugar, firewood/gas).</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Item</th><th>Qty</th><th>Reorder Level</th><th>Status</th><th>Restock</th></tr></thead><tbody id="agOpsPantryBody"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>Recent Meal Serving Logs</h3></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Meal</th><th>Menu Item</th><th>Servings</th><th>Dietary Notes</th></tr></thead><tbody id="agOpsMealBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-visitors">
+  <div class="card">
+    <div class="card-head"><div><h3>Visitors &amp; Front Desk Sync</h3><div class="muted">Parents, suppliers, inspectors, and contractors logged by Secretary &amp; Main Gate.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Visitor</th><th>Type</th><th>Purpose</th><th>Host</th><th>Gate</th><th>In / Out</th><th>Action</th></tr></thead><tbody id="agOpsVisitorsBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-transport">
+  <div class="card">
+    <div class="card-head"><div><h3>Transport &amp; Fleet Safety Sync</h3><div class="muted">Pre-trip safety checklists, student manifests, and low-fuel alerts from Driver portal.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Vehicle</th><th>Route</th><th>Driver</th><th>Fuel %</th><th>Safety Check</th><th>Notes</th></tr></thead><tbody id="agOpsTransportBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-facilities">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><div><h3>Sanitation Checklists &amp; Facility Repairs</h3><div class="muted">Reported by Cleaner &amp; Grounds staff. Urgent issues escalate automatically to Ops Alerts.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Zone</th><th>Type</th><th>Priority</th><th>Status</th><th>Details</th><th>Action</th></tr></thead><tbody id="agOpsFacilitiesBody"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>Cleaning Supply Inventory</h3></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Supply</th><th>Qty</th><th>Reorder Level</th><th>Status</th><th>Restock</th></tr></thead><tbody id="agOpsCleaningStockBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-lab">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><div><h3>Science Labs Practicals, Reagents &amp; Breakages</h3><div class="muted">Synced from Lab Technician portal.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Subject</th><th>Type</th><th>Item</th><th>Status</th><th>Details</th></tr></thead><tbody id="agOpsLabBody"></tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>Lab Reagent Stock</h3></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Reagent</th><th>Qty</th><th>Reorder Level</th><th>Status</th><th>Restock</th></tr></thead><tbody id="agOpsLabStockBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-security">
+  <div class="card">
+    <div class="card-head"><div><h3>Security Gate Events &amp; Boarding Exeats</h3><div class="muted">Synced from Security &amp; Gatekeeper portal.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Event</th><th>Subject</th><th>Authorized By</th><th>Severity</th><th>Notes</th><th>Time</th></tr></thead><tbody id="agOpsSecurityBody"></tbody></table></div>
+  </div>
+</section>
+
+<section class="page" id="ops-rbac">
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-head"><div><h3>Co-Admin Per-User Menu Access (<span class="font-mono">staff_page_overrides</span>)</h3><div class="muted">Select any registered staff member or Co-Admin to toggle the exact sidebar menus they see upon login.</div></div></div>
+    <div class="ag-ops-grid">
+      <label class="ag-ops-field">Select Staff / Co-Admin<select id="agOpsRbacStaffSelect"><option value="">Loading staff…</option></select></label>
+      <div style="display:flex;align-items:flex-end;gap:8px"><button class="btn small" type="button" id="agOpsSaveOverridesBtn">Save Menu Access</button><span class="muted" id="agOpsRbacMsg" style="font-size:12px"></span></div>
+    </div>
+    <div class="ag-ops-rbac-chips" id="agOpsRbacChips"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h3>Role Login Routes (<span class="font-mono">staff_dashboard_routes</span>)</h3><div class="muted">School mapping used by <span class="font-mono">index.html</span> after login.</div></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Role Key</th><th>Role Label</th><th>Opens Dashboard File</th><th>Description</th></tr></thead><tbody id="agOpsRoutesBody"></tbody></table></div>
+  </div>
+</section>
+<!-- END ACCESS UG ADDITIVE PAGES -->
 </div>
+
+
 </main>
 </div>
 <!-- MODALS -->
@@ -6825,17 +7039,15 @@ $("staffForm")?.addEventListener("submit", async (e) => {
     const sysRole = isSchoolAdmin ? "school" : "staff";
     let authUserId = null, authNote = "";
 
-    if (!id || password.length >= 6) {
-      const edge = await invokeSchoolEdge("school-register-user", {
+    if (!id) {
+      const edge = await invokeSchoolEdge("register-staff", {
         type: "staff", school_id: schoolId, first_name: first, last_name: last, full_name: fullName,
         email, password, staff_role: roleLabel, role: sysRole, department: dept, phone, employee_number: empNo
       });
       if (!edge.error && !edge.data?.error) {
         authUserId = edge.data?.user_id || edge.data?.record?.user_id || null;
       } else {
-        const auth = await provisionAuthAccount({ email, password: password || generateStrongPassword(), fullName, role: sysRole, staffRole: roleLabel });
-        if (auth.ok) authUserId = auth.userId;
-        else authNote = ` (Auth note: ${auth.error})`;
+        throw new Error(edge.data?.error || edge.error?.message || "Could not create the login.");
       }
     }
 
@@ -6857,7 +7069,7 @@ $("staffForm")?.addEventListener("submit", async (e) => {
     };
 
     if (id) {
-      const u = await supabaseClient.from("staff").update({ first_name: first, last_name: last, full_name: fullName, role: roleLabel, department: dept, phone, employee_number: empNo, email }).eq("id", id).eq("school_id", schoolId);
+      const u = await supabaseClient.from("staff").update({ first_name: first, last_name: last, full_name: fullName, role: roleLabel, staff_role: roleLabel, department: dept, phone, employee_number: empNo, email }).eq("id", id).eq("school_id", schoolId);
       if (u.error) console.warn("staff table update fallback:", u.error.message);
       const local = readSchoolJson("accessug_school_staff", []);
       const idx = local.findIndex((x) => String(x.id) === String(id));
@@ -6867,7 +7079,8 @@ $("staffForm")?.addEventListener("submit", async (e) => {
     } else {
       const dbPayload = { school_id: schoolId, user_id: authUserId, first_name: first, last_name: last, full_name: fullName, role: roleLabel, department: dept, phone, employee_number: empNo, email, status: "Active" };
       const ins = await supabaseClient.from("staff").insert(dbPayload).select("*").single();
-      if (!ins.error && ins.data) rowData.id = ins.data.id;
+      if (ins.error) throw new Error("Login created, but the staff record failed: " + ins.error.message);
+      rowData.id = ins.data.id;
       const local = readSchoolJson("accessug_school_staff", []);
       local.unshift(rowData);
       writeSchoolJson("accessug_school_staff", local);
@@ -12757,7 +12970,7 @@ initSchoolReportCards();
     } else if (type === "staff") {
       roleLabel = "Staff / Co-Admin";
       rec = (typeof staffCache !== "undefined" ? staffCache : (g("staffCache") || [])).find(function (x) { return String(x.id) === String(id); }) || null;
-      if (!rec) { var q = await sb().from("staff_members").select("*").eq("id", id).maybeSingle().catch(function(){return{data:null}}); rec = q.data; }
+      if (!rec) { var q = await sb().from("staff").select("*").eq("id", id).maybeSingle().catch(function(){return{data:null}}); rec = q.data; }
     } else if (type === "user") {
       rec = (typeof renderedSchoolUsers !== "undefined" ? renderedSchoolUsers : []).find(function (x) { return String(x.id) === String(id) || String(x.email) === String(id); }) || null;
       roleLabel = (rec && (rec.roleLabel || rec.role)) || "User";
@@ -12833,6 +13046,7 @@ initSchoolReportCards();
         '<div class="notice" id="agMgMsg"></div>' +
         '<div class="ag-dtab-pane active" data-dpane="summary">' +
           (hasAtt ? '<div class="agd-card"><h4>' + ic("clock") + 'Today\u2019s schedule</h4>' + (isTch ? '<div id="agdLessons">' + skl + '</div><div class="agd-lbl">Today\u2019s attendance</div>' : '') + '<div id="agdToday">' + skl + '</div></div>' : '') +
+          (type === "staff" ? '<div class="agd-card"><h4>' + ic("id") + 'Workspace access</h4><div id="agdWs">' + skl + '</div></div>' : '') +
           '<div class="agd-card"><h4>' + ic("user") + 'Personal details</h4><div class="agd-kvs">' + (profileRows || '<div class="agd-muted">No details recorded yet.</div>') + '</div></div>' + parentCard +
         '</div>' +
         (hasAtt ? '<div class="ag-dtab-pane" data-dpane="academics">' +
@@ -13014,6 +13228,26 @@ initSchoolReportCards();
       });
     };
     loadPay();
+    var loadWs = function () {
+      var el = ov.querySelector("#agdWs"); if (!el || type !== "staff") return Promise.resolve();
+      return dT(sb().rpc("ag_role_key", { p_role: rec.role || rec.staff_role || "" }), 10000).then(function (k) {
+        var key = (k && k.data) || "custom";
+        var tbl = { cook: "cook_records", driver: "driver_records", lab: "lab_records", cleaner: "cleaner_records", bursar: "bursar_records", secretary: "secretary_records" }[key];
+        return Promise.all([
+          dT(sb().from("staff_dashboard_routes").select("path,label").eq("role_key", key).maybeSingle(), 10000).catch(function () { return { data: null }; }),
+          tbl ? dT(sb().from(tbl).select("collection,title,status,updated_at,recorded_by_name").eq("school_id", rec.school_id || schoolId).order("updated_at", { ascending: false }).limit(300), 12000).catch(function () { return { data: null, error: true }; }) : Promise.resolve({ data: [] })
+        ]).then(function (r) {
+          var rt = r[0].data || {}, rows = (r[1] && r[1].data) || [], cnt = {};
+          rows.forEach(function (x) { cnt[x.collection] = (cnt[x.collection] || 0) + 1; });
+          var html = '<div class="agd-kvs">' + dRow("Authorised workspace", E(rt.label || "School dashboard")) + dRow("Opens", E(rt.path || "school-dashboard.html")) + dRow("Login", rec.user_id ? "Active" : "Not created yet") + (tbl ? dRow("Work records on file", String(rows.length)) : "") + '</div>';
+          if (tbl && r[1] && r[1].error) html += '<div class="agd-muted" style="margin-top:12px">Work records couldn\u2019t load right now.</div>';
+          else if (tbl && rows.length) html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px">' + Object.keys(cnt).map(function (c) { return '<span class="agd-pill">' + E(c.replace(/_/g, " ")) + ' \u00b7 ' + cnt[c] + '</span>'; }).join("") + '</div><div class="agd-list" style="margin-top:10px">' + rows.slice(0, 5).map(function (x) { return '<div class="agd-li"><div><b>' + E(x.title || x.collection) + '</b><small>' + E(x.collection.replace(/_/g, " ")) + (x.recorded_by_name ? ' \u00b7 ' + E(x.recorded_by_name) : '') + ' \u00b7 ' + E(dFmt(x.updated_at)) + '</small></div>' + (x.status ? '<span class="agd-pill">' + E(x.status) + '</span>' : '') + '</div>'; }).join("") + '</div>';
+          else if (tbl) html += '<div class="agd-muted" style="margin-top:12px">No work has been recorded in this workspace yet.</div>';
+          el.innerHTML = html;
+        });
+      }).catch(function () { var el2 = ov.querySelector("#agdWs"); if (el2) el2.innerHTML = '<div class="agd-muted">Workspace details couldn\u2019t load right now.</div>'; });
+    };
+    loadWs();
 
     /* ---- student: marks, behaviour, fees ---- */
     var loadMarks = function () {
@@ -19083,6 +19317,7 @@ html.theme-dark .agd .ag-drawer-tabs{background:#0b1220}
     var d = buildDigest(row), res = await L.generate(d.schoolCfg, d.student, d.daily);
     var link = await cardLink(row, res);
     var msg = formalMessage(d, row, link);
+    try { if (window.AGNotify) window.AGNotify.digestInApp(row, d); } catch (_e) {}
     return { url: L.buildWhatsAppUrl(row.whatsapp_phone, msg), linked: !!link, res: res, d: d, msg: msg };
   }
   function lib() { return window.EveningParentDigest || null; }
@@ -19726,5 +19961,1065 @@ html.theme-dark .agd .ag-drawer-tabs{background:#0b1220}
 })();
 
 </script>
+
+
+<style id="agHubCss">
+/* ===== Access UG — Notifications Center + Operations Hub ===== */
+.mc-wrap,.ops-wrap,.mc-sheet,.mc-bottom,.mc-heads,.ops-glance,.mc-snack{--k-bg:var(--surface,#fff);--k-ink:#0f1b33;--k-mut:#64748b;--k-line:#e5eaf2;--k-soft:#f4f7fc;--k-blue:#0b57d0;--k-navy:#0b3d82;font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;color:var(--k-ink);-webkit-font-smoothing:antialiased}
+html.theme-dark .mc-wrap,html.theme-dark .ops-wrap,html.theme-dark .mc-sheet,html.theme-dark .mc-bottom,html.theme-dark .mc-heads,html.theme-dark .ops-glance,html.theme-dark .mc-snack{--k-bg:#101a2e;--k-ink:#e8eefb;--k-mut:#94a3b8;--k-line:#22314f;--k-soft:#16233d;--k-blue:#8ab4f8;--k-navy:#8ab4f8}
+.mc-lock{overflow:hidden}
+/* tabs */
+.mc-tabs{display:flex;gap:6px;padding:5px;margin:0 0 14px;background:var(--k-soft);border:1px solid var(--k-line);border-radius:999px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:5}
+.mc-tabs::-webkit-scrollbar{display:none}
+.mc-tabs button{flex:1;min-width:max-content;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 20px;border:0;border-radius:999px;background:transparent;color:var(--k-mut);font:600 14.5px/1 inherit;letter-spacing:.005em;cursor:pointer;transition:.18s}
+.mc-tabs button.on{background:var(--k-navy);color:#fff;box-shadow:0 6px 16px rgba(11,61,130,.28)}
+html.theme-dark .mc-tabs button.on{color:#0b1220}
+.mc-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e11d48;color:#fff;font:700 11.5px/20px inherit;text-align:center}
+.mc-count.nav{margin-left:auto}
+/* hero */
+.mc-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 14px}
+.mc-hero h2{margin:0;font:700 26px/1.1 inherit;letter-spacing:-.02em}.mc-hero p{margin:6px 0 0;color:var(--k-mut);font-size:14px}
+.mc-hero-btns{display:flex;gap:8px;align-items:center}
+.mc-ib{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;flex:none}.mc-ib:hover{background:var(--k-soft)}
+.mc-ib.light{border:1px solid var(--k-line);background:var(--k-bg)}.mc-ib.on{color:#0e9f6e;border-color:#0e9f6e}
+.mc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:999px;border:0;background:var(--k-navy);color:#fff;font:600 14px/1 inherit;cursor:pointer}
+html.theme-dark .mc-btn{color:#0b1220}.mc-btn.ghost{background:transparent;color:var(--k-ink);border:1px solid var(--k-line)}.mc-btn.full{width:100%;margin-top:10px}
+/* search + chips */
+.mc-search{display:flex;align-items:center;gap:10px;padding:0 18px;height:50px;background:var(--k-soft);border:1px solid transparent;border-radius:999px;color:var(--k-mut);margin-bottom:12px}
+.mc-search:focus-within{background:var(--k-bg);border-color:var(--k-blue);box-shadow:0 0 0 3px rgba(11,87,208,.14)}
+.mc-search input{flex:1;border:0;outline:0;background:transparent;color:var(--k-ink);font:500 15px/1 inherit;min-width:0}
+.mc-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}.mc-chips::-webkit-scrollbar{display:none}
+.mc-chip{flex:none;padding:9px 15px;border-radius:999px;border:1px solid var(--k-line);background:var(--k-bg);color:var(--k-ink);font:600 13.5px/1 inherit;cursor:pointer;white-space:nowrap}
+.mc-chip em{font-style:normal;background:var(--k-blue);color:#fff;border-radius:9px;padding:1px 7px;margin-left:4px;font-size:11.5px}html.theme-dark .mc-chip em{color:#0b1220}
+.mc-chip.on{background:rgba(11,87,208,.12);border-color:var(--k-blue);color:var(--k-blue)}
+.mc-select,.ops-select{width:100%;height:46px;border-radius:14px;border:1px solid var(--k-line);background:var(--k-bg);color:var(--k-ink);padding:0 14px;font:600 14px inherit;margin-bottom:12px}
+/* list rows — Google Messages style */
+.mc-list{background:var(--k-bg);border-radius:22px;border:1px solid var(--k-line);overflow:hidden;min-height:120px}
+.mc-day{padding:14px 20px 6px;font:700 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mut);background:var(--k-bg)}.mc-day.center{text-align:center;padding:6px 0 14px}
+.mc-row{display:flex;align-items:flex-start;gap:14px;width:100%;padding:14px 18px;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;position:relative;transition:background .15s;font-family:inherit}
+.mc-row:hover{background:var(--k-soft)}.mc-row:active{background:rgba(11,87,208,.1)}
+.mc-row+.mc-row::before{content:"";position:absolute;left:80px;right:18px;top:0;border-top:1px solid var(--k-line);opacity:.6}
+.mc-row.contact{align-items:center}
+.mc-av{position:relative;flex:none;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;overflow:hidden;letter-spacing:.02em}.mc-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mc-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mc-top{display:flex;align-items:baseline;gap:8px}
+.mc-name{font:500 16px/1.25 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-role{flex:none;padding:2px 8px;border-radius:999px;background:var(--k-soft);color:var(--k-mut);font:600 11px/1.5 inherit}.mc-role.solo{padding:0;background:none}
+.mc-top time{margin-left:auto;flex:none;color:var(--k-mut);font:500 12.5px/1 inherit}
+.mc-snip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--k-mut);font-size:14px;line-height:1.4}
+.mc-title{color:var(--k-ink);font-weight:500}.mc-prev{color:var(--k-mut)}
+.mc-att-chip{display:inline-flex;align-items:center;gap:6px;margin-top:4px;padding:4px 10px;border-radius:8px;background:var(--k-soft);color:var(--k-mut);font:600 12px/1 inherit;width:max-content}
+.mc-row.unread .mc-name{font-weight:800}.mc-row.unread .mc-title{font-weight:800}.mc-row.unread .mc-top time{color:var(--k-blue);font-weight:700}.mc-row.unread .mc-prev{color:var(--k-ink)}
+.mc-dot{flex:none;width:11px;height:11px;border-radius:50%;background:var(--k-blue);margin-top:24px}
+.mc-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:48px 24px;text-align:center;color:var(--k-mut)}.mc-empty b{color:var(--k-ink);font-size:17px}
+.mc-sk{height:76px;margin:10px 18px;border-radius:16px;background:linear-gradient(90deg,var(--k-soft),var(--k-line),var(--k-soft));background-size:200% 100%;animation:mcsk 1.3s infinite}
+@keyframes mcsk{to{background-position:-200% 0}}
+.mc-fab{position:fixed;right:18px;bottom:172px;z-index:30;display:inline-flex;align-items:center;gap:10px;padding:16px 22px;border:0;border-radius:18px;background:var(--k-navy);color:#fff;font:700 15px/1 inherit;box-shadow:0 12px 28px rgba(11,61,130,.38);cursor:pointer}
+html.theme-dark .mc-fab{color:#0b1220}
+@media (min-width:900px){.mc-fab{bottom:28px;right:32px}}
+.page:not(.active) .mc-fab{display:none}
+/* detail sheet */
+.mc-sheet{position:fixed;inset:0;z-index:10050;background:var(--k-bg);transform:translateX(102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.mc-sheet.open{transform:none}
+@media (min-width:900px){.mc-sheet{left:auto;width:min(560px,100%);box-shadow:-24px 0 60px rgba(8,20,45,.28)}}
+.mc-sh-head{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--k-line);background:var(--k-bg);padding-top:calc(10px + env(safe-area-inset-top,0px))}
+.mc-sh-who{flex:1;min-width:0}.mc-sh-who b{display:block;font:700 16px/1.2 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-sh-who small{color:var(--k-mut);font-size:12.5px}
+.mc-sh-body{flex:1;overflow-y:auto;padding:18px 16px calc(30px + env(safe-area-inset-bottom,0px));background:var(--k-soft)}
+.mc-bubble{max-width:92%;background:var(--k-bg);border:1px solid var(--k-line);border-radius:6px 22px 22px 22px;padding:16px 18px 10px;box-shadow:0 1px 2px rgba(15,27,51,.05)}
+.mc-bubble h3{margin:0 0 8px;font:700 18px/1.3 inherit;letter-spacing:-.01em}.mc-bubble p{margin:0;font-size:15.5px;line-height:1.6;overflow-wrap:anywhere}.mc-bubble a{color:var(--k-blue)}
+.mc-bubble time{display:block;margin-top:8px;text-align:right;color:var(--k-mut);font-size:11.5px}
+.mc-att{margin-top:12px;max-width:92%;background:var(--k-bg);border:1px solid var(--k-line);border-radius:22px;padding:10px;box-shadow:0 1px 2px rgba(15,27,51,.05)}
+.mc-att img{display:block;width:100%;border-radius:14px;background:var(--k-soft)}
+.mc-att-bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mc-att-bar .mc-btn{padding:9px 14px;font-size:13px}
+.mc-note{display:block;margin:8px 4px 2px;color:var(--k-mut);font-size:11.5px}
+.mc-att-sk{height:260px;border-radius:14px;display:grid;place-items:center;color:var(--k-mut);font-size:13px;background:linear-gradient(90deg,var(--k-soft),var(--k-line),var(--k-soft));background-size:200% 100%;animation:mcsk 1.3s infinite}
+.mc-att.err{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:16px}.mc-att.err span{color:var(--k-mut);font-size:13.5px}
+.mc-cta{margin-top:16px}
+/* heads-up banner + snack */
+.mc-heads{position:fixed;top:12px;left:50%;z-index:10060;width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(255,255,255,.6);border-radius:20px;background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 44px rgba(8,20,45,.28);text-align:left;cursor:pointer;transform:translate(-50%,-140%);transition:transform .32s cubic-bezier(.2,.8,.2,1);margin-top:env(safe-area-inset-top,0px);font-family:inherit}
+html.theme-dark .mc-heads{background:rgba(16,26,46,.92);border-color:#22314f}
+.mc-heads.in{transform:translate(-50%,0)}.mc-hu{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mc-hu b{font:700 14.5px/1.2 inherit}.mc-hu span{color:var(--k-mut);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-heads time{color:var(--k-mut);font-size:12px;align-self:flex-start}
+.mc-snack{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:10070;background:#0f1b33;color:#fff;padding:12px 20px;border-radius:14px;font:600 14px inherit;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+/* contact bottom sheet */
+.mc-bottom{position:fixed;inset:0;z-index:10055;background:rgba(8,20,45,.5);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.2s}.mc-bottom.open{opacity:1;pointer-events:auto}
+.mc-bottom-card{width:min(520px,100%);background:var(--k-bg);border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));transform:translateY(30px);transition:.25s}.mc-bottom.open .mc-bottom-card{transform:none}
+.mc-bc-head{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:18px}.mc-bc-head b{font:700 19px/1.2 inherit;margin-top:8px}.mc-bc-head small{color:var(--k-mut)}
+.mc-bc-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:10px}
+.mc-act{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;border:1px solid var(--k-line);background:var(--k-soft);color:var(--k-ink);font:600 12.5px/1 inherit;text-decoration:none;cursor:pointer}.mc-act.wa{color:#15803d;background:#effcf4;border-color:#a7e0bd}
+/* ===== operations hub ===== */
+.ops-wrap{display:flex;flex-direction:column;gap:16px;padding-bottom:30px}
+.ops-hero{--c:#0b3d82;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 24px;border-radius:24px;color:#fff;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 82%,#000) 0,var(--c) 70%,color-mix(in srgb,var(--c) 70%,#fff) 140%);box-shadow:0 14px 34px color-mix(in srgb,var(--c) 32%,transparent);position:relative;overflow:hidden}
+.ops-hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1)}
+.ops-badge{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none;color:#fff}.ops-badge.sm{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+.ops-ht{flex:1;min-width:200px}.ops-ht h2{margin:0;font:700 24px/1.15 inherit;letter-spacing:-.02em;color:#fff}.ops-ht p{margin:6px 0 0;opacity:.88;font-size:13.5px;color:#fff}
+.ops-hb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:1}.ops-hb .ops-select{width:auto;min-width:180px;margin:0;height:42px;border-radius:999px;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}.ops-hb .ops-select option{color:#0f1b33}
+.ops-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:0;background:var(--k-navy);color:#fff;font:600 13.5px/1 inherit;cursor:pointer;text-decoration:none}html.theme-dark .ops-btn{color:#0b1220}
+.ops-btn.light{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.34)}.ops-btn.ghost{background:transparent;color:var(--k-ink);border:1px solid var(--k-line)}
+.ops-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ops-kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ops-kpi{background:var(--k-bg);border:1px solid var(--k-line);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.ops-kpi::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:#94a3b8}.ops-kpi.ok::before{background:#16a34a}.ops-kpi.warn::before{background:#f59e0b}.ops-kpi.bad::before{background:#e11d48}.ops-kpi.info::before{background:#2563eb}
+.ops-kpi small{font:600 11.5px/1.2 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--k-mut)}.ops-kpi b{font:700 28px/1.1 inherit;letter-spacing:-.02em;overflow-wrap:anywhere}.ops-kpi span{font-size:12.5px;color:var(--k-mut)}
+.ops-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ops-card{background:var(--k-bg);border:1px solid var(--k-line);border-radius:22px;padding:18px 20px;min-width:0}
+.ops-card h4{margin:0 0 14px;font:700 12.5px/1.2 inherit;letter-spacing:.1em;text-transform:uppercase;color:var(--k-mut)}.ops-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.ops-card-head h4{margin:0}
+.ops-chart{position:relative;height:250px}.ops-nodata,.ops-empty{display:grid;place-items:center;text-align:center;min-height:120px;color:var(--k-mut);font-size:14px;padding:10px}
+.ops-table{overflow-x:auto}.ops-table table{width:100%;border-collapse:collapse;font-size:13.5px}.ops-table th{text-align:left;font:600 11.5px/1 inherit;letter-spacing:.06em;text-transform:uppercase;color:var(--k-mut);padding:0 10px 10px 0}.ops-table td{padding:11px 10px 11px 0;border-top:1px solid var(--k-line);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ops-team{display:flex;flex-direction:column}.ops-person{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--k-line)}.ops-person:first-child{border-top:0}.ops-person>div{flex:1;min-width:0}.ops-person b{display:block;font-size:15px}.ops-person small{color:var(--k-mut);font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ops-av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 14px inherit;flex:none}
+.ops-chip{display:inline-block;padding:5px 11px;border-radius:999px;font:600 12px/1 inherit;background:var(--k-soft);color:var(--k-mut);white-space:nowrap}.ops-chip.ok{background:#dcf5e5;color:#15803d}.ops-chip.warn{background:#fef3c7;color:#92400e}
+.ops-roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ops-role{--c:#0b3d82;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border-radius:22px;border:1px solid var(--k-line);background:var(--k-bg);color:inherit;text-align:left;cursor:pointer;transition:.18s;font-family:inherit}.ops-role:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 14px 30px color-mix(in srgb,var(--c) 20%,transparent)}
+.ops-role b{font:700 17px/1.2 inherit}.ops-role small{color:var(--k-mut);font-size:13px;line-height:1.4}.ops-rs{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--k-mut)}.ops-rs em{font:700 15px inherit;color:var(--k-ink)}
+.ops-note{padding:12px 16px;border-radius:14px;background:#fef3c7;color:#92400e;font-size:13.5px}
+.ops-skel{height:140px;border-radius:22px;background:linear-gradient(90deg,var(--k-soft),var(--k-line),var(--k-soft));background-size:200% 100%;animation:mcsk 1.3s infinite}
+.ops-glance{margin-top:18px;display:flex;flex-direction:column;gap:12px}.ops-gh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}.ops-gh h3{margin:0;font:700 21px/1.2 inherit;letter-spacing:-.015em}.ops-gh p{margin:4px 0 0;color:var(--k-mut);font-size:13.5px}
+@media (max-width:1100px){.ops-kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.ops-kpis,.ops-kpis.six{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-grid{grid-template-columns:1fr}.ops-hero{padding:18px}.ops-ht h2{font-size:21px}.ops-kpi b{font-size:23px}.mc-hero h2{font-size:23px}.ops-chart{height:220px}}
+</style>
+<script id="agNotifyCenter">
+/* Access UG — Notifications Center: Contacts · Inbox · Messages (Google Messages–style) */
+(function () {
+  if (window.AGNotify) return;
+  var sb = function () { return window.supabaseClient; };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var navTo = function (p) { var f = window.showPage || window.show; if (f) f(p); };
+  var TZ = "Africa/Kampala";
+  var S = { uid: null, rows: [], people: {}, filter: "all", q: "", open: null, loaded: false, error: null, chan: null, contacts: [], cFilter: "all", cq: "", cLoaded: false, cSchool: "", blobs: {} };
+
+  var IC = { cal: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>', qr: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/>', mega: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>', book: '<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h12"/>', star: '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>', moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>', wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>', bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/>', back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', img: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/>', dl: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>', share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/>', expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>', phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', check: '<path d="m5 12 5 5 9-10"/>', plus: '<path d="M12 5v14M5 12h14"/>' };
+  var ico = function (n, s) { s = s || 20; return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || "") + '</svg>'; };
+
+  var TYPES = { attendance: ["attendance", "Attendance Desk", "#0e9f6e", "cal"], school_qr: ["system", "Access UG System", "#1769d2", "qr"], announcement: ["announcements", "School Administration", "#7c3aed", "mega"], student_profile: ["system", "Records Office", "#0891b2", "user"], assessment: ["academic", "Academic Office", "#ea580c", "book"], end_term: ["academic", "Academic Office", "#ea580c", "book"], behaviour: ["academic", "Behaviour Office", "#db2777", "star"], evening_digest: ["academic", "Evening Digest", "#0b3d82", "moon"] };
+  function meta(n) {
+    var t = TYPES[n.type];
+    if (!t && /fee|payment|receipt|invoice/i.test(n.type || "")) t = ["fees", "Bursar\u2019s Office", "#16a34a", "wallet"];
+    t = t || ["system", "Access UG System", "#1769d2", "bell"];
+    return { chip: t[0], sender: t[1], color: t[2], ic: t[3] };
+  }
+  var ROLE = { administrator: "System Admin", school: "School Admin", teacher: "Teacher", parent: "Parent", student: "Student", staff: "Staff" };
+  var okAvatar = function (u) { return u && /^https?:\/\/.+\.(webp|jpe?g|png|gif)(\?.*)?$/i.test(u) ? u : null; };
+  function sender(n) {
+    var p = S.people[n.sender_id], m = meta(n);
+    if (p) return { name: p.full_name || "User", role: ROLE[p.role] || "Staff", avatar: okAvatar(p.avatar_url), kind: "person" };
+    return { name: m.sender, role: "System", avatar: null, kind: "system", color: m.color, ic: m.ic };
+  }
+  var hue = function (s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; };
+  var initials = function (n) { var p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+  function avatar(s, size) {
+    size = size || 48; var st = "width:" + size + "px;height:" + size + "px;font-size:" + Math.round(size * 0.38) + "px;";
+    if (s.kind === "system") return '<span class="mc-av sys" style="' + st + "background:linear-gradient(135deg," + s.color + ',#0b2a5b)">' + ico(s.ic, Math.round(size * 0.5)) + "</span>";
+    return '<span class="mc-av" style="' + st + "background:hsl(" + hue(s.name) + ' 52% 40%)">' + esc(initials(s.name)) + (s.avatar ? '<img src="' + esc(s.avatar) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : "") + "</span>";
+  }
+  var dkey = function (d) { return new Date(d).toLocaleDateString("en-CA", { timeZone: TZ }); };
+  function when(d) {
+    var dt = new Date(d), k = dkey(dt), now = new Date(), diff = (new Date(dkey(now)) - new Date(k)) / 864e5;
+    if (diff === 0) return dt.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
+    if (diff === 1) return "Yesterday";
+    if (diff < 7) return dt.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short" });
+    return dt.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric", month: "short", year: k.slice(0, 4) === dkey(now).slice(0, 4) ? undefined : "numeric" });
+  }
+  function dayLabel(k) { var t = dkey(new Date()), y = dkey(new Date(Date.now() - 864e5)); return k === t ? "Today" : k === y ? "Yesterday" : new Date(k + "T12:00:00+03:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); }
+  var text = function (n) { return String(n.message || n.body || "").replace(/\s+/g, " ").trim(); };
+  var rich = function (s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>"); };
+  var toast = function (m) { if (typeof window.toast === "function") { try { window.toast(m); return; } catch (e) {} } var t = document.createElement("div"); t.className = "mc-snack"; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); };
+
+  async function me() { if (S.uid) return S.uid; var r = await sb().auth.getUser(); S.uid = r && r.data && r.data.user && r.data.user.id; return S.uid; }
+  async function ensurePeople(ids) {
+    ids = ids.filter(function (x, i, a) { return x && !S.people[x] && a.indexOf(x) === i; }); if (!ids.length) return;
+    var pr = await sb().from("profiles").select("id,full_name,role,avatar_url").in("id", ids); (pr.data || []).forEach(function (p) { S.people[p.id] = p; });
+  }
+  var unread = function () { return S.rows.filter(function (n) { return !n.is_read && !/^\[ACCESSUG_SYNC/.test(n.title || ""); }).length; };
+  function badge() {
+    var c = unread(), b = $("bellBadge"); if (b) { b.textContent = c > 99 ? "99+" : c; b.style.display = c ? "" : "none"; }
+    document.querySelectorAll(".mc-count").forEach(function (e) { e.textContent = c > 99 ? "99+" : c; e.style.display = c ? "" : "none"; });
+  }
+  async function load() {
+    var uid = await me(); if (!uid) return;
+    var r = await sb().from("notifications").select("id,type,title,message,body,category,sender_id,is_read,created_at,link_page,entity_type,entity_id,payload").eq("recipient_user_id", uid).or("type.is.null,type.neq.accessug_sync_item").order("created_at", { ascending: false }).limit(250);
+    if (r.error) { S.error = r.error.message; S.loaded = true; render(); return; }
+    S.error = null; S.rows = (r.data || []).filter(function (n) { return !/^\[ACCESSUG_SYNC/.test(n.title || ""); });
+    await ensurePeople(S.rows.map(function (n) { return n.sender_id; })).catch(function () {});
+    S.loaded = true; badge(); render(); subscribe();
+  }
+  var CHIPS = [["all", "All"], ["unread", "Unread"], ["attendance", "Attendance"], ["academic", "Academics"], ["fees", "Fees"], ["announcements", "Announcements"], ["system", "System"]];
+  function visible() {
+    var q = S.q.trim().toLowerCase();
+    return S.rows.filter(function (n) {
+      var m = meta(n);
+      if (S.filter === "unread" && n.is_read) return false;
+      if (S.filter !== "all" && S.filter !== "unread" && m.chip !== S.filter) return false;
+      if (q && ((n.title || "") + " " + text(n) + " " + sender(n).name).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function rowHtml(n) {
+    var s = sender(n), a = n.payload && n.payload.attachment, un = !n.is_read;
+    return '<button type="button" class="mc-row' + (un ? " unread" : "") + '" data-id="' + n.id + '">' + avatar(s, 48) +
+      '<span class="mc-main"><span class="mc-top"><b class="mc-name">' + esc(s.name) + "</b>" + (s.kind === "person" ? '<span class="mc-role">' + esc(s.role) + "</span>" : "") + '<time>' + esc(when(n.created_at)) + "</time></span>" +
+      '<span class="mc-snip"><span class="mc-title">' + esc(n.title || "Notification") + "</span>" + (text(n) ? '<span class="mc-prev"> \u2014 ' + esc(text(n)) + "</span>" : "") + "</span>" +
+      (a ? '<span class="mc-att-chip">' + ico("img", 14) + " Image attached</span>" : "") + '</span>' + (un ? '<i class="mc-dot"></i>' : "") + "</button>";
+  }
+  function render() {
+    var host = $("mcInboxList"); if (!host) return;
+    var chips = $("mcChips"); if (chips) chips.innerHTML = CHIPS.map(function (c) { var n = c[0] === "unread" ? unread() : null; return '<button type="button" class="mc-chip' + (S.filter === c[0] ? " on" : "") + '" data-f="' + c[0] + '">' + c[1] + (n ? " <em>" + n + "</em>" : "") + "</button>"; }).join("");
+    if (!S.loaded) { host.innerHTML = '<div class="mc-sk"></div>'.repeat(6); return; }
+    if (S.error) { host.innerHTML = '<div class="mc-empty"><b>Couldn\u2019t load notifications</b><span>' + esc(S.error) + '</span><button class="mc-btn" id="mcRetry">Try again</button></div>'; return; }
+    var list = visible(); if (!list.length) { host.innerHTML = '<div class="mc-empty">' + ico("bell", 34) + "<b>" + (S.rows.length ? "Nothing matches" : "You\u2019re all caught up") + "</b><span>" + (S.rows.length ? "Try a different filter or search." : "New notifications will appear here instantly.") + "</span></div>"; return; }
+    var html = "", last = "";
+    list.forEach(function (n) { var k = dkey(n.created_at); if (k !== last) { last = k; html += '<div class="mc-day">' + esc(dayLabel(k)) + "</div>"; } html += rowHtml(n); });
+    host.innerHTML = html;
+  }
+
+  /* ---------- detail sheet ---------- */
+  var R = {};
+  function sheet() {
+    var el = $("mcSheet"); if (el) return el;
+    el = document.createElement("div"); el.id = "mcSheet"; el.className = "mc-sheet"; document.body.appendChild(el);
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]"); if (!b) return; var n = S.rows.find(function (x) { return x.id === S.open; }); if (!n) return;
+      var a = b.dataset.act;
+      if (a === "back") closeSheet(true);
+      else if (a === "unread") { mark([n.id], false); closeSheet(true); toast("Marked as unread"); }
+      else if (a === "del") { del(n.id); closeSheet(true); }
+      else if (a === "go") { closeSheet(true); navTo(n.link_page); }
+      else if (a === "full" || a === "save" || a === "share") attAct(a, n);
+      else if (a === "retry") renderAtt(n);
+    });
+    return el;
+  }
+  function openSheet(id) {
+    var n = S.rows.find(function (x) { return x.id === id; }); if (!n) return;
+    S.open = id; var s = sender(n), el = sheet(), full = new Date(n.created_at).toLocaleString("en-GB", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
+    el.innerHTML = '<div class="mc-sh-head"><button class="mc-ib" data-act="back" aria-label="Back">' + ico("back") + "</button>" + avatar(s, 40) + '<div class="mc-sh-who"><b>' + esc(s.name) + "</b><small>" + esc(s.role) + " \u00b7 " + esc(full) + '</small></div><button class="mc-ib" data-act="unread" aria-label="Mark unread">' + ico("mail") + '</button><button class="mc-ib" data-act="del" aria-label="Delete">' + ico("trash") + "</button></div>" +
+      '<div class="mc-sh-body"><div class="mc-day center">' + esc(dayLabel(dkey(n.created_at))) + '</div><div class="mc-bubble"><h3>' + esc(n.title || "Notification") + "</h3>" + (text(n) ? "<p>" + rich(n.message || n.body) + "</p>" : "") + "<time>" + esc(when(n.created_at)) + '</time></div><div id="mcAttach"></div>' +
+      (n.link_page ? '<div class="mc-cta"><button class="mc-btn" data-act="go">Open ' + esc(String(n.link_page).replace(/[-_]/g, " ")) + " \u2192</button></div>" : "") + "</div>";
+    el.classList.add("open"); document.body.classList.add("mc-lock");
+    try { history.pushState({ mc: 1 }, ""); S.pushed = true; } catch (e) {}
+    if (!n.is_read) mark([n.id], true);
+    if (n.payload && n.payload.attachment) renderAtt(n);
+  }
+  function closeSheet(fromUi) {
+    var el = $("mcSheet"); if (!el || !el.classList.contains("open")) return;
+    el.classList.remove("open"); document.body.classList.remove("mc-lock"); S.open = null;
+    if (fromUi && S.pushed) { S.pushed = false; try { history.back(); } catch (e) {} } else S.pushed = false;
+    render();
+  }
+  window.addEventListener("popstate", function () { if ($("mcSheet") && $("mcSheet").classList.contains("open")) { S.pushed = false; closeSheet(false); } });
+  async function mark(ids, read) {
+    S.rows.forEach(function (n) { if (ids.indexOf(n.id) >= 0) n.is_read = read; }); badge(); render();
+    var r = await sb().from("notifications").update({ is_read: read }).in("id", ids); if (r.error) console.warn("[notify]", r.error);
+  }
+  async function del(id) {
+    var keep = S.rows.slice(); S.rows = S.rows.filter(function (n) { return n.id !== id; }); badge(); render();
+    var r = await sb().from("notifications").delete().eq("id", id); if (r.error) { S.rows = keep; badge(); render(); toast("Couldn\u2019t delete that notification."); } else toast("Notification deleted");
+  }
+
+  /* ---------- on-device attachments (never stored in Supabase) ---------- */
+  R.digest = async function (a) {
+    var L = window.EveningParentDigest; if (!L || !L.generate) throw new Error("The digest image builder isn\u2019t available on this page.");
+    var res = await L.generate(a.schoolCfg || {}, a.student || {}, a.daily || {});
+    if (res && res.canvas) return { canvas: res.canvas };
+    var u = res && (res.src || res.url || res.dataUrl); if (u) return { url: u };
+    throw new Error("The digest image couldn\u2019t be drawn.");
+  };
+  R.image = async function (a) { if (!/^https?:/i.test(a.url || "")) throw new Error("Invalid image link."); return { url: a.url }; };
+  async function renderAtt(n) {
+    var host = $("mcAttach"); if (!host) return; var a = n.payload.attachment;
+    host.innerHTML = '<div class="mc-att"><div class="mc-att-sk"><span>Preparing image\u2026</span></div></div>';
+    try {
+      var cached = S.blobs[n.id], url = cached;
+      if (!url) {
+        var fn = R[a.kind]; if (!fn) throw new Error("This attachment type isn\u2019t supported on this device.");
+        var out = await fn(a, n);
+        if (out.canvas) { var blob = await new Promise(function (ok, no) { out.canvas.toBlob(function (b) { b ? ok(b) : no(new Error("Image export failed")); }, "image/png"); }); url = URL.createObjectURL(blob); S.blobs[n.id + ":blob"] = blob; }
+        else url = out.url;
+        S.blobs[n.id] = url;
+      }
+      if (S.open !== n.id) return;
+      host.innerHTML = '<div class="mc-att"><img src="' + esc(url) + '" alt="' + esc(a.alt || "Attached image") + '"><div class="mc-att-bar"><button class="mc-btn ghost" data-act="full">' + ico("expand", 16) + " Full size</button><button class=\"mc-btn ghost\" data-act=\"save\">" + ico("dl", 16) + " Save</button>" + (navigator.share ? '<button class="mc-btn ghost" data-act="share">' + ico("share", 16) + " Share</button>" : "") + '</div><small class="mc-note">Drawn on your device \u2014 not stored on the server.</small></div>';
+    } catch (e) { if (S.open === n.id) host.innerHTML = '<div class="mc-att err"><b>Image unavailable</b><span>' + esc(e.message || e) + '</span><button class="mc-btn ghost" data-act="retry">Try again</button></div>'; }
+  }
+  async function attAct(a, n) {
+    var url = S.blobs[n.id]; if (!url) return;
+    if (a === "full") { window.open(url, "_blank", "noopener"); return; }
+    var name = (n.title || "image").replace(/[^\w]+/g, "-").slice(0, 40) + ".png";
+    if (a === "save") { var l = document.createElement("a"); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); return; }
+    try { var b = S.blobs[n.id + ":blob"] || await (await fetch(url)).blob(), f = new File([b], name, { type: b.type || "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: n.title }); else await navigator.share({ title: n.title, text: text(n) }); } catch (e) { /* cancelled */ }
+  }
+
+  /* ---------- live alerts ---------- */
+  function headsUp(n) {
+    var s = sender(n), el = document.createElement("button"); el.type = "button"; el.className = "mc-heads";
+    el.innerHTML = avatar(s, 40) + '<span class="mc-hu"><b>' + esc(s.name) + "</b><span>" + esc(n.title || "") + (text(n) ? " \u2014 " + esc(text(n)) : "") + "</span></span><time>now</time>";
+    el.onclick = function () { el.remove(); navTo("mc-inbox"); setTimeout(function () { openSheet(n.id); }, 120); };
+    document.body.appendChild(el); requestAnimationFrame(function () { el.classList.add("in"); });
+    try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
+    setTimeout(function () { el.classList.remove("in"); setTimeout(function () { el.remove(); }, 300); }, 6500);
+  }
+  async function osNotify(n) {
+    try {
+      if (!("Notification" in window) || Notification.permission !== "granted" || !document.hidden) return;
+      var s = sender(n), opts = { body: (n.title || "") + (text(n) ? " \u2014 " + text(n) : ""), tag: n.id, icon: "icon-192.png", badge: "icon-192.png" };
+      var reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration());
+      if (reg && reg.showNotification) reg.showNotification(s.name, opts); else { var x = new Notification(s.name, opts); x.onclick = function () { window.focus(); navTo("mc-inbox"); openSheet(n.id); x.close(); }; }
+    } catch (e) {}
+  }
+  function subscribe() {
+    if (S.chan || !S.uid) return;
+    S.chan = sb().channel("mc_notify_" + S.uid).on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: "recipient_user_id=eq." + S.uid }, async function (p) {
+      var n = p.new; if (!n || n.type === "accessug_sync_item" || /^\[ACCESSUG_SYNC/.test(n.title || "")) return;
+      await ensurePeople([n.sender_id]).catch(function () {}); if (S.rows.some(function (x) { return x.id === n.id; })) return;
+      S.rows.unshift(n); badge(); render(); headsUp(n); osNotify(n);
+    }).subscribe();
+  }
+  async function enableAlerts() {
+    if (!("Notification" in window)) return toast("This browser doesn\u2019t support device alerts.");
+    var p = await Notification.requestPermission(); toast(p === "granted" ? "Device alerts are on." : "Alerts were not allowed."); paintAlertBtn();
+  }
+  function paintAlertBtn() { var b = $("mcAlerts"); if (!b) return; var on = "Notification" in window && Notification.permission === "granted"; b.classList.toggle("on", on); b.title = on ? "Device alerts on" : "Turn on device alerts"; }
+
+  /* ---------- sending API ---------- */
+  async function send(o) {
+    var uid = await me(), ids = [].concat(o.recipientUserIds || o.recipientUserId || []).filter(Boolean); if (!ids.length) return { error: { message: "No recipients" } };
+    return sb().from("notifications").insert(ids.map(function (r) { return { recipient_user_id: r, school_id: o.schoolId || null, type: o.type || "announcement", title: o.title, message: o.message || "", category: o.category || null, sender_id: uid, link_page: o.linkPage || null, entity_type: o.entityType || null, entity_id: o.entityId || null, payload: o.attachment ? { attachment: o.attachment } : null, is_read: false }; }));
+  }
+  async function digestInApp(row, d) {
+    var ids = []; var st = await sb().from("students").select("parent_user_id").eq("id", row.student_id).maybeSingle(); if (st.data && st.data.parent_user_id) ids.push(st.data.parent_user_id);
+    var lk = await sb().from("parent_student_links").select("parent_user_id").eq("student_id", row.student_id); (lk.data || []).forEach(function (x) { if (ids.indexOf(x.parent_user_id) < 0) ids.push(x.parent_user_id); });
+    if (!ids.length) return; var key = "digest:" + row.digest_date;
+    var ex = await sb().from("notifications").select("id").eq("entity_type", key).eq("entity_id", row.student_id).limit(1); if (ex.data && ex.data.length) return;
+    var clean = function (o) { var c = JSON.parse(JSON.stringify(o || {})); ["logoUrl", "photoUrl"].forEach(function (k) { if (/^data:/i.test(c[k] || "")) c[k] = ""; }); return c; };
+    var a = d.daily.attendance || {}, c = d.daily.conduct || {}, hw = d.daily.homework || {};
+    return send({ recipientUserIds: ids, schoolId: row.school_id, type: "evening_digest", title: "Evening digest for " + row.student_name, message: "Attendance: " + (a.status || "Not marked") + " \u00b7 Conduct: " + (c.netPoints || 0) + " points \u00b7 Homework: " + (hw.totalCount || 0) + " item(s). Tap to see the full digest card.", entityType: key, entityId: row.student_id, attachment: { kind: "digest", alt: "Evening digest card", schoolCfg: clean(d.schoolCfg), student: clean(d.student), daily: clean(d.daily) } });
+  }
+
+  /* ---------- contacts ---------- */
+  var CROLES = [["all", "All"], ["teacher", "Teachers"], ["staff", "Staff"], ["parent", "Parents"], ["student", "Students"], ["school", "Admins"]];
+  async function loadContacts() {
+    var host = $("mcContactList"); if (host) host.innerHTML = '<div class="mc-sk"></div>'.repeat(5);
+    var sid = (typeof schoolId !== "undefined" && schoolId) ? schoolId : S.cSchool;
+    var q = sb().from("profiles").select("id,full_name,role,email,phone,avatar_url,status,school_id").order("full_name", { ascending: true }).limit(1500);
+    if (sid) q = q.eq("school_id", sid); else if (!window.show || window.showPage) { /* school app without id */ }
+    var r = await q; S.cLoaded = true; S.contacts = (r.data || []).filter(function (p) { return p.full_name && p.id !== S.uid; }); S.cError = r.error && r.error.message; renderContacts();
+  }
+  function renderContacts() {
+    var host = $("mcContactList"); if (!host) return;
+    var chips = $("mcCChips"); if (chips) chips.innerHTML = CROLES.map(function (c) { return '<button type="button" class="mc-chip' + (S.cFilter === c[0] ? " on" : "") + '" data-cf="' + c[0] + '">' + c[1] + "</button>"; }).join("");
+    if (!S.cLoaded) return; if (S.cError) { host.innerHTML = '<div class="mc-empty"><b>Couldn\u2019t load contacts</b><span>' + esc(S.cError) + "</span></div>"; return; }
+    var q = S.cq.trim().toLowerCase(), list = S.contacts.filter(function (p) { var role = p.role === "administrator" ? "school" : p.role; return (S.cFilter === "all" || role === S.cFilter) && (!q || (p.full_name + " " + (p.email || "") + " " + (p.phone || "")).toLowerCase().indexOf(q) >= 0); });
+    if (!list.length) { host.innerHTML = '<div class="mc-empty">' + ico("user", 34) + "<b>No contacts found</b><span>Try another filter or search.</span></div>"; return; }
+    var html = "", last = "";
+    list.forEach(function (p) { var L = p.full_name[0].toUpperCase(); if (L !== last) { last = L; html += '<div class="mc-day">' + esc(L) + "</div>"; } html += '<button type="button" class="mc-row contact" data-pid="' + p.id + '">' + avatar({ name: p.full_name, avatar: okAvatar(p.avatar_url) }, 44) + '<span class="mc-main"><span class="mc-top"><b class="mc-name">' + esc(p.full_name) + '</b></span><span class="mc-snip"><span class="mc-role solo">' + esc(ROLE[p.role] || p.role || "") + "</span>" + (p.phone ? '<span class="mc-prev"> \u00b7 ' + esc(p.phone) + "</span>" : "") + "</span></span></button>"; });
+    host.innerHTML = html;
+  }
+  function contactSheet(id) {
+    var p = S.contacts.find(function (x) { return x.id === id; }); if (!p) return; var ph = String(p.phone || "").replace(/\D/g, ""); if (ph.length === 10 && ph[0] === "0") ph = "256" + ph.slice(1);
+    var el = $("mcCSheet") || (function () { var d = document.createElement("div"); d.id = "mcCSheet"; d.className = "mc-bottom"; document.body.appendChild(d); d.addEventListener("click", function (e) { if (e.target === d) d.classList.remove("open"); }); return d; })();
+    el.innerHTML = '<div class="mc-bottom-card"><div class="mc-bc-head">' + avatar({ name: p.full_name, avatar: okAvatar(p.avatar_url) }, 64) + "<b>" + esc(p.full_name) + "</b><small>" + esc(ROLE[p.role] || p.role || "") + (p.status ? " \u00b7 " + esc(p.status) : "") + "</small></div><div class=\"mc-bc-actions\">" +
+      '<button class="mc-act" data-ca="msg">' + ico("chat") + "<span>Message</span></button>" + (ph ? '<a class="mc-act" href="tel:+' + ph + '">' + ico("phone") + "<span>Call</span></a><a class=\"mc-act wa\" target=\"_blank\" rel=\"noopener\" href=\"https://wa.me/" + ph + '">' + ico("chat") + "<span>WhatsApp</span></a>" : "") + (p.email ? '<a class="mc-act" href="mailto:' + esc(p.email) + '">' + ico("mail") + "<span>Email</span></a>" : "") + '</div><button class="mc-btn ghost full" data-ca="close">Close</button></div>';
+    el.classList.add("open");
+    el.onclick = function (e) {
+      var b = e.target.closest("[data-ca]"); if (e.target === el) return el.classList.remove("open"); if (!b) return; el.classList.remove("open");
+      if (b.dataset.ca === "msg") { navTo("messages"); setTimeout(function () { var f = window.openChat || (typeof openChat === "function" ? openChat : null); if (f) f(p.id); else toast("Open the conversation with " + p.full_name + " from the Messages list."); }, 500); }
+    };
+  }
+
+  /* ---------- pages, tabs, menu ---------- */
+  function tabs(active) {
+    return '<div class="mc-tabs" role="tablist">' + [["mc-contacts", "Contacts"], ["mc-inbox", "Inbox"], ["messages", "Messages"]].map(function (t) { return '<button type="button" role="tab" class="' + (t[0] === active ? "on" : "") + '" data-mctab="' + t[0] + '">' + t[1] + (t[0] === "mc-inbox" ? '<span class="mc-count" style="display:none"></span>' : "") + "</button>"; }).join("") + "</div>";
+  }
+  function buildPages() {
+    var dash = $("dashboard"); if (!dash || $("mc-inbox")) return; var parent = dash.parentNode, tag = dash.tagName.toLowerCase();
+    var mk = function (id, html) { var s = document.createElement(tag); s.className = "page"; s.id = id; s.innerHTML = '<div class="mc-wrap">' + html + "</div>"; parent.appendChild(s); };
+    mk("mc-inbox", tabs("mc-inbox") + '<div class="mc-hero"><div><h2>Inbox</h2><p>Notifications from the system, your school and your teachers.</p></div><div class="mc-hero-btns"><button class="mc-ib light" id="mcAlerts" title="Turn on device alerts" aria-label="Device alerts">' + ico("bell") + '</button><button class="mc-btn ghost" id="mcReadAll">' + ico("check", 16) + " Mark all read</button></div></div>" +
+      '<label class="mc-search">' + ico("search", 18) + '<input id="mcSearch" type="search" placeholder="Search notifications" autocomplete="off"></label><div class="mc-chips" id="mcChips"></div><div class="mc-list" id="mcInboxList"></div><button class="mc-fab" id="mcFab" aria-label="Start chat">' + ico("plus", 22) + "<span>Start chat</span></button>");
+    mk("mc-contacts", tabs("mc-contacts") + '<div class="mc-hero"><div><h2>Contacts</h2><p>Everyone at your school \u2014 tap a person to message, call or email.</p></div></div><div id="mcSchoolPick"></div><label class="mc-search">' + ico("search", 18) + '<input id="mcCSearch" type="search" placeholder="Search name, phone or email" autocomplete="off"></label><div class="mc-chips" id="mcCChips"></div><div class="mc-list" id="mcContactList"></div>');
+    var msg = $("messages"); if (msg && !msg.querySelector(".mc-tabs")) msg.insertAdjacentHTML("afterbegin", tabs("messages"));
+    var P = $("mc-inbox"), C = $("mc-contacts");
+    P.addEventListener("click", function (e) {
+      var r = e.target.closest(".mc-row"), c = e.target.closest("[data-f]");
+      if (r) openSheet(r.dataset.id); else if (c) { S.filter = c.dataset.f; render(); } else if (e.target.closest("#mcReadAll")) { var ids = S.rows.filter(function (n) { return !n.is_read; }).map(function (n) { return n.id; }); if (ids.length) mark(ids, true); toast("All caught up"); } else if (e.target.closest("#mcAlerts")) enableAlerts(); else if (e.target.closest("#mcFab")) navTo("mc-contacts"); else if (e.target.closest("#mcRetry")) load();
+    });
+    $("mcSearch").addEventListener("input", function (e) { S.q = e.target.value; render(); });
+    C.addEventListener("click", function (e) { var r = e.target.closest("[data-pid]"), c = e.target.closest("[data-cf]"); if (r) contactSheet(r.dataset.pid); else if (c) { S.cFilter = c.dataset.cf; renderContacts(); } });
+    $("mcCSearch").addEventListener("input", function (e) { S.cq = e.target.value; renderContacts(); });
+    document.addEventListener("click", function (e) { var t = e.target.closest("[data-mctab]"); if (t) navTo(t.dataset.mctab); });
+    if (!(typeof schoolId !== "undefined") && typeof schoolsCache !== "undefined") {
+      var pick = $("mcSchoolPick"); pick.innerHTML = '<select id="mcSchoolSel" class="mc-select"><option value="">Choose a school\u2026</option></select>';
+      var fill = function () { var sel = $("mcSchoolSel"); if (sel.options.length > 1) return; (schoolsCache || []).forEach(function (s) { var o = document.createElement("option"); o.value = s.id; o.textContent = s.name; sel.appendChild(o); }); };
+      fill(); $("mcSchoolSel").addEventListener("focus", fill); $("mcSchoolSel").addEventListener("change", function (e) { S.cSchool = e.target.value; S.cLoaded = false; if (S.cSchool) loadContacts(); else { S.contacts = []; S.cLoaded = true; renderContacts(); } });
+      S.cNeedsSchool = true;
+    }
+    var title = function (p, t) { try { if (typeof titles === "object") titles[p] = t; } catch (e) {} }; title("mc-inbox", "Inbox"); title("mc-contacts", "Contacts");
+  }
+  function addNav() {
+    var nav = $("sidebarNav"); if (!nav || nav.querySelector('[data-page="mc-contacts"]')) return;
+    var mkb = function (page, label, ic) { var b = document.createElement("button"); b.type = "button"; b.dataset.page = page; b.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[ic] + "</svg></span>" + label + (page === "mc-inbox" ? '<span class="mc-count nav" style="display:none"></span>' : ""); b.addEventListener("click", function () { navTo(page); }); return b; };
+    var anchor = nav.querySelector('[data-page="messages"]'), contacts = mkb("mc-contacts", "Contacts", "user");
+    if (anchor) { anchor.parentNode.insertBefore(contacts, anchor); } else nav.insertBefore(contacts, nav.children[1] || null);
+    if (!nav.querySelector('[data-page="inbox"]')) { var ib = mkb("mc-inbox", "Inbox", "bell"); contacts.parentNode.insertBefore(ib, contacts.nextSibling); }
+  }
+  function hook() {
+    var key = window.showPage ? "showPage" : (window.show ? "show" : null); if (!key || window[key].__mc) return; var orig = window[key];
+    var w = function (p, o) { if (key === "showPage" && p === "inbox") p = "mc-inbox"; var r = orig.call(this, p, o); try { if (p === "mc-inbox") document.querySelectorAll('[data-page="inbox"]').forEach(function (b) { b.classList.add("active"); }); onPage(p); } catch (e) { console.warn(e); } return r; }; w.__mc = true; window[key] = w;
+  }
+  function onPage(p) {
+    if (p === "mc-inbox") { if (!S.loaded) render(); load(); paintAlertBtn(); }
+    if (p === "mc-contacts") { if (!S.cNeedsSchool || S.cSchool) { if (!S.cLoaded) loadContacts(); else renderContacts(); } else { S.cLoaded = true; renderContacts(); $("mcContactList").innerHTML = '<div class="mc-empty">' + ico("user", 34) + "<b>Choose a school</b><span>Pick a school above to see its people.</span></div>"; } }
+    document.querySelectorAll(".mc-tabs button").forEach(function (b) { b.classList.toggle("on", b.dataset.mctab === p); });
+  }
+  function init() { buildPages(); addNav(); hook(); me().then(function (uid) { if (uid) load(); }).catch(function () {}); [2500, 6000, 14000].forEach(function (t) { setTimeout(function () { if (!S.loaded) me().then(function (uid) { if (uid) load(); }).catch(function () {}); }, t); }); }
+  window.AGNotify = { send: send, digestInApp: digestInApp, registerRenderer: function (k, fn) { R[k] = fn; }, reload: load, _state: S };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 400); }); else setTimeout(init, 400);
+})();
+
+</script>
+<script id="agOpsHub">
+/* Access UG — Operations Hub: live pages, charts and team management for staff workspaces */
+(function () {
+  if (window.AGOps) return;
+  var sb = function () { return window.supabaseClient; };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var navTo = function (p) { var f = window.showPage || window.show; if (f) f(p); };
+  var TZ = "Africa/Kampala", IS_ADMIN = typeof schoolId === "undefined";
+  var toast = function (m) { if (typeof window.toast === "function") { try { window.toast(m); return; } catch (e) {} } console.log(m); };
+  var IC = { cook: '<path d="M6 13h12v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM6 13a4 4 0 0 1 1-7.7A4 4 0 0 1 12 3a4 4 0 0 1 5 2.3A4 4 0 0 1 18 13"/>', health: '<path d="M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.500-9 9-9 9z"/><path d="M12 9v5M9.500 11.500h5"/>', bus: '<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 21v-4M16 21v-4M8 14h.01M16 14h.01"/>', flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.500 15h9"/>', clean: '<path d="M14 4l6 6M4 20l9-9 3 3-9 9H4zM15 3l2-1 1 2"/>', desk: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', wallet: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2"/>', hub: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>', plus: '<path d="M12 5v14M5 12h14"/>', ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>', refresh: '<path d="M20 11a8 8 0 0 0-14.500-4M4 5v4h4M4 13a8 8 0 0 0 14.500 4M20 19v-4h-4"/>' };
+  var ico = function (n, s) { s = s || 20; return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || "") + "</svg>"; };
+  var ROLES = [
+    { k: "kitchen", page: "ops-kitchen", label: "Kitchen & Catering", sub: "Menus, pantry stock, meals served and dietary needs", tbl: "cook_records", color: "#ea580c", file: "cook-dashboard.html", pat: /cook|catering|kitchen/i, ic: "cook" },
+    { k: "sickbay", page: "ops-clinic", label: "Sickbay & Health", sub: "Clinic visits, medicine stock and learners with care needs", tbl: "nurse_records", color: "#e11d48", file: "nurse-dashboard.html", pat: /nurse|matron/i, ic: "health" },
+    { k: "transport", page: "ops-fleet", label: "Transport", sub: "Routes, trips, fuel spend and vehicle safety checks", tbl: "driver_records", color: "#2563eb", file: "driver-dashboard.html", pat: /driver|transport/i, ic: "bus" },
+    { k: "lab", page: "ops-laboratory", label: "Laboratory", sub: "Practical sessions, lab stock and equipment maintenance", tbl: "lab_records", color: "#7c3aed", file: "lab-technician-dashboard.html", pat: /lab/i, ic: "flask" },
+    { k: "cleaning", page: "ops-cleaning", label: "Cleaning & Grounds", sub: "Zones, supplies and repair requests across campus", tbl: "cleaner_records", color: "#0d9488", file: "cleaner-dashboard.html", pat: /clean|grounds/i, ic: "clean" },
+    { k: "desk", page: "ops-desk", label: "Front Desk", sub: "Visitors, admission enquiries and correspondence", tbl: "secretary_records", color: "#0891b2", file: "secretary-dashboard.html", pat: /secretary|admission|front desk/i, ic: "desk" },
+    { k: "bursar", page: "ops-bursar", label: "Bursar\u2019s Office", sub: "School expenses and spending trends", tbl: "bursar_records", color: "#16a34a", file: "bursar-dashboard.html", pat: /bursar|accountant|accounts/i, ic: "wallet" }
+  ];
+  var BY = {}; ROLES.forEach(function (r) { BY[r.k] = r; });
+  var D = { rows: {}, errs: {}, staff: [], models: {}, loaded: false, loading: null, school: "", at: null, can: false, charts: {} };
+
+  /* ---------- helpers ---------- */
+  var num = function (v) { var n = Number(v); return isFinite(n) ? n : 0; };
+  var sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+  var dk = function (d) { return new Date(d).toLocaleDateString("en-CA", { timeZone: TZ }); };
+  var TODAY = function () { return dk(new Date()); };
+  var lastDays = function (n) { return Array.from({ length: n }, function (_, i) { return dk(new Date(Date.now() - (n - 1 - i) * 864e5)); }); };
+  var short = function (k) { return new Date(k + "T12:00:00+03:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+  var dateOf = function (x) { var v = x.date || x.day || x.when || ""; return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : (x.__at ? dk(x.__at) : ""); };
+  var ugx = function (n) { return "UGX " + Math.round(num(n)).toLocaleString("en-US"); };
+  var daysTo = function (d) { return Math.round((new Date(d) - new Date(TODAY())) / 864e5); };
+  var count = function (arr, fn) { var o = {}; arr.forEach(function (x) { var k = fn(x) || "Unspecified"; o[k] = (o[k] || 0) + 1; }); return o; };
+  var lowQ = function (x) { return num(x.min) > 0 && num(x.qty) <= num(x.min); };
+  var monthKey = function (d) { return String(d).slice(0, 7); };
+  var last6 = function () { var o = [], n = new Date(TODAY() + "T12:00:00+03:00"); for (var i = 5; i >= 0; i--) { var d = new Date(n.getFullYear(), n.getMonth() - i, 1, 12); o.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); } return o; };
+  var mLabel = function (k) { return new Date(k + "-15T12:00:00+03:00").toLocaleDateString("en-GB", { month: "short" }); };
+
+  /* ---------- per-role analytics (pure functions over live records) ---------- */
+  var B = {
+    kitchen: function (C) {
+      var p = C.pantry || [], sv = C.servings || [], low = p.filter(lowQ), days = lastDays(14), sd = days.map(function (d) { return sum(sv.filter(function (s) { return dateOf(s) === d; }).map(function (s) { return num(s.count); })); });
+      var tight = p.filter(function (x) { return num(x.min) > 0; }).sort(function (a, b) { return num(a.qty) / num(a.min) - num(b.qty) / num(b.min); }).slice(0, 8);
+      return { m: { total: p.length, low: low.length, today: sd[13], daily: sd }, kpis: [{ l: "Pantry items", v: p.length, s: low.length + " need restocking", t: low.length ? "warn" : "ok" }, { l: "Low stock", v: low.length, s: low.length ? "Reorder soon" : "Everything stocked", t: low.length ? "bad" : "ok" }, { l: "Meals served today", v: sd[13], s: sum(sd) + " in 14 days", t: "info" }, { l: "Dietary alerts", v: (C.dietary || []).length, s: "Learners with special diets", t: "info" }],
+        charts: [{ t: "Meals served \u2014 last 14 days", type: "bar", labels: days.map(short), sets: [{ l: "Meals", d: sd }] }, { t: "Pantry stock vs minimum", type: "hbar", labels: tight.map(function (x) { return x.name; }), sets: [{ l: "In stock", d: tight.map(function (x) { return num(x.qty); }) }, { l: "Minimum", d: tight.map(function (x) { return num(x.min); }) }] }],
+        lists: [{ t: "Needs restocking", cols: ["Item", "In stock", "Minimum"], rows: low.map(function (x) { return [x.name, num(x.qty) + " " + (x.unit || ""), num(x.min)]; }), e: "All pantry items are above their minimum." }, { t: "Recent servings", cols: ["Date", "Meal", "Served"], rows: sv.slice(0, 6).map(function (s) { return [dateOf(s), s.meal, num(s.count)]; }), e: "No meals logged yet." }] };
+    },
+    sickbay: function (C) {
+      var v = C.visits || [], md = C.meds || [], days = lastDays(14), vd = days.map(function (d) { return v.filter(function (x) { return dateOf(x) === d; }).length; }), alert = md.filter(function (m) { return lowQ(m) || (m.expiry && daysTo(m.expiry) <= 60); }), st = count(v, function (x) { return x.status; });
+      return { m: { total: md.length, low: alert.length, today: vd[13], daily: vd }, kpis: [{ l: "Clinic visits today", v: vd[13], s: sum(vd.slice(7)) + " this week", t: "info" }, { l: "Medicine alerts", v: alert.length, s: "Low stock or expiring soon", t: alert.length ? "bad" : "ok" }, { l: "Medicines on hand", v: md.length, s: "Tracked items", t: "ok" }, { l: "Care list", v: (C.care || []).length, s: "Learners with ongoing needs", t: "info" }],
+        charts: [{ t: "Clinic visits \u2014 last 14 days", type: "bar", labels: days.map(short), sets: [{ l: "Visits", d: vd }] }, { t: "Visit outcomes", type: "donut", labels: Object.keys(st), sets: [{ l: "Visits", d: Object.keys(st).map(function (k) { return st[k]; }) }] }],
+        lists: [{ t: "Recent visits", cols: ["Date", "Learner", "Symptoms", "Status"], rows: v.slice(0, 6).map(function (x) { return [dateOf(x), x.studentName, x.symptoms, x.status]; }), e: "No clinic visits recorded." }, { t: "Medicine alerts", cols: ["Medicine", "Stock", "Expiry"], rows: alert.map(function (m) { return [m.name, num(m.qty) + " " + (m.unit || ""), m.expiry || "\u2014"]; }), e: "No medicine is low or about to expire." }] };
+    },
+    transport: function (C) {
+      var tr = C.trips || [], fu = C.fuel || [], sf = C.safety || [], wk = lastDays(7), mo = TODAY().slice(0, 7), done = sf.filter(function (x) { return x.done || x.checked || x.ok; }).length;
+      var rt = {}; tr.forEach(function (x) { var k = x.route || "Unspecified"; rt[k] = (rt[k] || 0) + num(x.passengers); }); var rk = Object.keys(rt).sort(function (a, b) { return rt[b] - rt[a]; }).slice(0, 6);
+      var weeks = Array.from({ length: 8 }, function (_, i) { return i; }), spend = weeks.map(function (i) { var to = Date.now() - (7 - 1 - i) * 7 * 864e5, from = to - 7 * 864e5; return sum(fu.filter(function (f) { var t = new Date(dateOf(f) + "T12:00:00+03:00").getTime(); return t > from && t <= to; }).map(function (f) { return num(f.cost); })); });
+      var tw = tr.filter(function (x) { return wk.indexOf(dateOf(x)) >= 0; });
+      return { m: { week: tw.length }, kpis: [{ l: "Learners on routes", v: (C.manifest || []).length, s: "On the transport manifest", t: "info" }, { l: "Trips this week", v: tw.length, s: sum(tw.map(function (x) { return num(x.passengers); })) + " passengers", t: "info" }, { l: "Fuel spend this month", v: ugx(sum(fu.filter(function (f) { return dateOf(f).slice(0, 7) === mo; }).map(function (f) { return num(f.cost); }))), s: fu.length + " fill-ups logged", t: "warn" }, { l: "Safety checks", v: sf.length ? done + "/" + sf.length : "\u2014", s: sf.length ? "Completed today" : "No checklist yet", t: sf.length && done < sf.length ? "warn" : "ok" }],
+        charts: [{ t: "Passengers by route", type: "bar", labels: rk, sets: [{ l: "Passengers", d: rk.map(function (k) { return rt[k]; }) }] }, { t: "Fuel spend \u2014 last 8 weeks (UGX)", type: "line", labels: weeks.map(function (i) { return "W" + (i + 1); }), sets: [{ l: "Fuel", d: spend }] }],
+        lists: [{ t: "Recent trips", cols: ["Date", "Route", "Passengers"], rows: tr.slice(0, 6).map(function (x) { return [dateOf(x), x.route, num(x.passengers)]; }), e: "No trips logged yet." }, { t: "Fuel log", cols: ["Date", "Fuel", "Litres", "Cost"], rows: fu.slice(0, 6).map(function (x) { return [dateOf(x), x.type, x.litres, ugx(x.cost)]; }), e: "No fuel entries yet." }] };
+    },
+    lab: function (C) {
+      var s = C.sched || [], inv = C.inv || [], mt = C.maint || [], low = inv.filter(lowQ), open = mt.filter(function (x) { return !x.fixed; }), dep = {};
+      inv.forEach(function (x) { var k = x.dept || "General"; dep[k] = dep[k] || { ok: 0, low: 0 }; lowQ(x) ? dep[k].low++ : dep[k].ok++; }); var dk2 = Object.keys(dep);
+      return { m: { total: inv.length, low: low.length, open: open.length }, kpis: [{ l: "Sessions booked", v: s.filter(function (x) { return !/complete|done|cancel/i.test(x.status || ""); }).length, s: s.length + " requests in total", t: "info" }, { l: "Low lab stock", v: low.length, s: low.length ? "Reorder required" : "Well stocked", t: low.length ? "bad" : "ok" }, { l: "Open maintenance", v: open.length, s: mt.length - open.length + " fixed", t: open.length ? "warn" : "ok" }, { l: "Inventory items", v: inv.length, s: dk2.length + " departments", t: "ok" }],
+        charts: [{ t: "Stock health by department", type: "hbar", stack: true, labels: dk2, sets: [{ l: "Healthy", d: dk2.map(function (k) { return dep[k].ok; }) }, { l: "Low", d: dk2.map(function (k) { return dep[k].low; }), c: "#e11d48" }] }, { t: "Maintenance tickets", type: "donut", labels: ["Open", "Fixed"], sets: [{ l: "Tickets", d: [open.length, mt.length - open.length], cs: ["#f59e0b", "#16a34a"] }] }],
+        lists: [{ t: "Upcoming practicals", cols: ["When", "Room", "Class", "Topic", "Status"], rows: s.slice(0, 6).map(function (x) { return [x.when, x.room, x.cls, x.topic, x.status]; }), e: "No practical sessions requested." }, { t: "Open maintenance", cols: ["Equipment", "Lab", "Issue"], rows: open.map(function (x) { return [x.equip, x.lab, x.note]; }), e: "No open maintenance tickets." }] };
+    },
+    cleaning: function (C) {
+      var z = C.zones || [], sp = C.supplies || [], rp = C.repairs || [], low = sp.filter(lowQ), open = rp.filter(function (x) { return !x.done; }), cl = z.filter(function (x) { return /clean|done/i.test(x.status || ""); }).length, zs = count(z, function (x) { return x.status; }), ms = last6();
+      return { m: { total: sp.length, low: low.length, open: open.length }, kpis: [{ l: "Zones cleaned", v: z.length ? cl + "/" + z.length : "\u2014", s: z.length ? "Today\u2019s progress" : "No zones set", t: z.length && cl < z.length ? "warn" : "ok" }, { l: "Low supplies", v: low.length, s: low.length ? "Restock soon" : "Supplies fine", t: low.length ? "bad" : "ok" }, { l: "Open repairs", v: open.length, s: rp.length - open.length + " fixed", t: open.length ? "warn" : "ok" }, { l: "Supply items", v: sp.length, s: "Tracked", t: "info" }],
+        charts: [{ t: "Zone status", type: "donut", labels: Object.keys(zs), sets: [{ l: "Zones", d: Object.keys(zs).map(function (k) { return zs[k]; }) }] }, { t: "Repair requests \u2014 last 6 months", type: "bar", labels: ms.map(mLabel), sets: [{ l: "Requests", d: ms.map(function (m) { return rp.filter(function (x) { return dateOf(x).slice(0, 7) === m; }).length; }) }] }],
+        lists: [{ t: "Open repairs", cols: ["Location", "Issue", "Reported"], rows: open.map(function (x) { return [x.loc, x.issue, dateOf(x)]; }), e: "No open repair requests." }, { t: "Low supplies", cols: ["Item", "In stock", "Minimum"], rows: low.map(function (x) { return [x.name, num(x.qty), num(x.min)]; }), e: "All supplies are above minimum." }] };
+    },
+    desk: function (C) {
+      var v = C.visitors || [], q = C.inquiries || [], l = C.letters || [], days = lastDays(14), vd = days.map(function (d) { return v.filter(function (x) { return dateOf(x) === d; }).length; }), on = v.filter(function (x) { return dateOf(x) === TODAY() && !x.timeOut; }).length, qs = count(q, function (x) { return x.status; });
+      return { m: { today: vd[13], onsite: on, daily: vd }, kpis: [{ l: "Visitors today", v: vd[13], s: on + " still on premises", t: "info" }, { l: "Open enquiries", v: q.filter(function (x) { return !/closed|enrolled|done/i.test(x.status || ""); }).length, s: q.length + " in total", t: "warn" }, { l: "Letters this month", v: l.filter(function (x) { return dateOf(x).slice(0, 7) === TODAY().slice(0, 7); }).length, s: l.length + " on file", t: "info" }, { l: "Visitors (14 days)", v: sum(vd), s: "Front gate log", t: "ok" }],
+        charts: [{ t: "Visitors \u2014 last 14 days", type: "bar", labels: days.map(short), sets: [{ l: "Visitors", d: vd }] }, { t: "Enquiries by status", type: "donut", labels: Object.keys(qs), sets: [{ l: "Enquiries", d: Object.keys(qs).map(function (k) { return qs[k]; }) }] }],
+        lists: [{ t: "Recent visitors", cols: ["Date", "Name", "Purpose", "In", "Out"], rows: v.slice(0, 6).map(function (x) { return [dateOf(x), x.name, x.purpose, x.timeIn, x.timeOut || "On site"]; }), e: "No visitors logged." }, { t: "Admission enquiries", cols: ["Parent", "Learner", "Class", "Status"], rows: q.slice(0, 6).map(function (x) { return [x.parent, x.student, x.targetClass, x.status]; }), e: "No enquiries yet." }] };
+    },
+    bursar: function (C) {
+      var e = C.expenses || [], mo = TODAY().slice(0, 7), me = e.filter(function (x) { return dateOf(x).slice(0, 7) === mo; }), cat = {}; me.forEach(function (x) { var k = x.category || "Other"; cat[k] = (cat[k] || 0) + num(x.amount); }); var ck = Object.keys(cat).sort(function (a, b) { return cat[b] - cat[a]; }), ms = last6();
+      return { m: { month: sum(me.map(function (x) { return num(x.amount); })) }, kpis: [{ l: "Spend this month", v: ugx(sum(me.map(function (x) { return num(x.amount); }))), s: me.length + " vouchers", t: "warn" }, { l: "Spend today", v: ugx(sum(e.filter(function (x) { return dateOf(x) === TODAY(); }).map(function (x) { return num(x.amount); }))), s: "Recorded today", t: "info" }, { l: "Top category", v: ck[0] || "\u2014", s: ck[0] ? ugx(cat[ck[0]]) : "No spend yet", t: "info" }, { l: "All expense entries", v: e.length, s: "On record", t: "ok" }],
+        charts: [{ t: "Spend by category \u2014 this month", type: "donut", labels: ck, sets: [{ l: "UGX", d: ck.map(function (k) { return cat[k]; }) }] }, { t: "Monthly spend \u2014 last 6 months (UGX)", type: "bar", labels: ms.map(mLabel), sets: [{ l: "Spend", d: ms.map(function (m) { return sum(e.filter(function (x) { return dateOf(x).slice(0, 7) === m; }).map(function (x) { return num(x.amount); })); }) }] }],
+        lists: [{ t: "Recent expenses", cols: ["Date", "Title", "Category", "Amount", "Voucher"], rows: e.slice(0, 8).map(function (x) { return [dateOf(x), x.title, x.category, ugx(x.amount), x.voucher || "\u2014"]; }), e: "No expenses recorded yet." }] };
+    }
+  };
+
+  /* ---------- data ---------- */
+  var scope = function () { return (typeof schoolId !== "undefined" && schoolId) ? schoolId : D.school; };
+  function fetchAll() {
+    if (D.loading) return D.loading;
+    D.loading = (async function () {
+      var sid = scope(), jobs = ROLES.map(function (r) { var q = sb().from(r.tbl).select("collection,local_id,data,updated_at,recorded_by_name,school_id,position").order("position", { ascending: true, nullsFirst: false }).limit(3000); if (sid) q = q.eq("school_id", sid); return q; });
+      var sq = sb().from("staff").select("id,school_id,full_name,first_name,last_name,role,staff_role,status,user_id,email,phone").limit(1500); if (sid) sq = sq.eq("school_id", sid);
+      var res = await Promise.all(jobs.concat([sq]));
+      ROLES.forEach(function (r, i) {
+        var x = res[i], C = {}; D.errs[r.k] = x.error ? x.error.message : null;
+        (x.data || []).forEach(function (row) {
+          if (row.local_id === "__map__" || row.collection === "payment_codes") return; var it = row.data && row.data.__v !== undefined ? row.data.__v : row.data; if (!it || typeof it !== "object") return;
+          (C[row.collection] = C[row.collection] || []).push(Object.assign({}, it, { __at: row.updated_at, __by: row.recorded_by_name, __school: row.school_id }));
+        });
+        D.rows[r.k] = C; D.models[r.k] = B[r.k](C);
+      });
+      D.staff = (res[ROLES.length].data || []); D.loaded = true; D.at = new Date();
+    })().catch(function (e) { console.warn("[ops]", e); D.errs.all = e.message; }).finally(function () { D.loading = null; });
+    return D.loading;
+  }
+  var teamOf = function (r) { return D.staff.filter(function (s) { return r.pat.test((s.role || "") + " " + (s.staff_role || "")); }); };
+  var nameOf = function (s) { return s.full_name || ((s.first_name || "") + " " + (s.last_name || "")).trim() || s.email || "Staff member"; };
+
+  /* ---------- rendering ---------- */
+  var PAL = ["#0b3d82", "#0e9f6e", "#f59e0b", "#e11d48", "#7c3aed", "#0891b2", "#64748b"];
+  function chartLib() {
+    return new Promise(function (ok) { if (window.Chart) return ok(true); var s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"; s.onload = function () { ok(true); }; s.onerror = function () { ok(false); }; document.head.appendChild(s); });
+  }
+  async function draw(id, c, color) {
+    var cv = $(id); if (!cv) return; if (D.charts[id]) { D.charts[id].destroy(); delete D.charts[id]; }
+    var has = c.sets.some(function (s) { return s.d.some(function (v) { return num(v) > 0; }); });
+    if (!has) { cv.parentNode.innerHTML = '<div class="ops-nodata">No data yet \u2014 it will appear as your team records work.</div>'; return; }
+    if (!(await chartLib())) { cv.parentNode.innerHTML = '<div class="ops-nodata">Charts couldn\u2019t load. Check your connection.</div>'; return; }
+    var donut = c.type === "donut", h = c.type === "hbar", ink = getComputedStyle(document.body).color || "#334155";
+    var ds = c.sets.map(function (s, i) { var col = s.c || (i === 0 ? color : "#cbd5e1"); return Object.assign({ label: s.l, data: s.d, borderRadius: donut ? 0 : 6, maxBarThickness: 28 }, donut ? { backgroundColor: s.cs || c.labels.map(function (_, j) { return j === 0 ? color : PAL[(j + 1) % PAL.length]; }), borderWidth: 2, borderColor: "transparent" } : c.type === "line" ? { borderColor: col, backgroundColor: col + "22", fill: true, tension: .35, pointRadius: 3, borderWidth: 2.5 } : { backgroundColor: col }); });
+    D.charts[id] = new Chart(cv, { type: donut ? "doughnut" : c.type === "line" ? "line" : "bar", data: { labels: c.labels, datasets: ds }, options: { responsive: true, maintainAspectRatio: false, indexAxis: h ? "y" : "x", cutout: donut ? "64%" : undefined, plugins: { legend: { display: donut || ds.length > 1, position: "bottom", labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, color: ink, font: { size: 11 } } } }, scales: donut ? {} : { x: { stacked: !!c.stack, grid: { display: h, color: "rgba(100,116,139,.14)" }, ticks: { color: ink, font: { size: 11 }, maxRotation: 0, autoSkip: true } }, y: { stacked: !!c.stack, beginAtZero: true, grid: { color: "rgba(100,116,139,.14)" }, ticks: { color: ink, font: { size: 11 }, precision: 0 } } } } });
+  }
+  var kpi = function (k) { return '<div class="ops-kpi ' + (k.t || "") + '"><small>' + esc(k.l) + "</small><b>" + esc(k.v) + "</b><span>" + esc(k.s || "") + "</span></div>"; };
+  function list(L) {
+    var rows = L.rows.filter(function (r) { return r.some(function (c) { return c !== "" && c != null; }); });
+    return '<div class="ops-card"><h4>' + esc(L.t) + "</h4>" + (rows.length ? '<div class="ops-table"><table><thead><tr>' + L.cols.map(function (c) { return "<th>" + esc(c) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c == null || c === "" ? "\u2014" : c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>" : '<div class="ops-empty">' + esc(L.e) + "</div>") + "</div>";
+  }
+  var initials = function (n) { var p = String(n).trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+  function team(r) {
+    var t = teamOf(r);
+    return '<div class="ops-card"><div class="ops-card-head"><h4>Team &amp; access</h4><button class="ops-btn" data-add="' + r.k + '">' + ico("plus", 16) + " Add " + esc(r.label.split(" ")[0]) + " staff</button></div>" + (t.length ? '<div class="ops-team">' + t.map(function (s) { return '<div class="ops-person"><span class="ops-av" style="background:' + r.color + '">' + esc(initials(nameOf(s))) + '</span><div><b>' + esc(nameOf(s)) + "</b><small>" + esc(s.role || s.staff_role || "") + (s.email ? " \u00b7 " + esc(s.email) : "") + '</small></div><span class="ops-chip ' + (s.user_id ? "ok" : "warn") + '">' + (s.user_id ? "Login active" : "No login yet") + '</span><button class="ops-btn ghost" data-manage="' + s.id + '">Manage</button></div>'; }).join("") + "</div>" : '<div class="ops-empty">No one has been given this role yet. Add a staff member and choose the role \u2014 they\u2019ll sign in at the normal login and land in the ' + esc(r.label) + " workspace automatically.</div>") + "</div>";
+  }
+  var picker = function () { return IS_ADMIN ? '<select class="ops-select" data-school><option value="">All schools</option>' + ((typeof schoolsCache !== "undefined" ? schoolsCache : []) || []).map(function (s) { return '<option value="' + s.id + '"' + (D.school === s.id ? " selected" : "") + ">" + esc(s.name) + "</option>"; }).join("") + "</select>" : ""; };
+  function hero(r, title, sub) { return '<div class="ops-hero" style="--c:' + r.color + '"><span class="ops-badge">' + ico(r.ic, 26) + '</span><div class="ops-ht"><h2>' + esc(title) + "</h2><p>" + esc(sub) + '</p></div><div class="ops-hb">' + picker() + '<button class="ops-btn light" data-refresh>' + ico("refresh", 16) + (D.at ? " " + D.at.toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }) : " Refresh") + "</button>" + (r.file ? '<a class="ops-btn light" href="' + r.file + '" target="_blank" rel="noopener">Open workspace ' + ico("ext", 14) + "</a>" : "") + "</div></div>"; }
+  async function renderRole(r) {
+    var el = $(r.page); if (!el) return; var host = el.querySelector(".ops-wrap");
+    if (!D.loaded) { host.innerHTML = hero(r, r.label, r.sub) + '<div class="ops-skel"></div><div class="ops-skel"></div>'; await fetchAll(); }
+    var m = D.models[r.k]; if (!m) return; var err = D.errs[r.k];
+    host.innerHTML = hero(r, r.label, "Live from the school database \u00b7 " + r.sub) + (err ? '<div class="ops-note">Some records couldn\u2019t be loaded: ' + esc(err) + "</div>" : "") + '<div class="ops-kpis">' + m.kpis.map(kpi).join("") + '</div><div class="ops-grid">' + m.charts.map(function (c, i) { return '<div class="ops-card"><h4>' + esc(c.t) + '</h4><div class="ops-chart"><canvas id="oc_' + r.k + i + '"></canvas></div></div>'; }).join("") + '</div><div class="ops-grid">' + m.lists.map(list).join("") + "</div>" + team(r);
+    m.charts.forEach(function (c, i) { draw("oc_" + r.k + i, c, r.color); });
+  }
+  function glanceModel() {
+    var g = function (k, f, d) { var m = D.models[k]; return m && m.m && m.m[f] != null ? m.m[f] : d; };
+    var days = lastDays(14), zero = days.map(function () { return 0; }), dd = function (k) { return g(k, "daily", zero); };
+    var parts = [["Kitchen pantry", "kitchen"], ["Sickbay medicine", "sickbay"], ["Lab inventory", "lab"], ["Cleaning supplies", "cleaning"]];
+    return { kpis: [{ l: "Low-stock alerts", v: sum(parts.map(function (p) { return g(p[1], "low", 0); })), s: "Across kitchen, sickbay, lab, cleaning", t: sum(parts.map(function (p) { return g(p[1], "low", 0); })) ? "bad" : "ok" }, { l: "Open maintenance & repairs", v: g("lab", "open", 0) + g("cleaning", "open", 0), s: "Lab and campus", t: (g("lab", "open", 0) + g("cleaning", "open", 0)) ? "warn" : "ok" }, { l: "Clinic visits today", v: g("sickbay", "today", 0), s: "Sickbay", t: "info" }, { l: "Meals served today", v: g("kitchen", "today", 0), s: "Kitchen", t: "info" }, { l: "Visitors today", v: g("desk", "today", 0), s: g("desk", "onsite", 0) + " on premises", t: "info" }, { l: "Spend this month", v: ugx(g("bursar", "month", 0)), s: "Bursar\u2019s office", t: "warn" }],
+      charts: [{ t: "Stock health by department", type: "hbar", stack: true, labels: parts.map(function (p) { return p[0]; }), sets: [{ l: "Healthy", d: parts.map(function (p) { return Math.max(0, g(p[1], "total", 0) - g(p[1], "low", 0)); }) }, { l: "Low", d: parts.map(function (p) { return g(p[1], "low", 0); }), c: "#e11d48" }] }, { t: "Daily activity \u2014 last 14 days", type: "line", labels: days.map(short), sets: [{ l: "Meals served", d: dd("kitchen"), c: "#ea580c" }, { l: "Clinic visits", d: dd("sickbay"), c: "#e11d48" }, { l: "Visitors", d: dd("desk"), c: "#0891b2" }] }] };
+  }
+  async function renderGlance() {
+    return; /* overview Operations Hub panel removed */
+    var dash = $("dashboard"); if (!dash || !D.can) return; var el = $("agOpsGlance");
+    if (!el) { el = document.createElement("section"); el.id = "agOpsGlance"; el.className = "ops-glance"; dash.appendChild(el); }
+    if (!D.loaded) await fetchAll(); var g = glanceModel(), any = sum(ROLES.map(function (r) { return sum(Object.keys(D.rows[r.k] || {}).map(function (c) { return D.rows[r.k][c].length; })); }));
+    el.innerHTML = '<div class="ops-gh"><div><h3>Operations at a glance</h3><p>' + (any ? "Live from every staff workspace" : "Records appear here as your kitchen, sickbay, transport, lab, cleaning, front-desk and bursar teams log their work") + '</p></div><button class="ops-btn" data-go="ops-hub">Open Operations Hub \u2192</button></div><div class="ops-kpis six">' + g.kpis.map(kpi).join("") + '</div><div class="ops-grid">' + g.charts.map(function (c, i) { return '<div class="ops-card"><h4>' + esc(c.t) + '</h4><div class="ops-chart"><canvas id="og_' + i + '"></canvas></div></div>'; }).join("") + "</div>";
+    g.charts.forEach(function (c, i) { draw("og_" + i, c, "#0b3d82"); });
+  }
+  async function renderHub() {
+    var el = $("ops-hub"); if (!el) return; var host = el.querySelector(".ops-wrap"), hub = { color: "#0b3d82", ic: "hub", file: "" };
+    if (!D.loaded) { host.innerHTML = hero(hub, "Operations Hub", "Staff workspaces") + '<div class="ops-skel"></div>'; await fetchAll(); }
+    var g = glanceModel();
+    host.innerHTML = hero(hub, "Operations Hub", "Every staff workspace in one place \u2014 live from the school database") + '<div class="ops-kpis six">' + g.kpis.map(kpi).join("") + '</div><div class="ops-roles">' + ROLES.map(function (r) { var m = D.models[r.k], t = teamOf(r); return '<button type="button" class="ops-role" style="--c:' + r.color + '" data-open="' + r.page + '"><span class="ops-badge sm">' + ico(r.ic, 22) + "</span><b>" + esc(r.label) + "</b><small>" + esc(r.sub) + '</small><span class="ops-rs">' + (m ? m.kpis.slice(0, 2).map(function (k) { return "<span><em>" + esc(k.v) + "</em> " + esc(k.l) + "</span>"; }).join("") : "") + '</span><span class="ops-chip ' + (t.length ? "ok" : "warn") + '">' + (t.length ? t.length + " on team" : "No one assigned") + "</span></button>"; }).join("") + '</div><div class="ops-grid">' + g.charts.map(function (c, i) { return '<div class="ops-card"><h4>' + esc(c.t) + '</h4><div class="ops-chart"><canvas id="oh_' + i + '"></canvas></div></div>'; }).join("") + "</div>";
+    g.charts.forEach(function (c, i) { draw("oh_" + i, c, "#0b3d82"); });
+  }
+  function addStaff(r) {
+    var f = window.openStaffModal; if (!f) return toast("Open Staff from the menu to add someone."); f();
+    setTimeout(function () { var sel = $("staffRoleSelect") || $("staffRole") || document.querySelector("#staffModal select"); if (!sel) return; var o = Array.prototype.find.call(sel.options, function (op) { return r.pat.test(op.textContent + " " + op.value); }); if (o) { sel.value = o.value; sel.dispatchEvent(new Event("change", { bubbles: true })); } }, 80);
+  }
+  function onClick(e) {
+    var t = e.target; var a;
+    if ((a = t.closest("[data-open]"))) navTo(a.dataset.open); else if ((a = t.closest("[data-go]")) && /^ops-/.test(a.dataset.go)) navTo(a.dataset.go);
+    else if ((a = t.closest("[data-manage]"))) { if (window.agManage) window.agManage("staff", a.dataset.manage); }
+    else if ((a = t.closest("[data-add]"))) addStaff(BY[a.dataset.add]);
+    else if (t.closest("[data-refresh]")) { D.loaded = false; refresh(true); }
+  }
+  function refresh(force) { var p = D.page; if (!p) return; fetchAll().then(function () { paint(p); renderGlance(); }); }
+  function paint(p) { if (p === "ops-hub") renderHub(); else { var r = ROLES.filter(function (x) { return x.page === p; })[0]; if (r) renderRole(r); } }
+  function onPage(p) { D.page = p; if (/^ops-/.test(p)) paint(p); else if (p === "dashboard") renderGlance(); }
+
+  /* ---------- menu + pages + realtime ---------- */
+  function build() {
+    var dash = $("dashboard"), nav = $("sidebarNav"); if (!dash || !nav || $("ops-hub")) return; var parent = dash.parentNode, tag = dash.tagName.toLowerCase();
+    var pages = [{ page: "ops-hub", label: "Operations Hub", ic: "hub" }].concat(ROLES);
+    pages.forEach(function (r) { var s = document.createElement(tag); s.className = "page"; s.id = r.page; s.innerHTML = '<div class="ops-wrap"></div>'; parent.appendChild(s); try { if (typeof titles === "object") titles[r.page] = r.label; } catch (e) {} });
+    var labs = Array.prototype.slice.call(nav.querySelectorAll(".nav-group-label")), anchor = labs.filter(function (l) { return /^(Operations|Reports)/i.test(l.textContent); })[0] || null;
+    var g = document.createElement("div"); g.className = "nav-group-label"; g.textContent = "Staff Workspaces"; nav.insertBefore(g, anchor);
+    pages.forEach(function (r) { var b = document.createElement("button"); b.type = "button"; b.dataset.page = r.page; b.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + IC[r.ic] + "</svg></span>" + esc(r.k ? r.label.replace(" & Catering", "").replace(" & Health", "").replace(" & Grounds", "") : r.label); b.addEventListener("click", function () { navTo(r.page); }); nav.insertBefore(b, anchor); });
+    document.addEventListener("click", onClick);
+    document.addEventListener("change", function (e) { if (e.target.matches && e.target.matches("[data-school]")) { D.school = e.target.value; D.loaded = false; refresh(true); } });
+    var key = window.showPage ? "showPage" : (window.show ? "show" : null);
+    if (key && !window[key].__ops) { var orig = window[key], w = function (p, o) { var r = orig.call(this, p, o); try { onPage(p); } catch (e) { console.warn(e); } return r; }; w.__ops = true; if (window[key].__mc) w.__mc = true; window[key] = w; }
+    var db; var ch = sb().channel("ops_live"); ROLES.forEach(function (r) { ch = ch.on("postgres_changes", { event: "*", schema: "public", table: r.tbl }, function () { clearTimeout(db); db = setTimeout(function () { if (D.loaded) { D.loaded = false; refresh(); } }, 1200); }); }); ch.subscribe();
+    renderGlance();
+  }
+  async function init(tries) {
+    try { var r = await sb().rpc("ag_my_workspace"); var w = r && r.data; if (w && w.authenticated) { D.can = !!(w.can_manage || w.is_admin); if (D.can) build(); return; } } catch (e) {}
+    if ((tries || 0) < 4) setTimeout(function () { init((tries || 0) + 1); }, 2500 * ((tries || 0) + 1));
+  }
+  window.AGOps = { refresh: refresh, _D: D, _B: B, ROLES: ROLES };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(init, 900); }); else setTimeout(init, 900);
+})();
+
+</script>
+
+<script id="agOpsAddonScript">
+(function(){
+  "use strict";
+  var IS_ADMIN = false;
+  var SUPA_URL = "https://iotmozwesvmieqvsonov.supabase.co";
+  var SUPA_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
+  var OPS_PAGES = {
+    "ops-alerts":"Ops Alerts & Escalations",
+    "ops-sickbay":"Sickbay & Medicine",
+    "ops-catering":"Kitchen & Pantry Stock",
+    "ops-visitors":"Visitors & Front Desk",
+    "ops-transport":"Transport & Fleet",
+    "ops-facilities":"Sanitation & Repairs",
+    "ops-lab":"Labs & Reagents",
+    "ops-security":"Security & Exeats",
+    "ops-rbac":"Co-Admin RBAC & Routes"
+  };
+  var GRANTABLE_MENUS = [
+    ["dashboard","Overview"],["ops-alerts","Ops Alerts"],["ops-sickbay","Sickbay & Medicine"],
+    ["ops-catering","Kitchen & Pantry"],["ops-visitors","Visitors & Front Desk"],
+    ["ops-transport","Transport & Fleet"],["ops-facilities","Sanitation & Repairs"],
+    ["ops-lab","Labs & Reagents"],["ops-security","Security & Exeats"],
+    ["students","Students"],["teachers","Teachers"],["staff","Staff & Co-Admins"],
+    ["fees-update","Fee Structures"],["fees-analysis","Fees Analysis"],["reports","Reports"],
+    ["attendance","Attendance"],["payroll","Payroll"],["dppa-center","DPPA Center"]
+  ];
+  var opsCharts = {};
+  var localOverrides = {};
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); }
+  function getSb(){
+    if (window.supabaseClient && typeof window.supabaseClient.from === "function") return window.supabaseClient;
+    if (window.sb && typeof window.sb.from === "function") return window.sb;
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      window.__agOpsSb = window.__agOpsSb || window.supabase.createClient(SUPA_URL, SUPA_KEY);
+      return window.__agOpsSb;
+    }
+    return null;
+  }
+  function getSchoolId(){
+    if (IS_ADMIN) return null;
+    try { return window.schoolId || localStorage.getItem("accessug_school_id") || sessionStorage.getItem("accessug_staff_school_id") || null; }
+    catch(_){ return null; }
+  }
+  function ensureChartJs(cb){
+    if (window.Chart) return cb();
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js";
+    s.onload = cb;
+    document.head.appendChild(s);
+  }
+  function openOpsPage(pageId){
+    if (!OPS_PAGES[pageId]) return;
+    document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
+    var target = $(pageId);
+    if (target) target.classList.add("active");
+    document.querySelectorAll("#sidebarNav [data-page], nav [data-page]").forEach(function(b){
+      b.classList.toggle("active", b.dataset.page === pageId);
+    });
+    var pt = $("pageTitle") || $("title");
+    if (pt) pt.textContent = OPS_PAGES[pageId];
+    var sbEl = $("sidebar"); if (sbEl) sbEl.classList.remove("open");
+    var sc = $("mobileScrim"); if (sc) sc.classList.remove("show");
+    if (typeof refreshOpsData === "function") refreshOpsData();
+  }
+
+  /* Bind click handlers cleanly without overriding existing buttons */
+  document.addEventListener("click", function(ev){
+    var navBtn = ev.target.closest('button[data-ag-ops-nav="1"]');
+    if (navBtn) { ev.preventDefault(); ev.stopPropagation(); openOpsPage(navBtn.dataset.page); return; }
+    var jumpBtn = ev.target.closest("[data-ag-ops-jump]");
+    if (jumpBtn) { ev.preventDefault(); openOpsPage(jumpBtn.getAttribute("data-ag-ops-jump")); return; }
+    var otherNav = ev.target.closest("button[data-page]");
+    if (otherNav && !OPS_PAGES[otherNav.dataset.page]) {
+      Object.keys(OPS_PAGES).forEach(function(k){ var el = $(k); if (el) el.classList.remove("active"); });
+    }
+  }, true);
+
+  function renderStockRows(hostId, items, dept){
+    var el = $(hostId); if (!el) return;
+    var list = items.filter(function(i){ return i.department === dept; });
+    el.innerHTML = list.map(function(i){
+      var low = Number(i.quantity) <= Number(i.reorder_level), p = pctOf(i);
+      return '<tr><td><strong>'+esc(i.name)+'</strong><div class="ag-ops-bar"><i style="width:'+p+'%;background:'+stockColor(p)+'"></i></div></td><td class="font-mono">'+esc(i.quantity)+' '+esc(i.unit)+'</td><td class="font-mono">'+esc(i.reorder_level)+' '+esc(i.unit)+'</td><td class="'+(low?'ag-ops-sev-critical':'ag-ops-sev-ok')+'">'+(low?'Low Stock':'Healthy')+'</td><td><button class="btn small" type="button" onclick="window.__agOpsRestock(\''+esc(i.id)+'\','+Number(i.quantity)+')">+25</button></td></tr>';
+    }).join("") || '<tr><td colspan="5" class="muted">No synced stock items yet for '+esc(dept)+'.</td></tr>';
+  }
+
+
+  window.__agOpsResolveAlert = async function(id){
+    var sb = getSb(); if (!sb) return;
+    await sb.from("ops_alerts").update({ status:"resolved", resolved_at:new Date().toISOString() }).eq("id", id);
+    refreshOpsData();
+  };
+  window.__agOpsRestock = async function(id, cur){
+    var sb = getSb(); if (!sb) return;
+    await sb.from("ops_inventory_items").update({ quantity: cur + 25, updated_at:new Date().toISOString() }).eq("id", id);
+    refreshOpsData();
+  };
+  window.__agOpsVisitorOut = async function(id){
+    var sb = getSb(); if (!sb) return;
+    await sb.from("ops_visitors").update({ time_out:new Date().toISOString() }).eq("id", id);
+    refreshOpsData();
+  };
+  window.__agOpsTaskDone = async function(id){
+    var sb = getSb(); if (!sb) return;
+    await sb.from("ops_facility_tasks").update({ status:"Completed", completed_at:new Date().toISOString() }).eq("id", id);
+    refreshOpsData();
+  };
+
+  var opsView = { trend:"line", days:7, stock:"item", role:"donut" };
+  try { var _sv = JSON.parse(localStorage.getItem("agOpsView") || "{}"); Object.keys(_sv).forEach(function(k){ if (k in opsView) opsView[k] = _sv[k]; }); } catch(_){}
+  var lastCharts = { inv:[], alerts:[], series:[] };
+  var DEPT_LABEL = { sickbay:"Medicine", catering:"Pantry", cleaning:"Cleaning", lab:"Lab" };
+  var ROLE_LABEL = { nurse:"Nurse", cook:"Cook", secretary:"Secretary", bursar:"Bursar", driver:"Driver", cleaner:"Cleaner", lab:"Lab", security:"Gate" };
+  var PALETTE = ["#1769d2","#0b3d82","#dc2626","#d97706","#0f9f6e","#7c3aed","#0891b2","#64748b"];
+  function saveView(){ try { localStorage.setItem("agOpsView", JSON.stringify(opsView)); } catch(_){} }
+  function syncSegUi(){
+    document.querySelectorAll("#agOpsOverviewAddon .ag-ops-seg button[data-seg]").forEach(function(b){
+      var p = b.getAttribute("data-seg").split(":"); b.classList.toggle("on", String(opsView[p[0]]) === p[1]);
+    });
+  }
+  function setEmpty(id, on, msg){ var el = $(id); if (!el) return; el.style.display = on ? "grid" : "none"; if (msg) el.textContent = msg; }
+  function pctOf(i){ return Math.max(0, Math.min(100, Math.round(Number(i.quantity) / Math.max(1, Number(i.max_capacity || 100)) * 100))); }
+  function stockColor(p){ return p < 25 ? "#dc2626" : p < 45 ? "#d97706" : "#0f9f6e"; }
+
+  function drawOverviewCharts(inv){
+    lastCharts.inv = inv || [];
+    syncSegUi();
+    ensureChartJs(function(){
+      var dark = document.documentElement.classList.contains("dark") || document.body.classList.contains("dark") || document.documentElement.classList.contains("theme-dark");
+      var tick = dark ? "#94a3b8" : "#64748b", grid = dark ? "rgba(148,163,184,0.12)" : "rgba(15,23,42,0.08)";
+      var legend = { position:"bottom", labels:{ color:tick, boxWidth:12 } };
+      function mk(key, id, cfg){ var c = $(id); if (!c) return; if (opsCharts[key]) opsCharts[key].destroy(); opsCharts[key] = new Chart(c, cfg); }
+
+      /* 1. Activity: lines / grouped bars / stacked bars, 7 or 14 days, live from Supabase */
+      var S = lastCharts.series || [];
+      var defs = [["visitors","Visitors","#1769d2"],["sickbay","Sickbay","#dc2626"],["repairs","Repairs","#d97706"],["gate","Gate events","#0f9f6e"]];
+      var total = 0; S.forEach(function(r){ defs.forEach(function(d){ total += Number(r[d[0]] || 0); }); });
+      setEmpty("agOpsTrendEmpty", !total, "No activity logged in this period yet.");
+      var kind = opsView.trend;
+      mk("trend", "agOpsTrendCanvas", {
+        type: kind === "line" ? "line" : "bar",
+        data: { labels: S.map(function(r){ return new Date(r.day + "T12:00:00").toLocaleDateString("en-GB", { weekday:"short", day:"numeric" }); }),
+          datasets: defs.map(function(d){
+            var ds = { label:d[1], data:S.map(function(r){ return Number(r[d[0]] || 0); }), borderColor:d[2], backgroundColor: kind === "line" ? d[2] + "1f" : d[2] };
+            if (kind === "line") { ds.tension = .35; ds.fill = d[0] === "visitors"; ds.pointRadius = 3; } else { ds.borderRadius = 4; }
+            return ds; }) },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:legend },
+          scales:{ x:{ stacked: kind === "stack", ticks:{ color:tick, maxRotation:0, autoSkip:true }, grid:{ display:false } },
+                   y:{ stacked: kind === "stack", beginAtZero:true, ticks:{ color:tick, precision:0 }, grid:{ color:grid } } } }
+      });
+
+      /* 2. Stock health: lowest items or per-department average */
+      var items = (lastCharts.inv || []).slice();
+      setEmpty("agOpsStockEmpty", !items.length, "No stock items synced yet.");
+      var labels, pcts, horiz;
+      if (opsView.stock === "dept") {
+        var g = {}; items.forEach(function(i){ var k = i.department; g[k] = g[k] || { s:0, n:0 }; g[k].s += pctOf(i); g[k].n++; });
+        var ks = Object.keys(g); labels = ks.map(function(k){ return DEPT_LABEL[k] || k; }); pcts = ks.map(function(k){ return Math.round(g[k].s / g[k].n); }); horiz = false;
+      } else {
+        items.sort(function(a, b){ return pctOf(a) - pctOf(b); }); items = items.slice(0, 6);
+        labels = items.map(function(i){ return i.name; }); pcts = items.map(pctOf); horiz = true;
+      }
+      mk("stock", "agOpsStockCanvas", {
+        type:"bar",
+        data:{ labels:labels, datasets:[{ label:"% Remaining", data:pcts, backgroundColor:pcts.map(stockColor), borderRadius:5 }] },
+        options:{ indexAxis: horiz ? "y" : "x", responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
+          scales: horiz ? { x:{ max:100, beginAtZero:true, ticks:{ color:tick }, grid:{ color:grid } }, y:{ ticks:{ color:tick }, grid:{ display:false } } }
+                        : { y:{ max:100, beginAtZero:true, ticks:{ color:tick }, grid:{ color:grid } }, x:{ ticks:{ color:tick }, grid:{ display:false } } } }
+      });
+
+      /* 3. Alerts by staff role: donut (open) or bars (open vs resolved) */
+      var roles = {}; (lastCharts.alerts || []).forEach(function(a){ var k = a.source_role || "other"; roles[k] = roles[k] || { open:0, done:0 }; if (a.status === "resolved") roles[k].done++; else roles[k].open++; });
+      var rk = Object.keys(roles), openTotal = rk.reduce(function(n, k){ return n + roles[k].open; }, 0);
+      var donut = opsView.role === "donut";
+      setEmpty("agOpsRoleEmpty", donut ? !openTotal : !rk.length, donut ? "No open alerts — all clear." : "No alerts raised yet.");
+      var rl = rk.map(function(k){ return ROLE_LABEL[k] || k; });
+      mk("role", "agOpsRoleCanvas", donut ? {
+        type:"doughnut",
+        data:{ labels:rl, datasets:[{ data:rk.map(function(k){ return roles[k].open; }), backgroundColor:rk.map(function(_, i){ return PALETTE[i % PALETTE.length]; }), borderWidth:0 }] },
+        options:{ responsive:true, maintainAspectRatio:false, cutout:"62%", plugins:{ legend:legend } }
+      } : {
+        type:"bar",
+        data:{ labels:rl, datasets:[{ label:"Open", data:rk.map(function(k){ return roles[k].open; }), backgroundColor:"#d97706", borderRadius:4 }, { label:"Resolved", data:rk.map(function(k){ return roles[k].done; }), backgroundColor:"#0f9f6e", borderRadius:4 }] },
+        options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:legend }, scales:{ x:{ ticks:{ color:tick }, grid:{ display:false } }, y:{ beginAtZero:true, ticks:{ color:tick, precision:0 }, grid:{ color:grid } } } }
+      });
+    });
+  }
+
+  function renderKitchenKpis(inv, meals){
+    var host = $("agOpsKitchenKpis"); if (!host) return;
+    var it = (inv || []).filter(function(i){ return i.department === "catering"; });
+    var low = it.filter(function(i){ return Number(i.quantity) <= Number(i.reorder_level); }).length;
+    var today = new Date().toLocaleDateString("en-CA", { timeZone:"Africa/Kampala" });
+    var served = (meals || []).filter(function(m){ return String(m.meal_date) === today; }).reduce(function(a, m){ return a + Number(m.servings_count || 0); }, 0);
+    function k(c, l, v, s){ return '<div class="ag-ops-kpi ' + c + '"><span class="l">' + l + '</span><span class="v">' + v + '</span><span class="s">' + s + '</span></div>'; }
+    host.innerHTML = k("info", "Pantry items", it.length, "Tracked in stock") + k(low ? "crit" : "ok", "Low stock", low, low ? "Reorder soon" : "All stocked") + k("info", "Meals served today", served, (meals || []).length + " recent logs");
+  }
+  function labelTables(){
+    document.querySelectorAll('section.page[id^="ops-"] .table-wrap table').forEach(function(t){
+      var heads = [].map.call(t.querySelectorAll("thead th"), function(th){ return th.textContent.trim(); });
+      t.querySelectorAll("tbody tr").forEach(function(tr){
+        var tds = tr.children;
+        if (tds.length === 1 && tds[0].colSpan > 1) { tr.classList.add("ag-ops-emptyrow"); return; }
+        [].forEach.call(tds, function(td, i){ td.setAttribute("data-label", heads[i] || ""); });
+      });
+    });
+  }
+
+
+  async function refreshOpsData(){
+    var sb = getSb();
+    var sid = getSchoolId();
+    var scope = function(q){ return sid ? q.eq("school_id", sid) : q; };
+    if (!sb) { drawOverviewCharts([]); return; }
+    try {
+      var [alR, sbR, invR, mlR, vsR, trR, fcR, lbR, gtR, rtR, stR] = await Promise.all([
+        scope(sb.from("ops_alerts").select("*").order("created_at",{ascending:false}).limit(80)),
+        scope(sb.from("ops_sickbay_visits").select("*").order("occurred_at",{ascending:false}).limit(50)),
+        scope(sb.from("ops_inventory_items").select("*").order("name")),
+        scope(sb.from("ops_meal_logs").select("*").order("created_at",{ascending:false}).limit(40)),
+        scope(sb.from("ops_visitors").select("*").order("time_in",{ascending:false}).limit(50)),
+        scope(sb.from("ops_transport_logs").select("*").order("logged_at",{ascending:false}).limit(40)),
+        scope(sb.from("ops_facility_tasks").select("*").order("logged_at",{ascending:false}).limit(40)),
+        scope(sb.from("ops_lab_logs").select("*").order("logged_at",{ascending:false}).limit(40)),
+        scope(sb.from("ops_gate_events").select("*").order("logged_at",{ascending:false}).limit(40)),
+        sb.from("staff_dashboard_routes").select("*").order("role_key"),
+        scope(sb.from("staff").select("id,first_name,last_name,role,staff_role,school_id").order("first_name").limit(150))
+      ]);
+
+      var notice = $("agOpsStatusNotice");
+      if (alR.error && /relation|does not exist|schema cache/i.test(alR.error.message || "")) {
+        if (notice) notice.textContent = "Live sync tables are not available yet. Ask your administrator to run the ops migration in Supabase.";
+        drawOverviewCharts([]);
+        return;
+      }
+      if (notice) notice.textContent = "Live cross-role sync active (Realtime enabled on ops_alerts).";
+
+      var alerts = alR.data || [], sick = sbR.data || [], inv = invR.data || [], meals = mlR.data || [];
+      var vis = vsR.data || [], tr = trR.data || [], fc = fcR.data || [], lb = lbR.data || [], gt = gtR.data || [];
+
+      var openAl = alerts.filter(function(a){ return a.status !== "resolved"; });
+      var critAl = openAl.filter(function(a){ return a.severity === "critical"; });
+      var lowMed = inv.filter(function(i){ return i.department === "sickbay" && Number(i.quantity) <= Number(i.reorder_level); }).length;
+      var lowPan = inv.filter(function(i){ return i.department === "catering" && Number(i.quantity) <= Number(i.reorder_level); }).length;
+      var actVis = vis.filter(function(v){ return !v.time_out; }).length;
+      var fltFlg = tr.filter(function(t){ return t.safety_check !== "Passed" || Number(t.fuel_pct) <= 20; }).length;
+      var openRep = fc.filter(function(f){ return f.status !== "Completed"; }).length;
+
+      if ($("agOpsAlertBadge")) $("agOpsAlertBadge").textContent = String(openAl.length);
+      if ($("agOpsKpiAlerts")) $("agOpsKpiAlerts").textContent = String(openAl.length);
+      if ($("agOpsKpiCrit")) $("agOpsKpiCrit").textContent = critAl.length + " critical";
+      if ($("agOpsKpiSickbay")) $("agOpsKpiSickbay").textContent = String(sick.length);
+      if ($("agOpsKpiLowMed")) $("agOpsKpiLowMed").textContent = lowMed + " low medicine";
+      if ($("agOpsKpiLowPantry")) $("agOpsKpiLowPantry").textContent = String(lowPan);
+      if ($("agOpsKpiVisitors")) $("agOpsKpiVisitors").textContent = String(actVis);
+      if ($("agOpsKpiFleet")) $("agOpsKpiFleet").textContent = String(fltFlg);
+      if ($("agOpsKpiRepairs")) $("agOpsKpiRepairs").textContent = String(openRep);
+
+      if ($("agOpsAlertsTableBody")) $("agOpsAlertsTableBody").innerHTML = alerts.map(function(a){
+        return '<tr><td class="ag-ops-sev-'+esc(a.severity)+'">'+esc(a.severity).toUpperCase()+'</td><td>'+esc(a.source_role)+'</td><td>'+esc(a.category)+'</td><td><strong>'+esc(a.title)+'</strong><div class="muted" style="font-size:12px">'+esc(a.detail||"")+'</div></td><td>'+esc(a.status)+'</td><td>'+(a.status!=='resolved'?'<button class="btn small" type="button" onclick="window.__agOpsResolveAlert(\''+esc(a.id)+'\')">Resolve</button>':'<span class="ag-ops-sev-ok">Resolved</span>')+'</td></tr>';
+      }).join("") || '<tr><td colspan="6" class="muted">No alerts recorded yet.</td></tr>';
+
+      if ($("agOpsSickbayBody")) $("agOpsSickbayBody").innerHTML = sick.map(function(x){
+        return '<tr><td><strong>'+esc(x.student_name)+'</strong></td><td>'+esc(x.class_level||"")+'</td><td>'+esc(x.symptom)+'</td><td class="font-mono">'+esc(x.temperature||"—")+'</td><td>'+esc(x.medicine_used||"—")+'</td><td>'+esc(x.action)+'</td><td class="font-mono" style="font-size:12px">'+esc(String(x.occurred_at||"").slice(0,16))+'</td></tr>';
+      }).join("") || '<tr><td colspan="7" class="muted">No sickbay visits synced yet.</td></tr>';
+
+      renderStockRows("agOpsMedStockBody", inv, "sickbay");
+      renderStockRows("agOpsPantryBody", inv, "catering");
+      renderStockRows("agOpsCleaningStockBody", inv, "cleaning");
+      renderStockRows("agOpsLabStockBody", inv, "lab");
+
+      if ($("agOpsMealBody")) $("agOpsMealBody").innerHTML = meals.map(function(m){
+        return '<tr><td class="font-mono">'+esc(m.meal_date||"")+'</td><td>'+esc(m.meal_slot)+'</td><td><strong>'+esc(m.menu_item)+'</strong></td><td class="font-mono">'+m.servings_count+'</td><td>'+esc(m.dietary_notes||"—")+'</td></tr>';
+      }).join("") || '<tr><td colspan="5" class="muted">No meal logs synced yet.</td></tr>';
+
+      if ($("agOpsVisitorsBody")) $("agOpsVisitorsBody").innerHTML = vis.map(function(v){
+        return '<tr><td><strong>'+esc(v.visitor_name)+'</strong></td><td>'+esc(v.visitor_type)+'</td><td>'+esc(v.purpose)+'</td><td>'+esc(v.host_staff||"—")+'</td><td>'+esc(v.gate)+'</td><td class="font-mono" style="font-size:12px">'+esc(String(v.time_in||"").slice(11,16))+' / '+(v.time_out?esc(String(v.time_out).slice(11,16)):'In')+'</td><td>'+(!v.time_out?'<button class="btn small" type="button" onclick="window.__agOpsVisitorOut(\''+esc(v.id)+'\')">Sign Out</button>':'Out')+'</td></tr>';
+      }).join("") || '<tr><td colspan="7" class="muted">No visitors synced yet.</td></tr>';
+
+      if ($("agOpsTransportBody")) $("agOpsTransportBody").innerHTML = tr.map(function(t){
+        return '<tr><td><strong>'+esc(t.vehicle)+'</strong></td><td>'+esc(t.route)+'</td><td>'+esc(t.driver_name||"—")+'</td><td class="font-mono">'+(t.fuel_pct!=null?t.fuel_pct+'%':'—')+'</td><td class="'+(t.safety_check==='Passed'?'ag-ops-sev-ok':'ag-ops-sev-warning')+'">'+esc(t.safety_check)+'</td><td>'+esc(t.note||"")+'</td></tr>';
+      }).join("") || '<tr><td colspan="6" class="muted">No transport logs synced yet.</td></tr>';
+
+      if ($("agOpsFacilitiesBody")) $("agOpsFacilitiesBody").innerHTML = fc.map(function(f){
+        return '<tr><td><strong>'+esc(f.zone)+'</strong></td><td>'+esc(f.issue_type)+'</td><td class="'+(f.priority==='Urgent'?'ag-ops-sev-warning':'')+'">'+esc(f.priority)+'</td><td>'+esc(f.status)+'</td><td>'+esc(f.detail||"")+'</td><td>'+(f.status!=='Completed'?'<button class="btn small" type="button" onclick="window.__agOpsTaskDone(\''+esc(f.id)+'\')">Done</button>':'Done')+'</td></tr>';
+      }).join("") || '<tr><td colspan="6" class="muted">No facility tasks synced yet.</td></tr>';
+
+      if ($("agOpsLabBody")) $("agOpsLabBody").innerHTML = lb.map(function(l){
+        return '<tr><td><strong>'+esc(l.subject)+'</strong></td><td>'+esc(l.entry_type)+'</td><td>'+esc(l.item)+'</td><td class="'+(l.status==='Attention Needed'?'ag-ops-sev-warning':'ag-ops-sev-ok')+'">'+esc(l.status)+'</td><td>'+esc(l.detail||"")+'</td></tr>';
+      }).join("") || '<tr><td colspan="5" class="muted">No lab logs synced yet.</td></tr>';
+
+      if ($("agOpsSecurityBody")) $("agOpsSecurityBody").innerHTML = gt.map(function(g){
+        return '<tr><td><strong>'+esc(g.event_type)+'</strong></td><td>'+esc(g.subject)+'</td><td>'+esc(g.authorized_by||"—")+'</td><td class="ag-ops-sev-'+esc(g.severity)+'">'+esc(g.severity)+'</td><td>'+esc(g.note||"")+'</td><td class="font-mono" style="font-size:12px">'+esc(String(g.logged_at||"").slice(0,16))+'</td></tr>';
+      }).join("") || '<tr><td colspan="6" class="muted">No gate events synced yet.</td></tr>';
+
+      if ($("agOpsRoutesBody")) $("agOpsRoutesBody").innerHTML = (rtR.data||[]).map(function(r){
+        return '<tr><td class="font-mono">'+esc(r.role_key)+'</td><td><strong>'+esc(r.label)+'</strong></td><td class="font-mono">'+esc(r.path)+'</td><td>'+esc(r.description||"")+'</td></tr>';
+      }).join("") || '<tr><td colspan="4" class="muted">Run the SQL migration to populate staff_dashboard_routes.</td></tr>';
+
+      var sel = $("agOpsRbacStaffSelect");
+      if (sel && stR.data && stR.data.length && sel.options.length <= 1) {
+        sel.innerHTML = '<option value="">Choose a staff / Co-Admin…</option>' + stR.data.map(function(s){
+          var nm = [s.first_name, s.last_name].filter(Boolean).join(" ") || "Staff";
+          return '<option value="'+esc(s.id)+'" data-school="'+esc(s.school_id||"")+'">'+esc(nm)+' — '+esc(s.role||s.staff_role||"Staff")+'</option>';
+        }).join("");
+      }
+
+      lastCharts.alerts = alerts;
+      try {
+        var serR = await sb.rpc("ag_ops_activity_series", { p_school_id: sid, p_days: opsView.days });
+        lastCharts.series = (!serR.error && Array.isArray(serR.data)) ? serR.data : [];
+      } catch(_){ lastCharts.series = []; }
+      renderKitchenKpis(inv, meals);
+      labelTables();
+      drawOverviewCharts(inv);
+    } catch (e) {
+      drawOverviewCharts([]);
+    }
+  }
+
+  /* Co-Admin Per-User Permission Chips */
+  function renderRbacChips(selectedSet){
+    var host = $("agOpsRbacChips"); if (!host) return;
+    host.innerHTML = GRANTABLE_MENUS.map(function(pair){
+      var on = selectedSet.has(pair[0]);
+      return '<button type="button" class="ag-ops-chip'+(on?' on':'')+'" data-menu-key="'+esc(pair[0])+'">'+(on?'✓ ':'')+esc(pair[1])+'</button>';
+    }).join("");
+  }
+  $("agOpsRbacChips")?.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-menu-key]"); if (!b) return;
+    var k = b.getAttribute("data-menu-key");
+    if (localOverrides[k]) delete localOverrides[k]; else localOverrides[k] = true;
+    renderRbacChips(new Set(Object.keys(localOverrides)));
+  });
+  $("agOpsRbacStaffSelect")?.addEventListener("change", async function(){
+    var staffId = this.value;
+    localOverrides = {};
+    if (!staffId) return renderRbacChips(new Set());
+    var sb = getSb();
+    if (sb) {
+      var r = await sb.from("staff_page_overrides").select("page_key,allowed").eq("staff_id", staffId);
+      if (!r.error && Array.isArray(r.data)) {
+        r.data.forEach(function(row){ if (row.allowed) localOverrides[row.page_key] = true; });
+      }
+    }
+    renderRbacChips(new Set(Object.keys(localOverrides)));
+  });
+  $("agOpsSaveOverridesBtn")?.addEventListener("click", async function(){
+    var sel = $("agOpsRbacStaffSelect"), msg = $("agOpsRbacMsg");
+    if (!sel || !sel.value) { if (msg) msg.textContent = "Select a staff member first."; return; }
+    var sb = getSb(); if (!sb) return;
+    var schId = sel.options[sel.selectedIndex]?.getAttribute("data-school") || getSchoolId();
+    var rows = GRANTABLE_MENUS.map(function(pair){
+      return { school_id: schId, staff_id: sel.value, page_key: pair[0], allowed: !!localOverrides[pair[0]] };
+    });
+    var res = await sb.from("staff_page_overrides").upsert(rows, { onConflict: "staff_id,page_key" });
+    if (msg) msg.textContent = res.error ? ("Error: " + res.error.message) : "Saved! Next login reflects these exact menus.";
+  });
+
+  window.__agOpsOnPage = function(p){ if (OPS_PAGES[p]) refreshOpsData(); };
+  document.addEventListener("click", function(ev){
+    var b = ev.target.closest("#agOpsOverviewAddon .ag-ops-seg button[data-seg]"); if (!b) return;
+    var p = b.getAttribute("data-seg").split(":");
+    opsView[p[0]] = p[0] === "days" ? Number(p[1]) : p[1];
+    saveView(); syncSegUi();
+    if (p[0] === "days") refreshOpsData(); else drawOverviewCharts(lastCharts.inv);
+  });
+
+  $("agOpsRefreshOverviewBtn")?.addEventListener("click", refreshOpsData);
+  $("agOpsReloadAlertsBtn")?.addEventListener("click", refreshOpsData);
+
+  /* Enforce Co-Admin/staff overrides safely on login */
+  async function applyOverridesIfStaff(){
+    var sb = getSb(); if (!sb) return;
+    try {
+      var r = await sb.rpc("ag_my_staff_context");
+      var ctx = r && r.data;
+      if (ctx && !ctx.is_head && Array.isArray(ctx.pages) && ctx.pages.length) {
+        document.querySelectorAll('#sidebarNav [data-page]').forEach(function(btn){
+          btn.style.display = ctx.pages.indexOf(btn.dataset.page) >= 0 ? "" : "none";
+        });
+      }
+    } catch(_){}
+  }
+
+  renderRbacChips(new Set(["dashboard","ops-alerts","ops-visitors","ops-catering","ops-facilities","students","reports"]));
+  setTimeout(function(){
+    refreshOpsData();
+    applyOverridesIfStaff();
+    var sb = getSb();
+    if (sb && typeof sb.channel === "function") {
+      try {
+        var ch = sb.channel("ag-ops-realtime"), db;
+        ["ops_alerts","ops_inventory_items","ops_sickbay_visits","ops_meal_logs","ops_visitors","ops_transport_logs","ops_facility_tasks","ops_lab_logs","ops_gate_events"].forEach(function(t){
+          ch = ch.on("postgres_changes", { event:"*", schema:"public", table:t }, function(){ clearTimeout(db); db = setTimeout(refreshOpsData, 800); });
+        });
+        ch.subscribe();
+      } catch(_){}
+    }
+  }, 1200);
+})();
+</script>
+
+<script id="agOpsFixScript">
+(function(){
+  var T={"ops-alerts":"Ops Alerts & Escalations","ops-sickbay":"Sickbay & Medicine","ops-catering":"Kitchen & Pantry Stock","ops-visitors":"Visitors & Front Desk","ops-transport":"Transport & Fleet","ops-facilities":"Sanitation & Repairs","ops-lab":"Labs & Reagents","ops-security":"Security & Exeats","ops-rbac":"Co-Admin RBAC & Routes"};
+  try{ if(typeof titles==="object") Object.keys(T).forEach(function(k){ if(!titles[k]) titles[k]=T[k]; }); }catch(e){}
+  ["show","showPage"].forEach(function(k){
+    var o=window[k]; if(typeof o!=="function"||o.__agOpsFix) return;
+    var w=function(p){ var r=o.apply(this,arguments); try{ if(window.__agOpsOnPage) window.__agOpsOnPage(p); }catch(e){} return r; };
+    for(var x in o){ try{ w[x]=o[x]; }catch(e){} } w.__agOpsFix=true; window[k]=w;
+  });
+})();
+</script>
+<script>(function(){
+/* menu order */
+function order(){var n=document.getElementById("sidebarNav");if(!n)return;
+ var G=[],c=null;[].slice.call(n.children).forEach(function(e){if(e.classList.contains("nav-group-label")){c={t:e.textContent.trim(),e:[e]};G.push(c)}else if(c)c.e.push(e)});
+ var f=function(r){return G.filter(function(g){return r.test(g.t)})[0]};
+ var w=f(/^Staff Workspaces/i),a=f(/^(Operations|Academics) &/i),s=f(/^(System &|Platform Studio)/i);if(!G.length)return;
+ var want=G.filter(function(g){return g!==w&&g!==s});if(w)want.splice(want.indexOf(a)+1,0,w);if(s)want.push(s);
+ if(want.every(function(g,i){return g===G[i]}))return;want.forEach(function(g){g.e.forEach(function(x){n.appendChild(x)})})}
+var n=document.getElementById("sidebarNav");if(n){new MutationObserver(order).observe(n,{childList:true});order()}
+/* show last known figures instantly while live data loads */
+var d=document.getElementById("dashboard"),K="ag_dash_"+location.pathname+(localStorage.getItem("accessug_school_id")||"");
+if(d){var num=/^(UGX )?[\d,.]+%?$/;try{var o=JSON.parse(localStorage.getItem(K)||"{}");Object.keys(o).forEach(function(i){var e=document.getElementById(i);if(e&&!e.children.length)e.textContent=o[i]})}catch(_){}
+ setTimeout(function(){setInterval(function(){var o={};d.querySelectorAll("[id]").forEach(function(e){var t=e.textContent.trim();if(!e.children.length&&num.test(t))o[e.id]=t});try{localStorage.setItem(K,JSON.stringify(o))}catch(_){}},4000)},12000)}
+/* live updates for people */
+var t;function reload(fns){clearTimeout(t);t=setTimeout(function(){fns.forEach(function(f){try{f()}catch(e){console.warn(e)}})},600)}
+window.addEventListener("load",function(){try{if(typeof supabaseClient==="undefined")return;var ch=supabaseClient.channel("ag_people_live");
+ ["staff","students","teachers"].forEach(function(tb){ch.on("postgres_changes",{event:"*",schema:"public",table:tb},function(){reload([async function(){
+  if(typeof loadAllCounts==="function")return loadAllCounts();
+  var L={staff:window.loadStaff,students:typeof loadStudents==="function"&&loadStudents,teachers:typeof loadTeachers==="function"&&loadTeachers};
+  if(L[tb])await L[tb]();if(tb==="students"&&typeof renderStudents==="function")renderStudents();if(tb==="teachers"&&typeof renderTeachers==="function")renderTeachers()}])})});ch.subscribe()}catch(e){console.warn(e)}});
+})();</script>
 </body>
 </html>
