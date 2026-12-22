@@ -637,6 +637,28 @@ tbody tr:hover td{background:var(--accent-soft)}
   .cal-day{min-height:70px;padding:5px}
 }
 
+
+/* Notifications, profile card and overview blocks */
+.notification-wrap{position:relative}
+.notification-popover{display:none;position:fixed;top:72px;right:12px;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(2,12,27,.25);z-index:200}
+.notification-popover.show{display:block}
+.notification-popover-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.notification-popover h4{margin:0}
+.notification-item{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
+.notification-item p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.notification-item.unread{border-left:3px solid var(--accent)}
+.notification-empty{padding:16px;color:var(--muted);text-align:center}
+.profile-card-wrap{display:flex;align-items:center;gap:14px;margin:12px 0;cursor:pointer;min-width:0}
+.profile-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:24px;font-weight:800}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-info{min-width:0;overflow-wrap:anywhere}
+.profile-info h2{margin:0 0 4px;font-size:18px}
+.profile-info p{margin:2px 0;color:var(--muted);font-size:13px}
+.chart-small{position:relative;height:220px}
+.att-mini-strip,.mini-cal-row{display:flex;flex-wrap:wrap;gap:8px}
+.att-mini-item{flex:1;min-width:80px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.fee-amount-input{width:100%;min-width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+#agTrack{margin-bottom:16px}
 </style>
 <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
 <body>
@@ -901,6 +923,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 </section>
 <!-- TRIP LOG -->
 <section class="page" id="trip-log">
+<div class="card" id="agTrack"></div>
   <div class="hero"><div><h1>Trip &amp; Mileage Log</h1><p>Record school bus trips, odometer readings, and passenger counts.</p></div><div class="hero-actions"><button class="btn secondary" id="exportTripsCsvBtn" type="button">Export CSV</button></div></div>
   <div class="grid two">
     <div class="card">
@@ -2232,11 +2255,11 @@ function toast(text) { const e = $("toast"); if (!e) return; e.textContent = tex
 function copyText(txt) { if (!txt || txt === "—") return; navigator.clipboard?.writeText(txt).then(() => toast("Copied: " + txt)).catch(() => toast(txt)); }
 function downloadCsv(filename, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" })); a.download = filename; a.click(); }
 function readLocalJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } }
-function writeLocalJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+function writeLocalJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} agQueue(key); }
 function safeFileName(name) { return String(name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "") || "file"; }
 function redirectLogin() {
   ["accessug_selected_role","accessug_school_id","accessug_school_name"].forEach((k) => localStorage.removeItem(k));
-  location.replace("./index-portal.html?portal=" + encodeURIComponent(ROLE_KEY));
+  location.replace("./index.html");
 }
 function populateStudentSelect(selectId) {
   const el = $(selectId);
@@ -2608,13 +2631,126 @@ const DEFAULT_SAFETY = [
   { id: "sf3", label: "Headlights, Indicators & Wipers", done: false },
   { id: "sf4", label: "First-Aid Kit & Fire Extinguisher", done: false }
 ];
+
+/* SCHOOL SYNC: copies this dashboard's records to the school database */
+const AG_TABLE = "driver_records";
+const AG_KEYS = {"accessug_drv_manifest_": "manifest", "accessug_drv_trips_": "trips", "accessug_drv_fuel_": "fuel", "accessug_drv_safety_": "safety", "accessug_drv_tracks_": "tracks"};
+let agChain = Promise.resolve();
+const agColl = (key) => AG_KEYS[Object.keys(AG_KEYS).find((p) => key === p + schoolId)];
+const agLive = () => !!authUser && !isPreviewMode && /^[0-9a-f-]{36}$/i.test(String(schoolId));
+function agQueue(key) {
+  if (!agColl(key) || !agLive()) return agChain;
+  agChain = agChain.then(() => agPush(key)).catch((e) => { console.warn(e); toast("Saved on this phone only. Not yet sent to the school."); });
+  return agChain;
+}
+async function agPush(key) {
+  const collection = agColl(key), items = readLocalJson(key, null);
+  if (!Array.isArray(items)) return;
+  const base = readLocalJson("agsync_" + key, {}), now = Math.floor(Date.now() / 1000), next = {}, rows = [];
+  items.forEach((x, i) => {
+    const id = String(x.id), json = JSON.stringify(x), pos = base[id]?.pos ?? (i - now);
+    next[id] = { json, pos };
+    if (base[id]?.json === json) return;
+    rows.push({ school_id: schoolId, collection, local_id: id, data: x, position: pos,
+      title: String(x.title || x.name || x.dish || x.meal || x.topic || x.equip || x.issue || x.studentName || x.route || x.label || "Record"),
+      status: x.status || null, amount: x.cost ?? x.amount ?? null,
+      record_date: /^\d{4}-\d{2}-\d{2}/.test(x.date || "") ? x.date.slice(0, 10) : null,
+      recorded_by_name: nameOf(staffMember) });
+  });
+  const gone = Object.keys(base).filter((id) => !next[id]);
+  if (rows.length) { const r = await supabaseClient.from(AG_TABLE).upsert(rows, { onConflict: "school_id,collection,local_id" }); if (r.error) throw r.error; }
+  if (gone.length) { const r = await supabaseClient.from(AG_TABLE).delete().eq("school_id", schoolId).eq("collection", collection).in("local_id", gone); if (r.error) throw r.error; }
+  localStorage.setItem("agsync_" + key, JSON.stringify(next));
+}
+async function agPull() {
+  if (!agLive()) return;
+  for (const prefix of Object.keys(AG_KEYS)) {
+    const key = prefix + schoolId;
+    try {
+      await agChain;
+      await agPush(key); /* send anything saved while offline first */
+      const r = await supabaseClient.from(AG_TABLE).select("local_id,data,position").eq("school_id", schoolId).eq("collection", AG_KEYS[prefix]).order("position", { ascending: true }).limit(1000);
+      if (r.error) throw r.error;
+      const base = {};
+      const items = r.data.map((row) => { const x = { ...row.data, id: row.local_id }; base[row.local_id] = { json: JSON.stringify(x), pos: row.position }; return x; });
+      localStorage.setItem(key, JSON.stringify(items));
+      localStorage.setItem("agsync_" + key, JSON.stringify(base));
+    } catch (e) { console.warn(e); toast("Couldn't reach the school records. Showing this phone's copy."); }
+  }
+}
+window.addEventListener("online", () => Object.keys(AG_KEYS).forEach((p) => agQueue(p + schoolId)));
+
+/* GPS TRIP TRACKING */
+let agWatch = null, agSent = 0, agLock = null;
+const trackKey = () => "accessug_drv_tracks_" + schoolId;
+const getTracks = () => readLocalJson(trackKey(), []);
+const pt = (p) => p[0] + "," + p[1];
+function metres(a, b) {
+  const r = Math.PI / 180, x = (b[1] - a[1]) * r * Math.cos((a[0] + b[0]) * r / 2), y = (b[0] - a[0]) * r;
+  return Math.hypot(x, y) * 6371000;
+}
+function mapsLink(p) {
+  if (p.length < 2) return "https://www.google.com/maps?q=" + pt(p[0]);
+  const via = [1, 2, 3].map((i) => pt(p[Math.floor((p.length - 1) * i / 4)])).join("|");
+  return "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + pt(p[0]) + "&destination=" + pt(p[p.length - 1]) + "&waypoints=" + encodeURIComponent(via);
+}
+function saveTrack(track, now) {
+  writeTrack([track, ...getTracks().filter((x) => x.id !== track.id)].slice(0, 60), now);
+  renderTracking();
+}
+function writeTrack(list, now) {
+  localStorage.setItem(trackKey(), JSON.stringify(list));
+  if (now || Date.now() - agSent > 30000) { agSent = Date.now(); agQueue(trackKey()); }
+}
+async function watchTrip() {
+  if (agWatch !== null) return;
+  if (!navigator.geolocation) { toast("This phone can't share its location."); return; }
+  try { agLock = await navigator.wakeLock?.request("screen"); } catch {}
+  agWatch = navigator.geolocation.watchPosition((g) => {
+    const track = getTracks().find((x) => !x.end);
+    if (!track || g.coords.accuracy > 60) return;
+    const p = [+g.coords.latitude.toFixed(5), +g.coords.longitude.toFixed(5)], last = track.points.at(-1);
+    const d = last ? metres(last, p) : 0;
+    if (last && d < 30) return;
+    track.points.push(p); track.km = +(track.km + d / 1000).toFixed(3); track.seen = new Date().toISOString();
+    if (track.points.length > 600) track.points = track.points.filter((_, i) => i % 2 === 0 || i === track.points.length - 1);
+    saveTrack(track);
+  }, (e) => toast(e.code === 1 ? "Allow location access to track the trip." : "Waiting for a GPS signal."), { enableHighAccuracy: true, maximumAge: 5000 });
+}
+function toggleTrip() {
+  let track = getTracks().find((x) => !x.end);
+  if (!track) {
+    track = { id: "tk_" + Date.now(), title: "GPS trip", date: today(), start: new Date().toISOString(), end: null, km: 0, points: [] };
+    saveTrack(track, true); watchTrip(); return;
+  }
+  if (agWatch !== null) navigator.geolocation.clearWatch(agWatch);
+  agWatch = null; agLock?.release(); track.end = new Date().toISOString(); saveTrack(track, true);
+}
+function drawPath(p) {
+  if (p.length < 2) return "";
+  const la = p.map((x) => x[0]), lo = p.map((x) => x[1]), span = Math.max(Math.max(...la) - Math.min(...la), Math.max(...lo) - Math.min(...lo)) || 0.001;
+  const line = p.map((x) => ((x[1] - Math.min(...lo)) / span * 100).toFixed(1) + "," + ((Math.max(...la) - x[0]) / span * 100).toFixed(1)).join(" ");
+  return `<svg viewBox="-5 -5 110 110" role="img" aria-label="Path driven" style="width:100%;height:180px"><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function renderTracking() {
+  const box = $("agTrack"); if (!box) return;
+  const list = getTracks(), live = list.find((x) => !x.end);
+  const time = (v) => new Date(v).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  box.innerHTML = `<div class="card-head"><div><h3>Live trip tracking</h3><div class="muted">Your location is shared with the school while a trip is running. Keep this screen open.</div></div></div>
+    <button class="btn" type="button" onclick="toggleTrip()">${live ? "End trip" : "Start trip"}</button>
+    ${live ? `<p><strong>${live.km.toFixed(2)} km</strong> since ${time(live.start)}</p>${drawPath(live.points)}` : ""}
+    ${list.slice(0, 5).map((x) => `<p>${esc(x.date)}, ${time(x.start)} · ${Number(x.km).toFixed(2)} km ${x.points.length ? `· <a href="${mapsLink(x.points)}" target="_blank" rel="noopener">Open in Google Maps</a>` : "· no location yet"}</p>`).join("")}`;
+}
+
 async function loadRoleWorkspace() {
+  await agPull();
   manifest = readLocalJson("accessug_drv_manifest_" + schoolId, []);
   trips = readLocalJson("accessug_drv_trips_" + schoolId, []);
   fuelLog = readLocalJson("accessug_drv_fuel_" + schoolId, []);
   safetyChecks = readLocalJson("accessug_drv_safety_" + schoolId, DEFAULT_SAFETY);
   populateStudentSelect("manStudent");
   renderManifest(); renderTrips(); renderFuel(); renderSafety(); renderOverviewStats();
+  renderTracking(); if (getTracks().some((x) => !x.end)) watchTrip();
 }
 function renderManifest() {
   if (!$("manifestTable")) return;
@@ -2721,6 +2857,11 @@ async function init() {
         if (!r2.error && r2.data?.length) stRows = r2.data;
       }
     } catch {}
+    if (stRows[0]) {
+      const k = await supabaseClient.rpc("ag_role_key", { p_role: stRows[0].role || stRows[0].staff_role || "" });
+      const own = { cook: "cook", bursar: "bursar", cleaner: "cleaner", lab: "lab-technician", nurse: "nurse", secretary: "secretary", security: "security" }[k.data];
+      if (own) { location.replace("./" + own + "-dashboard.html"); return; }
+    }
     staffMember = stRows[0] || { id: authUser.id, full_name: meta.full_name || email.split("@")[0], email, staff_role: meta.staff_role || ROLE_LABEL, department: meta.staff_role || ROLE_LABEL, school_id: meta.school_id || null };
     schoolId = staffMember.school_id || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || meta.school_id || null;
 

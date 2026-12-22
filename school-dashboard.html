@@ -21021,5 +21021,24 @@ window.addEventListener("load",function(){try{if(typeof supabaseClient==="undefi
   var L={staff:window.loadStaff,students:typeof loadStudents==="function"&&loadStudents,teachers:typeof loadTeachers==="function"&&loadTeachers};
   if(L[tb])await L[tb]();if(tb==="students"&&typeof renderStudents==="function")renderStudents();if(tb==="teachers"&&typeof renderTeachers==="function")renderTeachers()}])})});ch.subscribe()}catch(e){console.warn(e)}});
 })();</script>
+<script id="agBusMap">
+(function () {
+  async function show() {
+    const page = document.getElementById("ops-transport"), sb = window.supabaseClient;
+    if (!page || !page.offsetParent || !sb || typeof schoolId === "undefined" || !schoolId) return;
+    const r = await sb.from("driver_records").select("data,recorded_by_name").eq("school_id", schoolId).eq("collection", "tracks").order("updated_at", { ascending: false }).limit(5);
+    if (r.error) return;
+    let box = document.getElementById("agBusBox");
+    if (!box) { box = document.createElement("div"); box.id = "agBusBox"; box.className = "card"; page.prepend(box); }
+    const e = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+    box.innerHTML = "<h3>Bus location</h3>" + (r.data.map((row) => {
+      const x = row.data, p = (x.points || []).at(-1), at = new Date(x.seen || x.start).toLocaleString("en-GB", { timeZone: "Africa/Kampala" });
+      return `<p><b>${e(row.recorded_by_name)}</b>: ${x.end ? "trip ended" : "on the road"}, ${Number(x.km).toFixed(2)} km, last seen ${e(at)} ${p ? `<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${Number(p[0])},${Number(p[1])}">Open in Google Maps</a>` : ""}</p>`;
+    }).join("") || "<p>No GPS trips yet.</p>");
+  }
+  document.addEventListener("click", () => setTimeout(show, 600));
+  setInterval(show, 30000);
+})();
+</script>
 </body>
 </html>
