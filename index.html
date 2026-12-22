@@ -31,8 +31,9 @@
     });
   }
 </script>
-<title>Access UG | Smart School Management Platform</title>
-<meta name="description" content="Smart school management platform uniting School Administration, Teachers, Students, and Parents in one secure workspace.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Access UG", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, Android", "description": "Access UG is a school management system for Uganda with 12 dashboards: school, teacher, student, parent, bursar, secretary, nurse, driver, lab, cook, cleaner and security.", "featureList": ["School administration dashboard", "Teacher dashboard", "Student dashboard", "Parent dashboard", "Bursar and Accounts dashboard", "Secretary and Front Desk dashboard", "School Nurse dashboard", "Driver and Transport dashboard", "Lab Technician dashboard", "Cook and Kitchen dashboard", "Cleaner and Grounds dashboard", "Security and Gate dashboard"]}</script>
+<title>Access UG | School Management System with 12 Role Dashboards</title>
+<meta name="description" content="Access UG is a school management system for Uganda with 12 dashboards: school, teacher, student, parent, bursar, secretary, nurse, driver, lab, cook, cleaner and security.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -1839,6 +1840,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
 @media(max-width:960px){.ai-home-stream{overflow-y:visible!important;max-height:none!important}}
 </style>
 <link rel="preconnect" href="https://iotmozwesvmieqvsonov.supabase.co" crossorigin>
+<style>.staff-portals{margin-top:36px}.staff-portals>p{color:var(--muted);margin:8px 0 18px;max-width:70ch}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.staff-grid article{border:1px solid var(--line);border-radius:12px;padding:16px}.staff-grid p{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.55}</style>
 </head>
 <body>
 
@@ -1896,7 +1898,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
             </div>
             <div class="hero-rule"></div>
             <h1>Smart School Management, Built for Every Role.</h1>
-            <p class="hero-desc">Welcome to Access UG — the connected workspace where school leaders, teachers, students, and parents stay aligned on attendance, academics, behaviour, fees, payroll, timetables, and built-in Access AI.</p>
+            <p class="hero-desc">Welcome to Access UG — the connected workspace where school leaders, teachers, students, parents and support staff stay aligned on attendance, academics, behaviour, fees, payroll, timetables, and built-in Access AI.</p>
             <div class="hero-actions">
               <button type="button" class="btn-hero-white" id="heroSignInBtn">Sign In to Portal →</button>
               <button type="button" class="btn-hero-blue" id="heroCreateBtn">Create School Account</button>
@@ -2019,7 +2021,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
         <div>
           <p class="eyebrow dark">Portals</p>
           <h2>A dedicated workspace for each role</h2>
-          <p style="font-size:14px;color:var(--muted);margin-top:6px">School administration, teachers, students and parents each see only what they need.</p>
+          <p style="font-size:14px;color:var(--muted);margin-top:6px">12 role-based dashboards, from the head teacher’s office to the school gate.</p>
         </div>
         <div class="filter-group" id="dashFilters">
           <button type="button" class="filter-btn active" data-filter="all">All</button>
@@ -2030,9 +2032,19 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
         </div>
       </div>
       <div class="dash-grid" id="dashCardsGrid"></div>
-      <div class="staff-strip" aria-label="Dedicated staff portals">
-        <strong>Plus 8 dedicated staff portals</strong>
-        <span>Bursar <i aria-hidden="true">·</i> Secretary <i aria-hidden="true">·</i> Nurse <i aria-hidden="true">·</i> Driver <i aria-hidden="true">·</i> Lab Technician <i aria-hidden="true">·</i> Cook <i aria-hidden="true">·</i> Cleaner <i aria-hidden="true">·</i> Security</span>
+      <div class="staff-portals" id="staff-dashboards">
+        <h3>Now 12 dashboards: eight new workspaces for school staff</h3>
+        <p>Access UG has grown from four portals for school administration, teachers, students and parents to 12, so the people who keep a school running each have their own workspace, connected to the school.</p>
+        <div class="staff-grid">
+        <article><h4>Bursar and Accounts</h4><p>Record school expenses and vouchers, manage fee structures and payment codes, and review fee balances. Spending appears in the school’s Bursar’s Office view.</p></article>
+        <article><h4>Secretary and Front Desk</h4><p>Sign visitors in and out, follow up admission inquiries, find parent and student contacts and log official letters.</p></article>
+        <article><h4>School Nurse</h4><p>Record sickbay visits, keep track of medicines and follow learners who need ongoing care.</p></article>
+        <article><h4>Driver and Transport</h4><p>Manage the bus manifest, pickups and drop-offs, trips, fuel and safety checks, with GPS trip tracking and Google Maps links while the trip page is open.</p></article>
+        <article><h4>Lab Technician</h4><p>Book practical sessions, track laboratory stock and report equipment that needs repair.</p></article>
+        <article><h4>Cook and Kitchen</h4><p>Plan meals, monitor pantry stock, count meals served and note learners’ dietary needs.</p></article>
+        <article><h4>Cleaner and Grounds</h4><p>Follow cleaning zones, track supplies and report repairs around the campus.</p></article>
+        <article><h4>Security and Gate</h4><p>Support gate checks, learner exit permissions and campus safety records.</p></article>
+        </div>
       </div>
     </section>
 
@@ -2445,7 +2457,7 @@ const STAFF_ALIASES = {
   "lab-technician": "lab-technician", "laboratory-technician": "lab-technician", "lab": "lab-technician", "laboratory": "lab-technician",
   "campus-security": "security", "security-guard": "security", "security": "security", "gatekeeper": "security", "watchman": "security", "askari": "security", "guard": "security", "warden": "security",
   "bursar": "bursar", "accountant": "bursar", "accounts": "bursar", "finance": "bursar", "cashier": "bursar",
-  "cook": "cook", "kitchen": "cook", "chef": "cook", "caterer": "cook",
+  "head-cook": "cook", "school-bursar": "bursar", "school-secretary": "secretary", "school-driver": "driver", "cook": "cook", "kitchen": "cook", "chef": "cook", "caterer": "cook",
   "nurse": "nurse", "school-nurse": "nurse", "matron": "nurse", "sickbay": "nurse", "health": "nurse",
   "secretary": "secretary", "receptionist": "secretary", "front-desk": "secretary", "librarian": "secretary", "storekeeper": "secretary", "clerk": "secretary", "registrar": "secretary", "admin": "secretary", "administrator": "secretary", "office": "secretary", "staff": "secretary"
 };
