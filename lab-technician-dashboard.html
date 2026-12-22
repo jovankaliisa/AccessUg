@@ -637,6 +637,27 @@ tbody tr:hover td{background:var(--accent-soft)}
   .cal-day{min-height:70px;padding:5px}
 }
 
+
+/* Notifications, profile card and overview blocks */
+.notification-wrap{position:relative}
+.notification-popover{display:none;position:fixed;top:72px;right:12px;width:min(360px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(2,12,27,.25);z-index:200}
+.notification-popover.show{display:block}
+.notification-popover-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.notification-popover h4{margin:0}
+.notification-item{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere}
+.notification-item p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.notification-item.unread{border-left:3px solid var(--accent)}
+.notification-empty{padding:16px;color:var(--muted);text-align:center}
+.profile-card-wrap{display:flex;align-items:center;gap:14px;margin:12px 0;cursor:pointer;min-width:0}
+.profile-avatar{width:72px;height:72px;flex:0 0 72px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:24px;font-weight:800}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.profile-info{min-width:0;overflow-wrap:anywhere}
+.profile-info h2{margin:0 0 4px;font-size:18px}
+.profile-info p{margin:2px 0;color:var(--muted);font-size:13px}
+.chart-small{position:relative;height:220px}
+.att-mini-strip,.mini-cal-row{display:flex;flex-wrap:wrap;gap:8px}
+.att-mini-item{flex:1;min-width:80px;border:1px solid var(--line);border-radius:10px;padding:8px}
+.fee-amount-input{width:100%;min-width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
 </style>
 <script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
 <body>
@@ -2224,11 +2245,11 @@ function toast(text) { const e = $("toast"); if (!e) return; e.textContent = tex
 function copyText(txt) { if (!txt || txt === "—") return; navigator.clipboard?.writeText(txt).then(() => toast("Copied: " + txt)).catch(() => toast(txt)); }
 function downloadCsv(filename, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" })); a.download = filename; a.click(); }
 function readLocalJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } }
-function writeLocalJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+function writeLocalJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} agQueue(key); }
 function safeFileName(name) { return String(name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "") || "file"; }
 function redirectLogin() {
   ["accessug_selected_role","accessug_school_id","accessug_school_name"].forEach((k) => localStorage.removeItem(k));
-  location.replace("./index-portal.html?portal=" + encodeURIComponent(ROLE_KEY));
+  location.replace("./index.html");
 }
 function populateStudentSelect(selectId) {
   const el = $(selectId);
@@ -2600,9 +2621,59 @@ const DEFAULT_LAB_INV = [
   { id: "li3", name: "Digital Multimeters", dept: "Physics", qty: 12, min: 6 },
   { id: "li4", name: "Lab Workstations", dept: "ICT Lab", qty: 30, min: 20 }
 ];
+
+/* SCHOOL SYNC: copies this dashboard's records to the school database */
+const AG_TABLE = "lab_records";
+const AG_KEYS = {"accessug_lab_sched_": "sched", "accessug_lab_inv_": "inv", "accessug_lab_maint_": "maint"};
+let agChain = Promise.resolve();
+const agColl = (key) => AG_KEYS[Object.keys(AG_KEYS).find((p) => key === p + schoolId)];
+const agLive = () => !!authUser && !isPreviewMode && /^[0-9a-f-]{36}$/i.test(String(schoolId));
+function agQueue(key) {
+  if (!agColl(key) || !agLive()) return agChain;
+  agChain = agChain.then(() => agPush(key)).catch((e) => { console.warn(e); toast("Saved on this phone only. Not yet sent to the school."); });
+  return agChain;
+}
+async function agPush(key) {
+  const collection = agColl(key), items = readLocalJson(key, null);
+  if (!Array.isArray(items)) return;
+  const base = readLocalJson("agsync_" + key, {}), now = Math.floor(Date.now() / 1000), next = {}, rows = [];
+  items.forEach((x, i) => {
+    const id = String(x.id), json = JSON.stringify(x), pos = base[id]?.pos ?? (i - now);
+    next[id] = { json, pos };
+    if (base[id]?.json === json) return;
+    rows.push({ school_id: schoolId, collection, local_id: id, data: x, position: pos,
+      title: String(x.title || x.name || x.dish || x.meal || x.topic || x.equip || x.issue || x.studentName || "Record"),
+      status: x.status || null, amount: x.amount ?? null,
+      record_date: /^\d{4}-\d{2}-\d{2}/.test(x.date || "") ? x.date.slice(0, 10) : null,
+      recorded_by_name: nameOf(staffMember) });
+  });
+  const gone = Object.keys(base).filter((id) => !next[id]);
+  if (rows.length) { const r = await supabaseClient.from(AG_TABLE).upsert(rows, { onConflict: "school_id,collection,local_id" }); if (r.error) throw r.error; }
+  if (gone.length) { const r = await supabaseClient.from(AG_TABLE).delete().eq("school_id", schoolId).eq("collection", collection).in("local_id", gone); if (r.error) throw r.error; }
+  localStorage.setItem("agsync_" + key, JSON.stringify(next));
+}
+async function agPull() {
+  if (!agLive()) return;
+  for (const prefix of Object.keys(AG_KEYS)) {
+    const key = prefix + schoolId;
+    try {
+      await agChain;
+      await agPush(key); /* send anything saved while offline first */
+      const r = await supabaseClient.from(AG_TABLE).select("local_id,data,position").eq("school_id", schoolId).eq("collection", AG_KEYS[prefix]).order("position", { ascending: true }).limit(1000);
+      if (r.error) throw r.error;
+      const base = {};
+      const items = r.data.map((row) => { const x = { ...row.data, id: row.local_id }; base[row.local_id] = { json: JSON.stringify(x), pos: row.position }; return x; });
+      localStorage.setItem(key, JSON.stringify(items));
+      localStorage.setItem("agsync_" + key, JSON.stringify(base));
+    } catch (e) { console.warn(e); toast("Couldn't reach the school records. Showing this phone's copy."); }
+  }
+}
+window.addEventListener("online", () => Object.keys(AG_KEYS).forEach((p) => agQueue(p + schoolId)));
+
 async function loadRoleWorkspace() {
+  await agPull();
   labSched = readLocalJson("accessug_lab_sched_" + schoolId, []);
-  labInv = readLocalJson("accessug_lab_inv_" + schoolId, DEFAULT_LAB_INV);
+  labInv = readLocalJson("accessug_lab_inv_" + schoolId, isPreviewMode ? DEFAULT_LAB_INV : []);
   labMaint = readLocalJson("accessug_lab_maint_" + schoolId, []);
   const tSel = $("labTeacher");
   if (tSel) tSel.innerHTML = '<option value="Assigned Teacher">Assigned Teacher</option>' + teachers.map((t) => `<option value="${esc(nameOf(t))}">${esc(nameOf(t))}</option>`).join("");
