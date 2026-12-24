@@ -6869,6 +6869,7 @@ init();
 
   /* ================= 6) BROADCAST POPUP after login (all dashboards) ================= */
   function initBroadcastPopup() {
+    return; // replaced by #agBroadcast
     var db = g("supabaseClient"); if (!db || !db.auth || !db.from || $("agBcOverlay")) return;
     css(".agbc{position:fixed;inset:0;z-index:2147483050;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,sans-serif}.agbc-c{background:#fff;color:#0f172a;border-radius:18px;max-width:460px;width:100%;max-height:82vh;overflow:auto;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.35)}" +
       ".agbc-c h2{margin:0 0 4px;font-size:20px}.agbc-i{padding:12px;border-radius:12px;background:#f1f5f9;margin:10px 0}.agbc-i.u{background:#fef2f2;border-left:4px solid #dc2626}.agbc-i b{display:block;margin-bottom:3px}.agbc-i small{color:#64748b}.agbc-i div{font-size:14px;line-height:1.45;white-space:pre-wrap}" +
@@ -12584,6 +12585,7 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
   }
 
   async function announcements() {
+    return; // replaced by #agBroadcast
     if (document.getElementById("agNews")) return;
     var r = await sb().from("notifications").select("id,title,message,body,type,created_at").eq("recipient_user_id", uid).eq("is_read", false)
       .in("type", ["announcement", "urgent", "broadcast"]).gte("created_at", new Date(Date.now() - 21 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(8);
@@ -12613,6 +12615,209 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
     if (e.data && e.data.agWho && e.ports[0]) e.ports[0].postMessage(uid);
   });
   setTimeout(tick, 2500); setInterval(tick, 8000); document.addEventListener("visibilitychange", tick);
+})();
+</script>
+<!-- AG: broadcast popup + operations font alignment -->
+<style id="agFontFix">
+[class*="ag-ops"],[class*="ag-ops"] button,[class*="ag-ops"] input,[class*="ag-ops"] select,[class*="ag-ops"] textarea{font-family:var(--font-sans,Inter,system-ui,sans-serif)!important}
+[class*="ag-ops"] h3,[class*="ag-ops"] h4,.ag-ops-kpi .v{font-family:var(--font-display,"Plus Jakarta Sans",Inter,sans-serif)!important;font-variant-numeric:tabular-nums}
+.bx{position:fixed;inset:0;z-index:2147483060;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(4,14,34,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-family:var(--font-sans,Inter,system-ui,sans-serif)}
+.bx-card{width:100%;max-width:440px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;border-radius:24px;background:var(--surface,#fff);color:var(--text,#0f172a);box-shadow:0 40px 90px rgba(2,10,28,.5);animation:bxIn .32s cubic-bezier(.2,.8,.2,1)}
+.bx-head{padding:24px 24px 22px;color:#fff;background:radial-gradient(120% 140% at 100% 0,#1769d2 0,#0b2f6b 45%,#071a3d 100%)}
+.bx-card.urgent .bx-head{background:radial-gradient(120% 140% at 100% 0,#dc2626 0,#8f1420 45%,#3f0a12 100%)}
+.bx-meta{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:600;opacity:.8}
+.bx h2{margin:14px 0 0;font:800 23px/1.22 var(--font-display,"Plus Jakarta Sans",Inter,sans-serif);letter-spacing:-.02em;color:#fff;overflow-wrap:anywhere}
+.bx-body{padding:22px 24px;overflow:auto;font-size:15.5px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.bx-foot{display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid var(--line,#e2e8f0)}
+.bx-foot button{min-height:48px;border-radius:14px;font:700 14.5px var(--font-sans,Inter,sans-serif);cursor:pointer}
+.bx-later{padding:0 18px;border:1px solid var(--line,#d8e0ec);background:transparent;color:inherit}
+.bx-ok{flex:1;border:0;background:#1769d2;color:#fff}
+.bx-card.urgent .bx-ok{background:#b91c1c}
+.bx button:focus-visible{outline:3px solid #7db4ff;outline-offset:2px}
+@media (max-width:560px){.bx{align-items:flex-end;padding:0}.bx-card{max-width:none;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom,0)}}
+@keyframes bxIn{from{opacity:0;transform:translateY(24px)}}
+@media (prefers-reduced-motion:reduce){.bx-card{animation:none}}
+</style>
+<script id="agBroadcast">
+(function () {
+  var busy = false, KEY = "ag_bx_later";
+  function later() { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function chartFont() {
+    if (!window.Chart) return;
+    var f = "Inter, system-ui, sans-serif";
+    if (Chart.defaults.font.family === f) return;
+    Chart.defaults.font.family = f;
+    Object.values(Chart.instances || {}).forEach(function (c) { c.update("none"); });
+  }
+  function show(db, uid, list) {
+    var i = 0, back = document.activeElement, ov = el("div", "bx"); ov.id = "agBx";
+    function close() { ov.remove(); document.removeEventListener("keydown", onKey); if (back && back.focus) back.focus(); }
+    function snooze() { sessionStorage.setItem(KEY, JSON.stringify(later().concat(list.slice(i).map(function (n) { return n.id; })))); close(); }
+    function onKey(e) { if (e.key === "Escape") snooze(); }
+    function draw() {
+      var n = list[i], urgent = n.type === "urgent";
+      var card = el("div", "bx-card" + (urgent ? " urgent" : ""));
+      card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "bxTitle");
+      var head = el("div", "bx-head"), meta = el("div", "bx-meta"), h = el("h2", "", n.title || "Announcement"); h.id = "bxTitle";
+      var when = new Date(n.created_at).toLocaleString("en-GB", { timeZone: "Africa/Kampala", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      meta.append(el("span", "", (urgent ? "Urgent announcement" : "Announcement") + (list.length > 1 ? " " + (i + 1) + " of " + list.length : "")), el("span", "", when));
+      head.append(meta, h);
+      var foot = el("div", "bx-foot"), no = el("button", "bx-later", "Later"), ok = el("button", "bx-ok", i < list.length - 1 ? "Mark read and see next" : "Mark as read");
+      no.type = ok.type = "button"; no.onclick = snooze;
+      ok.onclick = async function () {
+        ok.disabled = true;
+        try { await db.from("notifications").update({ is_read: true }).eq("id", n.id).eq("recipient_user_id", uid); } catch (e) { console.warn(e); }
+        if (++i < list.length) return draw();
+        close(); if (window.AGNotify) window.AGNotify.reload();
+      };
+      foot.append(no, ok);
+      card.append(head, el("div", "bx-body", n.message || n.body || ""), foot);
+      ov.replaceChildren(card); ok.focus();
+    }
+    document.body.appendChild(ov); document.addEventListener("keydown", onKey); draw();
+  }
+  async function check() {
+    chartFont();
+    var db = window.supabaseClient;
+    if (busy || !db || document.hidden || document.getElementById("agBx") || document.getElementById("agGate")) return;
+    busy = true;
+    try {
+      var s = await db.auth.getSession(), u = s.data && s.data.session && s.data.session.user;
+      if (u) {
+        var r = await db.from("notifications").select("id,title,message,body,type,created_at").eq("recipient_user_id", u.id).eq("is_read", false)
+          .in("type", ["announcement", "urgent", "broadcast"]).gte("created_at", new Date(Date.now() - 21 * 864e5).toISOString())
+          .order("created_at", { ascending: false }).limit(8);
+        var skip = later(), list = (r.data || []).filter(function (n) { return skip.indexOf(n.id) < 0; });
+        list.sort(function (a, b) { return (b.type === "urgent") - (a.type === "urgent"); });
+        if (list.length && !document.getElementById("agBx")) show(db, u.id, list);
+      }
+    } catch (e) { console.warn("[broadcast]", e); }
+    busy = false;
+  }
+  setInterval(chartFont, 400);
+  setTimeout(check, 1500); setInterval(check, 15000);
+  document.addEventListener("visibilitychange", check);
+})();
+</script>
+<!-- AG: term subscriptions -->
+<style id="agSubCss">
+.sx{font-family:var(--font-sans,Inter,sans-serif);color:var(--text,#0f172a);display:grid;gap:16px}
+.sx h2,.sx h3,.sx .n{font-family:var(--font-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.025em;margin:0}
+.sx-hero{padding:26px;border-radius:24px;color:#fff;background:radial-gradient(130% 130% at 100% 0,#1769d2,#0b2f6b 48%,#071a3d);box-shadow:0 22px 48px rgba(7,26,61,.28)}
+.sx-hero h2{color:#fff;font-size:20px}.sx-hero p{margin:6px 0 0;color:#c4d6f5;font-size:13.5px}.sx-hero .n{font-size:clamp(52px,14vw,72px);font-weight:800;line-height:1;margin-top:18px}
+.sx-bar{height:8px;border-radius:4px;background:#ffffff2b;margin-top:18px}.sx-bar i{display:block;height:8px;border-radius:4px;background:#5ee0b0}
+.sx-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.sx-card{background:var(--surface,#fff);border:1px solid var(--line,#e2e8f0);border-radius:20px;padding:20px;box-shadow:0 10px 28px rgba(15,35,70,.07);min-width:0;overflow-wrap:anywhere}
+.sx-card.on{border:2px solid #1769d2;box-shadow:0 18px 40px rgba(23,105,210,.18)}
+.sx-card .n{font-size:30px;font-weight:800;margin:10px 0 2px}.sx small{display:block;color:var(--muted,#64748b);font-size:12.5px;line-height:1.55}
+.sx-pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#fee2e2;color:#991b1b}.sx-pill.active{background:#d1fae5;color:#065f46}.sx-pill.pending{background:#fef3c7;color:#92400e}
+.sx input,.sx select{width:100%;min-height:46px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:inherit;font:500 14px var(--font-sans,Inter,sans-serif)}
+.sx button{min-height:46px;margin-top:12px;padding:0 18px;border:0;border-radius:12px;background:#1769d2;color:#fff;font:700 14px var(--font-sans,Inter,sans-serif);cursor:pointer}.sx button.alt{background:transparent;color:#b91c1c;border:1px solid #fca5a5}
+.sx-err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:8px}
+.sx-lock{position:fixed;inset:0;z-index:2147483070;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:radial-gradient(130% 100% at 50% 0,#0b2f6b,#040e22);font-family:var(--font-sans,Inter,sans-serif)}
+.sx-lock h2{font:800 30px var(--font-display,"Plus Jakarta Sans",sans-serif);color:#fff;margin:0 0 10px}.sx-lock p{color:#c4d6f5;max-width:340px;margin:0 auto 22px;line-height:1.6}.sx-lock button{min-height:48px;padding:0 26px;border:0;border-radius:14px;background:#fff;color:#071a3d;font-weight:700}
+.sx-ban{position:sticky;top:0;z-index:60;padding:11px 16px;background:#991b1b;color:#fff;font:600 13.5px var(--font-sans,Inter,sans-serif);text-align:center;cursor:pointer}
+</style>
+<script id="agSub">
+(function () {
+  var st = null, $ = function (i) { return document.getElementById(i); }, sb = function () { return window.supabaseClient; };
+  var IS_SCHOOL = /school-dashboard/.test(location.pathname), IS_ADMIN = /admin-dashboard/.test(location.pathname);
+  function h(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function day(d) { return new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
+  function diff(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  function money(n) { return "UGX " + Number(n).toLocaleString("en-US"); }
+  function left(a, b) { var d = diff(a, b), m = Math.floor(d / 30); return m ? m + (m > 1 ? " months " : " month ") + (d % 30) + " days" : d + " days"; }
+  async function call(fn, args) { var r = await sb().rpc(fn, args); if (r.error) throw r.error; return r.data; }
+
+  /* school page */
+  function school() {
+    var host = $("sxSchool"); if (!host || !st || !st.next) return;
+    var a = st.active, n = st.next, pay = st.pay_to || {}, hist = st.history || [];
+    var waiting = hist.find(function (x) { return x.status === "pending" && x.year === n.year && x.term === n.term; });
+    var pct = a ? Math.max(0, Math.min(100, 100 * diff(st.today, a.ends_on) / Math.max(1, diff(a.access_from, a.ends_on)))) : 0;
+    var hero = a ? '<h2>Term ' + a.term + ', ' + a.year + ' is active</h2><div class="n">' + diff(st.today, a.ends_on) + '</div><p>days left (' + left(st.today, a.ends_on) + '). Ends ' + day(a.ends_on) + '.</p><div class="sx-bar"><i style="width:' + pct + '%"></i></div>'
+      : '<h2>No active subscription</h2><div class="n">0</div><p>days left. ' + (st.frozen ? "Your school is read only until payment is confirmed." : "Renew for Term " + n.term + ", " + n.year + ".") + '</p>';
+    var terms = [["1", "1 Jan to 5 May"], ["2", "6 May to 30 Aug"], ["3", "1 Sep to 15 Dec"]].map(function (t) {
+      var p = hist.find(function (x) { return x.term == t[0] && x.year === n.year; });
+      return '<div class="sx-card' + (n.term == t[0] ? " on" : "") + '"><h3>Term ' + t[0] + '</h3><small>' + t[1] + ' ' + n.year + '</small>' + (p ? '<span class="sx-pill ' + p.status + '">' + h(p.status) + '</span>' : '<small>Not paid</small>') + '</div>';
+    }).join("");
+    var plans = [[50000, "Standard", "Fewer than 1,000 users"], [100000, "Large school", "1,000 or more learners and staff"]].map(function (p) {
+      return '<div class="sx-card' + (st.price === p[0] ? " on" : "") + '"><h3>' + p[1] + '</h3><div class="n">' + money(p[0]) + '</div><small>per term. ' + p[2] + '.</small>' + (st.price === p[0] ? '<span class="sx-pill active">Your plan</span>' : "") + '</div>';
+    }).join("");
+    var nums = [pay.mtn_number && "MTN " + pay.mtn_number, pay.airtel_number && "Airtel " + pay.airtel_number].filter(Boolean).join(" · ");
+    var form = waiting ? '<span class="sx-pill pending">Waiting for approval</span><small>Transaction ' + h(waiting.reference) + ' was sent to Access UG.</small>'
+      : '<small>Send ' + money(st.price) + (nums ? " to " + h(nums) + (pay.account_name ? " (" + h(pay.account_name) + ")" : "") : ". Ask Access UG for the payment number: jkaliisa256@outlook.com") + ', then enter the details.</small>'
+      + '<select id="sxMethod" aria-label="Payment method"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Visa / Mastercard</option></select><input id="sxPhone" type="tel" placeholder="Phone number you paid from" aria-label="Phone number"><input id="sxRef" placeholder="Transaction ID" aria-label="Transaction ID"><button type="button" id="sxSend">Send renewal</button><div class="sx-err" id="sxErr" role="alert"></div>';
+    host.innerHTML = '<div class="sx-hero">' + hero + '<p>' + h(st.school.name) + ', ID ' + h(st.school.code || st.school_id) + '</p></div><div class="sx-grid">' + terms + '</div><div class="sx-grid">' + plans + '</div><div class="sx-card"><h3>Renew Term ' + n.term + ', ' + n.year + '</h3>' + form + '</div>'
+      + hist.map(function (x) { return '<div class="sx-card"><span class="sx-pill ' + x.status + '">' + h(x.status) + '</span><small>Term ' + x.term + ', ' + x.year + ' · ' + money(x.amount_ugx) + ' · ' + h(x.method) + ' · ' + h(x.reference) + (x.admin_note ? "<br>" + h(x.admin_note) : "") + '</small></div>'; }).join("");
+    var b = $("sxSend"); if (b) b.onclick = async function () {
+      b.disabled = true;
+      try { await call("sub_request", { p_method: $("sxMethod").value, p_phone: $("sxPhone").value, p_reference: $("sxRef").value }); await check(); }
+      catch (e) { $("sxErr").textContent = e.message; b.disabled = false; }
+    };
+  }
+
+  /* admin page */
+  async function admin() {
+    var page = $("subscriptions"); if (!page || !page.classList.contains("active") || page.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return;
+    var d; try { d = await call("sub_admin_list"); } catch (e) { console.warn(e); return; }
+    var c = d.config, list = d.schools || [], pend = 0;
+    var cards = list.map(function (s) {
+      var a = s.active, reqs = s.requests.filter(function (r) { if (r.status === "pending") pend++; return true; });
+      return { w: reqs.some(function (r) { return r.status === "pending"; }) ? 0 : 1, html: '<div class="sx-card"><span class="sx-pill ' + (a ? "active" : "") + '">' + (a ? "Active, " + diff(new Date().toISOString().slice(0, 10), a.ends_on) + " days left" : "Not subscribed") + '</span><h3 style="margin-top:10px">' + h(s.name) + '</h3><small>Code ' + h(s.code) + '<br>ID ' + h(s.id) + '<br>' + money(s.price) + ' per term' + (a ? "<br>Term " + a.term + " ends " + day(a.ends_on) : "") + '</small>'
+        + reqs.slice(0, 3).map(function (r) { return '<hr style="border:0;border-top:1px solid var(--line,#e2e8f0)"><span class="sx-pill ' + r.status + '">' + h(r.status) + '</span><small>Term ' + r.term + ', ' + r.year + ' · ' + money(r.amount_ugx) + '<br>' + h(r.method) + ' · ' + h(r.payer_phone) + '<br>Transaction ' + h(r.reference) + '<br>' + new Date(r.requested_at).toLocaleString("en-GB") + '</small>' + (r.status === "pending" ? '<button type="button" data-ok="' + r.id + '">Approve</button> <button type="button" class="alt" data-no="' + r.id + '">Reject</button>' : ""); }).join("") + '</div>' };
+    }).sort(function (x, y) { return x.w - y.w; });
+    page.innerHTML = '<div class="sx"><div class="sx-hero"><h2>School subscriptions</h2><div class="n">' + list.filter(function (s) { return s.covered; }).length + ' / ' + list.length + '</div><p>schools active. ' + pend + ' payment(s) to verify.</p></div>'
+      + '<div class="sx-card"><h3>Payment details and lock</h3><input id="sxMtn" placeholder="MTN number schools pay to" value="' + h(c.mtn_number) + '"><input id="sxAir" placeholder="Airtel number" value="' + h(c.airtel_number) + '"><input id="sxName" placeholder="Registered account name" value="' + h(c.account_name) + '"><select id="sxOn"><option value="0">Lock off: unpaid schools keep working</option><option value="1"' + (c.enforced ? " selected" : "") + '>Lock on: unpaid schools are frozen</option></select><button type="button" id="sxSave">Save settings</button><div class="sx-err" id="sxMsg" role="alert"></div></div>'
+      + '<div class="sx-grid">' + cards.map(function (x) { return x.html; }).join("") + '</div></div>';
+    var badge = $("navSubReqCount"); if (badge) { badge.textContent = pend; badge.style.display = pend ? "" : "none"; }
+    var fail = function (e) { $("sxMsg").textContent = e.message; $("sxMsg").scrollIntoView({ block: "center" }); };
+    $("sxSave").onclick = async function () { try { await call("sub_admin_config", { p_enforced: $("sxOn").value === "1", p_mtn: $("sxMtn").value, p_airtel: $("sxAir").value, p_name: $("sxName").value }); document.activeElement.blur(); await admin(); $("sxMsg").textContent = "Settings saved"; } catch (e) { fail(e); } };
+    page.querySelectorAll("[data-ok],[data-no]").forEach(function (b) { b.onclick = async function () {
+      b.disabled = true;
+      try { await call("sub_admin_review", { p_id: b.dataset.ok || b.dataset.no, p_approve: !!b.dataset.ok }); await admin(); } catch (e) { fail(e); b.disabled = false; }
+    }; });
+  }
+
+  /* gate for every dashboard */
+  function lock() {
+    var frozen = st && st.frozen, other = frozen && (st.role !== "school" || !IS_SCHOOL);
+    if (other && !$("sxLock")) {
+      var o = document.createElement("div"); o.id = "sxLock"; o.className = "sx-lock";
+      o.innerHTML = '<div><h2>Access denied</h2><p>Contact your school administrator for help.</p><button type="button">Sign out</button></div>';
+      o.querySelector("button").onclick = async function () { await sb().auth.signOut(); localStorage.removeItem("ag_sub"); location.href = "./index.html"; };
+      document.body.appendChild(o);
+    }
+    if (!other && $("sxLock")) $("sxLock").remove();
+    var ban = $("sxBan");
+    if (frozen && !other && !ban) {
+      ban = document.createElement("div"); ban.id = "sxBan"; ban.className = "sx-ban"; ban.textContent = "Subscription expired. The system is read only. Tap to renew.";
+      ban.onclick = function () { window.showPage("subscription"); };
+      document.body.prepend(ban); if (window.showPage) window.showPage("subscription");
+    }
+    if (!frozen && ban) ban.remove();
+  }
+  async function check() {
+    if (!sb()) return;
+    try {
+      var s = await sb().auth.getSession(), u = s.data && s.data.session && s.data.session.user; if (!u) return;
+      if (IS_ADMIN) return admin();
+      try { st = await call("sub_status"); localStorage.setItem("ag_sub", JSON.stringify({ u: u.id, s: st })); }
+      catch (e) { var c = JSON.parse(localStorage.getItem("ag_sub") || "null"); if (!c || c.u !== u.id) return; st = c.s; }
+      lock(); if (!(document.activeElement && /^sx/.test(document.activeElement.id))) school();
+    } catch (e) { console.warn("[subscription]", e); }
+  }
+  /* read only: stop form saves and account actions (the database enforces the same rule) */
+  document.addEventListener("submit", function (e) { if (st && st.frozen) { e.preventDefault(); e.stopImmediatePropagation(); if (window.showPage) window.showPage("subscription"); } }, true);
+  var hooked = false;
+  function hook() {
+    var c = sb(); if (hooked || !c || !c.functions) return; hooked = true;
+    var f = c.functions, inv = f.invoke.bind(f);
+    try { Object.defineProperty(c, "functions", { configurable: true, value: { invoke: function (n, o) { return st && st.frozen && !/^access-ai/.test(n) ? Promise.resolve({ data: null, error: { message: "Subscription expired. Renew to make changes." } }) : inv(n, o); } } }); } catch (e) {}
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('[data-page="subscriptions"],[data-page="subscription"]')) setTimeout(check, 50); });
+  setTimeout(function () { hook(); check(); }, 900); setInterval(function () { if (!document.hidden) { hook(); check(); } }, 20000);
 })();
 </script>
 </body>
