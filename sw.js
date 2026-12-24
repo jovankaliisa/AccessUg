@@ -1,4 +1,5 @@
-/* ACCESS UG — service worker v4
+/*importScripts("./sw-push.js");
+ACCESS UG — service worker v4
  * 1) Offline app shell: every page is cached, refreshed in the background whenever the device is online.
  * 2) CDN libraries (supabase-js, Chart.js, fonts …) cached so pages open fully offline.
  * 3) Background Sync: pushes the offline outbox to Supabase as soon as the device gets internet,
