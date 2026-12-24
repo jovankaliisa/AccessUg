@@ -2,11 +2,18 @@
 self.addEventListener("push", function (e) {
   var d = {}; try { d = e.data.json(); } catch (_) {}
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
-    // the open, focused app already shows its own banner
-    if (list.some(function (c) { return c.focused; })) return;
-    return self.registration.showNotification(d.title || "Access UG", {
-      body: d.body || "You have a new message.", tag: d.id, icon: d.image || "access-icon-192.png",
-      badge: "access-badge.png", vibrate: [80, 40, 80], data: { id: d.id, url: d.url }
+    // stay quiet only if the screen in front is signed in as the person this alert is for
+    var front = list.find(function (c) { return c.focused; });
+    var who = !front ? Promise.resolve(null) : new Promise(function (ok) {
+      var ch = new MessageChannel(); ch.port1.onmessage = function (m) { ok(m.data); };
+      front.postMessage({ agWho: 1 }, [ch.port2]); setTimeout(function () { ok(null); }, 800);
+    });
+    return who.then(function (uid) {
+      if (uid && uid === d.uid) return;
+      return self.registration.showNotification(d.title || "Access UG", {
+        body: d.body || "You have a new message.", tag: d.id, icon: d.image || "access-icon-192.png",
+        badge: "access-badge.png", vibrate: [80, 40, 80], data: { id: d.id, url: d.url }
+      });
     });
   }));
 });
