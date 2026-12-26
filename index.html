@@ -1841,6 +1841,17 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
 </style>
 <link rel="preconnect" href="https://iotmozwesvmieqvsonov.supabase.co" crossorigin>
 <style>.staff-portals{margin-top:36px}.staff-portals>p{color:var(--muted);margin:8px 0 18px;max-width:70ch}.staff-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.staff-grid article{border:1px solid var(--line);border-radius:12px;padding:16px}.staff-grid p{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.55}</style>
+<style>
+.ag-pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.ag-pay button,.sx .ag-pay button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:112px;margin:0;padding:14px 6px 12px;border:1.5px solid #cbd5e1;border-radius:16px;background:#fff;color:#061a38;font:700 12.5px/1.25 "Plus Jakarta Sans",Inter,sans-serif;text-align:center;cursor:pointer;box-shadow:0 6px 16px rgba(6,26,56,.07);transition:.15s}
+.ag-pay button[aria-pressed="true"]{border:2px solid #0b3d82;box-shadow:0 10px 24px rgba(11,61,130,.2)}
+.ag-pay button[aria-pressed="true"]::after{content:"\2713";position:absolute;top:-8px;right:-6px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#061a38,#0b3d82);color:#fff;font-size:12px;line-height:22px}
+.ag-pay .mark{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:42px}
+.ag-pay .mark img{max-width:100%;max-height:42px;min-width:0;object-fit:contain}
+.ag-pay .mark svg{width:30px;height:30px;stroke:#0b3d82;fill:none;stroke-width:1.8}
+.ag-pay .mark:has(img) svg{display:none}
+#sumTotal{white-space:nowrap}
+</style>
 </head>
 <body>
 
@@ -2267,7 +2278,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
           </div>
           <div class="payment-grid">
             <div>
-              <p style="font-size:13px;line-height:1.6;margin:0">For paid plans, we create your school account and then open Flutterwave's secure checkout. Choose <strong>MTN, Airtel or Visa / Mastercard</strong> there and approve the payment. Your term switches on automatically.</p>
+              <div class="ag-pay" role="group" aria-label="Payment method"><button type="button" data-method="mtn" aria-pressed="true"><span class="mark"><img src="./logos/mtn.png" alt="" onerror="this.remove()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>MTN MoMo</button><button type="button" data-method="airtel" aria-pressed="false"><span class="mark"><img src="./logos/airtel.png" alt="" onerror="this.remove()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>Airtel Money</button><button type="button" data-method="card" aria-pressed="false"><span class="mark"><img src="./logos/visa.png" alt="" onerror="this.remove()"><img src="./logos/mastercard.png" alt="" onerror="this.remove()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg></span>Card<small style="display:block;font-size:10px;font-weight:600;opacity:.7">Visa · Mastercard</small></button></div><div id="payPanel" style="margin:0 0 12px;padding:16px;border:1.5px solid #0b3d82;border-radius:14px;background:#fff;color:#061a38"><strong id="payPanelTitle" style="display:block;font-size:13.5px"></strong><p id="payPanelText" style="font-size:12.5px;line-height:1.55;margin:6px 0 12px"></p><button type="button" id="payPanelBtn" class="btn-primary" style="width:100%"></button></div><p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:0">Choose how to pay. We create your school account, then open secure checkout. Your term switches on automatically.</p>
             </div>
             <div class="card" style="padding:16px">
               <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px">Registration Billing Summary</div>
@@ -3212,26 +3223,53 @@ $("clearSubBtn").addEventListener("click",()=>{selectedSubs.clear();renderSubjec
 loadSubjects();
 
 const PLAN_PRICES={standard:50000,large:100000};   /* UGX per term — change prices here */
-let currentPlan="trial";
+let currentPlan="trial", currentMethod="mtn";
 function updateBillingSummary(){
   document.querySelectorAll("#planCards .plan-card").forEach(c=>c.classList.toggle("active",c.dataset.plan===currentPlan));
   $("payStudioTitle").textContent = currentPlan==="trial" ? "Payment After Your Free Trial" : "Secure Payment";
   $("sumPlan").textContent = currentPlan==="trial" ? "1 Month Free Trial" : currentPlan==="large" ? "Large School" : "Standard School";
-  $("sumMethod").textContent = currentPlan==="trial" ? "None required today" : "Flutterwave";
+  $("sumMethod").textContent = currentPlan==="trial" ? "None required today" : { mtn: "MTN MoMo", airtel: "Airtel Money", card: "Visa / Mastercard" }[currentMethod];
   $("sumTotal").textContent = currentPlan==="trial" ? "UGX 0" : "UGX " + (PLAN_PRICES[currentPlan] || PLAN_PRICES.standard).toLocaleString("en-US") + " / term";
+  const isCard=currentMethod==="card", free=currentPlan==="trial";
+  $("payPanel").classList.toggle("hidden",free);
+  $("payPanelTitle").textContent=isCard?"Pay by card":"Pay by "+(currentMethod==="mtn"?"MTN MoMo":"Airtel Money");
+  $("payPanelText").textContent=(isCard?"Card number, expiry date and CVV are entered in Flutterwave's secure form.":"Your mobile money number is entered in Flutterwave's secure form.")+" Fill in the school details above first, because your account is created before payment.";
+  $("payPanelBtn").textContent=isCard?"Enter card details →":"Enter mobile money number →";
   $("regSubmitBtn").textContent = currentPlan!=="trial"
     ? ($("requireOtpChk")?.checked ? "Verify Email, Then Pay →" : "Create Account & Pay →")
     : ($("requireOtpChk")?.checked ? "Send Verification Code →" : "Create School Account & Activate Login →");
 }
 document.querySelectorAll("#planCards .plan-card").forEach(c=>c.addEventListener("click",()=>{currentPlan=c.dataset.plan;updateBillingSummary();}));
+document.querySelectorAll(".ag-pay [data-method]").forEach(b=>b.addEventListener("click",()=>{currentMethod=b.dataset.method;if(currentPlan==="trial") currentPlan="standard";document.querySelectorAll(".ag-pay [data-method]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));updateBillingSummary();}));
+$("payPanelBtn").addEventListener("click",()=>$("schoolRegForm").requestSubmit($("regSubmitBtn")));
 $("requireOtpChk")?.addEventListener("change",updateBillingSummary);
 updateBillingSummary();
 
 /* ---- automatic payment: the server sets the price and confirms the money ---- */
-async function agStartPayment(plan){
-  const r=await sb.functions.invoke("flw-pay",{body:{action:"start",plan,return_url:location.origin+location.pathname}});
-  if(r.error||!r.data?.link) throw new Error(await extractFnError(r,"Could not open checkout."));
-  location.href=r.data.link;
+  /* Flutterwave's secure form opens on this page; card details never touch our code */
+  function agCheckout(d, method) {
+    return new Promise(function (resolve, reject) {
+      function open() {
+        var done = false, modal = window.FlutterwaveCheckout({
+          public_key: "FLWPUBK_TEST-9f970acf56a7c5bd3640365710467eca-X", tx_ref: d.tx_ref, amount: d.amount, currency: "UGX",
+          payment_options: method === "card" ? "card" : "mobilemoneyuganda", customer: d.customer,
+          customizations: { title: "Access UG", description: "School subscription for one term" },
+          callback: function () { done = true; if (modal && modal.close) modal.close(); resolve(d.tx_ref); },
+          onclose: function () { if (!done) resolve(d.tx_ref); }
+        });
+      }
+      if (window.FlutterwaveCheckout) return open();
+      var s = document.createElement("script"); s.src = "https://checkout.flutterwave.com/v3.js"; s.onload = open;
+      s.onerror = function () { s.remove(); reject(new Error("Could not load the payment form. Check your internet.")); };
+      document.head.appendChild(s);
+    });
+  }
+async function agStartPayment(plan, method){
+  const r=await sb.functions.invoke("flw-pay",{body:{action:"start",inline:true,plan,method}});
+  if(r.error||!r.data?.tx_ref) throw new Error(await extractFnError(r,"Could not open the payment form."));
+  const ref=await agCheckout(r.data,method);
+  const v=await sb.functions.invoke("flw-pay",{body:{action:"verify",tx_ref:ref}});
+  return Boolean(v.data?.paid);
 }
 setTimeout(async function agPaymentReturn(){
   const q=new URLSearchParams(location.search), ref=q.get("tx_ref");
@@ -3434,8 +3472,8 @@ async function finalizeSchoolAccount(session, payload, password){
     );
   }
   if(payload?.pay_plan){
-    try{ await agStartPayment(payload.pay_plan); return; }
-    catch(err){ alert("Your school account was created, but checkout did not open: "+err.message+" Sign in and pay from the Subscription page."); }
+    try{ const paid=await agStartPayment(payload.pay_plan, payload.pay_method); alert(paid?"Payment received. Your term is active.":"Your school account is created but no payment was confirmed. Sign in and pay from the Subscription page."); }
+    catch(err){ alert("Your school account was created, but the payment could not be completed: "+err.message+" Sign in and pay from the Subscription page."); }
   }
   await sb.auth.signOut();
 
@@ -3475,7 +3513,7 @@ $("schoolRegForm").addEventListener("submit",async e=>{
     district:$("regDistrict").value.trim(), location:$("regLocation").value.trim(),
     head_teacher:$("regHead").value.trim(), phone:$("regPhone").value.trim(),
     school_type:$("regType").value, estimated_users:users, academic_year:yr,
-    classes, subject_ids:[...selectedSubs], subscription_plan:"trial", pay_plan: currentPlan==="trial" ? "" : currentPlan,
+    classes, subject_ids:[...selectedSubs], subscription_plan:"trial", pay_plan: currentPlan==="trial" ? "" : currentPlan, pay_method: currentMethod,
     accepted_terms_at: new Date().toISOString(), terms_accepted: true,
     privacy_version: "1.0", terms_version: CURRENT_TERMS_VERSION
   };
