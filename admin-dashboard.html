@@ -21768,7 +21768,7 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
 </style>
 <script id="agSub">
 (function () {
-  var st = null, $ = function (i) { return document.getElementById(i); }, sb = function () { return window.supabaseClient; };
+  var st = null, note = "", checked = false, $ = function (i) { return document.getElementById(i); }, sb = function () { return window.supabaseClient; };
   var IS_SCHOOL = /school-dashboard/.test(location.pathname), IS_ADMIN = /admin-dashboard/.test(location.pathname);
   function h(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function day(d) { return new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }); }
@@ -21780,11 +21780,10 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
   /* school page */
   function school() {
     var host = $("sxSchool"); if (!host || !st || !st.next) return;
-    var a = st.active, n = st.next, pay = st.pay_to || {}, hist = st.history || [];
-    var waiting = hist.find(function (x) { return x.status === "pending" && x.year === n.year && x.term === n.term; });
+    var a = st.active, n = st.next, hist = st.history || [];
     var pct = a ? Math.max(0, Math.min(100, 100 * diff(st.today, a.ends_on) / Math.max(1, diff(a.access_from, a.ends_on)))) : 0;
     var hero = a ? '<h2>Term ' + a.term + ', ' + a.year + ' is active</h2><div class="n">' + diff(st.today, a.ends_on) + '</div><p>days left (' + left(st.today, a.ends_on) + '). Ends ' + day(a.ends_on) + '.</p><div class="sx-bar"><i style="width:' + pct + '%"></i></div>'
-      : '<h2>No active subscription</h2><div class="n">0</div><p>days left. ' + (st.frozen ? "Your school is read only until payment is confirmed." : "Renew for Term " + n.term + ", " + n.year + ".") + '</p>';
+      : '<h2>No active subscription</h2><div class="n">0</div><p>days left. ' + (st.frozen ? "Your school is read only until you pay." : "Renew for Term " + n.term + ", " + n.year + ".") + '</p>';
     var terms = [["1", "1 Jan to 5 May"], ["2", "6 May to 30 Aug"], ["3", "1 Sep to 15 Dec"]].map(function (t) {
       var p = hist.find(function (x) { return x.term == t[0] && x.year === n.year; });
       return '<div class="sx-card' + (n.term == t[0] ? " on" : "") + '"><h3>Term ' + t[0] + '</h3><small>' + t[1] + ' ' + n.year + '</small>' + (p ? '<span class="sx-pill ' + p.status + '">' + h(p.status) + '</span>' : '<small>Not paid</small>') + '</div>';
@@ -21792,39 +21791,49 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
     var plans = [[50000, "Standard", "Fewer than 1,000 users"], [100000, "Large school", "1,000 or more learners and staff"]].map(function (p) {
       return '<div class="sx-card' + (st.price === p[0] ? " on" : "") + '"><h3>' + p[1] + '</h3><div class="n">' + money(p[0]) + '</div><small>per term. ' + p[2] + '.</small>' + (st.price === p[0] ? '<span class="sx-pill active">Your plan</span>' : "") + '</div>';
     }).join("");
-    var nums = [pay.mtn_number && "MTN " + pay.mtn_number, pay.airtel_number && "Airtel " + pay.airtel_number].filter(Boolean).join(" · ");
-    var form = waiting ? '<span class="sx-pill pending">Waiting for approval</span><small>Transaction ' + h(waiting.reference) + ' was sent to Access UG.</small>'
-      : '<small>Send ' + money(st.price) + (nums ? " to " + h(nums) + (pay.account_name ? " (" + h(pay.account_name) + ")" : "") : ". Ask Access UG for the payment number: jkaliisa256@outlook.com") + ', then enter the details.</small>'
-      + '<select id="sxMethod" aria-label="Payment method"><option>MTN Mobile Money</option><option>Airtel Money</option><option>Visa / Mastercard</option></select><input id="sxPhone" type="tel" placeholder="Phone number you paid from" aria-label="Phone number"><input id="sxRef" placeholder="Transaction ID" aria-label="Transaction ID"><button type="button" id="sxSend">Send renewal</button><div class="sx-err" id="sxErr" role="alert"></div>';
+    var form = '<small>Pay ' + money(st.price) + ' with MTN, Airtel or Visa / Mastercard. Your term activates automatically.</small><button type="button" id="sxPay">Pay ' + money(st.price) + ' now</button><div class="sx-err" id="sxErr" role="alert">' + h(note) + '</div>';
     host.innerHTML = '<div class="sx-hero">' + hero + '<p>' + h(st.school.name) + ', ID ' + h(st.school.code || st.school_id) + '</p></div><div class="sx-grid">' + terms + '</div><div class="sx-grid">' + plans + '</div><div class="sx-card"><h3>Renew Term ' + n.term + ', ' + n.year + '</h3>' + form + '</div>'
       + hist.map(function (x) { return '<div class="sx-card"><span class="sx-pill ' + x.status + '">' + h(x.status) + '</span><small>Term ' + x.term + ', ' + x.year + ' · ' + money(x.amount_ugx) + ' · ' + h(x.method) + ' · ' + h(x.reference) + (x.admin_note ? "<br>" + h(x.admin_note) : "") + '</small></div>'; }).join("");
-    var b = $("sxSend"); if (b) b.onclick = async function () {
-      b.disabled = true;
-      try { await call("sub_request", { p_method: $("sxMethod").value, p_phone: $("sxPhone").value, p_reference: $("sxRef").value }); await check(); }
-      catch (e) { $("sxErr").textContent = e.message; b.disabled = false; }
+    var b = $("sxPay"); if (b) b.onclick = async function () {
+      b.disabled = true; b.textContent = "Opening secure checkout...";
+      try { var d = await pay({ action: "start", return_url: location.origin + location.pathname }); location.href = d.link; }
+      catch (e) { $("sxErr").textContent = e.message; b.disabled = false; b.textContent = "Try again"; }
     };
+  }
+  async function pay(body) {
+    var r = await sb().functions.invoke("flw-pay", { body: body });
+    if (r.error) { var msg = r.error.message; try { msg = (await r.error.context.json()).error || msg; } catch (e) {} throw new Error(msg); }
+    return r.data;
+  }
+  /* back from checkout, or a payment made before the browser was closed */
+  async function confirmPayment() {
+    var ref = new URLSearchParams(location.search).get("tx_ref");
+    try {
+      if (ref && ref.indexOf("AG-") === 0) {
+        var d = await pay({ action: "verify", tx_ref: ref });
+        note = d.paid ? "Payment received. Your term is active." : "Payment not confirmed. If money left your account, open this page again shortly.";
+        history.replaceState({}, document.title, location.pathname);
+        if (window.showPage) window.showPage("subscription");
+      } else if (st && st.role === "school") await pay({ action: "check" });
+    } catch (e) { console.warn("[payment]", e); }
   }
 
   /* admin page */
   async function admin() {
     var page = $("subscriptions"); if (!page || !page.classList.contains("active") || page.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return;
     var d; try { d = await call("sub_admin_list"); } catch (e) { console.warn(e); return; }
-    var c = d.config, list = d.schools || [], pend = 0;
+    var c = d.config, list = d.schools || [];
     var cards = list.map(function (s) {
-      var a = s.active, reqs = s.requests.filter(function (r) { if (r.status === "pending") pend++; return true; });
-      return { w: reqs.some(function (r) { return r.status === "pending"; }) ? 0 : 1, html: '<div class="sx-card"><span class="sx-pill ' + (a ? "active" : "") + '">' + (a ? "Active, " + diff(new Date().toISOString().slice(0, 10), a.ends_on) + " days left" : "Not subscribed") + '</span><h3 style="margin-top:10px">' + h(s.name) + '</h3><small>Code ' + h(s.code) + '<br>ID ' + h(s.id) + '<br>' + money(s.price) + ' per term' + (a ? "<br>Term " + a.term + " ends " + day(a.ends_on) : "") + '</small>'
-        + reqs.slice(0, 3).map(function (r) { return '<hr style="border:0;border-top:1px solid var(--line,#e2e8f0)"><span class="sx-pill ' + r.status + '">' + h(r.status) + '</span><small>Term ' + r.term + ', ' + r.year + ' · ' + money(r.amount_ugx) + '<br>' + h(r.method) + ' · ' + h(r.payer_phone) + '<br>Transaction ' + h(r.reference) + '<br>' + new Date(r.requested_at).toLocaleString("en-GB") + '</small>' + (r.status === "pending" ? '<button type="button" data-ok="' + r.id + '">Approve</button> <button type="button" class="alt" data-no="' + r.id + '">Reject</button>' : ""); }).join("") + '</div>' };
-    }).sort(function (x, y) { return x.w - y.w; });
-    page.innerHTML = '<div class="sx"><div class="sx-hero"><h2>School subscriptions</h2><div class="n">' + list.filter(function (s) { return s.covered; }).length + ' / ' + list.length + '</div><p>schools active. ' + pend + ' payment(s) to verify.</p></div>'
-      + '<div class="sx-card"><h3>Payment details and lock</h3><input id="sxMtn" placeholder="MTN number schools pay to" value="' + h(c.mtn_number) + '"><input id="sxAir" placeholder="Airtel number" value="' + h(c.airtel_number) + '"><input id="sxName" placeholder="Registered account name" value="' + h(c.account_name) + '"><select id="sxOn"><option value="0">Lock off: unpaid schools keep working</option><option value="1"' + (c.enforced ? " selected" : "") + '>Lock on: unpaid schools are frozen</option></select><button type="button" id="sxSave">Save settings</button><div class="sx-err" id="sxMsg" role="alert"></div></div>'
-      + '<div class="sx-grid">' + cards.map(function (x) { return x.html; }).join("") + '</div></div>';
-    var badge = $("navSubReqCount"); if (badge) { badge.textContent = pend; badge.style.display = pend ? "" : "none"; }
+      var a = s.active;
+      return '<div class="sx-card"><span class="sx-pill ' + (a ? "active" : "") + '">' + (a ? "Active, " + diff(new Date().toISOString().slice(0, 10), a.ends_on) + " days left" : "Not subscribed") + '</span><h3 style="margin-top:10px">' + h(s.name) + '</h3><small>Code ' + h(s.code) + '<br>' + money(s.price) + ' per term' + (a ? "<br>Term " + a.term + " ends " + day(a.ends_on) : "") + '</small>'
+        + s.requests.slice(0, 3).map(function (r) { return '<hr style="border:0;border-top:1px solid var(--line,#e2e8f0)"><span class="sx-pill ' + r.status + '">' + h(r.status) + '</span><small>Term ' + r.term + ', ' + r.year + ' · ' + money(r.amount_ugx) + '<br>' + h(r.method) + '<br>' + h(r.reference) + '<br>' + new Date(r.reviewed_at || r.requested_at).toLocaleString("en-GB") + '</small>'; }).join("") + '</div>';
+    });
+    page.innerHTML = '<div class="sx"><div class="sx-hero"><h2>School subscriptions</h2><div class="n">' + list.filter(function (s) { return s.covered; }).length + ' / ' + list.length + '</div><p>schools active. Payments are confirmed automatically by Flutterwave.</p></div>'
+      + '<div class="sx-card"><h3>Subscription lock</h3><select id="sxOn"><option value="0">Lock off: unpaid schools keep working</option><option value="1"' + (c.enforced ? " selected" : "") + '>Lock on: unpaid schools are frozen</option></select><button type="button" id="sxSave">Save</button><div class="sx-err" id="sxMsg" role="alert"></div></div>'
+      + '<div class="sx-grid">' + cards.join("") + '</div></div>';
+    var badge = $("navSubReqCount"); if (badge) { badge.style.display = "none"; }
     var fail = function (e) { $("sxMsg").textContent = e.message; $("sxMsg").scrollIntoView({ block: "center" }); };
-    $("sxSave").onclick = async function () { try { await call("sub_admin_config", { p_enforced: $("sxOn").value === "1", p_mtn: $("sxMtn").value, p_airtel: $("sxAir").value, p_name: $("sxName").value }); document.activeElement.blur(); await admin(); $("sxMsg").textContent = "Settings saved"; } catch (e) { fail(e); } };
-    page.querySelectorAll("[data-ok],[data-no]").forEach(function (b) { b.onclick = async function () {
-      b.disabled = true;
-      try { await call("sub_admin_review", { p_id: b.dataset.ok || b.dataset.no, p_approve: !!b.dataset.ok }); await admin(); } catch (e) { fail(e); b.disabled = false; }
-    }; });
+    $("sxSave").onclick = async function () { try { await call("sub_admin_config", { p_enforced: $("sxOn").value === "1", p_mtn: c.mtn_number, p_airtel: c.airtel_number, p_name: c.account_name }); document.activeElement.blur(); await admin(); $("sxMsg").textContent = "Settings saved"; } catch (e) { fail(e); } };
   }
 
   /* gate for every dashboard */
@@ -21852,6 +21861,7 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
       if (IS_ADMIN) return admin();
       try { st = await call("sub_status"); localStorage.setItem("ag_sub", JSON.stringify({ u: u.id, s: st })); }
       catch (e) { var c = JSON.parse(localStorage.getItem("ag_sub") || "null"); if (!c || c.u !== u.id) return; st = c.s; }
+      if (!checked) { checked = true; await confirmPayment(); try { st = await call("sub_status"); } catch (e) {} }
       lock(); if (!(document.activeElement && /^sx/.test(document.activeElement.id))) school();
     } catch (e) { console.warn("[subscription]", e); }
   }
@@ -21861,7 +21871,7 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
   function hook() {
     var c = sb(); if (hooked || !c || !c.functions) return; hooked = true;
     var f = c.functions, inv = f.invoke.bind(f);
-    try { Object.defineProperty(c, "functions", { configurable: true, value: { invoke: function (n, o) { return st && st.frozen && !/^access-ai/.test(n) ? Promise.resolve({ data: null, error: { message: "Subscription expired. Renew to make changes." } }) : inv(n, o); } } }); } catch (e) {}
+    try { Object.defineProperty(c, "functions", { configurable: true, value: { invoke: function (n, o) { return st && st.frozen && !/^(access-ai|flw-pay)/.test(n) ? Promise.resolve({ data: null, error: { message: "Subscription expired. Renew to make changes." } }) : inv(n, o); } } }); } catch (e) {}
   }
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('[data-page="subscriptions"],[data-page="subscription"]')) setTimeout(check, 50); });
   setTimeout(function () { hook(); check(); }, 900); setInterval(function () { if (!document.hidden) { hook(); check(); } }, 20000);

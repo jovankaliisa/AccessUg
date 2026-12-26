@@ -2244,7 +2244,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
 
       <div class="card">
         <h3 style="font-size:18px;margin-bottom:4px">04. Subscription &amp; Payment Options</h3>
-        <p style="font-size:12px;color:var(--muted)">Start risk-free with a 1-month free trial or preview Mobile Money and Card term billing options.</p>
+        <p style="font-size:12px;color:var(--muted)">Start risk-free with a 1-month free trial or pay a full term now with Mobile Money or card. Your term activates automatically.</p>
         <div class="plan-grid" id="planCards">
           <button type="button" class="plan-card trial active" data-plan="trial">
             <div><strong style="font-size:14px">1 Month Free Trial</strong><div class="font-mono" style="font-size:24px;font-weight:800;color:var(--green);margin:8px 0">FREE</div><p style="font-size:12px;color:var(--muted)">Full access for 30 days with zero payment required today.</p></div>
@@ -2263,28 +2263,11 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
         <div class="payment-studio">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <strong id="payStudioTitle" style="font-size:14px">Available Payment Options After Trial (Preview)</strong>
-            <span style="font-size:11.5px;font-weight:700;color:var(--blue)">Flutterwave-Ready Checkout</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--blue)">Secured by Flutterwave</span>
           </div>
           <div class="payment-grid">
             <div>
-              <div class="method-cards" id="methodCards">
-                <button type="button" class="method-card active" data-method="MTN Mobile Money"><strong style="display:block;font-size:12px">MTN Mobile Money</strong><span style="font-size:11px;color:var(--muted)">UGX MoMo Push</span></button>
-                <button type="button" class="method-card" data-method="Airtel Money"><strong style="display:block;font-size:12px">Airtel Money</strong><span style="font-size:11px;color:var(--muted)">UGX Instant PIN</span></button>
-                <button type="button" class="method-card" data-method="Credit/Debit Card"><strong style="display:block;font-size:12px">Visa / Mastercard</strong><span style="font-size:11px;color:var(--muted)">UGX Card Checkout</span></button>
-              </div>
-              <div id="momoFields" class="field">
-                <label for="momoPhoneInput">Mobile Money Phone Number</label>
-                <input id="momoPhoneInput" type="tel" placeholder="e.g. +256 772 000 000">
-              </div>
-              <div id="cardFields" class="hidden">
-                <div class="reg-grid">
-                  <div class="field" style="grid-column:1/-1"><label for="cardNumInput">Card Number</label><input id="cardNumInput" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="1234 5678 9012 3456"><small id="cardBrand" style="color:var(--muted);font-size:11.5px"></small></div>
-                  <div class="field"><label for="cardExpInput">Expiry Date</label><input id="cardExpInput" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/YY"></div>
-                  <div class="field"><label for="cardCvcInput">CVC / CVV</label><input id="cardCvcInput" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="•••"></div>
-                </div>
-                <p id="cardErr" class="hidden" style="color:#b42318;font-size:12.5px;font-weight:600;margin:6px 0 0"></p>
-                <p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">🔒 Your card details are only checked on this device. They are not saved or sent to our database.</p>
-              </div>
+              <p style="font-size:13px;line-height:1.6;margin:0">For paid plans, we create your school account and then open Flutterwave's secure checkout. Choose <strong>MTN, Airtel or Visa / Mastercard</strong> there and approve the payment. Your term switches on automatically.</p>
             </div>
             <div class="card" style="padding:16px">
               <div style="font-size:12px;font-weight:700;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px">Registration Billing Summary</div>
@@ -3229,42 +3212,38 @@ $("clearSubBtn").addEventListener("click",()=>{selectedSubs.clear();renderSubjec
 loadSubjects();
 
 const PLAN_PRICES={standard:50000,large:100000};   /* UGX per term — change prices here */
-let currentPlan="trial", currentMethod="MTN Mobile Money";
+let currentPlan="trial";
 function updateBillingSummary(){
   document.querySelectorAll("#planCards .plan-card").forEach(c=>c.classList.toggle("active",c.dataset.plan===currentPlan));
-  document.querySelectorAll("#methodCards .method-card").forEach(c=>c.classList.toggle("active",c.dataset.method===currentMethod));
-  $("momoFields").classList.toggle("hidden", currentMethod==="Credit/Debit Card");
-  $("cardFields").classList.toggle("hidden", currentMethod!=="Credit/Debit Card");
-  $("payStudioTitle").textContent = currentPlan==="trial" ? "Available Payment Options After Trial (Preview)" : "Complete Payment Method Details";
+  $("payStudioTitle").textContent = currentPlan==="trial" ? "Payment After Your Free Trial" : "Secure Payment";
   $("sumPlan").textContent = currentPlan==="trial" ? "1 Month Free Trial" : currentPlan==="large" ? "Large School" : "Standard School";
-  $("sumMethod").textContent = currentPlan==="trial" ? "None required today" : currentMethod;
+  $("sumMethod").textContent = currentPlan==="trial" ? "None required today" : "Flutterwave";
   $("sumTotal").textContent = currentPlan==="trial" ? "UGX 0" : "UGX " + (PLAN_PRICES[currentPlan] || PLAN_PRICES.standard).toLocaleString("en-US") + " / term";
   $("regSubmitBtn").textContent = currentPlan!=="trial"
-    ? "Continue to Payment Options →"
+    ? ($("requireOtpChk")?.checked ? "Verify Email, Then Pay →" : "Create Account & Pay →")
     : ($("requireOtpChk")?.checked ? "Send Verification Code →" : "Create School Account & Activate Login →");
 }
 document.querySelectorAll("#planCards .plan-card").forEach(c=>c.addEventListener("click",()=>{currentPlan=c.dataset.plan;updateBillingSummary();}));
-document.querySelectorAll("#methodCards .method-card").forEach(c=>c.addEventListener("click",()=>{currentMethod=c.dataset.method;updateBillingSummary();}));
 $("requireOtpChk")?.addEventListener("change",updateBillingSummary);
 updateBillingSummary();
 
-/* ---- card details: formatted + validated on this device only (never stored, never sent anywhere) ---- */
-const cardDigits=()=>($("cardNumInput").value||"").replace(/\D/g,"");
-function cardBrand(d){ if(/^4/.test(d)) return "Visa"; if(/^(5[1-5]|2(2[2-9]|[3-6]|7[01]|720))/.test(d)) return "Mastercard"; if(/^3[47]/.test(d)) return "American Express"; return ""; }
-function luhnOk(d){ let sum=0,alt=false; for(let i=d.length-1;i>=0;i--){ let n=+d[i]; if(alt){ n*=2; if(n>9) n-=9; } sum+=n; alt=!alt; } return d.length>0 && sum%10===0; }
-function validateCard(){
-  const d=cardDigits(), b=cardBrand(d), exp=($("cardExpInput").value||"").trim(), cvc=($("cardCvcInput").value||"").replace(/\D/g,"");
-  if(d.length<13||d.length>19||!luhnOk(d)) return "Enter a valid card number.";
-  const m=/^(\d{2})\/(\d{2})$/.exec(exp); if(!m||+m[1]<1||+m[1]>12) return "Enter the expiry date as MM/YY.";
-  const now=new Date(), endOfMonth=new Date(2000+ +m[2], +m[1], 0, 23, 59, 59);
-  if(endOfMonth<now) return "This card has expired.";
-  const need=b==="American Express"?4:3; if(cvc.length!==need) return "Enter the "+need+"-digit security code (CVC).";
-  return "";
+/* ---- automatic payment: the server sets the price and confirms the money ---- */
+async function agStartPayment(plan){
+  const r=await sb.functions.invoke("flw-pay",{body:{action:"start",plan,return_url:location.origin+location.pathname}});
+  if(r.error||!r.data?.link) throw new Error(await extractFnError(r,"Could not open checkout."));
+  location.href=r.data.link;
 }
-$("cardNumInput")?.addEventListener("input",e=>{ const d=cardDigits().slice(0,19), amex=/^3[47]/.test(d); const g=amex?[4,6,5]:[4,4,4,4,3]; let out="",i=0; for(const n of g){ if(d.length>i) out+=(out?" ":"")+d.slice(i,i+n); i+=n; } e.target.value=out; $("cardBrand").textContent=cardBrand(d); $("cardErr").classList.add("hidden"); });
-$("cardExpInput")?.addEventListener("input",e=>{ let v=e.target.value.replace(/\D/g,"").slice(0,4); if(v.length>=2) v=v.slice(0,2)+"/"+v.slice(2); e.target.value=v; $("cardErr").classList.add("hidden"); });
-$("cardCvcInput")?.addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,"").slice(0,4); $("cardErr").classList.add("hidden"); });
-window.addEventListener("pagehide",()=>{ ["cardNumInput","cardExpInput","cardCvcInput"].forEach(id=>{ const el=$(id); if(el) el.value=""; }); });
+setTimeout(async function agPaymentReturn(){
+  const q=new URLSearchParams(location.search), ref=q.get("tx_ref");
+  if(!ref||!ref.startsWith("AG-")) return;
+  const show=(ok,title,text)=>{ showPage("overview","welcome"); $("verifyBannerHost").innerHTML='<div class="status-banner'+(ok?' success':'')+'"><div><strong>'+title+'</strong><div style="font-size:13px">'+text+'</div></div></div>'; };
+  show(false,"Checking your payment…","Please wait.");
+  let paid=false;
+  try{ const r=await sb.functions.invoke("flw-pay",{body:{action:"verify",tx_ref:ref}}); paid=Boolean(r.data?.paid); }catch(_){}
+  history.replaceState({},document.title,location.pathname);
+  if(paid) show(true,"Payment received. Your term is active.","Sign in to your School Portal with your email and password.");
+  else show(false,"Payment not confirmed yet","Your school account is saved. Sign in and open Subscription: it checks again, or you can pay there.");
+},600);
 
 let lastSentEmail="";
 let lastAuthMode="otp";
@@ -3454,6 +3433,10 @@ async function finalizeSchoolAccount(session, payload, password){
       "). Check Supabase Auth 'Secure password change' / Edge Function 'complete-school-trial', or use 'Forgot password?' with " + mail + "."
     );
   }
+  if(payload?.pay_plan){
+    try{ await agStartPayment(payload.pay_plan); return; }
+    catch(err){ alert("Your school account was created, but checkout did not open: "+err.message+" Sign in and pay from the Subscription page."); }
+  }
   await sb.auth.signOut();
 
   if(history.replaceState) history.replaceState({}, document.title, location.pathname);
@@ -3480,17 +3463,6 @@ $("schoolRegForm").addEventListener("submit",async e=>{
 
   if(!classes.length){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Add at least one class/stream.";return;}
   if(!selectedSubs.size){n.className="notice-box notice-error";n.classList.remove("hidden");n.textContent="Select at least one subject.";return;}
-  if(currentPlan!=="trial"){
-    if(currentMethod==="Credit/Debit Card"){
-      const ce=validateCard(); const el=$("cardErr");
-      if(ce){ el.textContent=ce; el.classList.remove("hidden"); n.className="notice-box notice-error"; n.classList.remove("hidden"); n.textContent=ce; return; }
-      el.classList.add("hidden");
-    }
-    n.className="notice-box notice-info"; n.classList.remove("hidden");
-    n.textContent=(currentMethod==="Credit/Debit Card"?"Card details look valid. ":"")+"Online payment is not switched on yet. Select the 1-Month Free Trial above to complete registration and email verification immediately.";
-    return;
-  }
-
   const email=$("regEmail").value.trim().toLowerCase();
   const pass=$("regPass").value;
   const sName=$("regName").value.trim();
@@ -3503,7 +3475,7 @@ $("schoolRegForm").addEventListener("submit",async e=>{
     district:$("regDistrict").value.trim(), location:$("regLocation").value.trim(),
     head_teacher:$("regHead").value.trim(), phone:$("regPhone").value.trim(),
     school_type:$("regType").value, estimated_users:users, academic_year:yr,
-    classes, subject_ids:[...selectedSubs], subscription_plan:"trial",
+    classes, subject_ids:[...selectedSubs], subscription_plan:"trial", pay_plan: currentPlan==="trial" ? "" : currentPlan,
     accepted_terms_at: new Date().toISOString(), terms_accepted: true,
     privacy_version: "1.0", terms_version: CURRENT_TERMS_VERSION
   };
