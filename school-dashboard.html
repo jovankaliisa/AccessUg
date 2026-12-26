@@ -21645,16 +21645,16 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
 <style id="agSubCss">
 .sx{font-family:var(--font-sans,Inter,sans-serif);color:var(--text,#0f172a);display:grid;gap:16px}
 .sx h2,.sx h3,.sx .n{font-family:var(--font-display,"Plus Jakarta Sans",sans-serif);letter-spacing:-.025em;margin:0}
-.sx-hero{padding:26px;border-radius:24px;color:#fff;background:radial-gradient(130% 130% at 100% 0,#1769d2,#0b2f6b 48%,#071a3d);box-shadow:0 22px 48px rgba(7,26,61,.28)}
+.sx-hero{padding:26px;border-radius:24px;color:#fff;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,#0b3d82));box-shadow:0 22px 48px rgba(7,26,61,.28)}
 .sx-hero h2{color:#fff;font-size:20px}.sx-hero p{margin:6px 0 0;color:#c4d6f5;font-size:13.5px}.sx-hero .n{font-size:clamp(52px,14vw,72px);font-weight:800;line-height:1;margin-top:18px}
 .sx-bar{height:8px;border-radius:4px;background:#ffffff2b;margin-top:18px}.sx-bar i{display:block;height:8px;border-radius:4px;background:#5ee0b0}
 .sx-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .sx-card{background:var(--surface,#fff);border:1px solid var(--line,#e2e8f0);border-radius:20px;padding:20px;box-shadow:0 10px 28px rgba(15,35,70,.07);min-width:0;overflow-wrap:anywhere}
-.sx-card.on{border:2px solid #1769d2;box-shadow:0 18px 40px rgba(23,105,210,.18)}
+.sx-plan{cursor:pointer}.sx-card.on{border:2px solid var(--navy2,#0b3d82);box-shadow:0 18px 40px rgba(6,26,56,.14)}
 .sx-card .n{font-size:30px;font-weight:800;margin:10px 0 2px}.sx small{display:block;color:var(--muted,#64748b);font-size:12.5px;line-height:1.55}
 .sx-pill{display:inline-block;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#fee2e2;color:#991b1b}.sx-pill.active{background:#d1fae5;color:#065f46}.sx-pill.pending{background:#fef3c7;color:#92400e}
 .sx input,.sx select{width:100%;min-height:46px;margin-top:10px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:inherit;font:500 14px var(--font-sans,Inter,sans-serif)}
-.sx button{min-height:46px;margin-top:12px;padding:0 18px;border:0;border-radius:12px;background:#1769d2;color:#fff;font:700 14px var(--font-sans,Inter,sans-serif);cursor:pointer}.sx button.alt{background:transparent;color:#b91c1c;border:1px solid #fca5a5}
+.sx button{min-height:46px;margin-top:12px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,#0b3d82));color:#fff;font:700 14px var(--font-sans,Inter,sans-serif);cursor:pointer}.sx button.alt{background:transparent;color:#b91c1c;border:1px solid #fca5a5}
 .sx-err{color:#b91c1c;font-size:13px;font-weight:600;margin-top:8px}
 .sx-lock{position:fixed;inset:0;z-index:2147483070;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:radial-gradient(130% 100% at 50% 0,#0b2f6b,#040e22);font-family:var(--font-sans,Inter,sans-serif)}
 .sx-lock h2{font:800 30px var(--font-display,"Plus Jakarta Sans",sans-serif);color:#fff;margin:0 0 10px}.sx-lock p{color:#c4d6f5;max-width:340px;margin:0 auto 22px;line-height:1.6}.sx-lock button{min-height:48px;padding:0 26px;border:0;border-radius:14px;background:#fff;color:#071a3d;font-weight:700}
@@ -21683,11 +21683,19 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
       return '<div class="sx-card' + (n.term == t[0] ? " on" : "") + '"><h3>Term ' + t[0] + '</h3><small>' + t[1] + ' ' + n.year + '</small>' + (p ? '<span class="sx-pill ' + p.status + '">' + h(p.status) + '</span>' : '<small>Not paid</small>') + '</div>';
     }).join("");
     var plans = [[50000, "Standard", "Fewer than 1,000 users"], [100000, "Large school", "1,000 or more learners and staff"]].map(function (p) {
-      return '<div class="sx-card' + (st.price === p[0] ? " on" : "") + '"><h3>' + p[1] + '</h3><div class="n">' + money(p[0]) + '</div><small>per term. ' + p[2] + '.</small>' + (st.price === p[0] ? '<span class="sx-pill active">Your plan</span>' : "") + '</div>';
+      var on = st.price === p[0];
+      return '<div class="sx-card sx-plan' + (on ? " on" : "") + '" role="button" tabindex="0" aria-pressed="' + on + '" data-plan="' + (p[0] === 100000 ? "large" : "standard") + '"><h3>' + p[1] + '</h3><div class="n">' + money(p[0]) + '</div><small>per term. ' + p[2] + '.</small><span class="sx-pill ' + (on ? "active" : "pending") + '">' + (on ? "Selected" : "Tap to choose") + '</span></div>';
     }).join("");
     var form = '<small>Pay ' + money(st.price) + ' with MTN, Airtel or Visa / Mastercard. Your term activates automatically.</small><button type="button" id="sxPay">Pay ' + money(st.price) + ' now</button><div class="sx-err" id="sxErr" role="alert">' + h(note) + '</div>';
-    host.innerHTML = '<div class="sx-hero">' + hero + '<p>' + h(st.school.name) + ', ID ' + h(st.school.code || st.school_id) + '</p></div><div class="sx-grid">' + terms + '</div><div class="sx-grid">' + plans + '</div><div class="sx-card"><h3>Renew Term ' + n.term + ', ' + n.year + '</h3>' + form + '</div>'
+    host.innerHTML = '<div class="sx-hero">' + hero + '<p>' + h(st.school.name) + ', ID ' + h(st.school.code || st.school_id) + '</p></div><div class="sx-grid">' + terms + '</div><div class="sx-grid">' + plans + '</div><div class="sx-card"><h3>Users allowed</h3><small>' + (st.usage ? st.usage.used + " in use. " + (st.usage.limit ? "Limit " + st.usage.limit + ". Pay for Large school to remove the limit." : "No limit (Large school paid).") : "Could not load the user count.") + '</small><div class="sx-err" id="sxPlanErr" role="alert"></div></div><div class="sx-card"><h3>Renew Term ' + n.term + ', ' + n.year + '</h3>' + form + '</div>'
       + hist.map(function (x) { return '<div class="sx-card"><span class="sx-pill ' + x.status + '">' + h(x.status) + '</span><small>Term ' + x.term + ', ' + x.year + ' · ' + money(x.amount_ugx) + ' · ' + h(x.method) + ' · ' + h(x.reference) + (x.admin_note ? "<br>" + h(x.admin_note) : "") + '</small></div>'; }).join("");
+    host.querySelectorAll("[data-plan]").forEach(function (card) {
+      card.onclick = async function () {
+        try { await call("sub_set_plan", { p_plan: card.dataset.plan }); note = ""; await check(); }
+        catch (e) { $("sxPlanErr").textContent = e.message; }
+      };
+      card.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.click(); } };
+    });
     var b = $("sxPay"); if (b) b.onclick = async function () {
       b.disabled = true; b.textContent = "Opening secure checkout...";
       try { var d = await pay({ action: "start", return_url: location.origin + location.pathname }); location.href = d.link; }
@@ -21756,6 +21764,7 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
       try { st = await call("sub_status"); localStorage.setItem("ag_sub", JSON.stringify({ u: u.id, s: st })); }
       catch (e) { var c = JSON.parse(localStorage.getItem("ag_sub") || "null"); if (!c || c.u !== u.id) return; st = c.s; }
       if (!checked) { checked = true; await confirmPayment(); try { st = await call("sub_status"); } catch (e) {} }
+      if (st.role === "school") { try { st.usage = await call("school_user_limit_status", { p_school_id: st.school_id }); } catch (e) {} }
       lock(); if (!(document.activeElement && /^sx/.test(document.activeElement.id))) school();
     } catch (e) { console.warn("[subscription]", e); }
   }
@@ -21763,9 +21772,10 @@ html.theme-dark .agx>div{background:#111a2b;color:#e8eefb}
   document.addEventListener("submit", function (e) { if (st && st.frozen) { e.preventDefault(); e.stopImmediatePropagation(); if (window.showPage) window.showPage("subscription"); } }, true);
   var hooked = false;
   function hook() {
-    var c = sb(); if (hooked || !c || !c.functions) return; hooked = true;
-    var f = c.functions, inv = f.invoke.bind(f);
-    try { Object.defineProperty(c, "functions", { configurable: true, value: { invoke: function (n, o) { return st && st.frozen && !/^(access-ai|flw-pay)/.test(n) ? Promise.resolve({ data: null, error: { message: "Subscription expired. Renew to make changes." } }) : inv(n, o); } } }); } catch (e) {}
+    var c = sb(); if (hooked || !c || !c.functions) return;
+    /* patch the method itself: replacing client.functions made the offline wrapper call itself forever */
+    var proto = Object.getPrototypeOf(c.functions), inv = proto && proto.invoke; if (!inv) return; hooked = true;
+    proto.invoke = function (n, o) { return st && st.frozen && !/^(access-ai|flw-pay)/.test(n) ? Promise.resolve({ data: null, error: { message: "Subscription expired. Renew to make changes." } }) : inv.call(this, n, o); };
   }
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest('[data-page="subscriptions"],[data-page="subscription"]')) setTimeout(check, 50); });
   setTimeout(function () { hook(); check(); }, 900); setInterval(function () { if (!document.hidden) { hook(); check(); } }, 20000);
