@@ -2301,13 +2301,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
         </span>
       </label>
 
-      <label class="card" style="display:flex;align-items:flex-start;gap:10px;padding:14px;cursor:pointer;font-size:12px">
-        <input type="checkbox" id="requireOtpChk" style="margin-top:2px;width:16px;height:16px">
-        <span>
-          <strong style="display:block">Verify via 6-digit email code first (requires Custom SMTP in Supabase)</strong>
-          <span style="color:var(--muted)">Leave unchecked to activate your school account immediately using your Supabase auto-confirm setting.</span>
-        </span>
-      </label>
+      
 
       <div style="display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap">
         <button type="button" class="btn-secondary" id="regResetBtn">Clear Form</button>
@@ -3241,13 +3235,12 @@ function updateBillingSummary(){
   $("payPanelText").textContent="Fill in the school details above first, because your account is created before payment.";
   $("payPanelBtn").textContent="Pay UGX "+(currentPlan==="large"?"100,000":"50,000")+" →";
   $("regSubmitBtn").textContent = currentPlan!=="trial"
-    ? ($("requireOtpChk")?.checked ? "Verify Email, Then Pay →" : "Create Account & Pay →")
-    : ($("requireOtpChk")?.checked ? "Send Verification Code →" : "Create School Account & Activate Login →");
+    ? "Verify Email, Then Pay →"
+    : "Send Verification Code →";
 }
 document.querySelectorAll("#planCards .plan-card").forEach(c=>c.addEventListener("click",()=>{currentPlan=c.dataset.plan;updateBillingSummary();}));
 document.querySelectorAll(".ag-pay [data-method]").forEach(b=>b.addEventListener("click",()=>{currentMethod=b.dataset.method;if(currentPlan==="trial") currentPlan="standard";document.querySelectorAll(".ag-pay [data-method]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));updateBillingSummary();}));
 $("payPanelBtn").addEventListener("click",()=>$("schoolRegForm").requestSubmit($("regSubmitBtn")));
-$("requireOtpChk")?.addEventListener("change",updateBillingSummary);
 updateBillingSummary();
 
 /* ---- automatic payment: the server sets the price and confirms the money ---- */
@@ -3506,14 +3499,12 @@ $("schoolRegForm").addEventListener("submit",async e=>{
     privacy_version: "1.0", terms_version: CURRENT_TERMS_VERSION
   };
 
-  btn.disabled=true; btn.textContent="Creating school account...";
+  btn.disabled=true; btn.textContent="Sending verification code...";
   localStorage.setItem(PENDING_KEY, JSON.stringify(payload));
   savePendingPassword(pass);
 
   const redir = getVerifyRedirectUrl();
-  const forceOtp = Boolean($("requireOtpChk")?.checked);
   try{
-    if(forceOtp){
       lastAuthMode = "otp";
       const otpRes = await sb.auth.signInWithOtp({
         email,
@@ -3533,66 +3524,6 @@ $("schoolRegForm").addEventListener("submit",async e=>{
         "We sent a verification code and confirmation link to " + email + " for " + sName +
         ". Enter the code from your inbox below (or click the link in the email) to activate your school account.";
       startResendCooldown(60);
-      return;
-    }
-
-    lastAuthMode = "signup";
-    const signup = await sb.auth.signUp({
-      email,
-      password: pass,
-      options: {
-        emailRedirectTo: redir,
-        data: { role: "school", school_name: sName }
-      }
-    });
-
-    let authSession = signup.data?.session || null;
-    let authUser = signup.data?.user || null;
-    const alreadyExists =
-      (signup.error && /already registered|already exists|user exists/i.test(signup.error.message || "")) ||
-      (!signup.error && authUser && Array.isArray(authUser.identities) && authUser.identities.length === 0);
-
-    if(alreadyExists){
-      const signin = await sb.auth.signInWithPassword({ email, password: pass });
-      if(!signin.error && signin.data?.session && signin.data?.user){
-        authSession = signin.data.session;
-        authUser = signin.data.user;
-      } else {
-        // Recover unconfirmed or passwordless earlier OTP registration by sending a verification code
-        lastAuthMode = "otp";
-        const recoveryOtp = await sb.auth.signInWithOtp({
-          email,
-          options: { shouldCreateUser: false, emailRedirectTo: redir }
-        });
-        if(!recoveryOtp.error){
-          lastSentEmail = email;
-          $("schoolRegForm").classList.add("hidden");
-          $("verificationSentScreen").classList.remove("hidden");
-          $("otpCodeInput").value = "";
-          $("resendMsg").classList.add("hidden");
-          $("verificationSentCopy").textContent =
-            "An earlier registration attempt exists for " + email + ". Enter the verification code sent to your inbox to confirm ownership, set your chosen password, and activate your school.";
-          startResendCooldown(60);
-          return;
-        }
-        throw new Error("This email already has an account from an earlier attempt. Enter the original password for this email, or use Forgot password on Sign In to reset it.");
-      }
-    } else if(signup.error){
-      throw signup.error;
-    } else if(authUser && !authSession){
-      lastSentEmail = email;
-      $("schoolRegForm").classList.add("hidden");
-      $("verificationSentScreen").classList.remove("hidden");
-      $("otpCodeInput").value = "";
-      $("resendMsg").classList.add("hidden");
-      $("verificationSentCopy").textContent =
-        "Confirmation required: enter the verification code or click the link sent to " + email + ".";
-      startResendCooldown(60);
-      return;
-    }
-
-    if(!authSession || !authUser) throw new Error("No active session created. Please try again.");
-    await finalizeSchoolAccount(authSession, payload, pass);
   }catch(err){
     n.className="notice-box notice-error";
     n.classList.remove("hidden");
