@@ -2275,7 +2275,7 @@ html.dark .ai-hm-act.primary{color:#fecaca;border-color:rgba(248,113,113,.45)}
         <div class="payment-studio">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <strong id="payStudioTitle" style="font-size:14px">Available Payment Options After Trial (Preview)</strong>
-            <span style="font-size:11.5px;font-weight:700;color:var(--blue)">MobiGate · Test mode (no money moves)</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--blue)">MobiGate · Live Mobile Money</span>
           </div>
           <div class="payment-grid">
             <div>
@@ -3253,8 +3253,23 @@ updateBillingSummary();
 /* ---- automatic payment: the server sets the price and confirms the money ---- */
 async function agStartPayment(plan, method, phone){
   const r=await sb.functions.invoke("flw-pay",{body:{action:"start",plan,method,phone}});
-  if(r.error||r.data?.error) throw new Error(await extractFnError(r,"The test payment failed."));
-  return Boolean(r.data?.paid);
+  if(r.error||r.data?.error) throw new Error(await extractFnError(r,"The payment could not be started."));
+  if(r.data?.paid) return true;
+  if(!r.data?.tx_ref) return false;
+  /* live mobile money: wait while the payer enters their PIN (about 2 minutes) */
+  const box=document.createElement("div"); box.setAttribute("role","status");
+  box.style.cssText="position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:rgba(6,26,56,.75)";
+  box.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:16px;padding:22px;max-width:360px;text-align:center"><strong>Check your phone</strong><p style="margin:8px 0 0">Enter your mobile money PIN to approve the payment. Keep this page open and do not pay again.</p></div>';
+  document.body.appendChild(box);
+  try{
+    for(let i=0;i<24;i++){
+      await new Promise(done=>setTimeout(done,5000));
+      const q=await sb.functions.invoke("flw-pay",{body:{action:"status",tx_ref:r.data.tx_ref}});
+      if(q.data?.failed) throw new Error("The payment was declined.");
+      if(q.data?.paid) return true;
+    }
+    return false;
+  } finally { box.remove(); }
 }
 let lastSentEmail="";
 let lastAuthMode="otp";
@@ -3445,7 +3460,7 @@ async function finalizeSchoolAccount(session, payload, password){
     );
   }
   if(payload?.pay_plan){
-    try{ const paid=await agStartPayment(payload.pay_plan, payload.pay_method, payload.pay_phone); alert(paid?"Test payment successful (no money moved). Your term is active.":"Your school account is created but no payment was confirmed. Sign in and pay from the Subscription page."); }
+    try{ const paid=await agStartPayment(payload.pay_plan, payload.pay_method, payload.pay_phone); alert(paid?"Payment received. Your term is active.":"Your school account is created, but the payment is not confirmed yet. If money left your phone, do not pay again: sign in and open the Subscription page."); }
     catch(err){ alert("Your school account was created, but the payment could not be completed: "+err.message+" Sign in and pay from the Subscription page."); }
   }
   await sb.auth.signOut();
