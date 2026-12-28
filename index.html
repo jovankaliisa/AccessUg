@@ -3245,6 +3245,17 @@ $("payPanelBtn").addEventListener("click",()=>$("schoolRegForm").requestSubmit($
 updateBillingSummary();
 
 /* ---- automatic payment: the server sets the price and confirms the money ---- */
+function agAskRetry(problem){
+  return new Promise(done=>{
+    const box=document.createElement("div"); box.setAttribute("role","alertdialog");
+    box.style.cssText="position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:24px;background:rgba(6,26,56,.75)";
+    box.innerHTML='<div style="background:#fff;color:#0f172a;border-radius:16px;padding:22px;width:100%;max-width:360px;text-align:center"><strong>Payment not completed</strong><p data-msg style="margin:8px 0"></p><p style="margin:0 0 14px;font-size:13px">If money left your phone, do not pay again.</p><button type="button" data-retry class="btn-primary" style="width:100%;margin-bottom:8px">Try payment again</button><button type="button" data-later style="width:100%;padding:12px">Pay later</button></div>';
+    box.querySelector("[data-msg]").textContent=problem;
+    box.querySelector("[data-retry]").onclick=()=>{box.remove();done(true);};
+    box.querySelector("[data-later]").onclick=()=>{box.remove();done(false);};
+    document.body.appendChild(box);
+  });
+}
 async function agStartPayment(plan, method, phone){
   const r=await sb.functions.invoke("flw-pay",{body:{action:"start",plan,method,phone}});
   if(r.error||r.data?.error) throw new Error(await extractFnError(r,"The payment could not be started."));
@@ -3453,9 +3464,12 @@ async function finalizeSchoolAccount(session, payload, password){
       "). Check Supabase Auth 'Secure password change' / Edge Function 'complete-school-trial', or use 'Forgot password?' with " + mail + "."
     );
   }
-  if(payload?.pay_plan){
-    try{ const paid=await agStartPayment(payload.pay_plan, payload.pay_method, payload.pay_phone); alert(paid?"Payment received. Your term is active.":"Your school account is created, but the payment is not confirmed yet. If money left your phone, do not pay again: sign in and open the Subscription page."); }
-    catch(err){ alert("Your school account was created, but the payment could not be completed: "+err.message+" Sign in and pay from the Subscription page."); }
+  let paidNow=false;
+  while(payload?.pay_plan && !paidNow){
+    let problem="The payment is not confirmed yet.";
+    try{ paidNow=await agStartPayment(payload.pay_plan, payload.pay_method, payload.pay_phone); }
+    catch(err){ problem=err.message; }
+    if(!paidNow && !(await agAskRetry(problem))) break;
   }
   await sb.auth.signOut();
 
@@ -3463,7 +3477,7 @@ async function finalizeSchoolAccount(session, payload, password){
   showPage("overview", "welcome");
   $("verifyBannerHost").innerHTML =
     '<div class="status-banner success">' +
-      '<div><strong>School Account Verified &amp; Created — You Can Login Now</strong>' +
+      '<div><strong>' + (paidNow ? 'Payment Received — You Can Login Now' : payload?.pay_plan ? 'Account Created — Payment Not Completed' : 'School Account Verified &amp; Created — You Can Login Now') + '</strong>' +
       '<div style="font-size:13px">Your school (' + esc(schoolRecord.name || payload?.school_name || mail) + ') is active with login email ' + esc(mail) + '.</div></div>' +
       '<button type="button" class="btn-primary" id="verifiedLoginNowBtn">Login to School Portal →</button>' +
     '</div>';
