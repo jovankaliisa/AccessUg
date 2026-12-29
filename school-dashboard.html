@@ -2471,6 +2471,7 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 </div>
 <button data-page="payroll" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><circle cx="12" cy="12" r="3"></circle></svg></span>Ugandan Payroll</button>
 <button data-page="reports" type="button"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>Reports &amp; Triage</button>
+<button data-page="help" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>Help &amp; Support</button>
 <div class="nav-group-label">Data &amp; Profiles</div>
 <button data-page="student-photos" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6"/></svg></span>Student Profiles &amp; Photos</button>
 <button data-page="excel-center" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13l6 6M15 13l-6 6"/></svg></span>Excel Center</button>
@@ -3006,6 +3007,12 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 <div class="empty" id="reportsTable">Loading reports…</div>
 </div>
 </section>
+<section class="page" id="help"><div class="hp-hero"><div><h1>Help &amp; Priority Support Center</h1><p>Get instant guidance from Access AI, raise an official confidential ticket, or book a live virtual onboarding &amp; training session with our Uganda support team.</p></div><div><em>● Support Online · Avg response &lt; 2 hrs</em><p>support@accessug.com · +256 741 246 589</p></div></div><div class="hp-3"><div class="card hp-c"><em>Free · Included</em><h3>In-App Ticket &amp; Email</h3><p class="muted">For system questions, bug reports, or module help. Track replies right here.</p><button type="button" data-hk="ticket">Raise Ticket →</button></div><div class="card hp-c"><em>Confidential · Official</em><h3>Direct Official Escalation</h3><p class="muted">Private channel to Jovan Kaliisa (Platform Founder) for billing disputes, data audits, or sensitive school matters.</p><button type="button" data-hk="official">Direct to Founder →</button></div><div class="card hp-c"><em>UGX 20,000 / session</em><h3>1-on-1 Google Meet / Zoom Walkthrough</h3><p class="muted">Book a 45-minute live screen-share session for staff training, term setup, or complex data migration.</p><button type="button" data-hk="session">Book Session →</button></div></div><div class="hp-main"><div class="card" id="hpForm"><h3>Submit Support or Virtual Guidance Request</h3><div class="hp-tabs"><button type="button" data-hk="ticket" class="on">Standard Ticket</button><button type="button" data-hk="official">Confidential Official</button><button type="button" data-hk="session">Book Virtual Session (Paid)</button></div>
+<div class="hp-2"><label>Category / Module<select id="hpCat"><option>Fees &amp; Collections</option><option>Attendance</option><option>People &amp; Staff</option><option>Report Cards</option><option>Training</option><option>Other</option></select></label><label>Priority Level<select id="hpPri"><option>Normal</option><option>High Priority</option><option>Urgent</option></select></label></div>
+<label class="hp-r"><input type="checkbox" id="hpConf"> Mark as Confidential</label><div>Preferred Channel</div><div class="hp-r"><label><input type="radio" name="hpch" value="in_app" checked> In-App + Email</label><label><input type="radio" name="hpch" value="whatsapp"> WhatsApp Follow-up</label><label><input type="radio" name="hpch" value="call"> Live Virtual Call (UGX 20,000)</label></div>
+<div id="hpPay" hidden><b>Payment: UGX 20,000</b><p>Send it by mobile money to +256 741 246 589, then enter the transaction ID. We confirm the session once payment is verified.</p><label>Transaction ID<input id="hpRef"></label><label>Preferred date and time<input type="datetime-local" id="hpWhen"></label></div>
+<div class="hp-2"><label>Subject<input id="hpSub" maxlength="200"></label><label>Description / Details<textarea id="hpDesc" rows="4" maxlength="5000"></textarea></label></div><button class="btn" type="button" id="hpSend">Send Official Request</button><p id="hpMsg" role="status"></p></div>
+<div><div class="card"><h3>Active &amp; Past Tickets</h3><div id="hpList" class="muted">Loading…</div></div><div class="card"><h3>Instant Help &amp; Virtual Assistant</h3><p class="muted">Ask Access AI for quick help with fees, reports and timetable setup before raising a ticket.</p><button class="btn" type="button" onclick="showPage('access-ai')">✦ Ask Access AI Assistant</button></div></div></div></section>
 <!-- INBOX -->
 <section class="page" id="inbox">
 <div class="hero"><div><h1>School Inbox</h1><p>Direct messages, announcements, absence requests, and platform alerts.</p></div></div>
@@ -8633,7 +8640,7 @@ function renderReports() {
   const filtered = reports.filter((r) => {
     const role = String(r.submitted_by_role || r.reporter_role || "school").toLowerCase();
     if (schoolReportFilter !== "all" && role !== schoolReportFilter) return false;
-    if (sf && String(r.status || "open").toLowerCase() !== sf) return false;
+    if (sf && sf !== "all" && String(r.status || "open").toLowerCase() !== sf) return false;
     return [r.title, r.subject, r.description, r.message, r.reporter_name, r.submitted_by_name].some((v) => String(v || "").toLowerCase().includes(q));
   });
 
@@ -21936,5 +21943,62 @@ setInterval(function(){if(!document.hidden)load()},30000);
 })();
 </script>
 <script src="go-live.js?v=4" defer></script>
+<style>
+@media(max-width:720px){.table-wrap:has(td[data-label]) table,.table-wrap:has(td[data-label]) tbody,.table-wrap:has(td[data-label]) tr,.table-wrap:has(td[data-label]) td{display:block;width:100%!important;min-width:0!important;box-sizing:border-box}.table-wrap td[data-label]:not(:first-child){display:flex!important;justify-content:space-between;gap:12px;white-space:normal!important;overflow-wrap:anywhere;text-align:right}}
+.hp-hero{background:linear-gradient(135deg,#061a38,#1c4a7a);color:#fff;border-radius:16px;padding:22px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}.hp-hero h1{margin:0}
+#help em{font-style:normal;font-size:12px;background:#e7f8ef;color:#067647;border-radius:99px;padding:4px 10px}
+.hp-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}.hp-c em{float:right}.hp-c h3{clear:both}.hp-c button{border:0;background:none;color:#1557d6;padding:0;font-weight:600}
+.hp-main{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}@media(max-width:900px){.hp-main{grid-template-columns:1fr}}.hp-main>div{min-width:0}.hp-main .card{margin-bottom:14px}
+.hp-tabs{display:flex;background:#eef2f8;border-radius:99px;margin-bottom:12px}.hp-tabs button{flex:1;border:0;background:none;border-radius:99px;padding:9px 4px;color:#334155}.hp-tabs .on{background:#1557d6;color:#fff}
+.hp-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}#help label{display:block;margin:8px 0}#help input:not([type=radio]):not([type=checkbox]),#help select,#help textarea{width:100%;box-sizing:border-box}.hp-r{display:flex!important;flex-wrap:wrap;gap:10px}#hpPay{background:#fff7e6;color:#5b3d00;border-radius:10px;padding:12px}
+.agd .agd-hero{background:linear-gradient(135deg,#0a2147,#17406f)!important;color:#fff!important;margin:8px 16px!important;padding:18px!important;border-radius:16px!important}.agd .agd-hero h3,.agd .agd-hero .agd-sub,.agd .agd-role{color:#fff!important}
+.agd .agd-actions{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px}.agd .agd-actions .agd-chip{justify-content:center;background:#ffffff1f!important;color:#fff!important}.agd .agd-actions .agd-chip:first-child{background:#fff!important;color:#0f172a!important}.agd .agd-actions .agd-chip.wa{background:#12a866!important}
+.agd .agd-stats{background:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:4px 16px!important}.agd .agd-stat{border:1px solid #dbe3ee;border-radius:12px}
+.agd #agDrwTabs button{border-radius:99px!important}.agd #agDrwTabs button.active{background:#1d4ed8!important;color:#fff!important}
+.agd-menu{position:absolute;right:12px;top:58px;z-index:30;background:#fff;border:1px solid #dbe3ee;border-radius:12px;box-shadow:0 10px 30px #0003;padding:6px;min-width:210px}.agd-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px;color:#0f172a}
+</style>
+<script>
+(function(){
+var $id=function(x){return document.getElementById(x)},kind="ticket";
+try{titles.help="Help & Support"}catch(e){}
+function h(v){var d=document.createElement("div");d.textContent=v==null?"":v;return d.innerHTML}
+function pay(){var c=document.querySelector('[name=hpch]:checked').value;$id("hpPay").hidden=!(kind==="session"||c==="call")}
+function setKind(k){kind=k;document.querySelectorAll(".hp-tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.hk===k)});$id("hpConf").checked=k==="official";pay()}
+async function list(){var r=await supabaseClient.from("support_requests").select("*").order("created_at",{ascending:false}).limit(20);
+$id("hpList").innerHTML=r.error?"Could not load tickets.":r.data.length?r.data.map(function(t){return "<p><b>#SUP-"+t.ticket_no+" · "+h(t.subject)+"</b><br>"+h(t.status)+(t.amount_ugx?" · payment "+h(t.payment_status.replace(/_/g," ")):"")+" · "+new Date(t.created_at).toLocaleDateString("en-GB")+(t.admin_reply?"<br>Reply: "+h(t.admin_reply):"")+"</p>"}).join(""):"No requests yet."}
+document.querySelectorAll("#help [data-hk]").forEach(function(b){b.onclick=function(){setKind(b.dataset.hk);$id("hpForm").scrollIntoView({behavior:"smooth"})}});
+document.querySelectorAll('[name=hpch]').forEach(function(x){x.onchange=pay});
+document.querySelectorAll('[data-page="help"]').forEach(function(b){b.addEventListener("click",list)});
+$id("hpSend").onclick=async function(){var btn=this,m=$id("hpMsg"),sub=$id("hpSub").value.trim(),des=$id("hpDesc").value.trim(),ch=document.querySelector('[name=hpch]:checked').value,paid=!$id("hpPay").hidden,ref=$id("hpRef").value.trim();
+if(!sub||!des){m.textContent="Enter a subject and description.";return}
+if(paid&&!ref){m.textContent="Pay UGX 20,000 first, then enter the transaction ID.";return}
+btn.disabled=true;var when=$id("hpWhen").value;
+var r=await supabaseClient.from("support_requests").insert({school_id:schoolId||null,kind:kind,category:$id("hpCat").value,priority:$id("hpPri").value,channel:ch,confidential:$id("hpConf").checked,subject:sub,description:des,payment_ref:paid?ref:null,preferred_time:paid&&when?new Date(when).toISOString():null});
+btn.disabled=false;m.textContent=r.error?"Not sent: "+r.error.message:"Sent to the Access UG admin.";if(!r.error){$id("hpSub").value=$id("hpDesc").value=$id("hpRef").value="";list()}};
+
+var sel=null,orig=window.agManage;
+window.agManage=function(t,i){sel={type:t,id:i};return orig.apply(this,arguments)};
+function enhance(p){
+ if(p.dataset.x||!sel)return;p.dataset.x=1;var s={type:sel.type,id:sel.id},x=p.querySelector("#agMgX");if(!x)return;
+ var back=p.querySelector("#agMgBack");back.append(s.type==="student"?" Students":" Staff");back.style.width="auto";
+ var more=document.createElement("button");more.type="button";more.className=x.className;more.textContent="⋮";more.setAttribute("aria-label","More actions");x.style.display="none";x.after(more);
+ more.onclick=function(){var old=p.querySelector(".agd-menu");if(old){old.remove();return}var m=document.createElement("div");m.className="agd-menu";
+  function add(l,f){var b=document.createElement("button");b.type="button";b.textContent=l;b.onclick=function(){m.remove();f()};m.appendChild(b)}
+  function tab(k){var t=p.querySelector('[data-dtab="'+k+'"]');if(t){t.click();t.scrollIntoView({block:"start"})}}
+  [["resetpw","Reset password"],["editstaff","Edit staff"]].forEach(function(a){var el=p.querySelector('[data-a="'+a[0]+'"]');if(el)add(a[1],function(){el.click()})});
+  add("Security",function(){tab("security")});add("Suspend, block or delete",function(){tab("lifecycle")});add("Close profile",function(){x.click()});p.appendChild(m)};
+ var z=p.querySelector(".agd-danger");if(!z||!/^(teacher|student|staff)$/.test(s.type))return;
+ z.innerHTML='<h4>Delete forever</h4><p>This erases the person, their records and login. It cannot be undone. Type REMOVE to show the delete button.</p><input class="agd-inp" placeholder="Type REMOVE"><button type="button" class="btn danger" hidden style="margin-top:8px">Delete forever</button><p role="status"></p>';
+ var inp=z.querySelector("input"),del=z.querySelector("button"),out=z.querySelector("[role=status]");
+ inp.oninput=function(){del.hidden=inp.value.trim().toUpperCase()!=="REMOVE"};
+ del.onclick=async function(){del.disabled=true;out.textContent="Deleting…";
+  var r=await supabaseClient.functions.invoke("delete-school-account",{body:{type:s.type,id:s.id,confirm:"REMOVE"}});
+  var err=r.error?r.error.message:r.data&&r.data.error;if(r.error){try{err=(await r.error.context.json()).error||err}catch(e){}}
+  if(err){out.textContent=err;del.disabled=false;return}
+  alert(r.data.note||"Deleted permanently.");location.reload()};
+}
+new MutationObserver(function(){var p=document.querySelector(".ag-drawer-panel.agd");if(p)enhance(p)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
