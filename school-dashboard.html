@@ -21823,6 +21823,12 @@ async function pay(body) {
 #agOv svg{width:100%;height:auto;display:block}
 #agOvToast{position:fixed;right:16px;bottom:16px;left:auto;max-width:min(340px,calc(100vw - 32px));background:#0b2a5b;color:#fff;padding:12px 16px;border-radius:12px;z-index:9999;cursor:pointer}
 @media(max-width:900px){#dashboard .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#agOv{grid-template-columns:minmax(0,1fr)}#agOv .col{display:contents}#agOvAlerts{order:-1}}
+#agOv .tg{display:inline-flex;gap:4px;margin:0 8px 8px 0}#agOv .tg button.on{background:#2563eb;color:#fff}
+#agOv .chip{padding:4px 10px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid currentColor}
+#agOv .kind,#agOv .bars{display:none}
+#agOv .lb-list{display:none}#agOv .bl-open .lb-list{display:grid;grid-template-columns:1fr!important}
+#agOv .lb-card{display:flex;flex-direction:column;align-items:center;text-align:center}#agOv .lb-card .lb-pts{order:1}#agOv .lb-card .lb-cls{order:2}#agOv .lb-bar{display:none}
+@media(max-width:900px){#agOv .kind{display:inline-flex}#agOv .asbars .bars{display:block}#agOv .asbars .lines{display:none}}
 </style>
 <script id="agOvJs">
 (function(){
@@ -21832,9 +21838,27 @@ var money=function(n){return"UGX "+Math.round(n).toLocaleString("en-UG")};
 var day=function(off){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kampala"}).format(new Date(Date.now()-(off||0)*864e5))};
 var root=document.createElement("div");root.id="agOv";
 var card=function(id,t){return'<div class="card" id="'+id+'"><h3>'+t+'</h3><div class="b m">Loading…</div></div>'};
-root.innerHTML='<div class="col">'+card("agOvFees","Fees &amp; collections")+card("agOvTrend","Attendance, last 7 days")+card("agOvOps","Operations &amp; health")+'</div><div class="col" id="agOvRight">'+card("agOvAlerts","Pending approvals &amp; alerts")+card("agOvClass","Enrollment by class")+'</div>';
+root.innerHTML='<div class="col">'+card("agOvFees","Fees &amp; collections")+card("agOvTrend","Attendance &amp; fees trend")+card("agOvOps","Operations &amp; health")+'</div><div class="col" id="agOvRight">'+card("agOvAlerts","Pending approvals &amp; alerts")+card("agOvClass","Enrollment by class")+'</div>';
 page.appendChild(root);
-var bl=page.querySelector(".bl-card");if(bl)$("agOvRight").insertBefore(bl,$("agOvClass"));
+var bl=page.querySelector(".bl-card");if(bl){bl.classList.remove("bl-card");$("agOvRight").insertBefore(bl,$("agOvClass"));
+ var more=document.createElement("button");more.type="button";more.className="btn small secondary";more.textContent="Show more";more.style.cssText="width:100%;margin-top:10px";bl.appendChild(more);
+ more.onclick=function(){more.textContent=bl.classList.toggle("bl-open")?"Show less":"Show more"}}
+var range=7,asBars=false,stream="",T=null,C=null,pays=[],goal=0;
+function line(v,max,col,dots){var n=v.length,x=function(i){return 30+i*(310/Math.max(n-1,1))},y=function(a){return 110-a/(max||1)*95},d="",pen="M",c="";
+ v.forEach(function(a,i){if(a==null){pen="M";return}d+=pen+x(i)+" "+y(a);pen="L";if(dots)c+='<circle cx="'+x(i)+'" cy="'+y(a)+'" r="3" fill="var(--surface,#fff)" stroke="'+col+'" stroke-width="2"/>'});
+ return'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2"/>'+c}
+function svg(inner,labels){var n=labels.length,step=n>12?5:1;return'<svg viewBox="0 0 350 130" font-size="10" text-anchor="middle" fill="currentColor" role="img">'+inner+labels.map(function(l,i){return(n-1-i)%step?"":'<text x="'+(30+i*(310/Math.max(n-1,1)))+'" y="126">'+l+'</text>'}).join("")+'</svg>'}
+function tg(a,on,t){return'<button type="button" class="btn small secondary'+(on?" on":"")+'" '+a+'>'+t+'</button>'}
+function drawTrend(){if(!T)return;var lab=[],att=[],money_=[],sum=0,days=0;
+ for(var i=range-1;i>=0;i--){var d=day(i),rows=T.rows.filter(function(a){return a.attendance_date===d}),n=new Set(rows.filter(function(a){return/^(present|late)$/i.test(a.status)}).map(function(a){return a.student_id})).size,v=T.n&&rows.length?Math.round(n/T.n*100):null,dt=new Date(d+"T12:00:00Z");
+  if(v!=null){sum+=v;days++}att.push(v);
+  money_.push(goal?Math.min(100,Math.round(pays.filter(function(p){return String(p.payment_date).slice(0,10)<=d}).reduce(function(a,p){return a+(+p.amount||0)},0)/goal*100)):null);
+  lab.push(range>7?dt.getUTCDate():dt.toLocaleDateString("en-GB",{weekday:"short"}))}
+ var grid=[0,25,50,75,100].map(function(g){var y=110-g*.95;return'<path d="M30 '+y+'H340" stroke="currentColor" opacity=".1"/><text x="12" y="'+(y+3)+'">'+g+'%</text>'}).join("");
+ var bars=att.map(function(v,i){var w=Math.min(30,240/range);return v==null?"":'<rect x="'+(30+i*(310/(range-1))-w/2)+'" y="'+(110-v*.95)+'" width="'+w+'" height="'+v*.95+'" rx="2" fill="#2563eb"/>'}).join("");
+ set("agOvTrend",'<div class="tg">'+tg('data-range="7"',range===7,"Week")+tg('data-range="30"',range===30,"Month")+'</div><div class="tg kind">'+tg('data-kind="line"',!asBars,"Line")+tg('data-kind="bars"',asBars,"Bars")+'</div><div class="'+(asBars?"asbars":"")+'"><div class="lines">'+svg(grid+line(att,100,"#2563eb",1)+line(money_,100,"#059669",range===7),lab)+'<div class="m" style="text-align:center"><span style="color:#2563eb">●</span> Attendance trend &nbsp; <span style="color:#059669">●</span> Fees collected</div></div><div class="bars">'+svg(grid+bars,lab)+'</div></div><div class="m">'+(days?"Average attendance: "+Math.round(sum/days)+"% ("+days+" recorded days)":"No registers in this period")+(goal?". Fees collected: "+money_[money_.length-1]+"% of target":"")+'</div>')}
+function drawClass(){if(!C)return;var streams=Array.from(new Set(C.list.map(function(c){return c.s}).filter(Boolean))).sort();
+ set("agOvClass",'<div class="row" style="border:0;padding:0"><span class="m">Students per class, '+C.n+' active learners</span><select aria-label="Stream" style="width:auto"><option value="">All streams</option>'+streams.map(function(x){return'<option value="'+E(x)+'"'+(x===stream?" selected":"")+'>Stream '+E(x)+'</option>'}).join("")+'</select></div>'+C.list.filter(function(c){return!stream||c.s===stream}).map(function(c){return'<div style="margin-top:10px;display:flex;justify-content:space-between"><span>'+E(c.n)+'</span><b>'+c.c+(c.c===1?" student":" students")+'</b></div><div class="bar"><i style="width:'+c.c/C.n*100+'%"></i></div>'}).join(""))}
 var st=function(){return(window.AccessApp&&window.AccessApp.state)||{}};
 function set(id,h){var b=$(id).querySelector(".b");b.className="b";b.innerHTML=h}
 function go(p){var b=document.querySelector('#sidebarNav [data-page="'+p+'"]');if(b)b.click()}
@@ -21853,29 +21877,23 @@ async function load(){
   r[1].forEach(function(f){if(f.active!==false)due[f.class_id||"*"]=+f.total_amount||0});
   r[2].forEach(function(p){paid[p.student_id]=(paid[p.student_id]||0)+(+p.amount||0);got+=+p.amount||0});
   r[0].forEach(function(x){var d=due[x.class_id]!=null?due[x.class_id]:due["*"]||0,left=d-(paid[x.id]||0);target+=d;if(d&&left>0){owe+=left;owing++}else if(d)clear++});
-  var pct=target?Math.round(got/target*100):0;fee={owe:owe,owing:owing};
-  set("agOvFees",'<div class="big">'+money(got)+'</div><div class="m">'+(target?pct+"% of "+money(target)+" target, "+year:"No fee structure set for "+year)+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:#059669"></i></div><div class="row"><span>Paid in full: '+clear+'</span><span>Owing: '+owing+'</span><span>Outstanding: '+money(owe)+'</span></div>')
+  var pct=target?Math.round(got/target*100):0;fee={owe:owe,owing:owing};pays=r[2];goal=target;
+  var m=+day().slice(5,7),cum=[],lab=[];for(var i=1;i<=m;i++){var key=year+"-"+String(i).padStart(2,"0");cum.push(r[2].reduce(function(a,p){return a+(String(p.payment_date).slice(0,7)<=key?+p.amount||0:0)},0));lab.push(["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][i-1])}
+  set("agOvFees",'<div class="big">'+money(got)+'</div><div class="m">'+(target?"Collected / "+pct+"% of target, "+year:"No fee structure set for "+year)+'</div><div class="m" style="text-align:right">Target: '+money(target)+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:#059669"></i></div><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><span class="chip" style="color:#059669">Paid: '+clear+' learners</span><span class="chip" style="color:#b45309">Pending: '+owing+' learners</span><span class="chip" style="color:#dc2626">Outstanding: '+money(owe)+'</span></div>'+svg(line(cum,Math.max.apply(null,cum),"#059669",1),lab))
  }).catch(function(e){fee=null;fail("agOvFees")(e)});
 
- var trend=Promise.all([students,all(function(){return q("student_attendance","id,student_id,attendance_date,status").gte("attendance_date",day(6))})]).then(function(r){
-  var n=r[0].length,h="",sum=0,days=0;
-  for(var i=6;i>=0;i--){var d=day(i),rows=r[1].filter(function(a){return a.attendance_date===d}),p=new Set(rows.filter(function(a){return/^(present|late)$/i.test(a.status)}).map(function(a){return a.student_id})).size,v=n&&rows.length?Math.round(p/n*100):null,x=(6-i)*50+8;
-   if(v!=null){sum+=v;days++;h+='<rect x="'+x+'" y="'+(110-v)+'" width="34" height="'+v+'" rx="4" fill="#2563eb"/><text x="'+(x+17)+'" y="'+(104-v)+'">'+v+'%</text>'}else h+='<text x="'+(x+17)+'" y="104">–</text>';
-   h+='<text x="'+(x+17)+'" y="126">'+new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short"})+'</text>'}
-  set("agOvTrend",'<svg viewBox="0 0 350 130" font-size="10" text-anchor="middle" fill="currentColor" role="img" aria-label="Daily attendance">'+h+'</svg><div class="m">'+(days?"Average "+Math.round(sum/days)+"% over "+days+" recorded day(s). A dash means no register.":"No registers in the last 7 days.")+'</div>')
- }).catch(fail("agOvTrend"));
+ var trend=Promise.all([students,all(function(){return q("student_attendance","id,student_id,attendance_date,status").gte("attendance_date",day(29))}),money_]).then(function(r){T={n:r[0].length,rows:r[1]};drawTrend()}).catch(fail("agOvTrend"));
 
  var alerts=q("ops_alerts","id,title,detail,severity,source_role").neq("status","resolved").order("created_at",{ascending:false}).limit(50);
  var ops=Promise.all([alerts,q("ops_sickbay_visits","id").gte("occurred_at",day()+"T00:00:00+03:00"),q("ops_inventory_items","name,quantity,max_capacity,unit,department,reorder_level")]).then(function(r){
   r.forEach(function(x){if(x.error)throw x.error});
   var meds=r[2].data.filter(function(i){return/nurse|sick|medic|health/i.test(i.department||"")});
-  set("agOvOps",'<div class="row"><span>Sickbay visits today</span><b>'+r[1].data.length+'</b></div>'+(meds.length?meds.slice(0,4).map(function(m){var p=+m.max_capacity?Math.min(100,Math.round(m.quantity/m.max_capacity*100)):null;return'<div class="row"><div style="flex:1">'+E(m.name)+': '+E(m.quantity)+' '+E(m.unit||"")+(+m.quantity<=+m.reorder_level?" (low)":"")+(p!=null?'<div class="bar"><i style="width:'+p+'%;background:#059669"></i></div>':"")+'</div></div>'}).join(""):'<div class="row m">No medicine stock recorded.</div>')+'<div class="row"><span>Open alerts</span><b>'+r[0].data.length+'</b></div>')
+  set("agOvOps",'<div class="row"><span>Sickbay visits today</span><b>'+r[1].data.length+'</b></div>'+(meds.length?meds.slice(0,4).map(function(m){var p=+m.max_capacity?Math.min(100,Math.round(m.quantity/m.max_capacity*100)):null;return'<div class="row"><div style="flex:1">'+E(m.name)+': '+E(m.quantity)+' '+E(m.unit||"")+(+m.quantity<=+m.reorder_level?" (low)":"")+(p!=null?'<div class="bar"><i style="width:'+p+'%;background:#059669"></i></div>':"")+'</div></div>'}).join(""):'<div class="row m">No medicine stock recorded.</div>')+'<div class="row"><span>Open alerts</span><b>'+r[0].data.length+'</b></div><div style="margin-top:10px">'+btn('data-go2="campus-ops"',"Manage operations")+'</div>')
  }).catch(fail("agOvOps"));
 
  var cls=Promise.all([students,q("classes","id,name,stream")]).then(function(r){
-  if(r[1].error)throw r[1].error;var n=r[0].length;
-  var l=r[1].data.map(function(c){return{n:c.name+(c.stream&&c.name.indexOf(c.stream)<0?" "+c.stream:""),c:r[0].filter(function(x){return x.class_id===c.id}).length}}).filter(function(c){return c.c}).sort(function(a,b){return b.c-a.c});
-  set("agOvClass",'<div class="m">'+n+' active learners</div>'+l.map(function(c){return'<div style="margin-top:10px;display:flex;justify-content:space-between"><span>'+E(c.n)+'</span><b>'+c.c+'</b></div><div class="bar"><i style="width:'+c.c/n*100+'%"></i></div>'}).join(""))
+  if(r[1].error)throw r[1].error;
+  C={n:r[0].length,list:r[1].data.map(function(c){return{s:c.stream||"",n:c.name+(c.stream&&c.name.indexOf(c.stream)<0?" "+c.stream:""),c:r[0].filter(function(x){return x.class_id===c.id}).length}}).filter(function(c){return c.c}).sort(function(a,b){return b.c-a.c})};drawClass()
  }).catch(fail("agOvClass"));
 
  await Promise.all([money_,trend,ops,cls]);
@@ -21894,7 +21912,9 @@ async function load(){
   seen=new Set(keys.map(function(k){return k[0]}));
  }catch(e){fail("agOvAlerts")(e)}
  busy=false}
+root.addEventListener("change",function(e){if(e.target.tagName==="SELECT"){stream=e.target.value;drawClass()}});
 root.addEventListener("click",async function(e){
+ var t=e.target.closest("[data-range],[data-kind]");if(t){if(t.dataset.range)range=+t.dataset.range;else asBars=t.dataset.kind==="bars";return drawTrend()}
  var b=e.target.closest("[data-go2],[data-permit]");if(!b)return;
  if(b.dataset.go2)return go(b.dataset.go2);
  b.disabled=true;var s=st(),u=await s.sb.from("attendance_late_permits").update({status:b.dataset.v,reviewed_by:s.session&&s.session.user.id,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.permit).select("id");
