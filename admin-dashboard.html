@@ -21918,5 +21918,269 @@ async function pay(body) {
 })();
 </script>
 <script src="go-live.js?v=4" defer></script>
+<style id="auoCss">
+.auo-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+.auo-face{width:32px;height:32px;border-radius:50%;object-fit:cover}
+#auoFilters{display:none}
+#auoFilters select,#auoFilters button{border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:inherit;border-radius:8px;padding:7px 11px;font-weight:700;font-size:12.5px;max-width:100%}
+#auoFilters button.on{background:#eaf1fe;color:#1d4ed8}
+#dashboard>:not(#auo):not(#auoFilters){display:none!important}
+#auo{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr))}
+.auo-hero{grid-column:1/-1;background:linear-gradient(110deg,#0d1f42,#14448f);color:#fff;border-radius:12px;padding:22px}
+.auo-hero h1{margin:0;font-size:clamp(20px,3vw,26px);color:#fff}
+.auo-hero p{margin:6px 0 14px;opacity:.85;font-size:13px}
+.auo-hero span{display:inline-block;background:rgba(255,255,255,.12);border-radius:99px;padding:5px 12px;font-size:11.5px;margin:0 6px 6px 0;overflow-wrap:anywhere}
+.auo-c{background:var(--surface,#fff);border:1px solid var(--line,#e5eaf2);border-radius:12px;padding:16px;min-width:0}
+.auo-k{grid-column:span 3}
+.auo-w{grid-column:span 8}
+.auo-n{grid-column:span 4}
+.auo-h{grid-column:span 6}
+@media(max-width:1000px){
+.auo-k{grid-column:span 6}
+}
+@media(max-width:760px){
+.auo-w,.auo-n,.auo-h{grid-column:1/-1}
+}
+@media(max-width:420px){
+.auo-k{grid-column:1/-1}
+}
+.auo-ico{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#eaf1fe;color:#1d4ed8;margin-bottom:10px}
+.auo-c h3{margin:0;font-size:14.5px}
+.auo-c small{color:var(--muted,#64748b);font-size:11.5px;display:block}
+.auo-v{font-size:19px;font-weight:850;margin:5px 0}
+.auo-bar{height:7px;background:#e8edf5;border-radius:9px;overflow:hidden;flex:1}
+.auo-bar i{display:block;height:100%;background:#2563eb}
+.auo-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.auo-seg{background:#f1f5f9;border-radius:8px;padding:3px}
+.auo-seg button{border:0;background:none;color:#475569;font-weight:700;font-size:12px;padding:5px 10px;border-radius:6px;cursor:pointer}
+.auo-seg .on{background:#fff;color:#0f172a}
+.auo-link{border:0;background:none;color:#1d4ed8;font-weight:700;cursor:pointer;font-size:12px}
+.auo-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line,#eef2f7);font-size:12.5px}
+.auo-rank{width:24px;height:24px;border-radius:50%;background:#fde68a;color:#0f172a;display:grid;place-items:center;font-weight:800;flex:none}
+.auo-cols{display:flex;align-items:flex-end;gap:14px;height:170px}
+.auo-cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px}
+.auo-cols i{display:block;background:#2563eb;border-radius:4px 4px 0 0}
+.auo-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:10px}
+.auo-3>div{background:var(--surface-2,#f8fafc);border-radius:8px;padding:10px}
+#auo{gap:14px;font-size:11.5px;line-height:1.35}
+.auo-c{padding:13px}
+.auo-c h3{font-size:12.5px}
+.auo-c small{font-size:10px}
+.auo-v{font-size:15px}
+.auo-hero{padding:20px 19px}
+.auo-hero h1{font-size:19px}
+.auo-hero p{font-size:11px}
+.auo-hero span{font-size:9.5px;padding:5px 10px}
+.auo-head{flex-wrap:nowrap}
+.auo-seg{display:inline-flex}
+.auo-seg button{font-size:10.5px;padding:4px 8px}
+.auo-n>.auo-seg{display:flex;margin:10px 0}
+.auo-n>.auo-seg button{flex:1;padding:4px 2px}
+.auo-rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px}
+.auo-big{font-size:17px;font-weight:850}
+.auo-lead{background:var(--surface-2,#f8fafc);border-radius:8px;padding:8px;margin-bottom:6px;border:0}
+.auo-lead b:first-child{font-weight:700}
+.auo-row{font-size:11px;padding:8px 0}
+.auo-row.auo-lead{padding:8px}
+.auo-rank{width:19px;height:19px;font-size:10px}
+.auo-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.auo-2{grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0 0}
+.auo-alert{background:#fef2f2;border:0;border-radius:8px;padding:9px;color:#0f172a}
+.auo-alert small{color:#64748b}
+.auo-dot{width:6px;height:6px;border-radius:50%;background:#94a3b8;flex:none}
+#auoFilters button,#auoFilters select{font-size:11px;padding:5px 9px}
+@media(min-width:800px){
+.auo-k{grid-column:span 3}
+.auo-w{grid-column:span 8}
+.auo-n{grid-column:span 4}
+.auo-h{grid-column:span 6}
+}
+@media(max-width:799px){
+.auo-k{grid-column:span 6}
+.auo-w,.auo-n,.auo-h{grid-column:1/-1}
+.auo-rev{grid-template-columns:1fr}
+}
+@media(max-width:420px){
+.auo-k{grid-column:1/-1}
+}
+#auoFilters select{width:auto!important;min-height:0;margin:0}
+.auo-rev .auo-cols{height:150px}
+#auoFilters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+
+.auo-sm,#auoCal,#auoBar,.auo-badge{display:none}
+@media(max-width:640px){
+.auo-lg{display:none!important}.auo-sm{display:inline}
+body.auo-on{padding-bottom:76px!important;background:#f5f7fa}
+body.auo-on #agBottomNav,body.auo-on #agAiFab,body.auo-on .pill-chip,body.auo-on #quickThemeBtn,body.auo-on .profile-info{display:none!important}
+body.auo-on header.top{display:flex!important;flex-wrap:nowrap;justify-content:space-between;background:#fff;padding:10px 12px!important}
+body.auo-on #title{font-size:0!important;white-space:nowrap}body.auo-on #title::after{content:"Platform Admin";font-size:18px}
+body.auo-on .top-right{flex-wrap:nowrap;gap:8px}
+body.auo-on #menuBtn,body.auo-on #notificationBtn,body.auo-on #auoCal{border:0!important;background:none!important;box-shadow:none!important}
+body.auo-on #notificationBtn,body.auo-on #auoCal{display:inline-block;position:relative;width:34px;height:34px;font-size:0;padding:0}
+body.auo-on #notificationBtn::before,body.auo-on #auoCal::before{content:"";position:absolute;inset:6px;background:center/contain no-repeat}
+body.auo-on #notificationBtn::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='1.8'%3E%3Cpath d='M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8M10 21h4'/%3E%3C/svg%3E")}
+body.auo-on #auoCal::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23334155' stroke-width='1.8'%3E%3Cpath d='M4 5h16v16H4zM4 10h16M8 3v4M16 3v4'/%3E%3C/svg%3E")}
+body.auo-on .notification-badge{font-size:10px}
+body.auo-on #profileTrigger{border:0;background:none;padding:0}
+body.auo-on #profileTrigger .avatar{font-size:0;width:36px;height:36px;border-radius:50%;background:var(--auoFace) center/cover}
+body.auo-on section.content{padding:0 14px 14px!important}
+#auoFilters{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 14px;padding:12px 14px;background:#fff;border-bottom:1px solid #e5eaf2}
+#auoFilters select,#auoFilters button{border-radius:99px;font-size:12.5px;padding:8px 12px;flex:none;max-width:52vw}
+#auoFilters select{color:#1d4ed8}
+#auoFilters button{background:#f1f5f9;border-color:#e2e8f0}#auoFilters button.on{background:#e0eaff;color:#1d4ed8}
+#auo{gap:12px}
+.auo-hero{order:-4;background:#0f2744;position:relative;padding:18px}.auo-hero h1{font-size:21px;max-width:65%}
+.auo-hero p{font-size:13px;margin:6px 0 10px;overflow-wrap:anywhere}
+.auo-badge{display:block;position:absolute;top:18px;right:16px;border:1px solid #33507a;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:700}
+.auo-err{order:-3}
+#auo .auo-k{grid-column:span 6;order:-2;padding:14px}
+#auo .auo-k small{font-size:11.5px}#auo .auo-k .auo-v{font-size:14.5px;letter-spacing:-.2px}
+.auo-trend{order:-1}
+#auoBar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid #e5eaf2;align-items:center;gap:4px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+body.auo-on #auoBar{display:flex}
+#auoBar button{flex:1;border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11.5px;color:#64748b;font-family:inherit;padding:4px 0}
+#auoBar button.on{color:#1d4ed8}
+#auoBar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+#auoBar .ai{flex:1.6;display:block;background:#1d4ed8;color:#fff;border-radius:99px;padding:12px;font-weight:700;font-size:13px}
+}
+@media(max-width:640px){
+#auoFilters select{width:158px!important;min-width:158px}
+.auo-trend .auo-3{display:none}
+#auo .auo-k:nth-of-type(n) .auo-ico{margin-bottom:12px}
+#auo .auo-k~.auo-k .auo-ico{background:#eef2f7;color:#475569}
+#auo .auo-hero+.auo-k+.auo-k .auo-ico,#auo .auo-hero+.auo-err+.auo-k+.auo-k .auo-ico{background:#e3f6ee;color:#10a56f}
+#auoBar button.on{box-shadow:0 -2px 0 #1d4ed8}
+#auoBar .ai.on,#auoBar .ai{box-shadow:0 4px 12px rgba(29,78,216,.35)}
+}
+</style>
+<script id="auoJs">
+/* Access UG admin overview. Read-only: it only selects from Supabase and never writes. */
+(function(){
+var $=function(i){return document.getElementById(i)},dash=$("dashboard");if(!dash)return;
+var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})};
+var sum=function(a,f){return a.reduce(function(n,x){return n+Number(f(x)||0)},0)};
+var money=function(n){return"UGX "+(n>=1e6?(n/1e6).toFixed(1)+"M":Math.round(n).toLocaleString("en-US"))};
+var iso=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+var ico=function(p){return'<svg viewBox="0 0 24 24"><path d="'+p+'"/></svg>'};
+var D=null,group="all",one="",period="month",trend="week",board="academic",busy=false;
+
+var filters=document.createElement("div");filters.id="auoFilters";dash.prepend(filters);
+var cal=document.createElement("button");cal.type="button";cal.id="auoCal";cal.title="Calendar";cal.onclick=function(){show("timetable")};$("profileTrigger").before(cal);
+var bar=document.createElement("nav");bar.id="auoBar";bar.innerHTML=[["dashboard","Overview","M3 11l9-8 9 8v10h-6v-6H9v6H3z"],["schools","Schools","M3 21h18M5 21V10l7-6 7 6v11M10 21v-5h4v5"],["fees-analysis","Finance","M12 2v20M17 6H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H6"]].map(function(x){return'<button type="button" data-p="'+x[0]+'" class="'+(x[0]==="dashboard"?"on":"")+'">'+ico(x[2])+x[1]+'</button>'}).join("")+'<button type="button" class="ai">✦ Access AI</button>';document.body.appendChild(bar);
+bar.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.p)return show(b.dataset.p);var f=$("agAiFab");f?f.click():show("access-ai")};
+var root=document.createElement("div");root.id="auo";root.innerHTML='<div class="auo-c" style="grid-column:1/-1">Loading from Supabase…</div>';filters.after(root);
+
+var D_err=[];
+function limit(q){return Promise.race([Promise.resolve(q),new Promise(function(_,no){setTimeout(function(){no(new Error("timed out"))},15000)})])}
+async function all(t,cols,tweak){var out=[],f=0;for(;f<50000;f+=1000){var q=window.supabaseClient.from(t).select(cols);if(tweak)q=tweak(q);var r=await limit(q.range(f,f+999));if(r.error)throw r.error;out=out.concat(r.data||[]);if((r.data||[]).length<1000||t==="audit_events")break}return out}
+function note(msg){root.innerHTML='<div class="auo-c" style="grid-column:1/-1">'+msg+' <button class="auo-link" data-retry="1">Try again</button></div>'}
+var active_=function(x){return!/inactive|blocked|paused/i.test(x.status||"")};
+async function load(){
+ if(busy)return;busy=true;D_err=[];
+ try{
+  var sb=window.supabaseClient;if(!sb)return note("Supabase did not start. Check your internet connection.");
+  var s=await limit(sb.auth.getSession()),u=s.data&&s.data.session&&s.data.session.user;
+  if(!u)return note('You are not signed in on this page. <a href="admin-login.html">Sign in</a>, then open the dashboard again.');
+  var y=new Date().getFullYear(),from=new Date();from.setDate(from.getDate()-34);from=iso(from);
+  var since=function(c){return function(q){return q.gte(c,from)}},year=function(q){return q.eq("academic_year",y)};
+  if(!D){D={schools:[],students:[],teachers:[],fees:[],pay:[],att:[],tatt:[],beh:[],ass:[],rep:[],vis:[],sick:[],log:[],subs:[],email:u.email,name:(u.user_metadata||{}).full_name||"Administrator",photo:"Jovan-Kaliisa.jpg"};draw()}
+  function get(key,label,job,use){return job().then(function(v){if(use)use(v);else D[key]=v}).catch(function(e){console.warn(label,e);D_err.push(label)}).then(draw)}
+  function tbl(key,t,cols,tweak,keep){return get(key,t,function(){return all(t,cols,tweak).then(function(r){return keep?r.filter(keep):r})})}
+  await Promise.all([
+   tbl("schools","schools","id,name,status,school_status"),
+   tbl("students","students","id,school_id,class_id,class_level,first_name,last_name,status",null,active_),
+   tbl("teachers","teachers","id,school_id,status",null,active_),
+   tbl("fees","fee_structures","*",function(q){return year(q).eq("active",true)}),
+   tbl("pay","fee_payments","student_id,school_id,amount,payment_date",year),
+   tbl("att","student_attendance","student_id,school_id,attendance_date,status",since("attendance_date")),
+   tbl("tatt","teacher_attendance","school_id,attendance_date,status",since("attendance_date")),
+   tbl("beh","behaviour_records","student_id,points"),
+   tbl("ass","assessments","student_id,mark,max_mark"),
+   tbl("rep","reports","school_id,status",function(q){return q.eq("status","open")}),
+   tbl("vis","ops_visitors","school_id,time_out",since("time_in")),
+   tbl("sick","ops_sickbay_visits","school_id,occurred_at",since("occurred_at")),
+   tbl("log","audit_events","school_id,event_type,created_at",function(q){return q.order("created_at",{ascending:false})}),
+   get("subs","subscriptions",function(){return limit(sb.rpc("sub_admin_list")).then(function(r){if(r.error)throw r.error;var out=[];((r.data||{}).schools||[]).forEach(function(x){out=out.concat(x.requests||[])});return out})}),
+   get("me","profile",function(){return limit(sb.from("profiles").select("full_name,avatar_url").eq("id",u.id).maybeSingle())},function(r){var p=r.data||{};if(p.full_name)D.name=p.full_name;if(p.avatar_url)D.photo=p.avatar_url})
+  ]);
+ }catch(e){console.warn(e);note("Could not load from Supabase: "+E(e.message||e)+".")}
+ finally{busy=false}
+}
+function seg(key,cur,list){return'<span class="auo-seg">'+list.map(function(o){return'<button data-'+key+'="'+o[0]+'" class="'+(cur===o[0]?"on":"")+'">'+o[1]+'</button>'}).join("")+'</span>'}
+function kpi(icon,label,val,a,b){return'<div class="auo-c auo-k"><span class="auo-ico">'+ico(icon)+'</span><small>'+label+'</small><div class="auo-v">'+val+'</div>'+a+'<small>'+b+'</small></div>'}
+function draw(){
+ if(!D)return;
+ var live=function(s){return String(s.school_status).toUpperCase()==="LIVE"};
+ var nLive=D.schools.filter(live).length;
+ var sc=D.schools.filter(function(s){return(group==="all"||(group==="live")===live(s))&&(!one||s.id===one)});
+ var id={},sn={};sc.forEach(function(s){id[s.id]=1});D.schools.forEach(function(s){sn[s.id]=s.name});
+ var mine=function(x){return id[x.school_id]},scoped=group!=="all"||one;
+ var st=D.students.filter(mine),by={};st.forEach(function(s){by[s.id]=s});
+ var paid={};D.pay.filter(mine).forEach(function(p){paid[p.student_id]=(paid[p.student_id]||0)+Number(p.amount||0)});
+ var target=0,owing=0,due=0;st.forEach(function(s){var m=D.fees.filter(function(f){return f.school_id===s.school_id}),f=m.find(function(f){return f.class_id&&f.class_id===s.class_id})||m.find(function(f){return!f.class_id}),t=f?Number(f.total_amount||0):0;target+=t;var bal=t-(paid[s.id]||0);if(bal>0){owing+=bal;due++}});
+ var got=sum(D.pay.filter(mine),function(p){return p.amount}),pct=target?Math.round(got/target*100):0;
+ var subs=D.subs.filter(function(x){return mine(x)&&/^(active|expired)$/.test(x.status)}),today=iso(new Date());
+ var act=subs.filter(function(x){return x.status==="active"&&(!x.ends_on||x.ends_on>=today)});
+ var paying=new Set(act.map(function(x){return x.school_id})).size;
+ var pending=D.subs.filter(function(x){return mine(x)&&x.status==="pending"}).length;
+ var teachers=D.teachers.filter(mine).length,present=D.tatt.filter(function(x){return mine(x)&&x.attendance_date===today&&/present|late/.test(x.status)}).length;
+ var alerts=D.rep.filter(function(x){return mine(x)||(!scoped&&!x.school_id)}).length;
+ var active=sc.filter(function(s){return String(s.status).toLowerCase()==="active"}).length;
+
+ /* revenue columns: last 4 months or quarters, by date requested */
+ var step=period==="month"?1:3,now=new Date(),cols=[];
+ for(var i=3;i>=0;i--){var m0=(step===1?now.getMonth():Math.floor(now.getMonth()/3)*3)-i*step,a=new Date(now.getFullYear(),m0,1),b=new Date(now.getFullYear(),m0+step,1);
+  cols.push([step===1?a.toLocaleString("en",{month:"short"}):"Q"+(a.getMonth()/3+1),sum(subs.filter(function(x){var d=new Date(x.reviewed_at||x.requested_at);return d>=a&&d<b}),function(x){return x.amount_ugx})])}
+ var mx=Math.max(1,Math.max.apply(null,cols.map(function(c){return c[1]})));
+
+ /* leaderboard */
+ var sc1={};function add(k,v,w){if(by[k]){var o=sc1[k]=sc1[k]||{v:0,n:0};o.v+=v;o.n+=w}}
+ if(board==="academic")D.ass.forEach(function(r){if(r.mark!=null)add(r.student_id,r.mark/(r.max_mark||20)*100,1)});
+ if(board==="behaviour")D.beh.forEach(function(r){add(r.student_id,Number(r.points||0),1)});
+ if(board==="attendance")D.att.forEach(function(r){add(r.student_id,/present|late/.test(r.status)?100:0,1)});
+ var lead=Object.keys(sc1).map(function(k){var o=sc1[k],s=by[k];return{n:s.first_name+" "+s.last_name,s:sn[s.school_id]+" • "+(s.class_level||""),v:board==="behaviour"?o.v:o.v/o.n}}).sort(function(a,b){return b.v-a.v}).slice(0,5);
+
+ /* operations trend */
+ var labels=[],ser=[[],[],[]],n=trend==="week"?7:30;
+ for(var j=n-1;j>=0;j--){var d=new Date();d.setDate(d.getDate()-j);var k=iso(d),on=function(x){return mine(x)&&x.attendance_date===k};
+  var la=D.att.filter(on),ta=D.tatt.filter(on),ok=function(x){return/present|late/.test(x.status)};
+  labels.push(n===7?d.toLocaleString("en",{weekday:"short"}):d.getDate());
+  ser[0].push(la.length?la.filter(ok).length/la.length*100:0);ser[1].push(teachers?Math.min(100,ta.filter(ok).length/teachers*100):0);
+  ser[2].push(target?Math.min(100,sum(D.pay.filter(function(p){return mine(p)&&p.payment_date<=k}),function(p){return p.amount})/target*100):0)}
+ var X=function(i){return 40+i*(550/(n-1))},Y=function(v){return 160-v*1.5},color=["#e5a320","#10a56f","#2563eb"],names=["Learner Attendance","Staff Punctuality","Fees Collection"];
+ var svg='<svg viewBox="0 0 600 185" style="width:100%">'+[0,25,50,75,100].map(function(g){return'<path d="M40 '+Y(g)+'H590" stroke="#e8edf5"/><text x="0" y="'+(Y(g)+4)+'" font-size="10" fill="#64748b">'+g+'%</text>'}).join("")+labels.map(function(l,i){return n===7||i%5===0?'<text x="'+X(i)+'" y="180" font-size="10" text-anchor="middle" fill="#64748b">'+l+'</text>':""}).join("")+ser.map(function(v,s){return'<polyline fill="none" stroke="'+color[s]+'" stroke-width="2" points="'+v.map(function(y,i){return X(i)+","+Y(y)}).join(" ")+'"/>'+v.map(function(y,i){return'<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="3" fill="#fff" stroke="'+color[s]+'" stroke-width="2"/>'}).join("")}).join("")+'</svg>'+names.map(function(t,i){return'<small style="display:inline-block;margin-right:12px;color:'+color[i]+'">● '+t+'</small>'}).join("");
+ var peak=Math.max.apply(null,ser[0]);
+
+ var enrol=sc.map(function(s){return[s.name,st.filter(function(x){return x.school_id===s.id}).length]}).sort(function(a,b){return b[1]-a[1]}),top1=Math.max(1,(enrol[0]||[0,0])[1]);
+ var row=function(a,b,c,k){return'<div class="auo-row '+(k||"")+'">'+a+'<div style="flex:1;min-width:0"><b>'+b+'</b></div>'+c+'</div>'};
+ root.innerHTML='<div class="auo-hero"><b class="auo-badge">SUPER ADMIN</b><h1>Welcome back, '+E(D.name)+'</h1><p class="auo-lg">Access UG School Management and Administration · Multi-School Network Control</p><p class="auo-sm" style="display:block">Multi-School Network Control · '+E(D.email)+'</p><small class="auo-sm" style="color:#b6c4da">Platform: Access UG · '+D.schools.length+' Schools Registered</small><span class="auo-lg">Role: Administrator</span><span class="auo-lg">Platform: Access UG</span><span class="auo-lg">Email: '+E(D.email)+'</span></div>'
+ +(D_err.length?'<div class="auo-c auo-err" style="grid-column:1/-1">Some figures may be incomplete. Could not read: '+E(D_err.join(", "))+'</div>':"")
+ +kpi("M2 5h20v14H2zM2 10h20","Platform Subscriptions",money(sum(act,function(x){return x.amount_ugx}))+" / term","",paying+' paying<span class="auo-lg"> school'+(paying===1?"":"s")+'</span> · '+(D.schools.length-nLive)+" Sandbox")
+ +kpi("M2 6h20v12H2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6",'Network <span class="auo-lg">Fee </span>Collections',money(got)+" / "+money(target),'<div class="auo-bar"><i style="width:'+Math.min(100,pct)+'%;background:#10a56f"></i></div>',pct+'% collected<span class="auo-lg"> across schools</span>')
+ +kpi("M3 21h18M5 21V9l7-5 7 5v12","Active Schools",active+'<span class="auo-lg"> Active</span><span class="auo-sm"> Schools</span>',"<small>"+sc.filter(live).length+" Live · "+(sc.length-sc.filter(live).length)+" Sandbox</small>",active===sc.length?'<span class="auo-lg">All schools active across network</span>':(sc.length-active)+" not active")
+ +kpi("M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21c1-8 13-8 14 0M17 4a4 4 0 0 1 0 7","Total Learners",st.length+" Learners","",'Across '+sc.length+'<span class="auo-lg"> network</span> schools')
+ +'<div class="auo-c auo-w"><div class="auo-head"><h3>Platform Revenue & School Subscriptions</h3>'+seg("per",period,[["month","Monthly"],["quarter","Quarterly"]])+'</div><div class="auo-rev"><div><small>Trend</small><div class="auo-big">'+money(sum(act,function(x){return x.amount_ugx}))+'</div><small>Active subscriptions</small><div style="margin-top:10px"><small>Recent Payment</small>'+(subs.slice().sort(function(a,b){return String(b.requested_at).localeCompare(a.requested_at)}).slice(0,2).map(function(x){return row('<span class="auo-dot" style="background:#2563eb"></span>',E(sn[x.school_id])+"<small>"+money(x.amount_ugx)+" · "+E(x.status)+"</small>","")}).join("")||"<small>No payments yet.</small>")+'</div></div><div><div class="auo-cols">'+cols.map(function(c){return'<div><b>'+(c[1]?money(c[1]):"0")+'</b><i style="height:'+(c[1]/mx*75)+'%;min-height:2px"></i>'+c[0]+'</div>'}).join("")+'</div><small style="text-align:center">Subscription revenue</small></div></div></div>'
+ +'<div class="auo-c auo-n"><h3>School Network Leaderboard</h3>'+seg("bd",board,[["academic","Academic"],["behaviour","Behaviour"],["attendance","Attendance"]])+(lead.map(function(l,i){return(i===3?"<small>Runner-up</small>":"")+row('<span class="auo-rank">'+(i+1)+'</span>',E(l.n)+"<small>"+E(l.s)+"</small>","<b>"+(board==="behaviour"?l.v+" pts":l.v.toFixed(1)+"%")+"</b>",i<3?"auo-lead":"")}).join("")||"<small>No records yet.</small>")+'</div>'
+ +'<div class="auo-c auo-w auo-trend"><div class="auo-head"><h3>Platform Operations Trend</h3>'+seg("tr",trend,[["week","Weekly"],["month","Monthly"]])+'</div><div class="auo-3"><div><small>Learner Attendance</small><b>'+(peak?"Peak "+labels[ser[0].indexOf(peak)]+" ("+Math.round(peak)+"%)":"No records")+'</b></div><div><small>Staff Punctuality</small><b>'+present+"/"+teachers+' Present</b></div><div><small>Fees Collection</small><b>'+pct+'%</b></div></div>'+svg+'</div>'
+ +'<div class="auo-c auo-n"><div class="auo-head"><h3>Pending Approvals & Operations Pulse</h3><button class="auo-link" data-go="ops-alerts">Triage Alerts</button></div>'+row("","Fee balance alert<small>"+money(owing)+" outstanding · "+due+" learners</small>",'<button class="auo-link" data-go="fees-analysis">View</button>',"auo-alert")+row("","Open reports<small>"+alerts+" awaiting review</small>",'<button class="auo-link" data-go="reports">View</button>')+row("","Subscription requests<small>"+pending+" pending</small>",'<button class="auo-link" data-go="subscriptions">View</button>')+'<div class="auo-3 auo-2"><div><small>Sickbay today</small><b>'+D.sick.filter(function(x){return mine(x)&&iso(new Date(x.occurred_at))===today}).length+' visits</b></div><div><small>On campus now</small><b>'+D.vis.filter(function(x){return mine(x)&&!x.time_out}).length+' visitors</b></div></div></div>'
+ +'<div class="auo-c auo-h"><h3>Enrollment by School ('+st.length+' Total Learners)</h3>'+enrol.slice(0,6).map(function(e){return'<div style="margin-top:12px;font-size:12.5px">'+E(e[0])+'<div style="display:flex;gap:10px;align-items:center"><div class="auo-bar"><i style="width:'+e[1]/top1*100+'%"></i></div><b>'+e[1]+'</b></div></div>'}).join("")+'</div>'
+ +'<div class="auo-c auo-h"><div class="auo-head"><h3>System Log & Activities</h3><button class="auo-link" data-go="audit">View audit log</button></div>'+(D.log.filter(function(x){return!scoped||mine(x)}).slice(0,5).map(function(x){return row('<span class="auo-dot"></span>',E(x.event_type)+"<small>"+E(sn[x.school_id]||"Platform")+"</small>","<small>"+new Date(x.created_at).toLocaleDateString("en",{month:"short",day:"numeric"})+"</small>")}).join("")||"<small>No activity yet.</small>")+'</div>';
+
+ document.body.style.setProperty("--auoFace",'url("'+String(D.photo).replace(/["\\]/g,"")+'")');
+ filters.innerHTML='<select aria-label="School"><option value="">All Schools ('+D.schools.length+')</option>'+D.schools.map(function(s){return'<option value="'+E(s.id)+'"'+(one===s.id?" selected":"")+'>'+E(s.name)+'</option>'}).join("")+'</select><button data-g="live" class="'+(group==="live"?"on":"")+'">Live ('+nLive+')</button><button data-g="sandbox" class="'+(group==="sandbox"?"on":"")+'">Sandbox ('+(D.schools.length-nLive)+')</button>';
+}
+filters.onchange=function(e){one=e.target.value;group="all";draw()};
+filters.onclick=function(e){var g=e.target.dataset.g;if(g){group=group===g?"all":g;one="";draw()}};
+root.onclick=function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;if(d.retry)return load();if(d.go)return show(d.go);period=d.per||period;board=d.bd||board;trend=d.tr||trend;draw()};
+
+var was=false;
+function sync(){var on=dash.classList.contains("active");document.body.classList.toggle("auo-on",on);
+
+ if(on){if(!was&&D)load()}was=on}
+new MutationObserver(sync).observe(document.querySelector("section.content"),{subtree:true,attributes:true,attributeFilter:["class"]});
+sync();
+var tries=0,t=setInterval(function(){if(D||++tries>6)return clearInterval(t);load()},1500);
+})();
+</script>
 </body>
 </html>
