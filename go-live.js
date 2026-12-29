@@ -108,23 +108,12 @@ async function school(s){
  $('[data-tour]',b).onclick=()=>tour(s,done);if(open){$('[data-pay]',b).onclick=()=>form(false);$('[data-self]',b).onclick=()=>form(true);}
  if(!seen)tour(s,done);
 }
-async function queue(){
- const b=document.createElement('button');b.className='gl-b';b.textContent='Requests & Payments';b.style.cssText='position:fixed;left:12px;bottom:90px;z-index:9000';document.body.appendChild(b);
- b.onclick=async()=>{
-  const r=await db().from('schools').select('id,name,school_status,activation_requests(path,details,created_at)').in('school_status',['PENDING_APPROVAL','SETUP_SCHEDULED']);
-  const paid=await db().from('flw_payments').select('amount_ugx,status,method,purpose,flw_id,created_at,schools(name)').not('flw_id','is',null).order('created_at',{ascending:false}).limit(20);
-  const rows=paid.error?esc(paid.error.message):paid.data.map(p=>`<p><b>${esc(p.schools?.name)}</b> · UGX ${Number(p.amount_ugx).toLocaleString()} · ${p.status==='paid'?'Paid':'Not confirmed'}<br><small>${esc(p.method)} · ${esc(p.purpose)} · ${esc(new Date(p.created_at).toLocaleString('en-GB',{timeZone:'Africa/Kampala'}))} · ${esc(p.flw_id)}</small></p>`).join('')||'<p>No payments yet.</p>';
-  const m=modal('<h2>Activation Requests</h2>'+(r.error?esc(r.error.message):r.data.map(s=>{const q=s.activation_requests.at(-1)||{};return `<p><b>${esc(s.name)}</b> · ${esc(s.school_status)}<br><small>${esc(q.path)} · ${esc(Object.values(q.details||{}).filter(Boolean).join(' · '))}</small><br><button class="gl-b" data-id="${s.id}">Approve &amp; Activate Live Mode</button></p>`}).join('')||'<p>No requests waiting.</p>')+'<h2>Mobile money payments</h2>'+rows+'<button class="gl-b alt" data-x>Close</button>');
-  $('[data-x]',m).onclick=()=>m.remove();
-  m.querySelectorAll('[data-id]').forEach(x=>x.onclick=async()=>{if(confirm('Activate this school? Check any payment first.')){await call('activate_school',{p_school:x.dataset.id});m.remove();}});
- };
-}
 let tries=0;const timer=setInterval(async()=>{
  if(++tries>500)return clearInterval(timer);
  const u=db()&&(await db().auth.getSession()).data.session?.user;if(!u)return;
  clearInterval(timer);
  const p=(await db().from('profiles').select('role,school_id,is_admin').eq('id',u.id).maybeSingle()).data;if(!p)return;
- if(p.is_admin||/admin/i.test(p.role)){queue();return adminGraphs().catch(e=>console.warn('graphs',e.message));}
+ if(p.is_admin||/admin/i.test(p.role))return adminGraphs().catch(e=>console.warn('graphs',e.message));
  if(String(p.role).toLowerCase()!=='school')return;
  const s=(await db().from('schools').select('id,name,created_at,school_status,sample_wiped_at').eq('id',p.school_id).maybeSingle()).data;
  if(!s)return;
