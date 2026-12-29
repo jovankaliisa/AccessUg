@@ -21872,8 +21872,16 @@ async function pay(body) {
     var c = d.config, list = d.schools || [];
     var cards = list.map(function (s) {
       var a = s.active;
+      var requests = Array.isArray(s.requests) ? s.requests.slice().sort(function (x, y) {
+        return (Date.parse(y.reviewed_at || y.requested_at) || 0) - (Date.parse(x.reviewed_at || x.requested_at) || 0);
+      }) : [];
       return '<div class="sx-card"><span class="sx-pill ' + (a ? "active" : "") + '">' + (a ? "Active, " + diff(new Date().toISOString().slice(0, 10), a.ends_on) + " days left" : "Not subscribed") + '</span><h3 style="margin-top:10px">' + h(s.name) + '</h3><small>Code ' + h(s.code) + '<br>' + money(s.price) + ' per term' + (a ? "<br>Term " + a.term + " ends " + day(a.ends_on) : "") + '</small>'
-        + s.requests.slice(0, 3).map(function (r) { return '<hr style="border:0;border-top:1px solid var(--line,#e2e8f0)"><span class="sx-pill ' + r.status + '">' + h(r.status) + '</span><small>Term ' + r.term + ', ' + r.year + ' · ' + money(r.amount_ugx) + '<br>' + h(r.method) + '<br>' + h(r.reference) + '<br>' + new Date(r.reviewed_at || r.requested_at).toLocaleString("en-GB") + '</small>'; }).join("") + '</div>';
+        + (requests.length ? requests.map(function (r) {
+          var statusText = String(r.status || "pending");
+          var status = statusText.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+          var statusClass = /paid|approved|active|confirmed/.test(status) ? "active" : status === "pending" ? "pending" : status;
+          return '<hr style="border:0;border-top:1px solid var(--line,#e2e8f0)"><span class="sx-pill ' + statusClass + '">Subscription payment · ' + h(statusText) + '</span><small>Term ' + h(r.term) + ', ' + h(r.year) + ' · ' + money(r.amount_ugx) + '<br>' + h(r.method) + '<br>' + h(r.reference) + '<br>' + new Date(r.reviewed_at || r.requested_at).toLocaleString("en-GB") + '</small>';
+        }).join("") : '<small>No subscription payment requests.</small>') + '</div>';
     });
     page.innerHTML = '<div class="sx"><div class="sx-hero"><h2>School subscriptions</h2><div class="n">' + list.filter(function (s) { return s.covered; }).length + ' / ' + list.length + '</div><p>schools active. Payments are confirmed automatically (MobiGate live).</p></div>'
       + '<div class="sx-card"><h3>Subscription lock</h3><select id="sxOn"><option value="0">Lock off: unpaid schools keep working</option><option value="1"' + (c.enforced ? " selected" : "") + '>Lock on: unpaid schools are frozen</option></select><button type="button" id="sxSave">Save</button><div class="sx-err" id="sxMsg" role="alert"></div></div>'
