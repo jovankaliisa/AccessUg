@@ -5757,7 +5757,7 @@ document.querySelectorAll("[data-go]").forEach((b) => {
 var agInboxReturnPage = "dashboard";
 $("bellBtn")?.addEventListener("click", () => {
   var active = document.querySelector(".page.active");
-  if (active && active.id === "inbox") {
+  if (active && /^(mc-)?inbox$/.test(active.id)) {
     showPage(agInboxReturnPage || "dashboard");
   } else {
     agInboxReturnPage = active && active.id ? active.id : "dashboard";

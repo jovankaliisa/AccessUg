@@ -21866,29 +21866,111 @@ async function pay(body) {
   }
 
   /* admin page */
+  var sr = { d: null, filter: "all", q: "", open: null };
+  var SR_STAGE = { LIVE: ["Live", "ok"], PENDING_APPROVAL: ["Awaiting approval", "warn"], SETUP_SCHEDULED: ["Setup requested", "warn"], SANDBOX: ["Sandbox", "idle"] };
+  var SR_PATH = { self: "Self-registration", online: "Online setup" };
+  var SR_CSS = ".sr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sr-tools input{flex:1 1 220px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text)}"
+    + ".sr-tab{padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;cursor:pointer}.sr-tab[aria-pressed=true]{background:var(--navy2,#0b3d82);border-color:var(--navy2,#0b3d82);color:#fff}"
+    + ".sr-list{display:grid;gap:10px}.sr-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:inherit}.sr-row:hover{border-color:var(--blue,#1769d2);box-shadow:0 8px 24px rgba(11,61,130,.12)}.sr-row.warn{border-left:4px solid #d97706}"
+    + ".sr-av{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--navy2,#0b3d82),var(--cyan,#12c7f5))}.sr-row b,.sr-row small{display:block;overflow-wrap:anywhere}.sr-row small{color:var(--muted)}"
+    + ".sr-end{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.sr-chip{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid currentColor}.sr-chip.ok{color:var(--green,#0f9f6e)}.sr-chip.warn{color:#d97706}.sr-chip.bad{color:#dc2626}.sr-chip.idle{color:var(--muted)}"
+    + ".sr-veil{position:fixed;inset:0;z-index:9000;background:rgba(6,26,56,.55);display:flex;justify-content:flex-end}.sr-panel{width:min(460px,100%);height:100%;overflow:auto;background:var(--bg,#f3f6fb);color:var(--text);padding:0 0 32px}"
+    + ".sr-head{padding:calc(22px + env(safe-area-inset-top,0px)) 22px 22px;color:#fff;background:linear-gradient(135deg,var(--navy,#061a38),var(--navy2,#0b3d82))}.sr-head h3{color:#fff;margin:14px 0 2px;font-size:22px}.sr-head p{margin:0;color:#c4d6f5}.sr-head .n{font-size:56px;font-weight:800;line-height:1;margin-top:18px}"
+    + ".sr-x{float:right;background:#ffffff22;color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}.sr-sec{margin:14px 16px 0;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}.sr-sec h4{margin:0 0 10px}.sr-kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line)}.sr-kv span{color:var(--muted)}.sr-kv b{text-align:right;overflow-wrap:anywhere}"
+    + ".sr-go{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--blue,#1769d2),var(--navy2,#0b3d82));cursor:pointer}"
+    + "@media(max-width:640px){.sr-row{grid-template-columns:44px minmax(0,1fr)}.sr-end{grid-column:1/-1;justify-content:flex-start}}";
+
+  function srStatus(s) {
+    var today = new Date(Date.now() + 108e5).toISOString().slice(0, 10), a = s.active;
+    if (a) { var d = diff(today, a.ends_on); return { days: d, label: "Paid, " + d + " days left", tone: d <= 10 ? "warn" : "ok", note: "Term " + a.term + ", " + a.year + " ends " + day(a.ends_on) }; }
+    var end = s.trial_ends_at ? String(s.trial_ends_at).slice(0, 10) : "", t = end ? diff(today, end) : -1;
+    if (t >= 0) return { days: t, label: "Trial, " + t + " days left", tone: t <= 10 ? "warn" : "idle", note: "Trial ends " + day(end) };
+    return { days: 0, label: "Not subscribed", tone: "bad", note: end ? "Trial ended " + day(end) : "No payment on record" };
+  }
+  function srStage(s) { return SR_STAGE[s.school_status] || [s.school_status || "Unknown", "idle"]; }
+  function srWaiting(s) { return s.school_status === "PENDING_APPROVAL" || s.school_status === "SETUP_SCHEDULED"; }
+  function srChip(text, tone) { return '<span class="sr-chip ' + tone + '">' + h(text) + '</span>'; }
+  function srKv(k, v) { return v || v === 0 ? '<div class="sr-kv"><span>' + h(k) + '</span><b>' + h(Array.isArray(v) ? v.join(", ") : typeof v === "object" ? JSON.stringify(v) : v) + '</b></div>' : ""; }
+  function srWhen(v) { return v ? new Date(v).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""; }
+  var SR_TABS = [["all", "All schools", function () { return true; }], ["waiting", "Needs approval", srWaiting],
+    ["expiring", "10 days or less", function (s) { var x = srStatus(s); return x.tone === "warn"; }],
+    ["live", "Live", function (s) { return s.school_status === "LIVE"; }], ["sandbox", "Sandbox", function (s) { return s.school_status === "SANDBOX"; }]];
+
+  function srRows() {
+    var host = $("srList"); if (!host) return;
+    var test = SR_TABS.filter(function (t) { return t[0] === sr.filter; })[0][2], q = sr.q.toLowerCase();
+    var rows = sr.d.schools.filter(function (s) { return test(s) && (s.name + " " + s.code + " " + (s.district || "")).toLowerCase().indexOf(q) > -1; })
+      .sort(function (a, b) { return (srWaiting(b) - srWaiting(a)) || a.name.localeCompare(b.name); });
+    host.innerHTML = rows.length ? rows.map(function (s) {
+      var x = srStatus(s), g = srStage(s), r = s.ask;
+      return '<button type="button" class="sr-row' + (srWaiting(s) ? " warn" : "") + '" data-school="' + h(s.id) + '"><span class="sr-av">' + h(s.name.charAt(0).toUpperCase()) + '</span><span><b>' + h(s.name) + '</b><small>' + h([s.code, s.district].filter(Boolean).join(", ")) + '</small>'
+        + (srWaiting(s) && r ? '<small>' + h(SR_PATH[r.path] || r.path) + ' requested ' + h(srWhen(r.created_at)) + '</small>' : "") + '</span><span class="sr-end">' + srChip(g[0], g[1]) + srChip(x.label, x.tone) + '</span></button>';
+    }).join("") : '<div class="sx-card"><small>No schools match this view.</small></div>';
+    host.querySelectorAll("[data-school]").forEach(function (b) { b.onclick = function () { sr.open = b.dataset.school; srPanel(); }; });
+  }
+
+  function srClose() { sr.open = null; var v = $("srVeil"); if (v) v.remove(); }
+  function srPanel() {
+    var s = sr.d.schools.filter(function (x) { return x.id === sr.open; })[0]; if (!s) return srClose();
+    var v = $("srVeil"), top = 0;
+    if (v) top = v.firstChild.scrollTop;
+    else { v = document.createElement("div"); v.id = "srVeil"; v.className = "sr-veil"; document.body.appendChild(v); }
+    var x = srStatus(s), g = srStage(s), r = s.ask, det = (r && r.details) || {};
+    var names = { person: "Contact person", phone: "Phone given", students: "Number of students", modules: "Modules wanted", proof: "Payment proof" };
+    v.innerHTML = '<div class="sr-panel" role="dialog" aria-modal="true" aria-label="' + h(s.name) + '"><div class="sr-head"><button type="button" class="sr-x">Close</button>' + srChip(g[0], "") + '<h3>' + h(s.name) + '</h3><p>Code ' + h(s.code) + '</p><div class="n">' + x.days + '</div><p>days left. ' + h(x.note) + '</p></div>'
+      + '<div class="sr-sec"><h4>Activation request</h4>' + (r ? srKv("Type", SR_PATH[r.path] || r.path) + srKv("Sent", srWhen(r.created_at)) + Object.keys(det).map(function (k) { return srKv(names[k] || k, det[k]); }).join("") : "<small>This school has not requested activation.</small>")
+      + (s.school_status !== "LIVE" ? '<button type="button" class="sr-go">Approve and make live</button><div class="sx-err" role="alert"></div>' : "") + '</div>'
+      + '<div class="sr-sec"><h4>School</h4>' + srKv("Head teacher", s.head_teacher) + srKv("Phone", s.phone) + srKv("Email", s.email) + srKv("District", s.district) + srKv("Fee per term", money(s.price)) + '</div>'
+      + '<div class="sr-sec"><h4>Payments</h4>' + ((s.requests || []).map(function (p) { return srKv("Term " + p.term + ", " + p.year + " (" + p.status + ")", money(p.amount_ugx) + ", " + p.method + ", " + p.reference); }).join("") || "<small>No payments yet.</small>") + '</div></div>';
+    v.firstChild.scrollTop = top;
+    v.onclick = function (e) { if (e.target === v) srClose(); };
+    v.querySelector(".sr-x").onclick = srClose;
+    var go = v.querySelector(".sr-go");
+    if (go) go.onclick = async function () {
+      if (!go.dataset.sure) { go.dataset.sure = "1"; go.textContent = "Tap again to approve " + s.name; return; }
+      go.disabled = true; go.textContent = "Approving...";
+      try { await call("activate_school", { p_school: s.id }); s.school_status = "LIVE"; srPanel(); srRows(); await admin(); }
+      catch (e) { go.disabled = false; go.textContent = "Try again"; v.querySelector(".sx-err").textContent = e.message; }
+    };
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") srClose(); });
+
   async function admin() {
-    var page = $("subscriptions"); if (!page || !page.classList.contains("active") || page.contains(document.activeElement) && /INPUT/.test(document.activeElement.tagName)) return;
-    var d; try { d = await call("sub_admin_list"); } catch (e) { console.warn(e); return; }
-    var c = d.config, list = d.schools || [];
-    var cards = list.map(function (s) {
-      var a = s.active;
-      var requests = Array.isArray(s.requests) ? s.requests.slice().sort(function (x, y) {
-        return (Date.parse(y.reviewed_at || y.requested_at) || 0) - (Date.parse(x.reviewed_at || x.requested_at) || 0);
-      }) : [];
-      return '<div class="sx-card"><span class="sx-pill ' + (a ? "active" : "") + '">' + (a ? "Active, " + diff(new Date().toISOString().slice(0, 10), a.ends_on) + " days left" : "Not subscribed") + '</span><h3 style="margin-top:10px">' + h(s.name) + '</h3><small>Code ' + h(s.code) + '<br>' + money(s.price) + ' per term' + (a ? "<br>Term " + a.term + " ends " + day(a.ends_on) : "") + '</small>'
-        + (requests.length ? requests.map(function (r) {
-          var statusText = String(r.status || "pending");
-          var status = statusText.toLowerCase().replace(/[^a-z0-9_-]/g, "");
-          var statusClass = /paid|approved|active|confirmed/.test(status) ? "active" : status === "pending" ? "pending" : status;
-          return '<hr style="border:0;border-top:1px solid var(--line,#e2e8f0)"><span class="sx-pill ' + statusClass + '">Subscription payment · ' + h(statusText) + '</span><small>Term ' + h(r.term) + ', ' + h(r.year) + ' · ' + money(r.amount_ugx) + '<br>' + h(r.method) + '<br>' + h(r.reference) + '<br>' + new Date(r.reviewed_at || r.requested_at).toLocaleString("en-GB") + '</small>';
-        }).join("") : '<small>No subscription payment requests.</small>') + '</div>';
+    var badge = $("navSubReqCount");
+    if (badge) {
+      var w = await sb().from("schools").select("id", { count: "exact", head: true }).in("school_status", ["PENDING_APPROVAL", "SETUP_SCHEDULED"]);
+      if (!w.error) { badge.textContent = w.count || 0; badge.style.display = w.count ? "" : "none"; }
+    }
+    var page = $("subscriptions"); if (!page || !page.classList.contains("active")) return;
+    if ($("srVeil") || page.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+    var d;
+    try {
+      var out = await Promise.all([call("sub_admin_list"),
+        sb().from("schools").select("id,school_status,trial_ends_at,district,head_teacher,phone,email"),
+        sb().from("activation_requests").select("school_id,path,details,created_at").order("created_at", { ascending: false })]);
+      if (out[1].error) throw out[1].error; if (out[2].error) throw out[2].error;
+      d = out[0];
+      d.schools = (d.schools || []).map(function (s) {
+        return Object.assign(s, out[1].data.filter(function (x) { return x.id === s.id; })[0], { ask: out[2].data.filter(function (x) { return x.school_id === s.id; })[0] });
+      });
+    } catch (e) { console.warn(e); if (!sr.d) page.innerHTML = '<div class="sx"><div class="sx-card">Could not load schools: ' + h(e.message) + '</div></div>'; return; }
+    sr.d = d;
+    if (!$("srCss")) { var css = document.createElement("style"); css.id = "srCss"; css.textContent = SR_CSS; document.head.appendChild(css); }
+    var c = d.config, live = d.schools.filter(SR_TABS[3][2]).length, waiting = d.schools.filter(srWaiting).length;
+    page.innerHTML = '<div class="sx"><div class="sx-hero"><h2>School subscriptions</h2><div class="n">' + d.schools.filter(function (s) { return s.active; }).length + ' / ' + d.schools.length + '</div><p>schools paid. ' + live + ' live, ' + waiting + ' waiting for your approval.</p></div>'
+      + '<div class="sr-tools"><input id="srSearch" type="search" placeholder="Search school, code or district" aria-label="Search schools" value="' + h(sr.q) + '">'
+      + SR_TABS.map(function (t) { return '<button type="button" class="sr-tab" data-tab="' + t[0] + '" aria-pressed="' + (sr.filter === t[0]) + '">' + t[1] + ' (' + d.schools.filter(t[2]).length + ')</button>'; }).join("") + '</div>'
+      + '<div class="sr-list" id="srList"></div>'
+      + '<div class="sx-card"><h3>Subscription lock</h3><select id="sxOn"><option value="0">Lock off: unpaid schools keep working</option><option value="1"' + (c.enforced ? " selected" : "") + '>Lock on: unpaid schools are frozen</option></select><button type="button" id="sxSave">Save</button><div class="sx-err" id="sxMsg" role="alert"></div></div></div>';
+    srRows();
+    $("srSearch").oninput = function () { sr.q = this.value; srRows(); };
+    page.querySelectorAll("[data-tab]").forEach(function (b) {
+      b.onclick = function () { sr.filter = b.dataset.tab; page.querySelectorAll("[data-tab]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); }); srRows(); };
     });
-    page.innerHTML = '<div class="sx"><div class="sx-hero"><h2>School subscriptions</h2><div class="n">' + list.filter(function (s) { return s.covered; }).length + ' / ' + list.length + '</div><p>schools active. Payments are confirmed automatically (MobiGate live).</p></div>'
-      + '<div class="sx-card"><h3>Subscription lock</h3><select id="sxOn"><option value="0">Lock off: unpaid schools keep working</option><option value="1"' + (c.enforced ? " selected" : "") + '>Lock on: unpaid schools are frozen</option></select><button type="button" id="sxSave">Save</button><div class="sx-err" id="sxMsg" role="alert"></div></div>'
-      + '<div class="sx-grid">' + cards.join("") + '</div></div>';
-    var badge = $("navSubReqCount"); if (badge) { badge.style.display = "none"; }
-    var fail = function (e) { $("sxMsg").textContent = e.message; $("sxMsg").scrollIntoView({ block: "center" }); };
-    $("sxSave").onclick = async function () { try { await call("sub_admin_config", { p_enforced: $("sxOn").value === "1", p_mtn: c.mtn_number, p_airtel: c.airtel_number, p_name: c.account_name }); document.activeElement.blur(); await admin(); $("sxMsg").textContent = "Settings saved"; } catch (e) { fail(e); } };
+    $("sxSave").onclick = async function () {
+      try { await call("sub_admin_config", { p_enforced: $("sxOn").value === "1", p_mtn: c.mtn_number, p_airtel: c.airtel_number, p_name: c.account_name }); document.activeElement.blur(); await admin(); $("sxMsg").textContent = "Settings saved"; }
+      catch (e) { $("sxMsg").textContent = e.message; }
+    };
   }
 
   /* gate for every dashboard */
