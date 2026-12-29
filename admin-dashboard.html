@@ -3539,7 +3539,7 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 }
 </style>
 <style id="agFix">td[colspan]{display:block!important;width:100%!important;box-sizing:border-box;text-align:center!important;white-space:normal!important}td[colspan]::before{content:none!important}tr:has(>td[colspan]:only-child),tbody:has(>tr>td[colspan]:only-child){display:block;width:100%}table:has(td[colspan]:only-child){display:block;min-width:0!important;width:100%!important}table:has(td[colspan]:only-child) thead{display:none}</style>
-</head>
+<style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style></head>
 <body>
 <div class="app" id="appShell" style="display:flex">
 <button aria-label="Close menu" class="scrim" id="mobileScrim"></button>
@@ -6317,9 +6317,18 @@ async function markAllNotificationsRead() {
   toast("All notifications marked as read.");
 }
 
-$("notificationBtn").addEventListener("click", () => {
-  const open = $("inboxPanel").classList.toggle("show");
-  if (open) loadNotifications();
+var agAdminInboxReturnPage = "dashboard";
+$("notificationBtn")?.addEventListener("click", () => {
+  var active = document.querySelector(".page.active");
+  if (active && active.id === "messages") {
+    $("inboxPanel")?.classList.remove("show");
+    show(agAdminInboxReturnPage || "dashboard");
+  } else {
+    agAdminInboxReturnPage = active && active.id ? active.id : "dashboard";
+    $("inboxPanel")?.classList.remove("show");
+    show("messages");
+    loadNotifications();
+  }
 });
 $("markAllNotificationsRead")?.addEventListener("click", markAllNotificationsRead);
 $("msgMarkAllReadBtn")?.addEventListener("click", markAllNotificationsRead);

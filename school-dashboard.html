@@ -2423,7 +2423,7 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 }
 </style>
 <style id="agFix">td[colspan]{display:block!important;width:100%!important;box-sizing:border-box;text-align:center!important;white-space:normal!important}td[colspan]::before{content:none!important}tr:has(>td[colspan]:only-child),tbody:has(>tr>td[colspan]:only-child){display:block;width:100%}table:has(td[colspan]:only-child){display:block;min-width:0!important;width:100%!important}table:has(td[colspan]:only-child) thead{display:none}</style>
-</head>
+<style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style></head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -5754,7 +5754,16 @@ document.querySelectorAll("[data-go]").forEach((b) => {
     b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
   }
 });
-$("bellBtn")?.addEventListener("click", () => showPage("inbox"));
+var agInboxReturnPage = "dashboard";
+$("bellBtn")?.addEventListener("click", () => {
+  var active = document.querySelector(".page.active");
+  if (active && active.id === "inbox") {
+    showPage(agInboxReturnPage || "dashboard");
+  } else {
+    agInboxReturnPage = active && active.id ? active.id : "dashboard";
+    showPage("inbox");
+  }
+});
 $("menuBtn")?.addEventListener("click", (e) => {
   e.preventDefault();
   e.stopPropagation();
@@ -12961,14 +12970,15 @@ initSchoolReportCards();
 
   async function agManageCore(type, id) {
     var g = function (n) { var st = window.AccessApp && window.AccessApp.state; if (st && n in st) return st[n]; return typeof window[n] !== "undefined" ? window[n] : null; };
+    var rows = function (v) { if (Array.isArray(v)) return v; if (v && Array.isArray(v.data)) return v.data; if (v && Array.isArray(v.rows)) return v.rows; return []; };
     var rec = null, roleLabel = "Student", attTable = "student_attendance", attCol = "student_id";
     if (type === "teacher") {
       roleLabel = "Teacher"; attTable = "teacher_attendance"; attCol = "teacher_id";
-      rec = (g("teachers") || []).find(function (x) { return String(x.id) === String(id); }) || null;
+      rec = rows(g("teachers")).find(function (x) { return String(x.id) === String(id); }) || null;
       if (!rec) { var q = await Promise.race([sb().from("teachers").select("*").eq("id", id).maybeSingle(), new Promise(function (r) { setTimeout(function () { r({ data: null }); }, 10000); })]).catch(function () { return { data: null }; }); rec = q.data; }
     } else if (type === "student") {
       roleLabel = "Student"; attTable = "student_attendance"; attCol = "student_id";
-      rec = (g("students") || []).find(function (x) { return String(x.id) === String(id); }) || null;
+      rec = rows(g("students")).find(function (x) { return String(x.id) === String(id); }) || null;
       if (!rec) { var q = await Promise.race([sb().from("students").select("*").eq("id", id).maybeSingle(), new Promise(function (r) { setTimeout(function () { r({ data: null }); }, 10000); })]).catch(function () { return { data: null }; }); rec = q.data; }
     } else if (type === "staff") {
       roleLabel = "Staff / Co-Admin";
