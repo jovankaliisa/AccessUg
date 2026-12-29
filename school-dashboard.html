@@ -21811,6 +21811,100 @@ async function pay(body) {
   setTimeout(function () { hook(); check(); }, 900); setInterval(function () { if (!document.hidden) { hook(); check(); } }, 20000);
 })();
 </script>
+<style id="agOvCss">
+#dashboard>:not(.hero):not(.kpi-grid):not(#dashNotice):not(#agOv),#schoolLessonTile{display:none!important}
+#dashboard .kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#agOv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-top:16px}
+#agOv .col{display:grid;gap:16px;min-width:0}#agOv .card{margin:0;min-width:0}#agOv h3{margin:0 0 10px;font-size:16px}
+#agOv .big{font-size:28px;font-weight:800}#agOv .m{color:var(--muted,#64748b);font-size:12.5px}
+#agOv .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line,#e2e8f0);border-radius:10px;padding:10px 12px;margin-top:8px}
+#agOv .row.warn{border-color:#f59e0b}#agOv .row.crit{border-color:#dc2626;border-width:2px}
+#agOv .bar{height:7px;border-radius:9px;background:var(--line,#e2e8f0);overflow:hidden;margin:6px 0}#agOv .bar i{display:block;height:100%;background:#2563eb}
+#agOv svg{width:100%;height:auto;display:block}
+#agOvToast{position:fixed;right:16px;bottom:16px;left:auto;max-width:min(340px,calc(100vw - 32px));background:#0b2a5b;color:#fff;padding:12px 16px;border-radius:12px;z-index:9999;cursor:pointer}
+@media(max-width:900px){#dashboard .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#agOv{grid-template-columns:minmax(0,1fr)}#agOv .col{display:contents}#agOvAlerts{order:-1}}
+</style>
+<script id="agOvJs">
+(function(){
+var $=function(i){return document.getElementById(i)},page=$("dashboard");if(!page)return;
+var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})};
+var money=function(n){return"UGX "+Math.round(n).toLocaleString("en-UG")};
+var day=function(off){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kampala"}).format(new Date(Date.now()-(off||0)*864e5))};
+var root=document.createElement("div");root.id="agOv";
+var card=function(id,t){return'<div class="card" id="'+id+'"><h3>'+t+'</h3><div class="b m">Loading…</div></div>'};
+root.innerHTML='<div class="col">'+card("agOvFees","Fees &amp; collections")+card("agOvTrend","Attendance, last 7 days")+card("agOvOps","Operations &amp; health")+'</div><div class="col" id="agOvRight">'+card("agOvAlerts","Pending approvals &amp; alerts")+card("agOvClass","Enrollment by class")+'</div>';
+page.appendChild(root);
+var bl=page.querySelector(".bl-card");if(bl)$("agOvRight").insertBefore(bl,$("agOvClass"));
+var st=function(){return(window.AccessApp&&window.AccessApp.state)||{}};
+function set(id,h){var b=$(id).querySelector(".b");b.className="b";b.innerHTML=h}
+function go(p){var b=document.querySelector('#sidebarNav [data-page="'+p+'"]');if(b)b.click()}
+var btn=function(a,t){return'<button type="button" class="btn small secondary" '+a+'>'+t+'</button>'};
+async function all(make){var out=[],f=0,r;do{r=await make().order("id").range(f,f+999);if(r.error)throw r.error;out=out.concat(r.data);f+=1000}while(r.data.length===1000);return out}
+var seen=null,busy=false,fee=null;
+function toast(t){var d=$("agOvToast")||document.body.appendChild(document.createElement("div"));d.id="agOvToast";d.setAttribute("role","alert");d.textContent=t;d.hidden=false;d.onclick=function(){d.hidden=true;go("dashboard")};clearTimeout(d.t);d.t=setTimeout(function(){d.hidden=true},8000)}
+async function load(){
+ var s=st(),db=s.sb,sid=s.schoolId;if(!db||!sid||busy)return;busy=true;
+ var q=function(t,c){return db.from(t).select(c).eq("school_id",sid)};
+ var year=+day().slice(0,4),fail=function(id){return function(e){set(id,'<div class="m">Could not load: '+E(e.message||e)+'</div>')}};
+ var students=all(function(){return q("students","id,class_id,status")}).then(function(a){return a.filter(function(x){return!/inactive|left|deleted|archived|graduated|transferred/i.test(x.status||"")})});
+
+ var money_=Promise.all([students,all(function(){return q("fee_structures","id,class_id,total_amount,active").eq("academic_year",year)}),all(function(){return q("fee_payments","id,student_id,amount,payment_date").eq("academic_year",year)})]).then(function(r){
+  var due={},paid={},target=0,got=0,owe=0,owing=0,clear=0;
+  r[1].forEach(function(f){if(f.active!==false)due[f.class_id||"*"]=+f.total_amount||0});
+  r[2].forEach(function(p){paid[p.student_id]=(paid[p.student_id]||0)+(+p.amount||0);got+=+p.amount||0});
+  r[0].forEach(function(x){var d=due[x.class_id]!=null?due[x.class_id]:due["*"]||0,left=d-(paid[x.id]||0);target+=d;if(d&&left>0){owe+=left;owing++}else if(d)clear++});
+  var pct=target?Math.round(got/target*100):0;fee={owe:owe,owing:owing};
+  set("agOvFees",'<div class="big">'+money(got)+'</div><div class="m">'+(target?pct+"% of "+money(target)+" target, "+year:"No fee structure set for "+year)+'</div><div class="bar"><i style="width:'+Math.min(pct,100)+'%;background:#059669"></i></div><div class="row"><span>Paid in full: '+clear+'</span><span>Owing: '+owing+'</span><span>Outstanding: '+money(owe)+'</span></div>')
+ }).catch(function(e){fee=null;fail("agOvFees")(e)});
+
+ var trend=Promise.all([students,all(function(){return q("student_attendance","id,student_id,attendance_date,status").gte("attendance_date",day(6))})]).then(function(r){
+  var n=r[0].length,h="",sum=0,days=0;
+  for(var i=6;i>=0;i--){var d=day(i),rows=r[1].filter(function(a){return a.attendance_date===d}),p=new Set(rows.filter(function(a){return/^(present|late)$/i.test(a.status)}).map(function(a){return a.student_id})).size,v=n&&rows.length?Math.round(p/n*100):null,x=(6-i)*50+8;
+   if(v!=null){sum+=v;days++;h+='<rect x="'+x+'" y="'+(110-v)+'" width="34" height="'+v+'" rx="4" fill="#2563eb"/><text x="'+(x+17)+'" y="'+(104-v)+'">'+v+'%</text>'}else h+='<text x="'+(x+17)+'" y="104">–</text>';
+   h+='<text x="'+(x+17)+'" y="126">'+new Date(d+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short"})+'</text>'}
+  set("agOvTrend",'<svg viewBox="0 0 350 130" font-size="10" text-anchor="middle" fill="currentColor" role="img" aria-label="Daily attendance">'+h+'</svg><div class="m">'+(days?"Average "+Math.round(sum/days)+"% over "+days+" recorded day(s). A dash means no register.":"No registers in the last 7 days.")+'</div>')
+ }).catch(fail("agOvTrend"));
+
+ var alerts=q("ops_alerts","id,title,detail,severity,source_role").neq("status","resolved").order("created_at",{ascending:false}).limit(50);
+ var ops=Promise.all([alerts,q("ops_sickbay_visits","id").gte("occurred_at",day()+"T00:00:00+03:00"),q("ops_inventory_items","name,quantity,max_capacity,unit,department,reorder_level")]).then(function(r){
+  r.forEach(function(x){if(x.error)throw x.error});
+  var meds=r[2].data.filter(function(i){return/nurse|sick|medic|health/i.test(i.department||"")});
+  set("agOvOps",'<div class="row"><span>Sickbay visits today</span><b>'+r[1].data.length+'</b></div>'+(meds.length?meds.slice(0,4).map(function(m){var p=+m.max_capacity?Math.min(100,Math.round(m.quantity/m.max_capacity*100)):null;return'<div class="row"><div style="flex:1">'+E(m.name)+': '+E(m.quantity)+' '+E(m.unit||"")+(+m.quantity<=+m.reorder_level?" (low)":"")+(p!=null?'<div class="bar"><i style="width:'+p+'%;background:#059669"></i></div>':"")+'</div></div>'}).join(""):'<div class="row m">No medicine stock recorded.</div>')+'<div class="row"><span>Open alerts</span><b>'+r[0].data.length+'</b></div>')
+ }).catch(fail("agOvOps"));
+
+ var cls=Promise.all([students,q("classes","id,name,stream")]).then(function(r){
+  if(r[1].error)throw r[1].error;var n=r[0].length;
+  var l=r[1].data.map(function(c){return{n:c.name+(c.stream&&c.name.indexOf(c.stream)<0?" "+c.stream:""),c:r[0].filter(function(x){return x.class_id===c.id}).length}}).filter(function(c){return c.c}).sort(function(a,b){return b.c-a.c});
+  set("agOvClass",'<div class="m">'+n+' active learners</div>'+l.map(function(c){return'<div style="margin-top:10px;display:flex;justify-content:space-between"><span>'+E(c.n)+'</span><b>'+c.c+'</b></div><div class="bar"><i style="width:'+c.c/n*100+'%"></i></div>'}).join(""))
+ }).catch(fail("agOvClass"));
+
+ await Promise.all([money_,trend,ops,cls]);
+ try{
+  var r=await Promise.all([q("attendance_late_permits","id,attendance_date,reason,teachers(first_name,last_name),classes(name)").eq("status","pending").order("created_at",{ascending:false}),alerts]);
+  r.forEach(function(x){if(x.error)throw x.error});
+  var who=function(p){return((p.teachers||{}).first_name||"")+" "+((p.teachers||{}).last_name||"")};
+  var rank={critical:0,warning:1,info:2},h="";
+  r[1].data.slice().sort(function(a,b){return rank[a.severity]-rank[b.severity]}).slice(0,5).forEach(function(a){h+='<div class="row '+(a.severity==="critical"?"crit":"warn")+'"><div><b>'+(a.severity==="critical"?"Emergency: ":"")+E(a.title)+'</b><div class="m">'+E(a.detail||a.source_role)+'</div></div>'+btn('data-go2="ops-alerts"',"View")+'</div>'});
+  h=r[0].data.map(function(p){return'<div class="row warn"><div><b>Late entry: '+E(who(p))+'</b><div class="m">'+E((p.classes||{}).name)+", "+E(p.attendance_date)+". "+E(p.reason)+'</div></div><span>'+btn('data-permit="'+E(p.id)+'" data-v="approved"',"Allow")+" "+btn('data-permit="'+E(p.id)+'" data-v="rejected"',"Reject")+'</span></div>'}).join("")+h;
+  if(fee&&fee.owing)h+='<div class="row"><div><b>Fee balances</b><div class="m">'+fee.owing+" learners owe "+money(fee.owe)+'</div></div>'+btn('data-go2="fees-analysis"',"View")+'</div>';
+  set("agOvAlerts",h||'<div class="m">Nothing waiting for you.</div>');
+  var keys=r[0].data.map(function(p){return[p.id,"Late-entry request from "+who(p)]}).concat(r[1].data.filter(function(a){return a.severity==="critical"}).map(function(a){return[a.id,"Emergency: "+a.title]}));
+  var fresh=keys.filter(function(k){return!seen||!seen.has(k[0])});
+  if(fresh.length)toast(fresh[0][1]+(fresh.length>1?" (+"+(fresh.length-1)+" more)":""));
+  seen=new Set(keys.map(function(k){return k[0]}));
+ }catch(e){fail("agOvAlerts")(e)}
+ busy=false}
+root.addEventListener("click",async function(e){
+ var b=e.target.closest("[data-go2],[data-permit]");if(!b)return;
+ if(b.dataset.go2)return go(b.dataset.go2);
+ b.disabled=true;var s=st(),u=await s.sb.from("attendance_late_permits").update({status:b.dataset.v,reviewed_by:s.session&&s.session.user.id,reviewed_at:new Date().toISOString()}).eq("id",b.dataset.permit).select("id");
+ if(u.error||!u.data.length){b.disabled=false;return toast("Could not update the request"+(u.error?": "+u.error.message:""))}
+ load()});
+var rb=$("dashRefreshBtn");if(rb)rb.addEventListener("click",load);
+var first=setInterval(function(){if(st().sb&&st().schoolId){clearInterval(first);load()}},500);
+setInterval(function(){if(!document.hidden)load()},30000);
+})();
+</script>
 <script src="go-live.js?v=4" defer></script>
 </body>
 </html>
