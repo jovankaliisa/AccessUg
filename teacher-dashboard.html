@@ -6427,7 +6427,7 @@ async function markAllNotificationsRead() {
 let agInboxReturnPage = "dashboard";
 $("notificationBtn")?.addEventListener("click", () => {
   const active = document.querySelector(".page.active");
-  if (active && active.id === "inbox") {
+  if (active && /^(mc-)?inbox$/.test(active.id)) {
     window.showPage(agInboxReturnPage);
   } else {
     agInboxReturnPage = active && active.id ? active.id : "dashboard";
