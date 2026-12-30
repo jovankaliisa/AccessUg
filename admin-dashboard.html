@@ -3575,6 +3575,7 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 <button data-page="timetable"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>Timetable &amp; Calendar</button>
 <div class="nav-group-label">Finance &amp; Billing</div>
 <button data-page="subscriptions"><span class="nav-icon"><svg viewbox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></span>Subscriptions &amp; Plans <span class="nav-badge" id="navSubReqCount">0</span></button>
+<button data-page="support"><span class="nav-icon"><svg viewbox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><path d="M5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6"></path></svg></span>Support &amp; Advisory Desk <span class="nav-badge" id="navSupCount">0</span></button>
 <button data-page="fees-update"><span class="nav-icon"><svg viewbox="0 0 24 24"><rect height="14" rx="2" width="20" x="2" y="5"></rect><path d="M2 10h20"></path></svg></span>Fees &amp; Structures</button>
 <div class="nav-sub">
 <button data-page="fees-update">Update Fees</button>
@@ -4686,6 +4687,10 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 </div>
 </div>
 <!-- 28. SUBSCRIPTIONS & BILLING CONTROL -->
+<div class="page" id="support"><div class="sd">
+<div class="sd-hero"><h2>Support &amp; Advisory Desk</h2><p>School tickets, confidential escalations and paid virtual sessions.</p><div id="sdStats" class="sd-row"></div></div>
+<div class="sd-grid"><div class="sd-card"><div class="sd-row" id="sdFilters"></div><input id="sdSearch" placeholder="Search schools or tickets…"><div id="sdList">Loading…</div></div>
+<div class="sd-card" id="sdCase">Select a request.</div></div></div></div>
 <div class="page" id="subscriptions">
   <div class="pagecard" style="margin-bottom:18px">
     <div class="title">
@@ -21960,7 +21965,7 @@ async function pay(body) {
     if (!$("srCss")) { var css = document.createElement("style"); css.id = "srCss"; css.textContent = SR_CSS; document.head.appendChild(css); }
     var c = d.config, live = d.schools.filter(SR_TABS[3][2]).length, sandbox = d.schools.filter(function (s) { return s.school_status === "SANDBOX"; }).length, waiting = d.schools.filter(srWaiting).length, paidCount = d.schools.filter(function (s) { return !!s.active; }).length;
     page.innerHTML = '<div class="sx"><div class="sr-top"><h2>School Subscriptions</h2><div class="sr-tabs"><span>Subscriptions &amp; Plans</span><span>Fees &amp; Billing</span><span>Settings</span></div></div>'
-      + '<div class="sr-hero"><h3>School Subscriptions</h3><div class="sr-count">' + paidCount + ' / ' + d.schools.length + '</div><p>schools paid · ' + live + ' Live · ' + sandbox + ' Sandbox · ' + waiting + ' awaiting approval</p><span class="sr-ring">' + paidCount + '/' + d.schools.length + '</span></div>'
+      + '<div class="sr-hero"><h3>School Subscriptions</h3><div class="sr-count">' + paidCount + ' / ' + d.schools.length + '</div><p>schools paid · ' + d.schools.filter(function (s) { return !s.active && s.covered; }).length + ' on free access · ' + live + ' Live · ' + sandbox + ' Sandbox · ' + waiting + ' awaiting approval</p><span class="sr-ring">' + paidCount + '/' + d.schools.length + '</span></div>'
       + '<div class="sr-tools"><input id="srSearch" type="search" placeholder="⌕  Search school, code or district..." aria-label="Search schools" value="' + h(sr.q) + '">'
       + '<div class="sr-filters">' + SR_TABS.map(function (t) { return '<button type="button" class="sr-tab" data-tab="' + t[0] + '" aria-pressed="' + (sr.filter === t[0]) + '">' + t[1] + ' (' + d.schools.filter(t[2]).length + ')</button>'; }).join("") + '</div></div>'
       + '<div class="sr-list" id="srList"></div>'
@@ -22282,6 +22287,73 @@ function sync(){var on=dash.classList.contains("active");document.body.classList
 new MutationObserver(sync).observe(document.querySelector("section.content"),{subtree:true,attributes:true,attributeFilter:["class"]});
 sync();
 var tries=0,t=setInterval(function(){if(D||++tries>6)return clearInterval(t);load()},1500);
+})();
+</script>
+<style id="agDeskCss">
+.sd{display:grid;gap:14px;color:var(--text,#0f172a)}.sd-hero{background:linear-gradient(135deg,#061a38,#1c4a7a);border-radius:18px;padding:20px}.sd-hero h2,.sd-hero p{color:#fff!important;margin:0 0 6px}
+.sd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sd-stat{background:#ffffff22;color:#fff;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px}
+.sd-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;align-items:start}@media(max-width:900px){.sd-grid{grid-template-columns:minmax(0,1fr)}}
+.sd-card{background:var(--surface,#fff);border:1px solid var(--line,#e2e8f0);border-radius:18px;padding:16px;min-width:0;overflow-wrap:anywhere}
+.sd input,.sd textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border-radius:10px;border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:inherit;font:inherit}
+.sd button,.sd a.b{border:1px solid var(--line,#cbd5e1);background:var(--surface,#fff);color:inherit;border-radius:10px;padding:9px 13px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none}
+.sd button.on,.sd button.p{background:#0b3d82;border-color:#0b3d82;color:#fff}
+.sd .sd-item{display:block;width:100%;text-align:left;margin-top:8px;font-weight:500}.sd .sd-item.sel{border:2px solid #0b3d82}
+.sd-tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:700;margin:0 4px 4px 0}
+.sd-msg{background:var(--bg,#f3f6fb);border-radius:12px;padding:12px;margin-top:8px;white-space:pre-wrap}
+</style>
+<script id="agDesk">
+(function(){
+var $=function(i){return document.getElementById(i)},rows=[],schools={},who={},sel=null,filter="all",db=function(){return window.supabaseClient};
+try{titles.support="Support & Advisory Desk"}catch(e){}
+function h(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function when(d){return d?new Date(d).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"—"}
+var F={all:function(){return true},conf:function(r){return r.confidential},paid:function(r){return r.amount_ugx>0},std:function(r){return !r.confidential&&!r.amount_ugx}};
+function sname(r){return(schools[r.school_id]||{}).name||"No school"}
+function draw(){
+ var open=rows.filter(function(r){return r.status!=="resolved"}),paid=rows.filter(function(r){return r.amount_ugx&&r.payment_status==="paid"});
+ $("sdStats").innerHTML='<span class="sd-stat">Open: '+open.length+'</span><span class="sd-stat">Confidential urgent: '+open.filter(function(r){return r.confidential&&r.priority==="Urgent"}).length+'</span><span class="sd-stat">Advisory revenue: UGX '+paid.reduce(function(a,r){return a+r.amount_ugx},0).toLocaleString("en-US")+' ('+paid.length+' paid)</span>';
+ var b=$("navSupCount");if(b){var n=rows.filter(function(r){return r.status==="open"}).length;b.textContent=n;b.style.display=n?"":"none"}
+ $("sdFilters").innerHTML=[["all","All"],["conf","Confidential"],["paid","Paid virtual"],["std","Standard"]].map(function(f){return'<button type="button" data-f="'+f[0]+'" class="'+(filter===f[0]?"on":"")+'">'+f[1]+" ("+rows.filter(F[f[0]]).length+")</button>"}).join("");
+ var q=$("sdSearch").value.toLowerCase();
+ var list=rows.filter(F[filter]).filter(function(r){return(sname(r)+" "+r.subject+" "+r.ticket_no).toLowerCase().indexOf(q)>=0});
+ $("sdList").innerHTML=list.length?list.map(function(r){return'<button type="button" class="sd-item'+(sel===r.id?" sel":"")+'" data-id="'+r.id+'">'+(r.confidential?'<span class="sd-tag">Confidential</span>':"")+(r.amount_ugx?'<span class="sd-tag">UGX 20,000 '+h(r.payment_status)+'</span>':"")+'<span class="sd-tag">'+h(r.priority)+'</span><br><b>'+h(sname(r))+'</b><br>'+h(r.subject)+'<br><small>'+h(r.status)+" · "+when(r.created_at)+"</small></button>"}).join(""):"<p>No requests here.</p>"}
+async function open_(id){
+ sel=id;draw();var r=rows.find(function(x){return x.id===id});if(!r)return;
+ var n=await db().from("support_notes").select("note").eq("request_id",id).maybeSingle();if(sel!==id)return;
+ var s=schools[r.school_id]||{},p=who[r.created_by]||{},ph=String(s.phone||p.phone||"").replace(/\D/g,"").replace(/^0/,"256");
+ $("sdCase").innerHTML="<h3>#SUP-"+r.ticket_no+" · "+h(r.subject)+"</h3><small>From "+h(p.full_name||p.email||"school user")+" · "+h(sname(r))+" "+h(s.code||"")+" · "+when(r.created_at)+"</small>"
+ +'<div class="sd-msg">'+h(r.description)+"</div>"
+ +(r.kind==="session"||r.amount_ugx?'<p><b>Virtual session:</b> '+when(r.preferred_time)+" · payment "+h(r.payment_status)+'</p><input id="sdMeet" placeholder="Paste your Google Meet or Zoom link" value="'+h(r.meet_link||"")+'"><div class="sd-row"><button type="button" data-a="meet">Send meeting link</button></div>':"")
+ +'<textarea id="sdReply" rows="4" placeholder="Write your reply…">'+h(r.admin_reply||"")+'</textarea><div class="sd-row"><button type="button" class="p" data-a="reply">Send reply in app</button><button type="button" data-a="mail">Email</button>'+(ph?'<button type="button" data-a="wa">WhatsApp</button>':"")+'<button type="button" data-a="done">Mark resolved</button></div>'
+ +'<textarea id="sdNote" rows="2" placeholder="Private founder note (schools cannot see this)">'+h((n.data||{}).note||"")+'</textarea><div class="sd-row"><button type="button" data-a="note">Save note</button></div><p id="sdMsg" role="status"></p>';
+ $("sdCase").dataset.ph=ph;$("sdCase").dataset.mail=p.email||s.email||""}
+async function load(){
+ if(!db())return;var r=await db().from("support_requests").select("*").order("created_at",{ascending:false}).limit(200);
+ if(r.error){$("sdList").textContent="Could not load: "+r.error.message;return}
+ rows=r.data;var ids=function(k){return Array.from(new Set(rows.map(function(x){return x[k]}).filter(Boolean)))};
+ if(ids("school_id").length){var a=await db().from("schools").select("*").in("id",ids("school_id"));(a.data||[]).forEach(function(s){schools[s.id]=s})}
+ if(ids("created_by").length){var b=await db().from("profiles").select("*").in("id",ids("created_by"));(b.data||[]).forEach(function(p){who[p.id]=p})}
+ draw()}
+$("support").addEventListener("click",async function(e){
+ var t=e.target.closest("button");if(!t)return;
+ if(t.dataset.f){filter=t.dataset.f;return draw()}
+ if(t.dataset.id)return open_(t.dataset.id);
+ var a=t.dataset.a,c=$("sdCase"),m=$("sdMsg");if(!a)return;
+ var text=($("sdReply")||{}).value||"";
+ if(a==="wa")return window.open("https://wa.me/"+c.dataset.ph+"?text="+encodeURIComponent(text),"_blank","noopener");
+ if(a==="mail"){location.href="mailto:"+c.dataset.mail+"?subject="+encodeURIComponent("Access UG support")+"&body="+encodeURIComponent(text);return}
+ var u;
+ if(a==="note")u=await db().from("support_notes").upsert({request_id:sel,note:$("sdNote").value}).select();
+ else{var patch;
+  if(a==="reply"){if(!text.trim()){m.textContent="Write a reply first.";return}patch={admin_reply:text.trim(),status:"replied"}}
+  if(a==="meet"){var l=$("sdMeet").value.trim();if(!/^https:\/\//.test(l)){m.textContent="Paste a full link starting with https://";return}patch={meet_link:l}}
+  if(a==="done")patch={status:"resolved"};
+  u=await db().from("support_requests").update(patch).eq("id",sel).select()}
+ if(u.error||!u.data.length){m.textContent="Not saved"+(u.error?": "+u.error.message:".");return}
+ m.textContent="Saved.";load()});
+$("sdSearch").addEventListener("input",draw);
+document.querySelectorAll('[data-page="support"]').forEach(function(b){b.addEventListener("click",load)});
+setTimeout(load,1500);setInterval(function(){if(!document.hidden)load()},30000);
 })();
 </script>
 </body>
