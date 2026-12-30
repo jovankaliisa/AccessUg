@@ -6,7 +6,7 @@ ACCESS UG — service worker v4
  *    even if the app / browser tab is closed (Chrome / Edge / Samsung Internet on Android & desktop).
  * Works from any GitHub Pages sub-folder (all URLs are relative to this file).
  */
-const VERSION = "v4-2026-12-19";
+const VERSION = "v5-2026-12-30";
 const SHELL = "accessug-shell-" + VERSION;
 const RUNTIME = "accessug-rt-" + VERSION;
 const SCOPE = self.registration.scope;
@@ -23,7 +23,7 @@ const PAGES = [
   "teacher-dashboard.html", "student-dashboard.html",
   "bursar-dashboard.html", "cleaner-dashboard.html", "cook-dashboard.html", "driver-dashboard.html",
   "nurse-dashboard.html", "secretary-dashboard.html", "lab-technician-dashboard.html", "security-dashboard.html",
-  "manifest.json", "favicon.svg", "icon.png"
+  "staff-requests.js?v=1", "manifest.json", "favicon.svg", "icon.png"
 ];
 const CDN_ASSETS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",

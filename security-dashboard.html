@@ -16,8 +16,9 @@ label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;
 input,select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--surface-2)}
 button.primary{background:#1769d2;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted)}
+input,select{max-width:100%;min-width:0}.main{min-width:0}.card{overflow-x:auto}
 @media(max-width:860px){.side{display:none}.main{margin-left:0;padding:16px}}
-</style><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</style></head>
 <body>
 <aside class="side">
   <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:#fff;padding:6px 10px 16px;border-bottom:1px solid rgba(255,255,255,.14)">Access UG<div style="font-size:11px;font-weight:500;color:#93c5fd">Security & Gatekeeper Portal</div></div>
@@ -36,11 +37,24 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   </div>
   
   <div class="card"><h3 style="margin:0 0 12px">Recent Synced Records</h3><table><thead><tr><th>Event Type</th><th>Subject / Area</th><th>Authorized By</th><th>Severity</th><th>Notes</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="card"><h3 style="margin:0 0 12px">Report to School &amp; Admin</h3><form id="rf" class="grid"><label>Subject<input id="rs" required maxlength="200"></label><label>Details<input id="rd" required></label><div style="display:flex;align-items:flex-end"><button class="primary" type="submit">Send report</button></div></form><div id="rm" style="margin-top:8px;font-weight:600"></div><div id="rl" style="margin-top:10px;white-space:pre-line;font-size:13px"></div></div>
 </main>
 <script>
 const sb = window.supabase.createClient("https://iotmozwesvmieqvsonov.supabase.co","sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ");
-const sid = localStorage.getItem("accessug_school_id") || sessionStorage.getItem("accessug_staff_school_id") || null;
+window.supabaseClient = sb;
+let sid = null;
+async function boot(){
+  const s = await sb.auth.getSession(); if(!s.data.session){ location.replace("./index.html"); return; }
+  const w = await sb.rpc("ag_my_workspace"); const ws = w.data || {};
+  if(w.error || !(ws.is_head || ws.role_key === "security") || !ws.school_id){ document.querySelector("main").innerHTML = "<div class=\"card\">This workspace is only for the security staff of a school.</div>"; return; }
+  sid = ws.school_id; load(); mine();
+}
+async function mine(){
+  const r = await sb.from("reports").select("subject,status,created_at").order("created_at",{ascending:false}).limit(20);
+  document.getElementById("rl").textContent = (r.data||[]).map(x => (x.subject||"Report") + " · " + x.status).join("\n") || "No reports yet.";
+}
 async function load(){
+  if(!sid) return;
   let q = sb.from("ops_gate_events").select("*").order("logged_at",{ascending:false}).limit(40); if(sid) q = q.eq("school_id", sid);
   const { data } = await q;
   document.getElementById("tb").innerHTML = (data||[]).map(r => "<tr>"+["<td>"+String(r["event_type"]??"—")+"</td>","<td>"+String(r["subject"]??"—")+"</td>","<td>"+String(r["authorized_by"]??"—")+"</td>","<td>"+String(r["severity"]??"—")+"</td>","<td>"+String(r["note"]??"—")+"</td>"].join("")+"</tr>").join("");
@@ -53,5 +67,12 @@ document.getElementById("f").onsubmit = async (e) => {
   if(!error){ e.target.reset(); load(); }
 };
 
-load();
-</script></body></html>
+document.getElementById("rf").onsubmit = async (e) => {
+  e.preventDefault(); const m = document.getElementById("rm"); const u = (await sb.auth.getUser()).data.user;
+  const r = await sb.from("reports").insert({ school_id: sid, reported_by: u.id, report_type: "security", subject: document.getElementById("rs").value.trim(), description: document.getElementById("rd").value.trim(), status: "open" });
+  m.textContent = r.error ? "Not sent: " + r.error.message : "Report sent to the school and admin."; if(!r.error){ e.target.reset(); mine(); }
+};
+document.querySelector(".side button").onclick = async () => { await sb.auth.signOut(); location.href = "./index.html"; };
+boot();
+</script><script src="staff-requests.js?v=1"></script>
+</body></html>

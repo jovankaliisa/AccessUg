@@ -659,7 +659,7 @@ tbody tr:hover td{background:var(--accent-soft)}
 .att-mini-item{flex:1;min-width:80px;border:1px solid var(--line);border-radius:10px;padding:8px}
 .fee-amount-input{width:100%;min-width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
 </style>
-<script src="/_aistudio-iframe.js?v=29045eb3"></script></head>
+</head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -2771,7 +2771,7 @@ async function init() {
       }
     } catch {}
     staffMember = stRows[0] || { id: authUser.id, full_name: meta.full_name || email.split("@")[0], email, staff_role: meta.staff_role || ROLE_LABEL, department: meta.staff_role || ROLE_LABEL, school_id: meta.school_id || null };
-    schoolId = staffMember.school_id || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || meta.school_id || null;
+    schoolId = window.__agWorkspace?.school_id || staffMember.school_id || sessionStorage.getItem("accessug_school_id") || localStorage.getItem("accessug_school_id") || meta.school_id || null;
 
     if (!schoolId) {
       try {
@@ -2783,12 +2783,6 @@ async function init() {
       try {
         const rr = await supabaseClient.rpc("school_find_by_user", { p_user_id: authUser.id });
         if (!rr.error && rr.data) schoolId = rr.data;
-      } catch {}
-    }
-    if (!schoolId) {
-      try {
-        const sr = await supabaseClient.from("schools").select("id,name").order("name").limit(1);
-        if (!sr.error && sr.data?.[0]) { school = sr.data[0]; schoolId = sr.data[0].id; isPreviewMode = true; }
       } catch {}
     }
     if (schoolId && !school) {
@@ -2818,5 +2812,6 @@ $("closeError")?.addEventListener("click", () => $("errorModal")?.classList.remo
 supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") redirectLogin(); });
 init();
 </script>
+<script src="staff-requests.js?v=1"></script>
 </body>
 </html>

@@ -3009,8 +3009,8 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 </section>
 <section class="page" id="help"><div class="hp">
 <div class="hp-hero"><h1>Help Center</h1><p>Send your request to the Access UG admin. Replies appear on this page.</p>
-<div class="hp-links"><a id="hpWa" target="_blank" rel="noopener" href="https://wa.me/256742246589">WhatsApp</a><a id="hpMail" href="mailto:jkaliisa75@gmail.com">Email</a><a href="tel:+256742246589">Call</a></div>
-<p style="margin:10px 0 0;font-size:12.5px;overflow-wrap:anywhere">jkaliisa75@gmail.com · 0742 246 589</p></div>
+<div class="hp-links"><a id="hpWa" target="_blank" rel="noopener" href="https://wa.me/256741246589">WhatsApp</a><a id="hpMail" href="mailto:jkaliisa75@gmail.com">Email</a><a href="tel:+256741246589">Call</a></div>
+<p style="margin:10px 0 0;font-size:12.5px;overflow-wrap:anywhere">jkaliisa75@gmail.com · 0741 246 589</p></div>
 <div class="card"><h3>New request</h3><p class="muted">To: Jovan Kaliisa, Access UG Admin</p>
 <div class="hp-tabs"><button type="button" data-hk="ticket" class="on">Question / problem</button><button type="button" data-hk="official">Confidential</button><button type="button" data-hk="session">Book virtual assistant</button></div>
 <label>Priority<select id="hpPri"><option>Normal</option><option>High Priority</option><option>Urgent</option></select></label>
@@ -6798,18 +6798,18 @@ async function initialLoad() {
         if (!rr.error && rr.data) schoolId = rr.data;
       } catch {}
     }
+    try { /* the database decides which school this account belongs to */
+      const w = await withTimeout(supabaseClient.rpc("ag_my_workspace"), 4000, "School lookup");
+      if (w.data && w.data.school_id) { if (String(w.data.school_id) !== String(schoolId)) school = null; schoolId = w.data.school_id; }
+    } catch {}
     if (!schoolId) schoolId = meta.school_id || storedId || null;
     if (!schoolId) {
       try {
         const pr = await supabaseClient.from("profiles").select("role,school_id").eq("id", session.user.id).maybeSingle();
         if (pr.data?.school_id) schoolId = pr.data.school_id;
-        else if (["administrator", "platform_admin", "admin", "super_admin"].includes(String(pr.data?.role || "").toLowerCase())) {
-          const sr = await supabaseClient.from("schools").select("id,name").order("name").limit(1);
-          if (sr.data?.[0]) { schoolId = sr.data[0].id; school = sr.data[0]; }
-        }
       } catch {}
     }
-    if (!school && storedName) school = { id: schoolId, name: storedName };
+    if (!school && storedName && String(storedId) === String(schoolId)) school = { id: schoolId, name: storedName };
 
     applyAppearance(getSavedAppearance());
     renderSchoolShell();
@@ -21975,7 +21975,7 @@ function h(v){var d=document.createElement("div");d.textContent=v==null?"":v;ret
 document.querySelectorAll("#help [data-hk]").forEach(function(b){b.onclick=function(){kind=b.dataset.hk;document.querySelectorAll("#help [data-hk]").forEach(function(x){x.classList.toggle("on",x===b)});$id("hpPay").hidden=kind!=="session";$id("hpSend").textContent=kind==="session"?"Book and pay UGX 20,000":"Send request"}});
 document.querySelectorAll("#help [data-method]").forEach(function(b){b.onclick=function(){document.querySelectorAll("#help [data-method]").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))})}});
 /* WhatsApp and email open with whatever is already typed */
-$id("hpWa").onclick=function(){var t=[$id("hpSub").value,$id("hpDesc").value].filter(Boolean).join("\n");this.href="https://wa.me/256742246589"+(t?"?text="+encodeURIComponent(t):"")};
+$id("hpWa").onclick=function(){var t=[$id("hpSub").value,$id("hpDesc").value].filter(Boolean).join("\n");this.href="https://wa.me/256741246589"+(t?"?text="+encodeURIComponent(t):"")};
 $id("hpMail").onclick=function(){this.href="mailto:jkaliisa75@gmail.com?subject="+encodeURIComponent($id("hpSub").value||"Access UG support")+"&body="+encodeURIComponent($id("hpDesc").value)};
 function phoneOk(p){return /^(256|0)7\d{8}$/.test(p.replace(/\D/g,""))}
 async function list(){var r=await supabaseClient.from("support_requests").select("*").order("created_at",{ascending:false}).limit(20);
@@ -22055,5 +22055,6 @@ new MutationObserver(function(){var p=document.querySelector(".ag-drawer-panel.a
 #help .hp-t{border:1px solid var(--line,#dbe3ee);border-radius:14px;padding:14px;margin-top:10px;overflow-wrap:anywhere}
 #help .hp-reply{background:var(--bg,#eef4ff);border-left:4px solid #0b3d82;border-radius:10px;padding:10px 12px;margin-top:8px;white-space:pre-wrap}
 </style>
+<script src="staff-requests.js?v=1"></script>
 </body>
 </html>
