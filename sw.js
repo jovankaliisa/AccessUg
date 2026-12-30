@@ -6,7 +6,7 @@ ACCESS UG — service worker v4
  *    even if the app / browser tab is closed (Chrome / Edge / Samsung Internet on Android & desktop).
  * Works from any GitHub Pages sub-folder (all URLs are relative to this file).
  */
-const VERSION = "v6-2026-12-30";
+const VERSION = "v7-2026-12-30";
 const SHELL = "accessug-shell-" + VERSION;
 const RUNTIME = "accessug-rt-" + VERSION;
 const SCOPE = self.registration.scope;

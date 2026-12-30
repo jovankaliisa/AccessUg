@@ -7945,9 +7945,11 @@ async function loadAdminReports() {
     .select("id,school_id,reported_by,student_id,teacher_id,report_type,subject,description,priority,status,created_at")
     .order("created_at", { ascending: false }).limit(500);
   if (error) { table.innerHTML = '<tr><td colspan="7" class="empty">Could not load reports.</td></tr>'; return; }
-  const schoolMap = new Map(schoolsCache.map((s) => [String(s.id), s.name]));
+  let names = schoolsCache;
+  if (!names.length) names = (await supabaseClient.from("schools").select("id,name")).data || [];
+  const schoolMap = new Map(names.map((s) => [String(s.id), s.name]));
   adminReportsCache = (data || []).map((r) => ({ ...r, school_name: schoolMap.get(String(r.school_id)) || r.school_id || "—" }));
-  $("reportCount").textContent = adminReportsCache.length;
+  if ($("reportCount")) $("reportCount").textContent = adminReportsCache.length;   // no such element now: writing to it stopped the list from drawing
   $("navReportCount").textContent = adminReportsCache.length;
   renderAdminReports();
 }
