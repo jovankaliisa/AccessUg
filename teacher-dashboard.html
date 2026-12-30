@@ -4838,7 +4838,7 @@ function renderTeacherStudentResets() {
   host.innerHTML = found.length ? `<div class="ms-list">${found.slice(0, 60).map((s) => `<div class="ms-stu">
       <div class="ms-av">${s.profile_photo_url ? `<img src="${esc(s.profile_photo_url)}" alt="">` : esc(initials(studentName(s)))}</div>
       <div class="ms-info"><strong>${esc(studentName(s))}</strong><span>${esc(cls(s))}${s.student_number ? ", No. " + esc(s.student_number) : ""}</span><small>${esc(s.email || "No login email")}</small></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <div class="ms-acts">
         <button class="btn small secondary" type="button" onclick="agManageTeacherStudent('${esc(s.id)}')">Manage</button>
         ${s.email ? `<button class="btn small secondary ${canReset ? "" : "disabled-reset"}" type="button" ${canReset ? "" : "disabled"} title="${canReset ? "Reset student password" : "Disabled by School Admin toggle"}" onclick="resetMyStudentPw('${esc(s.id)}','${esc(s.email)}')">Reset Password</button>` : ""}
       </div>
@@ -6424,7 +6424,16 @@ async function markAllNotificationsRead() {
   renderNotifications();
   toast("Inbox marked as read.");
 }
-$("notificationBtn")?.addEventListener("click", () => $("notificationPopover")?.classList.toggle("show"));
+let agInboxReturnPage = "dashboard";
+$("notificationBtn")?.addEventListener("click", () => {
+  const active = document.querySelector(".page.active");
+  if (active && active.id === "inbox") {
+    window.showPage(agInboxReturnPage);
+  } else {
+    agInboxReturnPage = active && active.id ? active.id : "dashboard";
+    window.showPage("inbox");
+  }
+});
 $("markAllRead")?.addEventListener("click", markAllNotificationsRead);
 $("markAllReadTop")?.addEventListener("click", markAllNotificationsRead);
 $("inboxSearch")?.addEventListener("input", renderNotifications);
@@ -7397,7 +7406,8 @@ sync();setInterval(sync,2000)})();</script>
 .ms-info{min-width:0;display:flex;flex-direction:column;gap:2px}
 .ms-info strong{line-height:1.35;overflow-wrap:break-word}
 .ms-info span,.ms-info small{color:var(--muted,#475569);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
-.ms-stu .btn{grid-column:2;justify-self:start;margin-left:0}
+.ms-acts{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.ms-acts .btn{margin:0;width:auto;white-space:nowrap}
 .ms-classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
 .ms-class{border:1px solid var(--border,#d5deea);border-radius:14px;overflow:hidden}
 .ms-class-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:#0b3d82;color:#fff}
