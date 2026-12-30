@@ -3,7 +3,7 @@
   var file = location.pathname.split("/").pop() || "";
   var $ = function (i) { return document.getElementById(i); };
   var db = function () { return window.supabaseClient; };
-  var ws = null, uid = null, rows = [], finance = false, isBursar = false, busy = false, host = null;
+  var ws = null, uid = null, rows = [], finance = false, isBursar = false, busy = false, host = null, badge = null;
   function h(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function money(n) { return "UGX " + Number(n || 0).toLocaleString("en-US"); }
 
@@ -55,6 +55,7 @@
       var page = document.createElement("section"); page.className = "page"; page.id = "equipment"; page.appendChild(box); anchor.parentNode.insertBefore(page, anchor);
       var b = document.createElement("button"); b.type = "button"; b.dataset.page = "equipment";
       b.innerHTML = '<span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg></span>' + h(title);
+      if (finance) { badge = document.createElement("span"); badge.className = "nav-badge"; badge.style.display = "none"; b.appendChild(badge); }
       var before = nav.querySelector('[data-page="reports"]');
       if (before) before.parentNode.insertBefore(b, before); else nav.appendChild(b);
       try { pageTitles.equipment = title; } catch (e) {}
@@ -65,14 +66,18 @@
       var main = document.querySelector("main") || document.body; box.style.marginTop = "16px"; main.appendChild(box); host = box;
     }
     box.addEventListener("submit", submit); box.addEventListener("click", act);
-    load(); setInterval(function () { if (!document.hidden && host.offsetParent && !box.contains(document.activeElement)) load(); }, 30000);
+    load(); setInterval(function () { if (!document.hidden && (finance || host.offsetParent) && !box.contains(document.activeElement)) load(); }, 30000);
+    window.addEventListener("accessug:synced", load);
   }
   function say(t) { $("agrMsg").textContent = t; $("agrMsg").scrollIntoView({ block: "nearest" }); }
   async function load() {
     var r = await db().from("staff_requests").select("*").eq("school_id", ws.school_id).order("created_at", { ascending: false }).limit(200);
     if (r.error) { $("agrList").textContent = "Could not load requests: " + r.error.message; return; }
     rows = finance ? r.data : r.data.filter(function (x) { return x.requested_by === uid; });
+    var waiting = finance ? rows.filter(function (x) { return x.status === "pending"; }).length : 0;
+    if (badge) { badge.textContent = waiting; badge.style.display = waiting ? "" : "none"; }
     $("agrList").innerHTML = rows.length ? rows.map(function (x) {
+      if (x._pending && !x.status) return '<div class="agr-item"><b>' + h(x.quantity) + " × " + h(x.item) + '</b> <span class="agr-tag">waiting to send</span><br><small>Saved on this phone. It goes to the school when you are online.</small></div>';
       var open = finance && x.status !== "purchased" && x.status !== "rejected";
       return '<div class="agr-item"><b>' + h(x.quantity) + " × " + h(x.item) + '</b> <span class="agr-tag ' + h(x.status) + '">' + h(x.status) + "</span><br><small>" + h(x.requester_name) + " (" + h(x.requester_role) + ") · " + h(x.priority) + " · " + new Date(x.created_at).toLocaleDateString("en-GB") + (+x.est_cost ? " · about " + money(x.est_cost) : "") + (x.spent ? " · spent " + money(x.spent) : "") + "</small>" + (x.reason ? "<br>" + h(x.reason) : "") + (x.decision_note ? "<br><small>Note: " + h(x.decision_note) + "</small>" : "")
         + (open ? '<label>Amount paid (UGX)<input type="number" min="1" data-amt="' + x.id + '" value="' + (+x.est_cost || "") + '"></label><button type="button" class="p" data-buy="' + x.id + '">Pay for it</button>' + (x.status === "pending" ? '<button type="button" data-ok="' + x.id + '">Approve</button>' : "") + '<button type="button" data-no="' + x.id + '">Reject</button>' : "") + "</div>";
@@ -81,18 +86,21 @@
     var f = await db().rpc("school_funds", { p_school: ws.school_id });
     $("agrMoney").innerHTML = f.error ? h(f.error.message) : "<div>Fees paid by learners<b>" + money(f.data.collected) + "</b></div><div>Spent<b>" + money(f.data.spent) + "</b></div><div>Available to spend<b>" + money(f.data.available) + "</b></div>";
     var e = await db().from("school_expenses").select("*").eq("school_id", ws.school_id).order("created_at", { ascending: false }).limit(100);
+    var old = await db().from("bursar_records").select("title,amount,record_date,recorded_by_name").eq("school_id", ws.school_id).eq("collection", "expenses").order("created_at", { ascending: false }).limit(100);
+    var oldHtml = !old.error && old.data && old.data.length ? '<h3 style="margin-top:18px">Earlier ledger entries, not counted in funds</h3>' + old.data.map(function (x) { return '<div class="agr-item"><b>' + money(x.amount) + "</b> · " + h(x.title) + "<br><small>" + h(x.recorded_by_name) + " · " + h(x.record_date) + "</small></div>"; }).join("") : "";
     $("agrExp").innerHTML = e.error ? "Could not load spending." : e.data.length ? e.data.map(function (x) { return '<div class="agr-item"><b>' + money(x.amount) + "</b> · " + h(x.description) + "<br><small>" + h(x.spent_by_name) + " · " + new Date(x.created_at).toLocaleString("en-GB") + "</small></div>"; }).join("") : "Nothing spent yet.";
+    $("agrExp").innerHTML += oldHtml;
   }
-  async function run(work, done) {
+  async function run(work, done, later) {
     if (busy) return; busy = true;
-    try { var r = await work(); if (r.error) throw r.error; say(done); await load(); return true; }
-    catch (e) { say(e.message || "Something went wrong."); }
+    try { var r = await work(); if (r.error) throw r.error; say(r.queued && later ? later : done); await load(); return true; }
+    catch (e) { say(/needs internet|failed to fetch|no internet|networkerror/i.test(e.message || "") ? "This needs internet. Nothing was saved, so try again when you are online." : e.message || "Something went wrong."); }
     finally { busy = false; }
   }
   async function submit(e) {
     e.preventDefault(); e.stopPropagation(); var f = e.target, v = f.elements;
     var ok = f.id === "agrForm"
-      ? await run(function () { return db().from("staff_requests").insert({ school_id: ws.school_id, item: v.item.value.trim(), quantity: +v.quantity.value, est_cost: +v.est_cost.value || 0, priority: v.priority.value, reason: v.reason.value.trim() || null }); }, "Request sent to the school and bursar.")
+      ? await run(function () { return db().from("staff_requests").insert({ school_id: ws.school_id, requested_by: uid, item: v.namedItem("item").value.trim() /* v.item is a built-in method, not the field */, quantity: +v.quantity.value, est_cost: +v.est_cost.value || 0, priority: v.priority.value, reason: v.reason.value.trim() || null }); }, "Request sent to the school and bursar.", "Saved on this phone. It will reach the school when you are online.")
       : confirmSpend(+v.amount.value) && await run(function () { return db().rpc("school_spend", { p_school: ws.school_id, p_amount: +v.amount.value, p_description: v.what.value.trim() }); }, "Spending recorded.");
     if (ok) f.reset();
   }

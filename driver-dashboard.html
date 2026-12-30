@@ -7,7 +7,9 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<meta name="accessug-digest-role" content="staff">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="accessug-offline.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style data-embedded-from="school-dashboard.css">
 :root{
@@ -678,7 +680,7 @@ tbody tr:hover td{background:var(--accent-soft)}
     <nav class="nav" id="sidebarNav">
       <div class="nav-group-label">Command Center</div>
       <button class="active" data-page="home" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
-      <button data-page="inbox" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge" id="inboxMenuBadge" style="display:none">0</span></button>
+      <button data-page="inbox" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge mc-count" id="inboxMenuBadge" style="display:none">0</span></button>
       <button data-page="messages" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages</button>
       <div class="nav-group-label">Transport & Fleet</div>
       
@@ -841,7 +843,7 @@ tbody tr:hover td{background:var(--accent-soft)}
           </div>
         </div>
 
-        <div class="grid two" style="margin-top:18px">
+        <div class="grid" style="margin-top:18px">
           <div class="card">
             <div class="card-head">
               <div><h3>Operational Highlights &amp; School Dates</h3><div class="muted">Active items and upcoming official calendar</div></div>
@@ -850,13 +852,7 @@ tbody tr:hover td{background:var(--accent-soft)}
             <div class="overview-schedule-list" id="overviewHighlightList"><div class="empty">Loading highlights…</div></div>
             <div class="dash-calendar-mini" id="homeUpcomingCalendar"></div>
           </div>
-          <div class="card">
-            <div class="card-head">
-              <div><h3>Recent Inbox &amp; Broadcasts</h3><div class="muted">School administration notices &amp; direct messages</div></div>
-              <button class="btn small secondary" data-go="inbox" type="button">Open Inbox</button>
-            </div>
-            <div class="inbox-list" id="homeInbox"><div class="empty">Loading updates…</div></div>
-          </div>
+          
         </div>
       </section>
 
@@ -2230,9 +2226,11 @@ const ROLE_KEY = "driver";
 const ROLE_LABEL = "School Driver";
 const ROLE_KEYWORDS = ["driver","transport","bus"];
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  global: { fetch: AccessOffline.fetch }
+}));
+AccessOffline.initBanner({ context: "dashboard" });
 window.supabaseClient = supabaseClient;
 window.accessUgSupabaseClient = supabaseClient;
 
@@ -2671,6 +2669,7 @@ async function agPull() {
       await agPush(key); /* send anything saved while offline first */
       const r = await supabaseClient.from(AG_TABLE).select("local_id,data,position").eq("school_id", schoolId).eq("collection", AG_KEYS[prefix]).order("position", { ascending: true }).limit(1000);
       if (r.error) throw r.error;
+      if (r.offline) continue; /* offline: this phone's copy is the newest one we have */
       const base = {};
       const items = r.data.map((row) => { const x = { ...row.data, id: row.local_id }; base[row.local_id] = { json: JSON.stringify(x), pos: row.position }; return x; });
       localStorage.setItem(key, JSON.stringify(items));
@@ -2902,8 +2901,10 @@ $("logoutBtn")?.addEventListener("click", async () => { await supabaseClient.aut
 $("errorLogout")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); redirectLogin(); });
 $("closeError")?.addEventListener("click", () => $("errorModal")?.classList.remove("show"));
 supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") redirectLogin(); });
+window.addEventListener("accessug:synced", () => { if (schoolId) loadRoleWorkspace(); });
 init();
 </script>
-<script src="staff-requests.js?v=1"></script>
+<script src="staff-hub.js?v=1"></script>
+<script src="staff-requests.js?v=2"></script>
 </body>
 </html>

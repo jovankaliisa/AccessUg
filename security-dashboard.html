@@ -2,7 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>ACCESS UG — Security & Gate Control</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"/>
+<meta name="accessug-digest-role" content="staff">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="accessug-offline.js?v=1"></script>
+<script src="accessug-messaging.js?v=1"></script>
 <style>
 :root{--navy:#061a38;--navy2:#0b3d82;--blue:#1769d2;--bg:#f2f5fa;--surface:#fff;--surface-2:#f8fafd;--line:#e2e8f0;--ink:#0f172a;--muted:#526277;--green:#0f9f6e}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
@@ -17,15 +20,20 @@ input,select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;fon
 button.primary{background:#1769d2;color:#fff;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted)}
 input,select{max-width:100%;min-width:0}.main{min-width:0}.card{overflow-x:auto}
+.page{display:none}.page.active{display:block}.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:#0b3d82;display:grid;place-items:center;font-weight:800;flex:none}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:14px}.brand h1{margin:0;font-size:17px}.brand small{font-size:11px;color:var(--muted)}
+#sidebarNav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}#sidebarNav button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:9px 14px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer}#sidebarNav button.active{background:#0b3d82;border-color:#0b3d82;color:#fff}#sidebarNav .nav-icon{width:16px;height:16px}#sidebarNav .nav-icon svg{width:100%;height:100%}
 @media(max-width:860px){.side{display:none}.main{margin-left:0;padding:16px}}
 </style></head>
 <body>
 <aside class="side">
-  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:18px;color:#fff;padding:6px 10px 16px;border-bottom:1px solid rgba(255,255,255,.14)">Access UG<div style="font-size:11px;font-weight:500;color:#93c5fd">Security & Gatekeeper Portal</div></div>
-  <div style="padding:14px 10px;font-size:13px;color:#dbeafe">Synced Portal · Auto-notifies Headteacher &amp; Admin</div>
-  <button style="margin-top:auto;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer" onclick="location.href='./index.html'">Back to Login</button>
+  <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:16px;color:#fff;padding:6px 10px 16px;border-bottom:1px solid rgba(255,255,255,.14)">Access UG<div style="font-size:11px;font-weight:500;color:#93c5fd">Security &amp; Gatekeeper Portal</div></div>
+  <button type="button" data-out style="margin-top:auto;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer">Log out</button>
 </aside>
 <main class="main">
+  <div class="brand"><div class="logo" id="brandLogoMark">AU</div><div><h1 id="brandTitleText">ACCESS UG</h1><small>Security &amp; Gate Control</small></div></div>
+  <nav id="sidebarNav"><button type="button" class="active" data-page="home">Gate desk</button><button type="button" data-page="messages">Messages</button></nav>
+  <section class="page active" id="home">
   <div class="hero"><h1>Security & Gate Control</h1><p>Record boarding student exeats, late arrivals, gate inspections, and security incidents synced live to School & Admin Dashboards.</p></div>
   <div class="card">
     <h3 style="margin:0 0 12px">Log Entry (Auto-syncs to School &amp; Admin)</h3>
@@ -38,41 +46,58 @@ input,select{max-width:100%;min-width:0}.main{min-width:0}.card{overflow-x:auto}
   
   <div class="card"><h3 style="margin:0 0 12px">Recent Synced Records</h3><table><thead><tr><th>Event Type</th><th>Subject / Area</th><th>Authorized By</th><th>Severity</th><th>Notes</th></tr></thead><tbody id="tb"></tbody></table></div>
   <div class="card"><h3 style="margin:0 0 12px">Report to School &amp; Admin</h3><form id="rf" class="grid"><label>Subject<input id="rs" required maxlength="200"></label><label>Details<input id="rd" required></label><div style="display:flex;align-items:flex-end"><button class="primary" type="submit">Send report</button></div></form><div id="rm" style="margin-top:8px;font-weight:600"></div><div id="rl" style="margin-top:10px;white-space:pre-line;font-size:13px"></div></div>
+  <button type="button" data-out style="margin-top:8px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer">Log out</button>
+  </section>
+  <section class="page" id="messages"></section>
+  <section class="page" id="reports" hidden></section><!-- anchor for the equipment request page -->
 </main>
 <script>
-const sb = window.supabase.createClient("https://iotmozwesvmieqvsonov.supabase.co","sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ");
+const sb = AccessOffline.wrapClient(window.supabase.createClient("https://iotmozwesvmieqvsonov.supabase.co","sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ",{global:{fetch:AccessOffline.fetch}}));
 window.supabaseClient = sb;
-let sid = null;
+AccessOffline.initBanner({ context: "dashboard" });
+let sid = null, schoolId = null;
+var pageTitles = {};
+function showPage(id){
+  if(!document.getElementById(id)) return;
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 async function boot(){
   const s = await sb.auth.getSession(); if(!s.data.session){ location.replace("./index.html"); return; }
   const w = await sb.rpc("ag_my_workspace"); const ws = w.data || {};
   if(w.error || !(ws.is_head || ws.role_key === "security") || !ws.school_id){ document.querySelector("main").innerHTML = "<div class=\"card\">This workspace is only for the security staff of a school.</div>"; return; }
-  sid = ws.school_id; load(); mine();
+  sid = schoolId = ws.school_id; load(); mine();
 }
 async function mine(){
   const r = await sb.from("reports").select("subject,status,created_at").order("created_at",{ascending:false}).limit(20);
   document.getElementById("rl").textContent = (r.data||[]).map(x => (x.subject||"Report") + " · " + x.status).join("\n") || "No reports yet.";
 }
+const esc = v => String(v ?? "—").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 async function load(){
   if(!sid) return;
   let q = sb.from("ops_gate_events").select("*").order("logged_at",{ascending:false}).limit(40); if(sid) q = q.eq("school_id", sid);
   const { data } = await q;
-  document.getElementById("tb").innerHTML = (data||[]).map(r => "<tr>"+["<td>"+String(r["event_type"]??"—")+"</td>","<td>"+String(r["subject"]??"—")+"</td>","<td>"+String(r["authorized_by"]??"—")+"</td>","<td>"+String(r["severity"]??"—")+"</td>","<td>"+String(r["note"]??"—")+"</td>"].join("")+"</tr>").join("");
+  document.getElementById("tb").innerHTML = (data||[]).map(r => "<tr>"+["event_type","subject","authorized_by","severity","note"].map(k=>"<td>"+esc(r[k])+"</td>").join("")+"</tr>").join("");
 }
 document.getElementById("f").onsubmit = async (e) => {
   e.preventDefault();
   const payload = { school_id: sid, event_type: document.getElementById("i_typ").value.trim(), subject: document.getElementById("i_sub").value.trim(), authorized_by: document.getElementById("i_aut").value.trim(), severity: document.getElementById("i_sev").value.trim(), note: document.getElementById("i_not").value.trim() };
-  const { error } = await sb.from("ops_gate_events").insert(payload);
-  document.getElementById("msg").textContent = error ? "Error: "+error.message : "Synced live to Admin & School Dashboards!";
+  const res = await sb.from("ops_gate_events").insert(payload); const error = res.error;
+  document.getElementById("msg").textContent = error ? "Error: "+error.message : res.queued ? "Saved on this phone. It will sync when you are online." : "Synced live to Admin & School Dashboards!";
   if(!error){ e.target.reset(); load(); }
 };
 
 document.getElementById("rf").onsubmit = async (e) => {
   e.preventDefault(); const m = document.getElementById("rm"); const u = (await sb.auth.getUser()).data.user;
   const r = await sb.from("reports").insert({ school_id: sid, reported_by: u.id, report_type: "security", subject: document.getElementById("rs").value.trim(), description: document.getElementById("rd").value.trim(), status: "open" });
-  m.textContent = r.error ? "Not sent: " + r.error.message : "Report sent to the school and admin."; if(!r.error){ e.target.reset(); mine(); }
+  m.textContent = r.error ? "Not sent: " + r.error.message : r.queued ? "Saved on this phone. It will send when you are online." : "Report sent to the school and admin."; if(!r.error){ e.target.reset(); mine(); }
 };
-document.querySelector(".side button").onclick = async () => { await sb.auth.signOut(); location.href = "./index.html"; };
+document.querySelectorAll("[data-out]").forEach(b => b.onclick = async () => { await sb.auth.signOut(); location.href = "./index.html"; });
+window.addEventListener("accessug:synced", () => { load(); mine(); });
 boot();
-</script><script src="staff-requests.js?v=1"></script>
+</script>
+<script src="staff-hub.js?v=1"></script>
+<script src="staff-requests.js?v=2"></script>
 </body></html>

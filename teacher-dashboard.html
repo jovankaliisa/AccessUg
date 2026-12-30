@@ -12,6 +12,7 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="ai-updates.js?v=1"></script>
 <script data-embedded-from="accessug-offline.js">
 /* Access UG — Offline layer v3 (stay-signed-in, background sync, shared session)
  * 1) Offline sign-in (PBKDF2 salted hash in IndexedDB)  2) Read cache  3) Write queue (outbox)
@@ -25,10 +26,10 @@
   var SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
   var SUPABASE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
   var DB_NAME = "accessug_sync_v2";
-  var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin"];          // add "teacher","student",... as their dashboards get this layer
+  var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin", "bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];          // add "teacher","student",... as their dashboards get this layer
   var OFFLINE_MAX_DAYS = 30;                     // offline sign-in expires this long after the last online sign-in
   var PBKDF2_ITER = 210000;
-  var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
+  var UUID_ID_TABLES = "staff_requests ops_gate_events academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
   var QUEUEABLE_FUNCTIONS = {
     "school-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
     "admin-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
@@ -232,7 +233,9 @@
       if (m.table !== table) return;
       if (m.kind === "insert" || m.kind === "upsert") {
         (Array.isArray(m.payload) ? m.payload : [m.payload]).forEach(function (p) {
-          var i = p.id != null ? out.findIndex(function (r) { return String(r.id) === String(p.id); }) : -1;
+          var keys = m.opts && m.opts.onConflict ? String(m.opts.onConflict).split(",") : null;
+          var i = keys ? out.findIndex(function (r) { return keys.every(function (k) { return String(r[k.trim()]) === String(p[k.trim()]); }); })
+            : p.id != null ? out.findIndex(function (r) { return String(r.id) === String(p.id); }) : -1;
           if (i >= 0) out[i] = Object.assign({}, out[i], p); else if (rowMatches(p, filters)) out.push(Object.assign({ _pending: true }, p));
         });
       } else if (m.kind === "update") {
@@ -426,7 +429,7 @@
           if (isOffline()) return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : { data: null, error: { message: "Offline: '" + fn + "' needs internet" }, offline: true }; });
           return mk().then(function (res) {
             if (res && res.error && isNetworkError(res.error)) { suspectOffline(); return kvGet(key).then(function (h) { return h ? { data: h.data, error: null, offline: true } : res; }); }
-            if (res && !res.error && /^(get|school_find|fetch|list)/.test(fn)) kvPut(key, { data: res.data, at: Date.now() }).catch(function () {});
+            if (res && !res.error && /^(get|school_find|fetch|list|ag_my_workspace$|school_funds$)/.test(fn)) kvPut(key, { data: res.data, at: Date.now() }).catch(function () {});
             return res;
           });
         };
@@ -614,7 +617,7 @@
         localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
         localStorage.setItem("accessug_offline_active", "1");
         markLive(); sessionStorage.setItem("accessug_offline_session", "1");
-        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html" }[rec.role] || "index.html") };
+        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html", bursar: "bursar-dashboard.html", cleaner: "cleaner-dashboard.html", cook: "cook-dashboard.html", driver: "driver-dashboard.html", nurse: "nurse-dashboard.html", secretary: "secretary-dashboard.html", "lab-technician": "lab-technician-dashboard.html", security: "security-dashboard.html" }[rec.role] || "index.html") };
       });
     });
   }
@@ -760,7 +763,6 @@
   };
   registerSW();
 })();
-
 </script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style data-embedded-from="school-dashboard.css">
@@ -7343,8 +7345,7 @@ init();
 </script>
 <script id="agLogoOnly">(function(){var K="ag_school_logo",url="",busy=false,$=function(i){return document.getElementById(i)};
 var css=document.createElement("style");css.textContent=".logo.ag-has-logo{background:#fff!important;padding:3px;overflow:hidden}.logo.ag-has-logo img{width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}";document.head.appendChild(css);
-function paint(){var el=$("brandLogoMark");if(!el||!url||busy||el.querySelector("img[data-ag]"))return;busy=true;var i=document.createElement("img");i.setAttribute("data-ag","");i.alt="Logo";i.src=url;el.textContent="";el.appendChild(i);el.classList.add("ag-has-logo");busy=false}
-try{var c=JSON.parse(localStorage.getItem(K)||"null");if(c&&c.url)url=c.url}catch(e){}
+function paint(){var el=$("brandLogoMark");if(!el||!url||busy||el.querySelector("img[data-ag]"))return;busy=true;var i=document.createElement("img");i.setAttribute("data-ag","");i.alt="Logo";var was=el.textContent;i.onerror=function(){url="";el.textContent=was;el.classList.remove("ag-has-logo")};i.src=url;el.textContent="";el.appendChild(i);el.classList.add("ag-has-logo");busy=false}
 var el=$("brandLogoMark");if(el&&window.MutationObserver)new MutationObserver(function(){if(url&&!el.querySelector("img[data-ag]"))paint()}).observe(el,{childList:true,characterData:true,subtree:true});paint();
 var n=0,t=setInterval(function(){if(++n>80)return clearInterval(t);try{var sc=typeof school!=="undefined"?school:null;if(!sc||!sc.id)return;clearInterval(t);if(sc.logo_url){url=sc.logo_url;try{localStorage.setItem(K,JSON.stringify({sid:sc.id,url:url}))}catch(e){}paint()}}catch(e){}},900)})();</script>
 <style id="agOverviewCss">

@@ -7,7 +7,9 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<meta name="accessug-digest-role" content="staff">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="accessug-offline.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style data-embedded-from="school-dashboard.css">
 :root{
@@ -656,7 +658,7 @@ tbody tr:hover td{background:var(--accent-soft)}
     <nav class="nav" id="sidebarNav">
       <div class="nav-group-label">Command Center</div>
       <button class="active" data-page="home" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
-      <button data-page="inbox" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge" id="inboxMenuBadge" style="display:none">0</span></button>
+      <button data-page="inbox" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge mc-count" id="inboxMenuBadge" style="display:none">0</span></button>
       <button data-page="messages" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages</button>
       <div class="nav-group-label">Sickbay & Wellness</div>
       
@@ -818,7 +820,7 @@ tbody tr:hover td{background:var(--accent-soft)}
           </div>
         </div>
 
-        <div class="grid two" style="margin-top:18px">
+        <div class="grid" style="margin-top:18px">
           <div class="card">
             <div class="card-head">
               <div><h3>Operational Highlights &amp; School Dates</h3><div class="muted">Active items and upcoming official calendar</div></div>
@@ -827,13 +829,7 @@ tbody tr:hover td{background:var(--accent-soft)}
             <div class="overview-schedule-list" id="overviewHighlightList"><div class="empty">Loading highlights…</div></div>
             <div class="dash-calendar-mini" id="homeUpcomingCalendar"></div>
           </div>
-          <div class="card">
-            <div class="card-head">
-              <div><h3>Recent Inbox &amp; Broadcasts</h3><div class="muted">School administration notices &amp; direct messages</div></div>
-              <button class="btn small secondary" data-go="inbox" type="button">Open Inbox</button>
-            </div>
-            <div class="inbox-list" id="homeInbox"><div class="empty">Loading updates…</div></div>
-          </div>
+          
         </div>
       </section>
 
@@ -2197,9 +2193,11 @@ const ROLE_KEY = "nurse";
 const ROLE_LABEL = "Nurse / Matron";
 const ROLE_KEYWORDS = ["nurse","matron","sickbay","health","medical"];
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
+const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  global: { fetch: AccessOffline.fetch }
+}));
+AccessOffline.initBanner({ context: "dashboard" });
 window.supabaseClient = supabaseClient;
 window.accessUgSupabaseClient = supabaseClient;
 
@@ -2222,7 +2220,7 @@ function toast(text) { const e = $("toast"); if (!e) return; e.textContent = tex
 function copyText(txt) { if (!txt || txt === "—") return; navigator.clipboard?.writeText(txt).then(() => toast("Copied: " + txt)).catch(() => toast(txt)); }
 function downloadCsv(filename, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" })); a.download = filename; a.click(); }
 function readLocalJson(key, fallback) { try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch { return fallback; } }
-function writeLocalJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+function writeLocalJson(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} agQueue(key); }
 function safeFileName(name) { return String(name || "file").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^\.+/, "") || "file"; }
 function showNotAuthorized(ws) {
   const known = !!(ws && (ws.role_key || ws.is_head || ws.is_admin));
@@ -2603,7 +2601,57 @@ $("changePasswordBtn")?.addEventListener("click", async () => { try { await upda
 
 let visits = [], meds = [], careList = [];
 const DEFAULT_MEDS = [];
+/* SCHOOL SYNC: copies this dashboard's records to the school database */
+const AG_TABLE = "nurse_records";
+const AG_KEYS = {"accessug_nurse_visits_": "visits", "accessug_nurse_meds_": "meds", "accessug_nurse_care_": "care"};
+let agChain = Promise.resolve();
+const agColl = (key) => AG_KEYS[Object.keys(AG_KEYS).find((p) => key === p + schoolId)];
+const agLive = () => !!authUser && !isPreviewMode && /^[0-9a-f-]{36}$/i.test(String(schoolId));
+function agQueue(key) {
+  if (!agColl(key) || !agLive()) return agChain;
+  agChain = agChain.then(() => agPush(key)).catch((e) => { console.warn(e); toast("Saved on this phone only. Not yet sent to the school."); });
+  return agChain;
+}
+async function agPush(key) {
+  const collection = agColl(key), items = readLocalJson(key, null);
+  if (!Array.isArray(items)) return;
+  const base = readLocalJson("agsync_" + key, {}), now = Math.floor(Date.now() / 1000), next = {}, rows = [];
+  items.forEach((x, i) => {
+    const id = String(x.id), json = JSON.stringify(x), pos = base[id]?.pos ?? (i - now);
+    next[id] = { json, pos };
+    if (base[id]?.json === json) return;
+    rows.push({ school_id: schoolId, collection, local_id: id, data: x, position: pos,
+      title: String(x.title || x.name || x.dish || x.meal || x.topic || x.equip || x.issue || x.studentName || "Record"),
+      status: x.status || null, amount: x.amount ?? null,
+      record_date: /^\d{4}-\d{2}-\d{2}/.test(x.date || "") ? x.date.slice(0, 10) : null,
+      recorded_by_name: nameOf(staffMember) });
+  });
+  const gone = Object.keys(base).filter((id) => !next[id]);
+  if (rows.length) { const r = await supabaseClient.from(AG_TABLE).upsert(rows, { onConflict: "school_id,collection,local_id" }); if (r.error) throw r.error; }
+  if (gone.length) { const r = await supabaseClient.from(AG_TABLE).delete().eq("school_id", schoolId).eq("collection", collection).in("local_id", gone); if (r.error) throw r.error; }
+  localStorage.setItem("agsync_" + key, JSON.stringify(next));
+}
+async function agPull() {
+  if (!agLive()) return;
+  for (const prefix of Object.keys(AG_KEYS)) {
+    const key = prefix + schoolId;
+    try {
+      await agChain;
+      await agPush(key); /* send anything saved while offline first */
+      const r = await supabaseClient.from(AG_TABLE).select("local_id,data,position").eq("school_id", schoolId).eq("collection", AG_KEYS[prefix]).order("position", { ascending: true }).limit(1000);
+      if (r.error) throw r.error;
+      if (r.offline) continue; /* offline: this phone's copy is the newest one we have */
+      const base = {};
+      const items = r.data.map((row) => { const x = { ...row.data, id: row.local_id }; base[row.local_id] = { json: JSON.stringify(x), pos: row.position }; return x; });
+      localStorage.setItem(key, JSON.stringify(items));
+      localStorage.setItem("agsync_" + key, JSON.stringify(base));
+    } catch (e) { console.warn(e); toast("Couldn't reach the school records. Showing this phone's copy."); }
+  }
+}
+window.addEventListener("online", () => Object.keys(AG_KEYS).forEach((p) => agQueue(p + schoolId)));
+
 async function loadRoleWorkspace() {
+  await agPull();
   visits = readLocalJson("accessug_nurse_visits_" + schoolId, []);
   meds = readLocalJson("accessug_nurse_meds_" + schoolId, DEFAULT_MEDS);
   careList = readLocalJson("accessug_nurse_care_" + schoolId, []);
@@ -2834,8 +2882,10 @@ $("logoutBtn")?.addEventListener("click", async () => { await supabaseClient.aut
 $("errorLogout")?.addEventListener("click", async () => { await supabaseClient.auth.signOut(); redirectLogin(); });
 $("closeError")?.addEventListener("click", () => $("errorModal")?.classList.remove("show"));
 supabaseClient.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_OUT") redirectLogin(); });
+window.addEventListener("accessug:synced", () => { if (schoolId) loadRoleWorkspace(); });
 init();
 </script>
-<script src="staff-requests.js?v=1"></script>
+<script src="staff-hub.js?v=1"></script>
+<script src="staff-requests.js?v=2"></script>
 </body>
 </html>
