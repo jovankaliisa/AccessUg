@@ -677,7 +677,13 @@
   window.initMessagesPage = function () {};
   window.openChatWith = function (id) { if (id && window.AGChat) window.AGChat.open(id); };
   var bell = $("bellBtn");
-  if (bell) bell.addEventListener("click", function (e) { e.preventDefault(); e.stopImmediatePropagation(); window.showPage("mc-inbox"); }, true);
+  var beforeInbox = null;
+  if (bell) bell.addEventListener("click", function (e) {
+    e.preventDefault(); e.stopImmediatePropagation();
+    var active = document.querySelector(".page.active"), id = active && active.id;
+    if (id === "mc-inbox") { window.showPage(beforeInbox || ($("dashboard") ? "dashboard" : "home")); return; }
+    beforeInbox = id; window.showPage("mc-inbox");
+  }, true);
 })();
 
 /* ---------- the signed-in person's own school: logo and name ---------- */

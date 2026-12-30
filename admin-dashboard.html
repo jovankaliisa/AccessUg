@@ -3541,7 +3541,8 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 }
 </style>
 <style id="agFix">td[colspan]{display:block!important;width:100%!important;box-sizing:border-box;text-align:center!important;white-space:normal!important}td[colspan]::before{content:none!important}tr:has(>td[colspan]:only-child),tbody:has(>tr>td[colspan]:only-child){display:block;width:100%}table:has(td[colspan]:only-child){display:block;min-width:0!important;width:100%!important}table:has(td[colspan]:only-child) thead{display:none}</style>
-<style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style><style id="agSmoothMenu">.sidebar{touch-action:pan-y}.sidebar>*{flex-shrink:0}.sidebar{height:100vh;height:100dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sidebar .nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.sidebar .nav button{transition:background-color .15s,color .15s}@media(max-width:860px){body:has(.sidebar.open){overflow:hidden}}</style></head>
+<style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style><style id="agSmoothMenu">.sidebar{touch-action:pan-y}.sidebar>*{flex-shrink:0}.sidebar{height:100vh;height:100dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sidebar .nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.sidebar .nav button{transition:background-color .15s,color .15s}@media(max-width:860px){body:has(.sidebar.open){overflow:hidden}}</style><script src="access-ai-config.js"></script>
+</head>
 <body>
 <div class="app" id="appShell" style="display:flex">
 <button aria-label="Close menu" class="scrim" id="mobileScrim"></button>
@@ -9382,7 +9383,7 @@ function getAdminRcLogo(sid) {
 }
 function getAdminRcSig(sid) {
   const sSet = rcSettingsBySchool[String(sid || "")]?.report_header || {};
-  return sSet.sig || localStorage.getItem("accessug_rc_sig_" + (sid || "global")) || localStorage.getItem("accessug_rc_sig_global") || "";
+  return sSet.sig || schoolsCache.find((s) => String(s.id) === String(sid))?.head_signature || localStorage.getItem("accessug_rc_sig_" + (sid || "global")) || localStorage.getItem("accessug_rc_sig_global") || "";
 }
 function getAdminRcMeta(sid) {
   const sSet = rcSettingsBySchool[String(sid || "")]?.report_header || {};

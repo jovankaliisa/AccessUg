@@ -2425,7 +2425,8 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 }
 </style>
 <style id="agFix">td[colspan]{display:block!important;width:100%!important;box-sizing:border-box;text-align:center!important;white-space:normal!important}td[colspan]::before{content:none!important}tr:has(>td[colspan]:only-child),tbody:has(>tr>td[colspan]:only-child){display:block;width:100%}table:has(td[colspan]:only-child){display:block;min-width:0!important;width:100%!important}table:has(td[colspan]:only-child) thead{display:none}</style>
-<style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style><style id="agSmoothMenu">.sidebar{height:100vh;height:100dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sidebar .nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.sidebar .nav button{transition:background-color .15s,color .15s}@media(max-width:860px){body:has(.sidebar.open){overflow:hidden}}</style></head>
+<style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style><style id="agSmoothMenu">.sidebar{height:100vh;height:100dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sidebar .nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.sidebar .nav button{transition:background-color .15s,color .15s}@media(max-width:860px){body:has(.sidebar.open){overflow:hidden}}</style><script src="access-ai-config.js"></script>
+</head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -7807,7 +7808,25 @@ function getRcSchoolLogo() {
   return readSchoolJson("accessug_rc_school_logo", "") || school?.logo_url || "";
 }
 function getRcHeadSignature() {
-  return readSchoolJson("accessug_rc_head_sig", "") || "";
+  if (school?.head_signature) return school.head_signature;
+  return readSchoolJson("accessug_rc_sig_synced", false) ? "" : readSchoolJson("accessug_rc_head_sig", "") || "";
+}
+// Saved on the school record so students, parents and other devices can see it.
+async function saveRcHeadSignature(value) {
+  if (!schoolId) throw new Error("School not loaded yet. Try again.");
+  const { data, error } = await supabaseClient.from("schools").update({ head_signature: value || null }).eq("id", schoolId).select("id");
+  if (error) throw error;
+  if (!data?.length) throw new Error("Signature was not saved: this login cannot edit the school record.");
+  if (school) school.head_signature = value || null;
+  writeSchoolJson("accessug_rc_head_sig", value || "");
+  writeSchoolJson("accessug_rc_sig_synced", true);
+}
+// Uploads made before this fix exist only in this browser: copy them up once.
+async function syncRcHeadSignature() {
+  const local = readSchoolJson("accessug_rc_head_sig", "");
+  if (!school?.id || readSchoolJson("accessug_rc_sig_synced", false)) return;
+  if (school.head_signature) writeSchoolJson("accessug_rc_sig_synced", true);
+  else if (local) await saveRcHeadSignature(local);
 }
 function getRcBrandMeta() {
   return readSchoolJson("accessug_rc_brand_meta", {
@@ -8146,14 +8165,14 @@ $("rcSigFile")?.addEventListener("change", async (e) => {
   if (!f) return;
   try {
     const dataUrl = await readImageAsDataUrl(f, 360);
-    writeSchoolJson("accessug_rc_head_sig", dataUrl);
+    await saveRcHeadSignature(dataUrl);
     refreshRcBrandPreviews();
     renderReportCardPreview();
     toast("Headteacher signature uploaded.");
   } catch (err) { toast(safeError(err)); }
 });
-$("rcClearSigBtn")?.addEventListener("click", () => {
-  writeSchoolJson("accessug_rc_head_sig", "");
+$("rcClearSigBtn")?.addEventListener("click", async () => {
+  try { await saveRcHeadSignature(""); } catch (err) { toast(safeError(err)); return; }
   if ($("rcSigFile")) $("rcSigFile").value = "";
   refreshRcBrandPreviews();
   renderReportCardPreview();
@@ -13917,7 +13936,7 @@ return{tplId:tpl,settings:SET,accent:(window.agTermAccent&&window.agTermAccent(t
 $("rdPrevBtn").onclick=async function(){try{var d=await data();var p=$("rdPrev");p.style.display="block";p.innerHTML="<style>"+AGRC.css(d)+"</style>"+AGRC.build(d)}catch(e){note(e.message||String(e),"err")}};
 $("rdPdf").onclick=async function(){try{AGRC.pdf(await data())}catch(e){note(e.message||String(e),"err")}};
 var o=window.showPage;if(typeof o==="function")window.showPage=function(p){var r=o.apply(this,arguments);if(p==="report-cards")load();return r};
-var n=0,t=setInterval(function(){if(typeof schoolId!=="undefined"&&schoolId&&school&&school.id&&typeof students!=="undefined"){clearInterval(t);load()}if(++n>40)clearInterval(t)},1500)})();</script>
+var n=0,t=setInterval(function(){if(typeof schoolId!=="undefined"&&schoolId&&school&&school.id&&typeof students!=="undefined"){clearInterval(t);syncRcHeadSignature().catch(function(){});load()}if(++n>40)clearInterval(t)},1500)})();</script>
 <script id="agOvJs">var AGOV=(function(){
   var $=function(i){return document.getElementById(i)};
   var E=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};

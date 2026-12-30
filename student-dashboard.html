@@ -2336,7 +2336,8 @@ window.AG_PRIMARY = (function () {
   };
 })();
 </script>
-<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+<script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script><script src="access-ai-config.js"></script>
+</head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
 <div class="app">
@@ -7140,7 +7141,7 @@ async function buildTermData(tid){
   beh.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)pos+=v;else neg+=v});
   var full=String(st._resolvedClassName||st.class_level||""),sc=(typeof school!=="undefined"&&school)||{};
   var def=SET.admin_default_comments||{},cm=(SET.report_card_comments&&SET.report_card_comments[tid]&&SET.report_card_comments[tid][String(st.id)])||{};
-  return {_tpl:ch,settings:SET,accent:(APPR[tid]&&APPR[tid].accent_color)||"",school:{name:h.name||sc.name,school_type:sc.school_type||"",address:h.address||sc.address,tel:h.tel||sc.phone,email:h.email||sc.email,motto:h.motto,logo:h.logo||sc.logo_url},term:term.name||"Term",year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:full.split(/\s+/)[0],stream:full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:att.filter(function(a){return a.status==="present"}).length,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},classTeacherComment:cm.class_teacher_comment||def.class_teacher_default||"",headComment:cm.head_teacher_comment||def.head_teacher_default||"",head:{name:h.headName||sc.head_teacher}};
+  return {_tpl:ch,settings:SET,accent:(APPR[tid]&&APPR[tid].accent_color)||"",school:{name:h.name||sc.name,school_type:sc.school_type||"",address:h.address||sc.address,tel:h.tel||sc.phone,email:h.email||sc.email,motto:h.motto,logo:h.logo||sc.logo_url},term:term.name||"Term",year:term.academic_year,student:{name:[st.first_name,st.last_name].join(" "),no:st.student_number,cls:full.split(/\s+/)[0],stream:full.split(/\s+/).slice(1).join(" "),gender:st.gender,dob:st.date_of_birth,photo:st.profile_photo_url},rows:rows,att:{present:att.filter(function(a){return a.status==="present"}).length,absent:att.filter(function(a){return a.status==="absent"}).length,total:att.length},beh:{pos:pos,neg:neg},classTeacherComment:cm.class_teacher_comment||def.class_teacher_default||"",headComment:cm.head_teacher_comment||def.head_teacher_default||"",head:{name:h.headName||sc.head_teacher,sig:sc.head_signature||""}};
 }
 
 function isRcReleased(tid){
