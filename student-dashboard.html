@@ -4160,7 +4160,6 @@ function agTermClient(client) {
   const rawFrom = client.from.bind(client);
   let loading = null;
   const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kampala" }).format(new Date());
-  const dayAfter = (d) => new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10);
 
   function build(rows) {
     const byKey = new Map();
@@ -4174,37 +4173,57 @@ function agTermClient(client) {
       byKey.set(key, t);
     });
     const list = [...byKey.values()].sort((a, b) => a.year - b.year || a.num - b.num);
-    list.forEach((t, i) => {
-      const prev = list.slice(0, i).reverse().find((p) => p.end);
-      t.from = t.start ? (prev ? dayAfter(prev.end) : t.start) : null;
+    list.forEach((t) => {
+      t.from = t.start;
       t.to = t.end;
     });
     // The school's current term, unless a later term has already reached its start date.
     let now = list.findIndex((t) => t.current);
     list.forEach((t, i) => { if (i > now && t.start && t.start <= today()) now = i; });
     const current = list[now] || list[list.length - 1];
-    let saved = null;
-    try { saved = sessionStorage.getItem("accessug_term"); } catch (e) {}
-    return { list, current, selected: list.find((t) => t.key === saved) || current };
+    return { list, current };
   }
 
+  // The term picker appears only on history pages; the overview always shows the current term.
+  const HISTORY = { attendance: "loadAttendance", behaviour: "loadBehaviour", assessments: "loadAssessments", endterm: "loadEndTerm", fees: "loadFees" };
   function showPicker(s) {
     if (document.getElementById("agTermPick")) return;
     const first = document.querySelector(".page");
     if (!first) return;
     const box = document.createElement("div");
-    box.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px";
+    box.style.cssText = "display:none;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px";
     box.innerHTML = '<label for="agTermPick" style="font-weight:700">School term</label><select id="agTermPick" style="flex:1 1 220px;max-width:340px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:inherit"></select>';
     const select = box.querySelector("select");
     [...s.list].reverse().forEach((t) => {
       const o = document.createElement("option");
       o.value = t.key;
       o.textContent = `${t.year} · Term ${t.num}${t === s.current ? " (current)" : ""}`;
-      o.selected = t === s.selected;
       select.appendChild(o);
     });
-    select.onchange = () => { try { sessionStorage.setItem("accessug_term", select.value); } catch (e) {} location.reload(); };
+    select.value = s.current.key;
+    const reload = (name) => { if (typeof window[name] === "function") Promise.resolve(window[name]()).catch((e) => console.error(name, e)); };
+    select.onchange = () => {
+      window.agTerm = s.list.find((t) => t.key === select.value) || s.current;
+      reload(HISTORY[document.querySelector(".page.active")?.id]);
+    };
+    const sync = () => {
+      const id = document.querySelector(".page.active")?.id;
+      box.style.display = HISTORY[id] ? "flex" : "none";
+      const changed = window.agTerm !== s.current;
+      if (!changed) return;
+      if (!HISTORY[id]) {
+        window.agTerm = s.current;
+        select.value = s.current.key;
+        Object.values(HISTORY).forEach(reload);
+      } else reload(HISTORY[id]);
+    };
     first.parentNode.insertBefore(box, first);
+    let last = document.querySelector(".page.active")?.id;
+    new MutationObserver(() => {
+      const id = document.querySelector(".page.active")?.id;
+      if (id !== last) { last = id; sync(); }
+    }).observe(first.parentNode, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    sync();
   }
 
   function ready() {
@@ -4214,12 +4233,12 @@ function agTermClient(client) {
         .then((r) => {
           if (r.error || !r.data?.length) { loading = null; return null; }
           const s = build(r.data);
-          window.agTerm = s.selected;
+          window.agTerm = s.current;
           showPicker(s);
-          return s.selected;
+          return s.current;
         }, () => { loading = null; return null; });
     }
-    return loading;
+    return loading.then((t) => t && window.agTerm);
   }
 
   function addTermFilter(table, builder, t) {
