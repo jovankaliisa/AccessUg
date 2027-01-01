@@ -5710,6 +5710,12 @@ async function replyFromNotificationSender(senderId) {
   if (target) await openChatWith(target);
 }
 
+function parentText(n) {
+  const text = String(n.message || n.body || "");
+  if (!parentMode || !text || /^dear parent/i.test(text) || n.type === "direct_message" || n.dm_id) return text;
+  return "Dear Parent, " + text;
+}
+
 function renderInbox() {
   updateNotificationBadges();
   const q = val("inboxSearch").toLowerCase();
@@ -5729,7 +5735,7 @@ function renderInbox() {
             <strong>${esc(r.title || "Access UG Notification")}</strong>
             <span class="muted font-mono">${esc((r.created_at || "").slice(0, 16).replace("T", " "))}</span>
           </div>
-          <div style="margin-top:6px;font-size:13.5px;line-height:1.5">${esc(r.message || r.body || "")}</div>
+          <div style="margin-top:6px;font-size:13.5px;line-height:1.5">${esc(parentText(r))}</div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">
             ${!r.is_read ? '<span class="badge active">Unread</span>' : ""}
             ${r.sender_id && window.ACCESSUG_MSG?.isUuid(r.sender_id) ? `<button class="btn small secondary" type="button" data-reply-sender="${esc(r.sender_id)}">Reply</button>` : ""}
@@ -5758,7 +5764,7 @@ function renderInbox() {
             <strong>${esc(r.title || "Notification")}</strong>
             <small class="muted font-mono">${esc((r.created_at || "").slice(0, 10))}</small>
           </div>
-          <div class="muted" style="margin-top:4px">${esc(r.message || r.body || "")}</div>
+          <div class="muted" style="margin-top:4px">${esc(parentText(r))}</div>
           ${r.sender_id && window.ACCESSUG_MSG?.isUuid(r.sender_id) ? `<div style="margin-top:6px"><button class="btn small secondary" type="button" data-reply-sender="${esc(r.sender_id)}">Reply</button></div>` : ""}
         </div>`).join("")
       : '<div class="empty">No recent announcements or notifications.</div>';
@@ -5780,7 +5786,7 @@ function renderInbox() {
     $("notificationPopoverList").innerHTML = notificationsCache.length
       ? notificationsCache.slice(0, 12).map((n) => `<div class="notification-item ${n.is_read ? "" : "unread"}" data-notif-id="${esc(n.id)}">
           <strong>${esc(n.title || "Notification")}</strong>
-          <p>${esc(n.message || n.body || "")}</p>
+          <p>${esc(parentText(n))}</p>
           <small>${esc((n.created_at || "").slice(0, 16).replace("T", " "))}${n.is_read ? "" : " · Unread"}</small>
         </div>`).join("")
       : '<div class="notification-empty">No notifications yet.</div>';
@@ -5877,7 +5883,15 @@ $("inboxSearch")?.addEventListener("input", renderInbox);
 $("inboxFilter")?.addEventListener("change", renderInbox);
 $("markAllRead")?.addEventListener("click", markAllRead);
 $("markAllReadTop")?.addEventListener("click", markAllRead);
-$("notificationBtn")?.addEventListener("click", (e) => { e.stopPropagation(); $("notificationPopover")?.classList.toggle("show"); });
+let pageBeforeInbox = null;
+$("notificationBtn")?.addEventListener("click", (e) => {
+  e.stopPropagation();
+  $("notificationPopover")?.classList.remove("show");
+  const current = document.querySelector(".page.active")?.id;
+  if (current === "inbox") { window.showPage(pageBeforeInbox || document.querySelector(".page")?.id); return; }
+  pageBeforeInbox = current;
+  window.showPage("inbox");
+});
 document.addEventListener("click", (e) => {
   const pop = $("notificationPopover"), btn = $("notificationBtn");
   if (pop && !pop.contains(e.target) && e.target !== btn && !btn?.contains(e.target)) pop.classList.remove("show");
@@ -6128,7 +6142,7 @@ async function loadReports() {
   if (!wrap) return;
   if (!student?.id) { wrap.innerHTML = '<div class="empty">No student record selected.</div>'; return; }
   const uid = await resolveReporterAuthId();
-  const filter = uid ? `student_id.eq.${student.id},reported_by.eq.${uid}` : `student_id.eq.${student.id}`;
+  const filter = parentMode ? `reported_by.eq.${uid}` : uid ? `student_id.eq.${student.id},reported_by.eq.${uid}` : `student_id.eq.${student.id}`;
   const { data, error } = await supabaseClient.from("reports").select("*").or(filter).order("created_at", { ascending: false });
   if (error) { wrap.innerHTML = '<div class="empty">Reports could not be loaded: ' + esc(error.message) + "</div>"; return; }
   wrap.className = "";
@@ -6152,6 +6166,10 @@ $("submitReport")?.addEventListener("click", async () => {
   const reporterUid = await resolveReporterAuthId();
   const payload = { school_id: studentSchoolId, student_id: student.id, report_type: type, subject: subjectText || null, description, status: "open" };
   if (reporterUid) payload.reported_by = reporterUid;
+  if (parentMode) {
+    payload.reporter_type = "parent";
+    payload.subject = `Parent of ${studentName(student)}: ${subjectText || String(type).replace(/_/g, " ")}`;
+  }
   const { error } = await supabaseClient.from("reports").insert(payload);
   if (error) return notice("reportNotice", "The report was not submitted: " + error.message, "err");
   notice("reportNotice", "Report submitted successfully to Access UG.", "ok");
@@ -6186,15 +6204,24 @@ function syncProfileUI() {
   });
 
   const editable = !parentMode && !isAdminStudentPreview;
-  ["uploadProfileBtn", "removeProfileBtn", "changePasswordBtn", "profilePageUploadBtn", "profilePageRemovePhotoBtn", "pageChangePasswordBtn"].forEach((id) => {
+  if (parentMode) {
+    pageTitles.inbox = "Parent Inbox";
+    const set = (sel, text) => { const el = document.querySelector(sel); if (el) el.textContent = text; };
+    set("#inbox h1", "Parent Inbox");
+    set("#inbox h1 + p", `Dear Parent, updates about ${studentName(student)} appear here.`);
+    set("#reports .hero p", `Send a concern to the school as the parent of ${studentName(student)}.`);
+  }
+  ["uploadProfileBtn", "removeProfileBtn", "profilePageUploadBtn", "profilePageRemovePhotoBtn"].forEach((id) => {
     if ($(id)) $(id).style.display = editable ? "" : "none";
   });
-  if (parentMode && $("profileStatus")) $("profileStatus").textContent = "Parent View is read-only — the student updates their own photo & password.";
-  if (parentMode) notice("profilePageNotice", "Parent View is active — student profile photo and password settings are read-only.", "info");
+  ["changePasswordBtn", "pageChangePasswordBtn"].forEach((id) => {
+    if ($(id)) $(id).style.display = isAdminStudentPreview ? "none" : "";
+  });
+  if (parentMode && $("profileStatus")) $("profileStatus").textContent = "Parent View: the student photo is locked. You can change your own parent password.";
+  if (parentMode) notice("profilePageNotice", "Parent View: the student profile is locked. The password form below changes your parent login only.", "info");
 }
 
 async function updateStudentPassword(pw, confirmPw, statusEl, noticeId) {
-  if (parentMode) throw new Error("Parent view cannot update the student password.");
   if (pw.length < 8) throw new Error("Password must be at least 8 characters.");
   if (pw !== confirmPw) throw new Error("Passwords do not match.");
   const r = await supabaseClient.auth.updateUser({ password: pw, data: { ...(authUser?.user_metadata || {}), force_password_change: false } });
@@ -6985,7 +7012,7 @@ $("hwDone").innerHTML=dn.length?dn.map(function(h){return card(h,true)}).join(""
 $("hwSub").textContent=todo.length?todo.length+" to do"+(todo.some(function(h){return h.due_date&&new Date(h.due_date)<new Date()})?" · some are overdue":""):"All caught up";
 var b=$("navHwCount");if(b){b.textContent=todo.length;b.style.display=todo.length?"":"none"}}
 async function load(){if(typeof student==="undefined"||!student||!student.id)return;try{var r=await supabaseClient.from("homework").select("*").eq("school_id",student.school_id).eq("status","active");HW=r.data||[];var c=await supabaseClient.from("homework_completions").select("homework_id").eq("student_id",student.id);DONE={};(c.data||[]).forEach(function(x){DONE[x.homework_id]=1});render()}catch(e){console.warn("homework",e)}}
-document.addEventListener("click",async function(e){var b=e.target.closest(".hw-tick");if(!b)return;var id=b.dataset.id,was=!!DONE[id];if(was)delete DONE[id];else DONE[id]=1;render();try{var r=was?await supabaseClient.from("homework_completions").delete().eq("homework_id",id).eq("student_id",student.id):await supabaseClient.from("homework_completions").insert({homework_id:id,student_id:student.id,school_id:student.school_id});if(r.error)throw r.error}catch(err){if(was)DONE[id]=1;else delete DONE[id];render();try{toast("Could not save: "+(err.message||err))}catch(x){}}});
+document.addEventListener("click",async function(e){var b=e.target.closest(".hw-tick");if(!b)return;if(parentMode){toast("Only the student can tick homework.");return}var id=b.dataset.id,was=!!DONE[id];if(was)delete DONE[id];else DONE[id]=1;render();try{var r=was?await supabaseClient.from("homework_completions").delete().eq("homework_id",id).eq("student_id",student.id):await supabaseClient.from("homework_completions").insert({homework_id:id,student_id:student.id,school_id:student.school_id});if(r.error)throw r.error}catch(err){if(was)DONE[id]=1;else delete DONE[id];render();try{toast("Could not save: "+(err.message||err))}catch(x){}}});
 $("hwRefresh").onclick=load;
 var o=window.showPage;window.showPage=function(id){var r=o.apply(this,arguments);if(id==="homework")load();return r};
 var n=0,t=setInterval(function(){if(++n>40)return clearInterval(t);if(typeof student!=="undefined"&&student&&student.id){clearInterval(t);load()}},1500)})();</script>
