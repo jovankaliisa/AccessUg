@@ -65,9 +65,29 @@
     } else {
       var main = document.querySelector("main") || document.body; box.style.marginTop = "16px"; main.appendChild(box); host = box;
     }
+    var vc = document.createElement("div"); vc.className = "agr";
+    vc.innerHTML = '<div class="agr-card"><h3>' + (finance ? "Payment vouchers" : "My payment vouchers") + '</h3><small>' + (finance ? "Match the code the staff member shows you before paying." : "Show this code to the bursar to collect your money.") + '</small><div id="agvList">Loading…</div></div>';
+    vc.addEventListener("click", act);
+    if (nav && anchor) {
+      var vp = document.createElement("section"); vp.className = "page"; vp.id = "vouchers"; vp.appendChild(vc); anchor.parentNode.insertBefore(vp, anchor);
+      var vb = document.createElement("button"); vb.type = "button"; vb.dataset.page = "vouchers"; vb.textContent = "🎟 Payment Vouchers"; b.parentNode.insertBefore(vb, b.nextSibling);
+      try { pageTitles.vouchers = "Payment Vouchers"; } catch (e) {}
+      try { titles.vouchers = "Payment Vouchers"; } catch (e) {}
+      vb.addEventListener("click", function () { window.showPage("vouchers"); load(); });
+    } else box.appendChild(vc);
     box.addEventListener("submit", submit); box.addEventListener("click", act);
     load(); setInterval(function () { if (!document.hidden && (finance || host.offsetParent) && !box.contains(document.activeElement)) load(); }, 30000);
     window.addEventListener("accessug:synced", load);
+  }
+  function vouchers() {
+    var list = rows.filter(function (x) { return x.status === "approved" || x.status === "purchased"; });
+    $("agvList").innerHTML = list.length ? list.map(function (x) {
+      var code = x.id.slice(0, 8).toUpperCase(), paid = x.status === "purchased", own = x.requested_by === uid, done = paid || x.requester_spent_at;
+      var state = paid ? "Paid · expired" : x.requester_spent_at ? "Marked spent · expired" + (finance ? " (not yet in the books)" : "") : "Approved · show to the bursar";
+      return '<div class="agr-item" style="border:2px dashed var(--line,#94a3b8);border-radius:14px;padding:14px;margin-top:10px' + (done ? ";opacity:.6" : "") + '"><b style="font-size:20px;letter-spacing:2px">' + code + "</b><br><b>" + money(paid ? x.spent : x.est_cost) + "</b> · " + h(x.item) + "<br><small>" + h(x.requester_name) + " (" + h(x.requester_role) + ") · approved " + (x.decided_at ? new Date(x.decided_at).toLocaleDateString("en-GB") : "") + "</small><br><b>" + state + "</b><br>"
+        + (finance && !paid ? '<label>Amount paid (UGX)<input type="number" min="1" data-amt="v' + x.id + '" value="' + (+x.est_cost || "") + '"></label><button type="button" class="p" data-buy="' + x.id + '" data-from="v">Mark as paid</button>' : "")
+        + (own && !x.requester_spent_at ? '<button type="button" data-used="' + x.id + '">Mark as spent</button>' : "") + "</div>";
+    }).join("") : "No approved vouchers yet.";
   }
   function say(t) { $("agrMsg").textContent = t; $("agrMsg").scrollIntoView({ block: "nearest" }); }
   async function load() {
@@ -82,6 +102,7 @@
       return '<div class="agr-item"><b>' + h(x.quantity) + " × " + h(x.item) + '</b> <span class="agr-tag ' + h(x.status) + '">' + h(x.status) + "</span><br><small>" + h(x.requester_name) + " (" + h(x.requester_role) + ") · " + h(x.priority) + " · " + new Date(x.created_at).toLocaleDateString("en-GB") + (+x.est_cost ? " · about " + money(x.est_cost) : "") + (x.spent ? " · spent " + money(x.spent) : "") + "</small>" + (x.reason ? "<br>" + h(x.reason) : "") + (x.decision_note ? "<br><small>Note: " + h(x.decision_note) + "</small>" : "")
         + (open ? '<label>Amount paid (UGX)<input type="number" min="1" data-amt="' + x.id + '" value="' + (+x.est_cost || "") + '"></label><button type="button" class="p" data-buy="' + x.id + '">Pay for it</button>' + (x.status === "pending" ? '<button type="button" data-ok="' + x.id + '">Approve</button>' : "") + '<button type="button" data-no="' + x.id + '">Reject</button>' : "") + "</div>";
     }).join("") : "No requests yet.";
+    vouchers();
     if (!finance) return;
     var f = await db().rpc("school_funds", { p_school: ws.school_id });
     $("agrMoney").innerHTML = f.error ? h(f.error.message) : "<div>Fees paid by learners<b>" + money(f.data.collected) + "</b></div><div>Spent<b>" + money(f.data.spent) + "</b></div><div>Available to spend<b>" + money(f.data.available) + "</b></div>";
@@ -107,7 +128,8 @@
   function confirmSpend(n) { return window.confirm("Record " + money(n) + " as spent? This cannot be undone."); }
   function act(e) {
     var d = e.target.dataset || {};
-    if (d.buy) { var n = +document.querySelector('[data-amt="' + d.buy + '"]').value; if (!(n > 0)) return say("Enter the amount paid."); if (confirmSpend(n)) run(function () { return db().rpc("school_spend", { p_school: ws.school_id, p_amount: n, p_description: "", p_request: d.buy }); }, "Payment recorded."); }
+    if (d.buy) { var n = +document.querySelector('[data-amt="' + (d.from || "") + d.buy + '"]').value; if (!(n > 0)) return say("Enter the amount paid."); if (confirmSpend(n)) run(function () { return db().rpc("school_spend", { p_school: ws.school_id, p_amount: n, p_description: "", p_request: d.buy }); }, "Payment recorded."); }
+    if (d.used && window.confirm("Mark this voucher as spent? It expires and cannot be used again.")) run(function () { return db().rpc("req_mark_spent", { p_id: d.used }); }, "Voucher marked as spent.");
     if (d.ok) run(function () { return db().rpc("req_decide", { p_id: d.ok, p_approve: true }); }, "Approved.");
     if (d.no) run(function () { return db().rpc("req_decide", { p_id: d.no, p_approve: false }); }, "Rejected.");
   }
