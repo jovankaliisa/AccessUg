@@ -4145,12 +4145,112 @@ window.AG_PRIMARY = (function () {
 const SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
 
-const supabaseClient = AccessOffline.wrapClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+const supabaseClient = AccessOffline.wrapClient(agTermClient(window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   global: { fetch: AccessOffline.fetch }
-}));
+})));
 AccessOffline.initBanner({ context: "dashboard" });
 window.supabaseClient = supabaseClient;
+
+/* ===== Terms: every figure follows the selected school term ===== */
+function agTermClient(client) {
+  const BY_ID = { assessments: 1, end_term_results: 1, behaviour_records: 1 };
+  const BY_DATE = { student_attendance: "attendance_date" };
+  const NONE = "00000000-0000-0000-0000-000000000000";
+  const rawFrom = client.from.bind(client);
+  let loading = null;
+  const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Kampala" }).format(new Date());
+  const dayAfter = (d) => new Date(Date.parse(d) + 86400000).toISOString().slice(0, 10);
+
+  function build(rows) {
+    const byKey = new Map();
+    rows.forEach((r) => {
+      const key = r.academic_year + "-" + r.term_number;
+      const t = byKey.get(key) || { key, year: r.academic_year, num: r.term_number, ids: [], current: false, start: null, end: null };
+      t.ids.push(r.id);
+      t.current = t.current || r.is_current === true;
+      if (r.start_date) { t.start = r.start_date; t.end = r.end_date; t.id = r.id; }
+      t.id = t.id || r.id;
+      byKey.set(key, t);
+    });
+    const list = [...byKey.values()].sort((a, b) => a.year - b.year || a.num - b.num);
+    list.forEach((t, i) => {
+      const prev = list.slice(0, i).reverse().find((p) => p.end);
+      t.from = t.start ? (prev ? dayAfter(prev.end) : t.start) : null;
+      t.to = t.end;
+    });
+    // The school's current term, unless a later term has already reached its start date.
+    let now = list.findIndex((t) => t.current);
+    list.forEach((t, i) => { if (i > now && t.start && t.start <= today()) now = i; });
+    const current = list[now] || list[list.length - 1];
+    let saved = null;
+    try { saved = sessionStorage.getItem("accessug_term"); } catch (e) {}
+    return { list, current, selected: list.find((t) => t.key === saved) || current };
+  }
+
+  function showPicker(s) {
+    if (document.getElementById("agTermPick")) return;
+    const first = document.querySelector(".page");
+    if (!first) return;
+    const box = document.createElement("div");
+    box.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px";
+    box.innerHTML = '<label for="agTermPick" style="font-weight:700">School term</label><select id="agTermPick" style="flex:1 1 220px;max-width:340px;padding:10px;border-radius:10px;border:1px solid var(--line,#d8e2ef);background:var(--surface,#fff);color:inherit"></select>';
+    const select = box.querySelector("select");
+    [...s.list].reverse().forEach((t) => {
+      const o = document.createElement("option");
+      o.value = t.key;
+      o.textContent = `${t.year} · Term ${t.num}${t === s.current ? " (current)" : ""}`;
+      o.selected = t === s.selected;
+      select.appendChild(o);
+    });
+    select.onchange = () => { try { sessionStorage.setItem("accessug_term", select.value); } catch (e) {} location.reload(); };
+    first.parentNode.insertBefore(box, first);
+  }
+
+  function ready() {
+    if (typeof student === "undefined" || !student?.school_id) return Promise.resolve(null);
+    if (!loading) {
+      loading = Promise.resolve(rawFrom("academic_terms").select("id,academic_year,term_number,start_date,end_date,is_current").eq("school_id", student.school_id))
+        .then((r) => {
+          if (r.error || !r.data?.length) { loading = null; return null; }
+          const s = build(r.data);
+          window.agTerm = s.selected;
+          showPicker(s);
+          return s.selected;
+        }, () => { loading = null; return null; });
+    }
+    return loading;
+  }
+
+  function addTermFilter(table, builder, t) {
+    const params = builder.url?.searchParams;
+    if (!params) return;
+    if (BY_ID[table]) {
+      if (!params.has("term_id")) params.append("term_id", `in.(${t.ids.join(",") || NONE})`);
+      return;
+    }
+    const column = BY_DATE[table];
+    if (params.has(column)) return;
+    params.append(column, `gte.${t.from || "9999-01-01"}`);
+    if (t.to) params.append(column, `lte.${t.to}`);
+  }
+
+  client.from = function (table) {
+    const query = rawFrom(table);
+    if (!BY_ID[table] && !BY_DATE[table]) return query;
+    const select = query.select.bind(query);
+    query.select = function (...args) {
+      const builder = select(...args);
+      const then = builder.then.bind(builder);
+      builder.then = (ok, fail) => ready().then((t) => { if (t) addTermFilter(table, builder, t); return then(ok, fail); }, fail);
+      return builder;
+    };
+    return query;
+  };
+  window.agTermReady = ready;
+  return client;
+}
+
 
 /* Access UG — Offline-first RPC bridge (migration applied to Supabase) */
 (function installAccessUGOfflineBridge(){
@@ -5243,7 +5343,7 @@ async function loadStudentResults(force) {
     if (sel && sel.options.length !== terms.length) {
       sel.innerHTML = terms.map((t) => `<option value="${esc(t.id)}">${esc(resultsTermLabel(t))}</option>`).join("");
     }
-    const keep = prev && terms.some((t) => String(t.id) === String(prev)) ? prev : (terms.find((t) => t.is_current) || terms[0]).id;
+    const keep = prev && terms.some((t) => String(t.id) === String(prev)) ? prev : (terms.find((t) => window.agTerm?.ids.includes(t.id)) || terms.find((t) => t.is_current) || terms[0]).id;
     if (sel) sel.value = keep;
 
     if (sel && !RESULTS_STATE.bound) {
@@ -5342,7 +5442,10 @@ async function loadFees() {
 
   try {
     if (body) body.innerHTML = '<div class="empty">Loading fees…</div>';
-    const { data, error } = await supabaseClient.rpc("get_my_fee_summary", { p_student_id: student.id });
+    const term = await window.agTermReady();
+    const { data, error } = term
+      ? await supabaseClient.rpc("get_my_term_fee_summary", { p_student_id: student.id, p_term_id: term.id })
+      : await supabaseClient.rpc("get_my_fee_summary", { p_student_id: student.id });
     if (error) throw error;
     feeSummary = Array.isArray(data) ? data[0] : (data || null);
     if (!feeSummary) {
@@ -5888,9 +5991,17 @@ $("notificationBtn")?.addEventListener("click", (e) => {
   e.stopPropagation();
   $("notificationPopover")?.classList.remove("show");
   const current = document.querySelector(".page.active")?.id;
-  if (current === "inbox") { window.showPage(pageBeforeInbox || document.querySelector(".page")?.id); return; }
+  // the inbox on screen is "mc-inbox"; "inbox" is the older page it replaces
+  if (current === "mc-inbox" || current === "inbox") { window.showPage(pageBeforeInbox || document.querySelector(".page")?.id); return; }
   pageBeforeInbox = current;
   window.showPage("inbox");
+  if (parentMode) {
+    const hero = document.querySelector("#mc-inbox .mc-hero");
+    if (hero) {
+      hero.querySelector("h2").textContent = "Parent Inbox";
+      hero.querySelector("p").textContent = `Dear Parent, updates about ${studentName(student)} appear here.`;
+    }
+  }
 });
 document.addEventListener("click", (e) => {
   const pop = $("notificationPopover"), btn = $("notificationBtn");
@@ -7233,7 +7344,7 @@ async function load(){
     prev=(resSel&&resSel.value)||prev;
     if(prev&&TERMS.some(function(x){return String(x.id)===String(prev)}))sel.value=prev;
     else{
-      var cur=TERMS.find(function(x){return x.is_current})||TERMS.find(function(x){return APPR[x.id]&&APPR[x.id].status==="approved"})||TERMS[0];
+      var cur=TERMS.find(function(x){return window.agTerm&&window.agTerm.ids.indexOf(x.id)>-1})||TERMS.find(function(x){return x.is_current})||TERMS.find(function(x){return APPR[x.id]&&APPR[x.id].status==="approved"})||TERMS[0];
       if(cur)sel.value=cur.id;
     }
     if(resSel&&!resSel.dataset.rcsSynced){
@@ -7456,7 +7567,8 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
   async function __agComputeStaffRankings(cl, sid, clsList, stus, promptText){
     try {
       var tr = await cl.from("academic_terms").select("id,academic_year,term_number,name,is_current").eq("school_id", sid).order("is_current", { ascending: false }).order("academic_year", { ascending: false }).order("term_number", { ascending: false }).limit(5);
-      var curTerm = (!tr.error && Array.isArray(tr.data) && tr.data.length) ? (tr.data.find(function(x){ return x.is_current; }) || tr.data[0]) : null;
+      var sel = window.agTermReady ? await window.agTermReady() : null;
+      var curTerm = (!tr.error && Array.isArray(tr.data) && tr.data.length) ? (tr.data.find(function(x){ return sel && x.id === sel.id; }) || tr.data.find(function(x){ return x.is_current; }) || tr.data[0]) : null;
       var termLabel = curTerm ? [curTerm.academic_year, curTerm.name || (curTerm.term_number ? "Term " + curTerm.term_number : "")].filter(Boolean).join(" ") : "Current records";
       var clsMap = {};
       (clsList || []).forEach(function(c){ clsMap[String(c.id)] = c.name || [c.level, c.stream].filter(Boolean).join(" ") || "Class"; });
@@ -7737,7 +7849,8 @@ var n=0,t=setInterval(function(){if(typeof student!=="undefined"&&student&&stude
     if (cl && sid) {
       try {
         var tr = await cl.from("academic_terms").select("id,academic_year,term_number,name,is_current").eq("school_id", sid).order("is_current", { ascending: false }).order("academic_year", { ascending: false }).order("term_number", { ascending: false }).limit(5);
-        if (!tr.error && Array.isArray(tr.data) && tr.data.length) curTerm = tr.data.find(function(x){ return x.is_current; }) || tr.data[0];
+        var sel = window.agTermReady ? await window.agTermReady() : null;
+        if (!tr.error && Array.isArray(tr.data) && tr.data.length) curTerm = tr.data.find(function(x){ return sel && x.id === sel.id; }) || tr.data.find(function(x){ return x.is_current; }) || tr.data[0];
       } catch (e) {}
     }
 
@@ -11889,7 +12002,7 @@ html.theme-dark .mc-heads{background:rgba(16,26,46,.92);border-color:#22314f}
     return dt.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric", month: "short", year: k.slice(0, 4) === dkey(now).slice(0, 4) ? undefined : "numeric" });
   }
   function dayLabel(k) { var t = dkey(new Date()), y = dkey(new Date(Date.now() - 864e5)); return k === t ? "Today" : k === y ? "Yesterday" : new Date(k + "T12:00:00+03:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }); }
-  var text = function (n) { return String(n.message || n.body || "").replace(/\s+/g, " ").trim(); };
+  var text = function (n) { var t = String(n.message || n.body || "").replace(/\s+/g, " ").trim(); return typeof parentMode !== "undefined" && parentMode && t && !/^dear parent/i.test(t) && n.type !== "direct_message" ? "Dear Parent, " + t : t; };
   var rich = function (s) { return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, "<br>"); };
   var toast = function (m) { if (typeof window.toast === "function") { try { window.toast(m); return; } catch (e) {} } var t = document.createElement("div"); t.className = "mc-snack"; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600); };
 
