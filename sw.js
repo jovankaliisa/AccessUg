@@ -1,12 +1,12 @@
-/*importScripts("./sw-push.js");
-ACCESS UG — service worker v4
+importScripts("./sw-push.js");
+/* ACCESS UG — service worker v4
  * 1) Offline app shell: every page is cached, refreshed in the background whenever the device is online.
  * 2) CDN libraries (supabase-js, Chart.js, fonts …) cached so pages open fully offline.
  * 3) Background Sync: pushes the offline outbox to Supabase as soon as the device gets internet,
  *    even if the app / browser tab is closed (Chrome / Edge / Samsung Internet on Android & desktop).
  * Works from any GitHub Pages sub-folder (all URLs are relative to this file).
  */
-const VERSION = "v11-backup-fix";
+const VERSION = "v12-merged-pages";
 const SHELL = "accessug-shell-" + VERSION;
 const RUNTIME = "accessug-rt-" + VERSION;
 const SCOPE = self.registration.scope;
@@ -21,10 +21,10 @@ const PERIODIC_TAG = "accessug-outbox-periodic";
 const PAGES = [
   "./", "index.html", "admin-login.html", "admin-dashboard.html", "school-dashboard.html",
   "teacher-dashboard.html", "student-dashboard.html",
-  "dos-dashboard.html", "dos-dashboard.css?v=1", "dos-dashboard.js?v=1", "exam-schedule.js?v=1", "access-ai-widget.js?v=1", "access-ai-config.js",
+  "dos-dashboard.html", "exam-schedule.js?v=1", "access-ai-widget.js?v=1", "access-ai-config.js",
   "bursar-dashboard.html", "cleaner-dashboard.html", "cook-dashboard.html", "driver-dashboard.html",
   "nurse-dashboard.html", "secretary-dashboard.html", "lab-technician-dashboard.html", "security-dashboard.html",
-  "library-dashboard.html", "library-dashboard.js?v=2", "library-extras.js?v=1", "access-ai-widget.js?v=2",
+  "library-dashboard.html", "access-ai-widget.js?v=2",
   "staff-requests.js?v=2", "staff-hub.js?v=1", "accessug-offline.js?v=1", "accessug-messaging.js?v=1", "go-live.js?v=4", "ai-updates.js?v=1", "manifest.json", "favicon.svg", "icon.png"
 ];
 const CDN_ASSETS = [
