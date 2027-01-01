@@ -144,7 +144,7 @@
 
   function fillSubjects() {
     const classId = $("examClass")?.value;
-    const links = state.subjects.filter((item) => item.class_id === classId);
+    const links = state.subjects.filter((item) => !item.class_id || item.class_id === classId);
     fillSelect("examSubject", links, (item) => item.name || "Subject");
   }
 
