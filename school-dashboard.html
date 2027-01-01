@@ -13630,7 +13630,9 @@ async function all(table,build){var out=[],size=1000;for(var f=0;f<60000;f+=size
 function cls(s){var c=classes.find(function(x){return String(x.id)===String(s.class_id)});var full=c?(c.name||[c.level,c.stream].filter(Boolean).join(" ")):String(s.class_level||"");return{full:full,level:(c&&c.level)||full.split(/\s+/)[0]||"",stream:(c&&c.stream)||full.split(/\s+/).slice(1).join(" ")}}
 function nm(s){return[s.first_name,s.last_name].filter(Boolean).join(" ")||s.full_name||s.name||""}
 function sheet(rows,cols){var h=cols.map(function(c){return c[1]});var body=rows.map(function(r){return cols.map(function(c){var v=typeof c[0]==="function"?c[0](r):r[c[0]];return v==null?"":v})});if(!body.length)body=[["No records"]];var ws=XLSX.utils.aoa_to_sheet([h].concat(body));ws["!cols"]=h.map(function(x,i){var m=String(x).length;body.slice(0,60).forEach(function(b){m=Math.max(m,String(b[i]==null?"":b[i]).length)});return{wch:Math.min(48,m+3)}});return ws}
-function save(wb,name){XLSX.writeFile(wb,name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")+".xlsx")}
+/* Excel allows 32,767 characters per cell: longer values (e.g. photos saved as text) move to a "Long text" sheet in parts. */
+function fitCells(wb){var extra=[["Reference","Sheet","Cell","Part","Text"]],n=0;wb.SheetNames.slice().forEach(function(name){var ws=wb.Sheets[name];Object.keys(ws).forEach(function(a){var c=ws[a];if(a.charAt(0)==="!"||!c||typeof c.v!=="string"||c.v.length<=32767)return;var ref="LONG-"+(++n),v=c.v;for(var i=0,p=1;i<v.length;i+=32000,p++)extra.push([ref,name,a,p,v.slice(i,i+32000)]);c.v="See Long text sheet: "+ref;delete c.w;delete c.h;delete c.r})});if(n)XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(extra),"Long text")}
+function save(wb,name){fitCells(wb);XLSX.writeFile(wb,name.replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"_")+".xlsx")}
 async function lookups(){var subj=await all("subjects",function(q){return q}).catch(function(){return[]}),terms=await all("academic_terms",function(q){return q.eq("school_id",schoolId)}).catch(function(){return[]});var sm={},tm={};subj.forEach(function(x){sm[x.id]=x.name||x.subject_name||""});terms.forEach(function(x){tm[x.id]=((x.name||"Term")+" "+(x.academic_year||"")).trim()});return{sm:sm,tm:tm}}
 var BEH=[["created_at","Date"],["category","Category"],["grade","Grade"],["points","Points"],["notes","Notes"]];
 function behTotals(rows){var p=0,n=0;rows.forEach(function(r){var v=Number(r.points??r.score??0);if(v>0)p+=v;else n+=v});return{pos:p,neg:n,net:p+n}}
@@ -22079,6 +22081,6 @@ new MutationObserver(function(){var p=document.querySelector(".ag-drawer-panel.a
 </style>
 <script src="staff-requests.js?v=2"></script>
 <script src="exam-schedule.js?v=1"></script>
-<script src="campus-extras.js?v=1"></script>
+<script src="campus-extras.js?v=2"></script>
 </body>
 </html>
