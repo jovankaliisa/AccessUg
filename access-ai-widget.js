@@ -125,19 +125,33 @@
   }
 
   var __agRead = function(n){ if (window.AccessApp && window.AccessApp.state && n in window.AccessApp.state) return window.AccessApp.state[n]; return typeof window[n] !== "undefined" ? window[n] : null; };
+  function __agGetWorkspaceContext(){ return __agRead("librarianContext") || __agRead("dosContext") || {}; }
+  function __agIsLibrarian(){ return !!__agRead("librarianContext"); }
   function __agGetRoleMeta(){
-    var d = __agRead("dosContext") || {}, staff = d.staff || {}, sch = d.school || {};
-    return { role: "teacher", isParent: false, userName: staff.name || "Director of Studies", schoolName: sch.name || "School", userLabel: "Director of Studies", modeText: "Director of Studies Workspace" };
+    var d = __agGetWorkspaceContext(), staff = d.staff || {}, sch = d.school || {}, label = __agIsLibrarian() ? "Librarian" : "Director of Studies";
+    return { role: __agIsLibrarian() ? "staff" : "teacher", isParent: false, userName: staff.name || label, schoolName: sch.name || "School", userLabel: label, modeText: label + " Workspace" };
   }
   function __agGetAccess(){
     var gov = __agRead("governanceState") || {}, settings = gov.settings || {}, ac = settings.access_control || {};
-    var d = __agRead("dosContext") || {}, staff = d.staff || {}, u = __agRead("authUser") || {};
+    var d = __agGetWorkspaceContext(), staff = d.staff || {}, u = __agRead("authUser") || {};
     var em = String(staff.email || u.email || "").trim().toLowerCase();
     var ov = em && ac.user_overrides ? ac.user_overrides[em] : null;
-    var lv = (ov && ov.ai_level) ? String(ov.ai_level) : ((ac.dos && ac.dos.ai_level) ? String(ac.dos.ai_level) : ((ac.staff && ac.staff.ai_level) ? String(ac.staff.ai_level) : "standard"));
-    return { level: lv, modeText: "Director of Studies Workspace", isParent: false, lockText: "Access AI is disabled for your access level by School Administration." };
+    var roleConfig = __agIsLibrarian() ? ac.librarian : ac.dos;
+    var label = __agIsLibrarian() ? "Librarian" : "Director of Studies";
+    var lv = (ov && ov.ai_level) ? String(ov.ai_level) : ((roleConfig && roleConfig.ai_level) ? String(roleConfig.ai_level) : ((ac.staff && ac.staff.ai_level) ? String(ac.staff.ai_level) : "standard"));
+    return { level: lv, modeText: label + " Workspace", isParent: false, lockText: "Access AI is disabled for your access level by School Administration." };
   }
   function __agGetWelcome(){
+    if (__agIsLibrarian()) return {
+      heading: "Librarian Assistant",
+      body: "Ask for help with catalogue organisation, circulation workflows, stock checks, and overdue follow-up.",
+      starters: [
+        "Summarize the current library stock and open loans",
+        "Suggest a process for following up overdue books",
+        "Help me plan a school library stocktake",
+        "How should I organize books by subject and class?"
+      ]
+    };
     return {
       heading: "Director of Studies Assistant",
       body: "Ask about academic programmes, exam scheduling, invigilation coverage, school terms, or general academic coordination.",
@@ -153,7 +167,12 @@
     if (typeof window.showPage === "function") window.showPage("access-ai");
   }
   async function __agBuildCtxAsync(promptText){
-    var d = __agRead("dosContext") || {}, staff = d.staff || {}, sch = d.school || {};
+    var d = __agGetWorkspaceContext(), staff = d.staff || {}, sch = d.school || {};
+    if (__agIsLibrarian()) return {
+      librarian: { name: staff.name || "Librarian", role: "Librarian" },
+      school: { name: sch.name || "School", school_type: sch.school_type || "" },
+      librarySummary: d.librarySummary || {}
+    };
     return {
       directorOfStudies: { name: staff.name || "Director of Studies", role: "Director of Studies" },
       school: { name: sch.name || "School", school_type: sch.school_type || "" },

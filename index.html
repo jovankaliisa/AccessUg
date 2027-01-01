@@ -5,7 +5,7 @@
 (function(){try{
   var L=localStorage; if(L.getItem("ag_keep_signed_in")!=="1")return;
   if(/[?&#](access_token|refresh_token|type|code|error|error_description|portal|next|noresume|logout)=/i.test(location.search+location.hash))return;
-  var map={school:"school-dashboard.html",teacher:"teacher-dashboard.html",student:"student-dashboard.html",parent:"student-dashboard.html",admin:"admin-dashboard.html",
+  var map={school:"school-dashboard.html",teacher:"teacher-dashboard.html",student:"student-dashboard.html",parent:"student-dashboard.html",admin:"admin-dashboard.html",librarian:"library-dashboard.html",
     bursar:"bursar-dashboard.html",cleaner:"cleaner-dashboard.html",cook:"cook-dashboard.html",driver:"driver-dashboard.html",nurse:"nurse-dashboard.html",
     secretary:"secretary-dashboard.html","lab-technician":"lab-technician-dashboard.html",security:"security-dashboard.html"};
   var t=map[L.getItem("accessug_selected_role")||""]; if(!t)return;
@@ -2439,7 +2439,7 @@ const PENDING_KEY = "accessug_pending_school_registration";
 const CURRENT_TERMS_VERSION = "2026-12-16";
 const PENDING_PW_KEY = "accessug_pending_school_password";
 
-const STAFF_ROLES = ["dos", "bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];
+const STAFF_ROLES = ["dos", "bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security", "librarian"];
 const ALL_ROLES = ["school", "teacher", "student", "parent", ...STAFF_ROLES];
 const STAFF_ALIASES = {
   "director-of-studies": "dos", "director of studies": "dos", "director-studies": "dos", "dos": "dos",
@@ -2450,7 +2450,8 @@ const STAFF_ALIASES = {
   "bursar": "bursar", "accountant": "bursar", "accounts": "bursar", "finance": "bursar", "cashier": "bursar",
   "head-cook": "cook", "school-bursar": "bursar", "school-secretary": "secretary", "school-driver": "driver", "cook": "cook", "kitchen": "cook", "chef": "cook", "caterer": "cook",
   "nurse": "nurse", "school-nurse": "nurse", "matron": "nurse", "sickbay": "nurse", "health": "nurse",
-  "secretary": "secretary", "receptionist": "secretary", "front-desk": "secretary", "librarian": "secretary", "storekeeper": "secretary", "clerk": "secretary", "registrar": "secretary", "admin": "secretary", "administrator": "secretary", "office": "secretary", "staff": "secretary"
+  "secretary": "secretary", "receptionist": "secretary", "front-desk": "secretary", "storekeeper": "secretary", "clerk": "secretary", "registrar": "secretary", "admin": "secretary", "administrator": "secretary", "office": "secretary", "staff": "secretary",
+  "librarian": "librarian", "school-librarian": "librarian", "library": "librarian"
 };
 const STAFF_DASHBOARD_FILES = {
   dos: "dos-dashboard.html",
@@ -2461,7 +2462,8 @@ const STAFF_DASHBOARD_FILES = {
   nurse: "nurse-dashboard.html",
   secretary: "secretary-dashboard.html",
   "lab-technician": "lab-technician-dashboard.html",
-  security: "security-dashboard.html"
+  security: "security-dashboard.html",
+  librarian: "library-dashboard.html"
 };
 
 const GUIDES = [

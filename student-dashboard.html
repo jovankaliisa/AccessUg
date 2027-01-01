@@ -618,7 +618,7 @@
         localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
         localStorage.setItem("accessug_offline_active", "1");
         markLive(); sessionStorage.setItem("accessug_offline_session", "1");
-        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html", dos: "dos-dashboard.html", bursar: "bursar-dashboard.html", cleaner: "cleaner-dashboard.html", cook: "cook-dashboard.html", driver: "driver-dashboard.html", nurse: "nurse-dashboard.html", secretary: "secretary-dashboard.html", "lab-technician": "lab-technician-dashboard.html", security: "security-dashboard.html" }[rec.role] || "index.html") };
+        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html", dos: "dos-dashboard.html", bursar: "bursar-dashboard.html", cleaner: "cleaner-dashboard.html", cook: "cook-dashboard.html", driver: "driver-dashboard.html", nurse: "nurse-dashboard.html", secretary: "secretary-dashboard.html", "lab-technician": "lab-technician-dashboard.html", security: "security-dashboard.html", librarian: "library-dashboard.html" }[rec.role] || "index.html") };
       });
     });
   }
