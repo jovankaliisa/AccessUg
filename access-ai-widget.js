@@ -126,7 +126,7 @@
 
   var __agRead = function(n){ if (window.AccessApp && window.AccessApp.state && n in window.AccessApp.state) return window.AccessApp.state[n]; return typeof window[n] !== "undefined" ? window[n] : null; };
   function __agGetWorkspaceContext(){ return __agRead("librarianContext") || __agRead("dosContext") || {}; }
-  function __agIsLibrarian(){ return !!__agRead("librarianContext"); }
+  function __agIsLibrarian(){ return /library-dashboard/.test(location.pathname) || !!__agRead("librarianContext"); }
   function __agGetRoleMeta(){
     var d = __agGetWorkspaceContext(), staff = d.staff || {}, sch = d.school || {}, label = __agIsLibrarian() ? "Librarian" : "Director of Studies";
     return { role: __agIsLibrarian() ? "staff" : "teacher", isParent: false, userName: staff.name || label, schoolName: sch.name || "School", userLabel: label, modeText: label + " Workspace" };

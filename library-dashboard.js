@@ -495,6 +495,7 @@
     $("profileEmail").textContent = authUser.email || staffMember.email || "—";
     window.staffMember = staffMember;
     window.school = school;
+    document.dispatchEvent(new Event("library:ready"));
     window.schoolId = schoolId;
     await refresh();
   }
