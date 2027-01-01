@@ -1,7 +1,7 @@
-# School Knit — AccessUg by Jovan Kaliisa
+#AccessUg by Jovan Kaliisa
 Smart School Management Platform for Ugandan Schools.
 
-### [📥 Download Official Android App — School Knit APK (v1.0.0)](https://github.com)
+### [📥 Download Official Android App — Access Ug APK (v1.0.0)](https://github.com)
 
 ![Jovan Kaliisa Founder AccessUg Masaka](Jovan-Kaliisa.jpg)
 # ACCESS UG SCH - School Management System 🇺🇬
