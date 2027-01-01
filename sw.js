@@ -6,7 +6,7 @@ ACCESS UG — service worker v4
  *    even if the app / browser tab is closed (Chrome / Edge / Samsung Internet on Android & desktop).
  * Works from any GitHub Pages sub-folder (all URLs are relative to this file).
  */
-const VERSION = "v7-2026-12-30";
+const VERSION = "v8-dos-exams";
 const SHELL = "accessug-shell-" + VERSION;
 const RUNTIME = "accessug-rt-" + VERSION;
 const SCOPE = self.registration.scope;
@@ -21,6 +21,7 @@ const PERIODIC_TAG = "accessug-outbox-periodic";
 const PAGES = [
   "./", "index.html", "admin-login.html", "admin-dashboard.html", "school-dashboard.html",
   "teacher-dashboard.html", "student-dashboard.html",
+  "dos-dashboard.html", "dos-dashboard.css?v=1", "dos-dashboard.js?v=1", "exam-schedule.js?v=1", "access-ai-widget.js?v=1", "access-ai-config.js",
   "bursar-dashboard.html", "cleaner-dashboard.html", "cook-dashboard.html", "driver-dashboard.html",
   "nurse-dashboard.html", "secretary-dashboard.html", "lab-technician-dashboard.html", "security-dashboard.html",
   "staff-requests.js?v=2", "staff-hub.js?v=1", "accessug-offline.js?v=1", "accessug-messaging.js?v=1", "go-live.js?v=4", "ai-updates.js?v=1", "manifest.json", "favicon.svg", "icon.png"

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ACCESS UG — Director of Studies</title>
+<meta name="accessug-digest-role" content="staff"/>
+<meta name="accessug-exam-role" content="dos"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="dos-dashboard.css?v=1" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="accessug-offline.js?v=1"></script>
+<script src="access-ai-config.js"></script>
+</head>
+<body>
+<button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo" id="brandLogoMark">AU</div>
+      <div>
+        <h1 id="brandTitleText">ACCESS UG</h1>
+        <small id="brandSubText">Director of Studies</small>
+      </div>
+    </div>
+    <div class="nav-filter-box">
+      <input aria-label="Filter menu" class="nav-filter" id="navSearchInput" placeholder="Quick filter menu…" type="search"/>
+    </div>
+    <nav class="nav" id="sidebarNav">
+      <div class="nav-group-label">Command Center</div>
+      <button class="active" data-page="home" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect height="7" width="7" x="3" y="3"></rect><rect height="7" width="7" x="14" y="3"></rect><rect height="7" width="7" x="3" y="14"></rect><rect height="7" width="7" x="14" y="14"></rect></svg></span>Dashboard</button>
+      <button data-page="access-ai" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"></path></svg></span>Access AI</button>
+      <button data-page="inbox" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span>Inbox <span class="nav-badge mc-count" id="inboxMenuBadge" style="display:none">0</span></button>
+      <button data-page="messages" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span>Messages</button>
+      <div class="nav-group-label">Academics &amp; Examinations</div>
+      <button data-page="exam-schedule" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18M8 14h3M8 18h8"></path></svg></span>Exam Timetable &amp; Invigilation</button>
+      <button data-page="calendar" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>School Calendar</button>
+      <div class="nav-group-label">Support &amp; Account</div>
+      <button data-page="reports" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>Report an Issue</button>
+      <button data-page="profile" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6"></path></svg></span>My Profile</button>
+      <button data-page="appearance" type="button"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5"></circle><circle cx="17.5" cy="10.5" r=".5"></circle><circle cx="8.5" cy="7.5" r=".5"></circle><circle cx="6.5" cy="12.5" r=".5"></circle><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path></svg></span>Appearance Studio</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="logout" id="logoutBtn" type="button">
+        <svg height="16" viewBox="0 0 24 24" width="16"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
+        Log out
+      </button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <div class="title-wrap">
+        <button aria-label="Open menu" class="menu-btn" id="menuBtn" type="button"><svg viewBox="0 0 24 24"><line x1="3" x2="21" y1="6" y2="6"></line><line x1="3" x2="21" y1="12" y2="12"></line><line x1="3" x2="21" y1="18" y2="18"></line></svg></button>
+        <h2 id="pageTitle">Director of Studies Dashboard</h2>
+      </div>
+      <div class="top-right">
+        <span class="pill-chip" id="dosRoleBadge">Director of Studies</span>
+        <span class="pill-chip"><i></i><span id="dosSchoolBadge">Loading school…</span></span>
+        <button aria-label="Toggle Theme" class="icon-btn" id="themeQuickToggle" title="Toggle Dark/Light Mode" type="button">◐</button>
+        <button aria-label="Inbox Notifications" class="bell" id="bellBtn" title="Inbox Notifications" type="button">
+          <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <span class="bell-badge" id="bellBadge">0</span>
+        </button>
+      </div>
+    </header>
+    <div class="content">
+      <section class="page active" id="home">
+        <div class="hero student-welcome-hero">
+          <div>
+            <h1 id="welcome">Welcome</h1>
+            <p id="welcomeSub">Coordinate teaching, examinations, invigilation, and academic progress for your school.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn secondary" id="dashSyncBtn" type="button">↻ Refresh Workspace</button>
+            <button class="btn secondary" data-go="exam-schedule" type="button">Exam Timetable</button>
+          </div>
+        </div>
+        <div class="notice" id="homeNotice"></div>
+        <div class="kpi-grid">
+          <div class="card stat kpi-card" data-go="exam-schedule" role="button" tabindex="0">
+            <div class="kpi-head"><div><div class="label">Upcoming Exams</div><div class="value font-mono" id="dosExamCount">—</div></div><div class="kpi-icon kpi-blue"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></div></div>
+            <div class="sub">Scheduled across your school</div>
+          </div>
+          <div class="card stat kpi-card" data-go="exam-schedule" role="button" tabindex="0">
+            <div class="kpi-head"><div><div class="label">Supervised Exams</div><div class="value font-mono" id="dosSupervisedCount">—</div></div><div class="kpi-icon kpi-amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M5 21c.6-4 3.2-6 7-6s6.4 2 7 6"></path></svg></div></div>
+            <div class="sub">Upcoming sessions with an assigned teacher</div>
+          </div>
+          <div class="card stat kpi-card">
+            <div class="kpi-head"><div><div class="label">Active Classes</div><div class="value font-mono" id="dosClassCount">—</div></div><div class="kpi-icon kpi-green"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg></div></div>
+            <div class="sub">Classes in your school</div>
+          </div>
+          <div class="card stat kpi-card">
+            <div class="kpi-head"><div><div class="label">Current Term</div><div class="value" id="dosTermName">—</div></div><div class="kpi-icon kpi-teal"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></div></div>
+            <div class="sub" id="dosTermYear">Academic term</div>
+          </div>
+        </div>
+        <div class="quick-ops-grid">
+          <button class="quick-op-tile" data-go="exam-schedule" type="button"><span class="qo-ico qo-blue"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span><div><strong>Build Exam Timetable</strong><small>Class, subject, room, time, and supervisor</small></div></button>
+          <button class="quick-op-tile" data-go="inbox" type="button"><span class="qo-ico qo-green"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><path d="m22 6-10 7L2 6"></path></svg></span><div><strong>Review Inbox</strong><small>School notices and academic follow-ups</small></div></button>
+          <button class="quick-op-tile" data-go="messages" type="button"><span class="qo-ico qo-teal"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><div><strong>Contact Teachers</strong><small>Coordinate exam supervision</small></div></button>
+          <button class="quick-op-tile" data-go="calendar" type="button"><span class="qo-ico qo-indigo"><svg viewBox="0 0 24 24"><rect height="18" rx="2" width="18" x="3" y="4"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span><div><strong>School Calendar</strong><small>Academic dates and school events</small></div></button>
+        </div>
+        <div class="grid two" style="margin-top:18px">
+          <div class="card">
+            <div class="card-head"><div><h3>Next Exam Sessions</h3><div class="muted">Published class, room, time, and invigilator details</div></div><button class="btn small secondary" data-go="exam-schedule" type="button">Open Timetable</button></div>
+            <div class="overview-schedule-list" id="dosUpcomingExams"><div class="empty">Loading exam timetable…</div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Staff Identity &amp; School</h3><div class="muted">Your verified academic leadership workspace</div></div><button class="btn small secondary" data-go="profile" type="button">Profile</button></div>
+            <div class="profile-card-wrap">
+              <div class="profile-avatar" id="profileAvatar">D</div>
+              <div class="profile-info"><h2 id="staffDisplayName">Loading…</h2><p id="staffRoleLine">Role: Director of Studies</p><p id="staffSchoolLine">School: —</p><p id="staffEmailLine">Email: —</p><p class="font-mono" id="staffDeptLine">Department: Academics</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="inbox">
+        <div class="hero"><div><h1>Staff Inbox</h1><p>School notices, announcements, and academic follow-ups.</p></div></div>
+        <div class="notice" id="inboxNotice"></div>
+        <div class="card"><div class="toolbar"><div class="field"><label for="inboxSearch">Search Inbox</label><input id="inboxSearch" placeholder="Search announcement or notification…"/></div><div class="field"><label for="inboxFilter">Filter Status</label><select id="inboxFilter"><option value="all">All Notifications</option><option value="unread">Unread Only</option><option value="read">Read</option></select></div><button class="btn secondary" id="markAllRead" type="button">Mark all as read</button></div><div class="inbox-list" id="inboxList"><div class="notification-empty">Loading notifications…</div></div></div>
+      </section>
+      <section class="page" id="messages">
+        <div class="hero"><div><h1>School Messages</h1><p>Message teachers, school administration, and colleagues.</p></div></div>
+        <div class="notice" id="messagesNotice"></div>
+        <div class="messenger">
+          <aside class="messenger-side"><input id="messageSearch" placeholder="Search admin, teacher, or staff…"/><div id="messageSearchResults" style="max-height:220px;overflow:auto"></div><hr style="border:0;border-top:1px solid var(--line)"/><h4 style="font-size:12px;color:var(--muted)">Recent Conversations</h4><div id="conversationList" style="overflow:auto"></div></aside>
+          <section class="messenger-chat"><div class="chat-header" id="chatHeader">Select a school contact to start messaging</div><div class="chat-messages" id="chatMessages"><div class="empty">Choose a recipient from the directory on the left.</div></div><form class="chat-compose" id="sendMessageForm"><input autocomplete="off" id="messageText" placeholder="Write a message…"/><label class="attach-btn" title="Attach image">＋<input accept="image/*" hidden="" id="messageImage" type="file"/></label><button class="btn" id="sendMessageBtn" type="submit">Send</button></form><div class="muted" id="attachmentLabel" style="padding:0 12px 8px"></div></section>
+        </div>
+      </section>
+      <section class="page" id="exam-schedule">
+        <div class="hero"><div><h1>Exam Timetable &amp; Invigilation</h1><p>Schedule each class exam with a subject, examination room, start and finish time, and supervising teacher.</p></div><div class="hero-actions"><button class="btn secondary" id="dosExamRefresh" type="button">↻ Refresh Timetable</button></div></div>
+        <div class="notice" id="examScheduleNotice"></div>
+        <div id="examScheduleWorkspace"></div>
+      </section>
+      <section class="page" id="calendar">
+        <div class="hero"><div><h1>Official School Calendar</h1><p>Published academic dates and school events.</p></div></div>
+        <div class="card"><div class="card-head"><div><h3>Upcoming School Dates</h3><div class="muted">School-wide calendar events and examination periods</div></div><button class="btn small secondary" id="dosCalendarRefresh" type="button">Refresh</button></div><div class="overview-schedule-list" id="dosCalendarEvents"><div class="empty">Loading school calendar…</div></div></div>
+      </section>
+      <section class="page" id="reports">
+        <div class="hero"><div><h1>Report an Issue</h1><p>Send an academic, timetable, or school-operations issue to school administration.</p></div></div>
+        <div class="notice" id="dosReportNotice"></div>
+        <div class="card"><form id="dosReportForm" style="display:grid;gap:12px"><div class="grid-2"><div class="field"><label for="dosReportType">Issue Type</label><select id="dosReportType"><option value="academic">Academic programme</option><option value="exam_timetable">Exam timetable or invigilation</option><option value="student_support">Student academic support</option><option value="other">Other</option></select></div><div class="field"><label for="dosReportSubject">Subject</label><input id="dosReportSubject" required maxlength="160" placeholder="Short issue title"/></div></div><div class="field"><label for="dosReportDescription">Details</label><textarea id="dosReportDescription" required maxlength="4000" rows="5" placeholder="Explain what needs attention"></textarea></div><button class="btn" type="submit">Send Report</button></form></div>
+        <div class="card" style="margin-top:18px"><div class="card-head"><div><h3>My Submitted Reports</h3><div class="muted">Recent issues reported from this account</div></div></div><div id="dosReportsList"><div class="empty">Loading reports…</div></div></div>
+      </section>
+      <section class="page" id="profile">
+        <div class="hero"><div><h1>My Profile &amp; Account Security</h1><p>Review your staff identity and update your login password.</p></div></div>
+        <div class="notice" id="profilePageNotice"></div>
+        <div class="grid two">
+          <div class="card"><div class="card-head"><div><h3>Staff Identity</h3><div class="muted">Linked to your school directory profile</div></div></div><div class="profile-hero"><div class="profile-photo" id="profilePageAvatar">D</div><div><h4 id="profilePageDisplayName">Director of Studies</h4><p class="muted" id="profilePageEmail">—</p><p class="muted" id="profilePageSchool">—</p></div></div><div class="profile-readonly"><div><span>Full Name</span><strong id="profilePageReadName">—</strong></div><div><span>Role</span><strong>Director of Studies</strong></div><div><span>Department</span><strong id="profilePageReadDept">Academics</strong></div></div></div>
+          <div class="card"><div class="card-head"><div><h3>Change Login Password</h3><div class="muted">Minimum 8 characters required</div></div></div><div class="field" style="margin-bottom:12px"><label for="pageNewPassword">New Password</label><input autocomplete="new-password" id="pageNewPassword" minlength="8" placeholder="Enter new password" type="password"/></div><div class="field" style="margin-bottom:14px"><label for="pageConfirmPassword">Confirm New Password</label><input autocomplete="new-password" id="pageConfirmPassword" minlength="8" placeholder="Repeat new password" type="password"/></div><button class="btn" id="pageChangePasswordBtn" type="button">Update Password</button></div>
+        </div>
+      </section>
+      <section class="page" id="appearance">
+        <div class="hero"><div><h1>Appearance Studio</h1><p>Customize theme mode, colors, typography, and corner geometry.</p></div></div>
+        <div class="grid two">
+          <div class="card"><div class="card-head"><h3>Theme &amp; Palette</h3></div><div class="field" style="margin-bottom:14px"><label>Color Mode</label><div class="seg-bar"><button class="seg-btn" data-ui-mode="light" type="button">Light Mode</button><button class="seg-btn" data-ui-mode="dark" type="button">Dark Mode</button></div></div><div class="field" style="margin-bottom:14px"><label>Curated Presets</label><div class="swatch-row"><button class="swatch" data-ui-preset="#0b3d82" data-ui-sidebar="#061a38" style="background:#0b3d82" title="Access Blue" type="button"></button><button class="swatch" data-ui-preset="#0f766e" data-ui-sidebar="#042f2e" style="background:#0f766e" title="Emerald Slate" type="button"></button><button class="swatch" data-ui-preset="#4338ca" data-ui-sidebar="#1e1b4b" style="background:#4338ca" title="Indigo Royal" type="button"></button><button class="swatch" data-ui-preset="#9a3412" data-ui-sidebar="#431407" style="background:#9a3412" title="Amber Terracotta" type="button"></button><button class="swatch" data-ui-preset="#1e293b" data-ui-sidebar="#090d16" style="background:#1e293b" title="Obsidian" type="button"></button></div></div><div class="grid-2"><div class="field"><label for="uiPrimaryColor">Primary Accent</label><input id="uiPrimaryColor" type="color" value="#0b3d82"/></div><div class="field"><label for="uiSidebarColor">Sidebar Navy</label><input id="uiSidebarColor" type="color" value="#061a38"/></div></div></div>
+          <div class="card"><div class="card-head"><h3>Typography &amp; Surface Geometry</h3></div><div class="field" style="margin-bottom:12px"><label for="uiFontFamily">Interface Font</label><select id="uiFontFamily"><option value='"DM Sans",system-ui,-apple-system,sans-serif'>DM Sans (Editorial Clean)</option><option value='"Plus Jakarta Sans",system-ui,-apple-system,sans-serif'>Plus Jakarta Sans (Geometric)</option><option value="system-ui,-apple-system,Segoe UI,sans-serif">System Native</option></select></div><div class="field" style="margin-bottom:16px"><label for="uiRadius">Corner Radius</label><select id="uiRadius"><option value="8px">Sharp (8px)</option><option selected="" value="14px">Balanced (14px)</option><option value="20px">Rounded (20px)</option></select></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="uiSaveAppearanceBtn" type="button">Save Appearance</button><button class="btn secondary" id="uiResetAppearanceBtn" type="button">Reset Default</button></div></div>
+        </div>
+      </section>
+      <section class="page" id="access-ai">
+        <div class="ag-ai-shell">
+          <div class="ag-ai-bar"><div class="ag-ai-bar-inner"><div class="ag-ai-bar-left"><span class="ag-ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span class="ag-ai-bar-title" id="agAiTitle">Access AI</span><span class="ag-ai-bar-sep" aria-hidden="true">·</span><span class="ag-ai-bar-sub" id="agAiModeBadge">Director of Studies Workspace</span><span class="ag-ai-sr-only" id="agAiSubtitle">Academic programme, examinations, timetable, and student progress.</span><span class="ag-ai-sr-only" id="agAiAccessBadge">Access Level: Standard</span></div><div class="ag-ai-bar-right"><div class="ag-ai-think-seg" id="agAiThinkGroup" role="group" aria-label="Response speed"><button type="button" class="ag-ai-think-btn active" data-ai-think="low" aria-pressed="true">Fast</button><button type="button" class="ag-ai-think-btn" data-ai-think="medium" aria-pressed="false">Balanced</button><button type="button" class="ag-ai-think-btn" data-ai-think="high" aria-pressed="false">Deep</button></div><button type="button" class="ag-ai-icon-act" id="agAiClearBtn" title="New conversation" aria-label="New conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button></div></div></div>
+          <div class="notice" id="agAiLockNotice"></div><div class="ag-ai-stage" id="agAiCard"><div class="ag-ai-msgs" id="agAiMessages" aria-live="polite"></div><button type="button" class="ag-ai-scroll-btn" id="agAiScrollBtn" aria-label="Scroll to latest message" title="Scroll to bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button><div class="ag-ai-composer-wrap"><div class="ag-ai-composer-inner"><form class="ag-ai-form" id="agAiForm" novalidate><textarea id="agAiInput" rows="1" placeholder="Ask Access AI about your academic programme, exam schedule, or results…" aria-label="Message Access AI"></textarea><button type="submit" class="ag-ai-send-btn" id="agAiSendBtn" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></form></div></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<button type="button" class="ag-ai-fab" id="agAiFab" title="Ask Access AI (drag to move)" aria-haspopup="dialog" aria-controls="agAiQuickPanel"><span class="ag-ai-fab-grip" aria-hidden="true"><svg width="10" height="14" viewBox="0 0 10 14" fill="currentColor"><circle cx="2.5" cy="2.5" r="1.3"/><circle cx="7.5" cy="2.5" r="1.3"/><circle cx="2.5" cy="7" r="1.3"/><circle cx="7.5" cy="7" r="1.3"/><circle cx="2.5" cy="11.5" r="1.3"/><circle cx="7.5" cy="11.5" r="1.3"/></svg></span><span class="ag-ai-fab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span>Access AI</span></button>
+<div class="ag-ai-qdrop" id="agAiQuickBackdrop" aria-hidden="true"></div>
+<div class="ag-ai-qpanel" id="agAiQuickPanel" role="dialog" aria-modal="false" aria-label="Access AI" aria-hidden="true">
+  <div class="ag-ai-qhead"><div class="ag-ai-qhead-left"><span class="ag-ai-spark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.35 6.65L21 11l-6.65 2.35L12 20l-2.35-6.65L3 11l6.65-2.35L12 2z"/></svg></span><span class="ag-ai-bar-title">Access AI</span><span class="ag-ai-bar-sep" aria-hidden="true">·</span><span class="ag-ai-bar-sub" id="agAiQuickMode">Director of Studies Workspace</span></div><div class="ag-ai-qhead-acts"><button type="button" class="ag-ai-icon-act sq" id="agAiQuickClearBtn" title="New conversation" aria-label="New conversation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" class="ag-ai-icon-act sq" id="agAiQuickExpandBtn" title="Open full view" aria-label="Open full view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button type="button" class="ag-ai-icon-act sq" id="agAiQuickCloseBtn" title="Close" aria-label="Close Access AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div></div>
+  <div class="ag-ai-qbar-sub"><div class="ag-ai-think-seg" id="agAiQuickThinkGroup" role="group" aria-label="Response speed"><button type="button" class="ag-ai-think-btn active" data-ai-think="low" aria-pressed="true">Fast</button><button type="button" class="ag-ai-think-btn" data-ai-think="medium" aria-pressed="false">Balanced</button><button type="button" class="ag-ai-think-btn" data-ai-think="high" aria-pressed="false">Deep</button></div></div>
+  <div class="notice" id="agAiQuickLockNotice"></div><div class="ag-ai-stage" id="agAiQuickCard"><div class="ag-ai-msgs" id="agAiQuickMessages" aria-live="polite"></div><button type="button" class="ag-ai-scroll-btn" id="agAiQuickScrollBtn" aria-label="Scroll to latest message" title="Scroll to bottom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></button><div class="ag-ai-composer-wrap"><form class="ag-ai-form" id="agAiQuickForm" novalidate><textarea id="agAiQuickInput" rows="1" placeholder="Ask Access AI anything…" aria-label="Quick message to Access AI"></textarea><button type="submit" class="ag-ai-send-btn" id="agAiQuickSendBtn" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button></form></div></div>
+</div>
+<script src="dos-dashboard.js?v=1"></script>
+<script src="exam-schedule.js?v=1"></script>
+<script src="access-ai-widget.js?v=1"></script>
+<script src="accessug-messaging.js?v=1"></script>
+<script src="staff-hub.js?v=1"></script>
+<script src="staff-requests.js?v=2"></script>
+</body>
+</html>

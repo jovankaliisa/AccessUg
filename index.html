@@ -51,10 +51,10 @@
   var SUPABASE_URL = "https://iotmozwesvmieqvsonov.supabase.co";
   var SUPABASE_KEY = "sb_publishable_4dKiWSMcl6wCe5Nn6m0mcQ_Vi8HiSZZ";
   var DB_NAME = "accessug_sync_v2";
-  var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin", "bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];          // add "teacher","student",... as their dashboards get this layer
+  var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin", "dos", "bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];          // add "teacher","student",... as their dashboards get this layer
   var OFFLINE_MAX_DAYS = 30;                     // offline sign-in expires this long after the last online sign-in
   var PBKDF2_ITER = 210000;
-  var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
+  var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results exam_sessions fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
   var QUEUEABLE_FUNCTIONS = {
     "school-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
     "admin-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
@@ -640,7 +640,7 @@
         localStorage.setItem("accessug_offline_user", JSON.stringify(rec.user));
         localStorage.setItem("accessug_offline_active", "1");
         markLive(); sessionStorage.setItem("accessug_offline_session", "1");
-        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html", bursar: "bursar-dashboard.html", cleaner: "cleaner-dashboard.html", cook: "cook-dashboard.html", driver: "driver-dashboard.html", nurse: "nurse-dashboard.html", secretary: "secretary-dashboard.html", "lab-technician": "lab-technician-dashboard.html", security: "security-dashboard.html" }[rec.role] || "index.html") };
+        return { role: rec.role, redirect: "./" + ({ school: "school-dashboard.html", teacher: "teacher-dashboard.html", student: "student-dashboard.html", parent: "student-dashboard.html", admin: "admin-dashboard.html", dos: "dos-dashboard.html", bursar: "bursar-dashboard.html", cleaner: "cleaner-dashboard.html", cook: "cook-dashboard.html", driver: "driver-dashboard.html", nurse: "nurse-dashboard.html", secretary: "secretary-dashboard.html", "lab-technician": "lab-technician-dashboard.html", security: "security-dashboard.html" }[rec.role] || "index.html") };
       });
     });
   }
@@ -2439,9 +2439,10 @@ const PENDING_KEY = "accessug_pending_school_registration";
 const CURRENT_TERMS_VERSION = "2026-12-16";
 const PENDING_PW_KEY = "accessug_pending_school_password";
 
-const STAFF_ROLES = ["bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];
+const STAFF_ROLES = ["dos", "bursar", "cleaner", "cook", "driver", "nurse", "secretary", "lab-technician", "security"];
 const ALL_ROLES = ["school", "teacher", "student", "parent", ...STAFF_ROLES];
 const STAFF_ALIASES = {
+  "director-of-studies": "dos", "director of studies": "dos", "director-studies": "dos", "dos": "dos",
   "cleaner-grounds": "cleaner", "cleaner": "cleaner", "grounds": "cleaner", "grounds-keeper": "cleaner", "groundskeeper": "cleaner", "janitor": "cleaner", "housekeeper": "cleaner",
   "driver-transport": "driver", "driver": "driver", "transport": "driver",
   "lab-technician": "lab-technician", "laboratory-technician": "lab-technician", "lab": "lab-technician", "laboratory": "lab-technician",
@@ -2452,6 +2453,7 @@ const STAFF_ALIASES = {
   "secretary": "secretary", "receptionist": "secretary", "front-desk": "secretary", "librarian": "secretary", "storekeeper": "secretary", "clerk": "secretary", "registrar": "secretary", "admin": "secretary", "administrator": "secretary", "office": "secretary", "staff": "secretary"
 };
 const STAFF_DASHBOARD_FILES = {
+  dos: "dos-dashboard.html",
   bursar: "bursar-dashboard.html",
   cleaner: "cleaner-dashboard.html",
   cook: "cook-dashboard.html",

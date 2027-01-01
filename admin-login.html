@@ -44,7 +44,7 @@
   var OFFLINE_READY_ROLES = ["school", "teacher", "student", "parent", "admin"];          // add "teacher","student",... as their dashboards get this layer
   var OFFLINE_MAX_DAYS = 30;                     // offline sign-in expires this long after the last online sign-in
   var PBKDF2_ITER = 210000;
-  var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
+  var UUID_ID_TABLES = "academic_terms app_whitelist assessments attendance_requests audit_events behaviour_records blocked_domains classes devices device_branding device_policies direct_messages end_term_results exam_results exam_sessions fee_payments fee_structures notifications office_messages office_updates parent_student_links report_card_templates report_templates reports school_calendar_events school_messages school_payments school_subjects schools staff student_attendance student_result_reports students subjects teacher_attendance teacher_class_assignments teachers timetable_slots".split(" ");
   var QUEUEABLE_FUNCTIONS = {
     "school-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
     "admin-register-user": function (b) { return b && (b.type === "student" || b.type === "teacher"); },
