@@ -960,7 +960,7 @@ html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;colo
       </section>
       <section class="page" id="calendar">
         <div class="hero"><div><h1>Official School Calendar</h1><p>Published academic dates and school events.</p></div></div>
-        <div class="card"><div class="card-head"><div><h3>Upcoming School Dates</h3><div class="muted">School-wide calendar events and examination periods</div></div><button class="btn small secondary" id="dosCalendarRefresh" type="button">Refresh</button></div><div class="overview-schedule-list" id="dosCalendarEvents"><div class="empty">Loading school calendar…</div></div></div>
+        <div class="card"><div class="card-head"><div><h3>Upcoming School Dates</h3><div class="muted">School-wide calendar events and examination periods</div></div><button class="btn small secondary" id="dosCalendarRefresh" type="button"aria-label="Refresh">↻</button></div><div class="overview-schedule-list" id="dosCalendarEvents"><div class="empty">Loading school calendar…</div></div></div>
       </section>
       <section class="page" id="reports">
         <div class="hero"><div><h1>Report an Issue</h1><p>Send an academic, timetable, or school-operations issue to school administration.</p></div></div>
@@ -1487,7 +1487,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const COLORS=["#7c3aed","#dc4c4c","#0891b2","#0f9f6e","#c27c0e","#1769d2"];
-const PAGES={"dx-classes":"Classes & Streams","dx-staff":"Teaching Staff","dx-time":"Class Timetable","dx-tatt":"Teacher Attendance","dx-latt":"Learner Attendance"};
+const PAGES={"dx-classes":"Classes & Streams","dx-staff":"Teaching Staff","dx-time":"Class Timetable","dx-tatt":"Teacher Attendance","dx-latt":"Learner Attendance","dx-terms":"Academic Terms"};
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 let D=null,date=iso(new Date()),cls=null,day=DAYS[(new Date().getDay()+6)%7],filter="all",query="";
 const name=p=>p?[p.first_name,p.last_name].filter(Boolean).join(" ")||p.full_name||"Unnamed":"Unassigned";
@@ -1513,15 +1513,18 @@ async function read(table,cols,extra){
 }
 async function load(){
  const on=q=>q.eq("attendance_date",date);
- const [classes,teachers,students,slots,tatt,latt]=await Promise.all([
+ const all=await Promise.all([
   read("classes","id,name,level,stream,status,class_teacher_id"),
   read("teachers","id,first_name,last_name,gender,phone,email,employee_number,subject,status,designation,profile_photo_url"),
   read("students","id,first_name,last_name,gender,student_number,class_id,parent_name,parent_phone,status,profile_photo_url,residency_status"),
   read("timetable_slots","id,class_id,teacher_id,subject_name,day_of_week,start_time,end_time,room"),
   read("teacher_attendance","id,teacher_id,clock_in,status,method,location_verified",on),
-  read("student_attendance","id,student_id,class_id,status,notes",on)]);
+  read("student_attendance","id,student_id,class_id,status,notes",on),
+  read("academic_terms","*"),read("school_calendar_events","id,title,event_date,category")]);
+ const [,,,,,,terms,events]=all;
+ const [classes,teachers,students,slots,tatt,latt]=all;
  classes.sort((a,b)=>String(a.name).localeCompare(String(b.name)));
- D={classes,teachers,students,slots,tatt,latt};
+ D={classes,teachers,students,slots,tatt,latt,terms,events};
 }
 const clock=v=>!v?"":String(v).includes("T")?new Date(v).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):String(v).slice(0,5);
 const chips=(items,on,attr)=>'<div class="dx-chips">'+items.map(([v,l])=>'<button type="button" class="dx-chip'+(v===on?" on":"")+'" data-'+attr+'="'+esc(v)+'">'+esc(l)+'</button>').join("")+'</div>';
@@ -1554,7 +1557,7 @@ function paint(id){
  box.querySelectorAll(".dx-grid>.dx-card").forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(query));
 }
 async function open(id){
- window.showPage(id);$("pageTitle").textContent=PAGES[id];
+ window.showPage(id);$("pageTitle").textContent="Director of Studies";
  const box=$(id).querySelector(".dx-body");box.innerHTML=empty("Loading…");
  $(id).querySelector("[type=date]").value=date;
  query="";$(id).querySelector("[type=search]").value="";
@@ -1575,6 +1578,8 @@ function contacts(phone,email){
 }
 const head=(p,sub)=>'<div class="dx-hero" style="display:flex;gap:14px;align-items:center;margin-top:12px">'+face(p)+'<div><h1>'+esc(name(p))+'</h1><p>'+esc(sub)+'</p></div></div>';
 function act(e){
+ const x=e.target.closest("[data-term],[data-year],[data-edit],[data-current],[data-goto]");
+ if(x){const k=x.dataset;if(k.goto)return window.showPage(k.goto);if(k.year)year=k.year;if(k.term!==undefined)openTerm=k.term||null;if(k.edit)return termForm(D.terms.find(t=>t.id===k.edit));if(k.current)return saveTerm({...D.terms.find(t=>t.id===k.current),is_current:true}).then(()=>open("dx-terms")).catch(err=>alert(err.message));return paint("dx-terms")}
  const el=e.target.closest("[data-teacher],[data-student],[data-class],[data-pick],[data-day],[data-filter]");
  if(!el)return;const d=el.dataset,page=document.querySelector(".page.active").id;
  if(d.pick){cls=d.pick;return paint(page)} if(d.day){day=d.day;return paint(page)} if(d.filter){filter=d.filter;return paint(page)}
@@ -1584,21 +1589,77 @@ function act(e){
  const s=D.students.find(x=>x.id===d.student),a=D.latt.find(x=>x.student_id===s.id);
  drawer(head(s,className(s.class_id))+contacts(s.parent_phone)+dl([["Student number",s.student_number],["Gender",s.gender],["Residency",s.residency_status],["Status",s.status],["Parent",s.parent_name],["Parent phone",s.parent_phone],["Attendance "+date,a?.status||"Not marked"],["Register note",a?.notes]]));
 }
+let year="all",openTerm=null;
+const fmt=v=>v?new Date(String(v).slice(0,10)+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"Not set";
+function progress(t){const a=new Date(t.start_date+"T00:00"),b=new Date(t.end_date+"T23:59"),n=new Date(),weeks=Math.max(1,Math.ceil((b-a)/6048e5)),week=Math.min(weeks,Math.max(0,Math.ceil((n-a)/6048e5)));return{weeks,week,pct:Math.round(week/weeks*100),state:t.is_current?"Active":n>b?"Completed":"Upcoming"}}
+const pill=v=>'<span class="dx-tag '+(v==="Active"?"dx-present":"")+'">'+(v==="Active"?"● ":"")+v+'</span>';
+VIEWS["dx-terms"]=()=>{
+ const t=D.terms.find(x=>x.id===openTerm);
+ if(!t){const years=[...new Set(D.terms.map(x=>String(x.academic_year)))].sort().reverse();
+  return chips([["all","All"],...years.map(y=>[y,y])],year,"year")+'<div class="dx-grid">'+(D.terms.filter(x=>year==="all"||String(x.academic_year)===year).sort((a,b)=>String(b.start_date).localeCompare(String(a.start_date))).map(x=>{const g=progress(x);return '<button type="button" class="dx-card dx-term'+(x.is_current?" cur":"")+'" data-term="'+esc(x.id)+'"><b>'+esc(x.name)+' • '+esc(x.academic_year)+' '+pill(g.state)+'</b><small>'+fmt(x.start_date)+' – '+fmt(x.end_date)+' ('+g.weeks+' Weeks)</small>'+(x.is_current?'<small style="text-align:right">Week '+g.week+' of '+g.weeks+'</small><span class="dx-bar"><i style="width:'+g.pct+'%"></i></span>':"")+'<small>'+D.classes.length+' classes</small></button>'}).join("")||empty("No terms yet. Tap New Term."))+'</div>'}
+ const g=progress(t),ev=D.events.filter(e=>e.event_date>=t.start_date&&e.event_date<=t.end_date).sort((a,b)=>String(a.event_date).localeCompare(b.event_date));
+ const set=D.classes.length?Math.round(D.classes.filter(c=>D.slots.some(s=>s.class_id===c.id)).length/D.classes.length*100):0;
+ const line=(a,b,attr)=>attr?'<button type="button" class="dx-line" '+attr+'><span>'+a+'</span><span>›</span></button>':'<div class="dx-line"><span>'+esc(a)+'</span><span>'+b+'</span></div>';
+ return '<button type="button" class="dx-chip" data-term="">← All terms</button><div class="dx-box"><h3>'+esc(t.name)+' • '+esc(t.academic_year)+' '+pill(g.state)+'</h3><small>Week '+g.week+' of '+g.weeks+'</small><div class="dx-bar"><i style="width:'+g.pct+'%"></i></div></div><div class="dx-box"><h3>Key DOS Milestones</h3>'+line("Term Begins",fmt(t.start_date))+ev.map(e=>line(e.title,fmt(e.event_date))).join("")+line("Closing",fmt(t.end_date))+'</div><div class="dx-box"><h3>Academic Readiness</h3>'+stats([["Active Streams",D.classes.length],["Teaching Staff",D.teachers.length],["Timetable Set",set+"%"],["Upcoming Exams",esc($("dosExamCount").textContent)]])+'</div><div class="dx-box"><h3>Quick DOS Actions</h3>'+line("Manage exam timetable","",'data-goto="exam-schedule"')+line("Edit term dates","",'data-edit="'+esc(t.id)+'"')+(t.is_current?"":line("Set as current term","",'data-current="'+esc(t.id)+'"'))+line("School calendar","",'data-goto="calendar"')+'</div>';
+};
+async function saveTerm(t){
+ const r=await window.dosClient.rpc("dos_save_academic_term",{p_id:t.id||null,p_name:t.name,p_number:+t.term_number,p_year:+t.academic_year,p_start:t.start_date,p_end:t.end_date,p_current:!!t.is_current});
+ if(r.error)throw new Error(r.error.message);
+}
+function termForm(t){
+ const f=(l,k,type,v)=>'<label>'+l+'<input name="'+k+'" type="'+type+'" value="'+esc(v)+'" required></label>';
+ const v=modal((t?"Edit Term":"New Term"),'<form>'+f("Term name","name","text",t?.name||"Term 1")+f("Term number (1 to 3)","term_number","number",t?.term_number||1)+f("Year","academic_year","number",t?.academic_year||new Date().getFullYear())+f("Start date","start_date","date",t?.start_date||"")+f("End date","end_date","date",t?.end_date||"")+'<label class="dx-check"><input type="checkbox" name="is_current"'+(!t||t.is_current?" checked":"")+'> Make this the current term</label><button class="dx-btn">'+(t?"Save Term":"Create Term")+'</button><p role="alert"></p></form>');
+ const form=v.querySelector("form");
+ form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector(".dx-btn");btn.disabled=true;
+  try{await saveTerm({...Object.fromEntries(new FormData(form)),id:t?.id,is_current:form.is_current.checked});v.remove();await open("dx-terms")}
+  catch(x){form.querySelector("p").textContent=x.message;btn.disabled=false}};
+}
+function modal(title,html){
+ document.querySelector(".dx-veil")?.remove();
+ const v=document.createElement("div");v.className="dx-veil dx-center";
+ v.innerHTML='<div class="dx-modal" role="dialog" aria-modal="true"><div class="dx-mhead"><h2>'+title+'</h2><button type="button" class="dx-chip" aria-label="Close">×</button></div>'+html+'</div>';
+ v.querySelector(".dx-mhead button").onclick=()=>v.remove();document.body.appendChild(v);return v;
+}
+const me=()=>window.staffMember;
+function paintAvatar(){const a=document.querySelector(".dx-av");if(a&&me())a.innerHTML=me().avatar_url?'<img alt="" src="'+esc(me().avatar_url)+'">':esc(name(me()).split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase())}
+async function setPhoto(url){
+ const r=await window.dosClient.from("staff").update({avatar_url:url}).eq("id",me().id).select("id");
+ if(r.error||!r.data?.length)throw new Error(r.error?.message||"Photo was not saved.");
+ me().avatar_url=url;paintAvatar();profile();
+}
+function profile(){
+ const m=me();if(!m)return;const mail=m.email||window.authUser.email;
+ const line=(a,b)=>'<div class="dx-row"><span>'+a+'</span><b>'+esc(b)+'</b></div>';
+ const v=modal("My Profile",'<div class="dx-card">'+face(m)+'<span class="dx-main"><b>'+esc(name(m))+'</b><small>'+esc(mail)+'</small><small>'+esc(window.school.name)+'</small></span></div>'+line("Name",name(m))+line("School",window.school.name)+line("Email",mail)+'<div class="dx-acts"><label class="dx-btn">Upload / Crop Photo<input type="file" accept="image/*" hidden></label><button type="button" class="dx-btn alt" data-remove>Remove Photo</button></div><div data-crop hidden><canvas width="512" height="512"></canvas><label>Zoom<input type="range" min="1" max="3" step="0.05" value="1"></label><label>Move left or right<input type="range" min="0" max="1" step="0.01" value="0.5"></label><label>Move up or down<input type="range" min="0" max="1" step="0.01" value="0.5"></label><button type="button" class="dx-btn" data-use>Save Photo</button></div><hr><label>New Password<input type="password" data-p1 placeholder="Enter new password"></label><label>Confirm Password<input type="password" data-p2 placeholder="Confirm new password"></label><button type="button" class="dx-btn" data-pass>Update Password</button><p role="alert"></p>');
+ const q=x=>v.querySelector(x),say=t=>q("p[role=alert]").textContent=t,canvas=q("canvas"),ranges=v.querySelectorAll("[type=range]"),img=new Image();
+ const draw=()=>{const [z,x,y]=[...ranges].map(r=>+r.value),size=Math.min(img.width,img.height)/z;canvas.getContext("2d").drawImage(img,(img.width-size)*x,(img.height-size)*y,size,size,0,0,512,512)};
+ ranges.forEach(r=>r.oninput=draw);
+ q("[type=file]").onchange=e=>{const file=e.target.files[0];if(!file)return;img.onload=()=>{q("[data-crop]").hidden=false;draw()};img.onerror=()=>say("That picture could not be opened. Try a JPG or PNG.");img.src=URL.createObjectURL(file)};
+ q("[data-use]").onclick=()=>canvas.toBlob(async blob=>{try{say("Uploading…");const bucket=window.dosClient.storage.from("avatars"),path=window.authUser.id+"/staff-"+Date.now()+".jpg";const r=await bucket.upload(path,blob,{contentType:"image/jpeg"});if(r.error)throw r.error;await setPhoto(bucket.getPublicUrl(path).data.publicUrl)}catch(x){say(x.message)}},"image/jpeg",.88);
+ q("[data-remove]").onclick=()=>setPhoto(null).catch(x=>say(x.message));
+ q("[data-pass]").onclick=async()=>{const a=q("[data-p1]").value;if(a.length<8)return say("Use at least 8 characters.");if(a!==q("[data-p2]").value)return say("The passwords do not match.");const r=await window.dosClient.auth.updateUser({password:a});say(r.error?r.error.message:"Password updated.")};
+}
+document.addEventListener("click",e=>{if(e.target.closest('[data-page=profile],[data-go=profile],.dx-av')){e.preventDefault();e.stopPropagation();$("sidebar").classList.remove("open");$("mobileScrim").classList.remove("show");profile()}},true);
 const nav=$("sidebarNav"),content=document.querySelector(".content");
-const label=[...nav.querySelectorAll(".nav-group-label")].find(e=>/academics/i.test(e.textContent));
+const mine=[];
 const ICON='<span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 9h8M8 15h5"></path></svg></span>';
 Object.entries(PAGES).reverse().forEach(([id,title])=>{
- const b=document.createElement("button");b.type="button";b.dataset.page=id;b.dataset.dx="1";b.innerHTML=ICON+esc(title);b.onclick=()=>open(id);label.after(b);
+ const b=document.createElement("button");b.type="button";b.dataset.page=id;b.dataset.dx="1";b.innerHTML=ICON+esc(title);b.onclick=()=>{openTerm=null;open(id)};mine.unshift(b);
  const s=document.createElement("section");s.className="page";s.id=id;
- s.innerHTML='<div class="dx-hero"><h1>'+esc(title)+'</h1><p>'+esc({"dx-classes":"Tap a class to see its learners.","dx-staff":"Tap a teacher for the full profile.","dx-time":"Pick a class, then a day.","dx-tatt":"Daily clock-ins for your teachers.","dx-latt":"Daily registers by class."}[id])+'</p></div><div class="dx-tools"><input type="search" placeholder="Search…" aria-label="Search"'+(id==="dx-time"?" hidden":"")+'><input type="date" aria-label="Date"'+(/att|staff|classes/.test(id)?"":" hidden")+'><button type="button" class="dx-chip">Refresh</button></div><div class="dx-body"></div>';
+ s.innerHTML='<div class="dx-hero"><h1>'+esc(title)+'</h1><p>'+esc({"dx-classes":"Tap a class to see its learners.","dx-staff":"Tap a teacher for the full profile.","dx-time":"Pick a class, then a day.","dx-tatt":"Daily clock-ins for your teachers.","dx-latt":"Daily registers by class.","dx-terms":"Manage school calendar and terms."}[id])+'</p></div><div class="dx-tools"><input type="search" placeholder="Search…" aria-label="Search"'+(id==="dx-time"?" hidden":"")+'><input type="date" aria-label="Date"'+(/att|staff|classes/.test(id)?"":" hidden")+'><button type="button" class="dx-chip">Refresh</button></div><div class="dx-body"></div>';
  content.appendChild(s);
+ if(id==="dx-terms"){s.querySelector(".dx-tools").hidden=true;const n=document.createElement("button");n.type="button";n.className="dx-btn alt";n.textContent="+ New Term";n.onclick=()=>termForm();s.querySelector(".dx-hero").appendChild(n)}
  s.querySelector("[type=search]").oninput=e=>{query=e.target.value.trim().toLowerCase();if(D)paint(id)};
  s.querySelector("[type=date]").onchange=e=>{date=e.target.value||date;open(id)};
  s.querySelector(".dx-tools button").onclick=()=>open(id);
  s.querySelector(".dx-body").onclick=act;
 });
-const OLD=/^(class )?(timetable|teaching staff|classes( & streams)?|teacher attendance|(learner|student)s? attendance)$/i;
-const tidy=()=>nav.querySelectorAll("button:not([data-dx])").forEach(b=>{if(OLD.test(b.textContent.trim()))b.classList.add("dx-hide")});
+const OLD=/^(class )?(timetable|teaching staff|classes( & streams)?|teacher attendance|(learner|student)s? attendance|academic terms)$/i;
+function tidy(){
+ const anchor=nav.querySelector('[data-page="exam-schedule"]');
+ mine.forEach(b=>{if(!nav.contains(b))anchor?anchor.before(b):nav.appendChild(b)});
+ nav.querySelectorAll("button:not([data-dx])").forEach(b=>{if(OLD.test(b.textContent.replace(/^[^A-Za-z]+/,"").trim()))b.classList.add("dx-hide")});
+}
 new MutationObserver(tidy).observe(nav,{childList:true,subtree:true});tidy();
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelector(".dx-veil")?.remove()});
 $("themeQuickToggle").innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>';
@@ -1607,5 +1668,25 @@ document.querySelector(".top-right").appendChild(av);
 let tries=0;const wait=setInterval(()=>{const m=window.staffMember;if(m){av.innerHTML=face(m).replace('class="dx-face"','class="dx-face" style="width:100%;height:100%;border-radius:50%"')}if(m||++tries>60)clearInterval(wait)},500);
 })();
 </script>
+<style>
+.top{background:#111a2e!important;border:0!important;color:#fff;box-shadow:none!important}.top h2,.top .menu-btn,.top .icon-btn,.top .bell{color:#fff!important}
+.top .menu-btn,.top .icon-btn,.top .bell{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.dx-av,.top-right .dx-av,.dx-drawer .dx-hero .dx-face{background:#475a80!important;border-color:#475a80}
+#sidebar [data-page].active{box-shadow:inset 4px 0 #6366f1}
+.content .page>.hero,.content .page>.dx-hero{background:#111a2e!important;border-radius:0;box-shadow:0 0 0 100vmax #111a2e;clip-path:inset(0 -100vmax);margin-bottom:16px}
+.dx-face{background:#eef0fe;color:#4f46e5;border-radius:50%}
+.dx-tools{flex-wrap:nowrap}.dx-tools input{min-width:0;width:100%}.dx-chip{border-radius:99px}.dx-chip.on{background:#111a2e;border-color:#111a2e}
+.dx-term{display:block}.dx-term.cur{border-color:#6366f1}.dx-term small{margin-top:6px}.dx-term .dx-bar{display:block}
+.dx-box{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}.dx-box h3{margin:0 0 10px}.dx-box .dx-stats{grid-template-columns:1fr 1fr;margin:0}
+.dx-line{display:flex;justify-content:space-between;gap:12px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.dx-center{align-items:center;justify-content:center;padding:18px}
+.dx-modal{width:min(480px,100%);max-height:100%;overflow-y:auto;background:var(--surface);color:var(--text);border-radius:24px;padding:22px}
+.dx-mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.dx-mhead h2{margin:0}
+.dx-modal label{display:block;font-weight:700;margin-bottom:12px}.dx-modal input:not([type=checkbox]):not([type=range]){display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);font:inherit}
+.dx-modal input[type=range]{display:block;width:100%}.dx-modal canvas{width:180px;height:180px;border-radius:50%;display:block;margin:12px auto}
+.dx-row{display:flex;justify-content:space-between;gap:12px;padding:13px 16px;margin-top:10px;border-radius:14px;background:var(--bg);overflow-wrap:anywhere}
+.dx-modal .dx-acts{margin-top:14px}.dx-btn{display:inline-block;padding:13px 18px;border-radius:14px;border:1px solid #0b3d82;background:#0b3d82;color:#fff;font:inherit;font-weight:700;cursor:pointer}.dx-btn.alt{background:#fff;color:#111a2e;border-color:#d8e2ef}
+.dx-hero .dx-btn{margin-top:12px}
+</style>
 </body>
 </html>
