@@ -960,7 +960,7 @@ html.theme-dark .ag-ai-send-btn[data-busy="1"]{background:#e2e8f0!important;colo
       </section>
       <section class="page" id="calendar">
         <div class="hero"><div><h1>Official School Calendar</h1><p>Published academic dates and school events.</p></div></div>
-        <div class="card"><div class="card-head"><div><h3>Upcoming School Dates</h3><div class="muted">School-wide calendar events and examination periods</div></div><button class="btn small secondary" id="dosCalendarRefresh" type="button"aria-label="Refresh">↻</button></div><div class="overview-schedule-list" id="dosCalendarEvents"><div class="empty">Loading school calendar…</div></div></div>
+        <div class="card"><div class="card-head"><div><h3>Upcoming School Dates</h3><div class="muted">School-wide calendar events and examination periods</div></div><button class="btn small secondary" id="dosCalendarRefresh" type="button">Refresh</button></div><div class="overview-schedule-list" id="dosCalendarEvents"><div class="empty">Loading school calendar…</div></div></div>
       </section>
       <section class="page" id="reports">
         <div class="hero"><div><h1>Report an Issue</h1><p>Send an academic, timetable, or school-operations issue to school administration.</p></div></div>
@@ -1541,11 +1541,12 @@ function lessons(list,showClass){
  return html||empty("No lessons scheduled.");
 }
 const learnerRows=(id)=>inClass(id).map(s=>{const a=D.latt.find(x=>x.student_id===s.id);return row('data-student="'+esc(s.id)+'"',s,name(s),s.student_number||"No student number",tag(a?.status))}).join("")||empty("No learners in this class.");
+const subjects=v=>{const l=[...new Set(String(v||"").split(/[,;|\n]+/).map(x=>x.replace(/[\[\]{}"]/g,"").trim()).filter(Boolean))];return l.slice(0,3).join(", ")+(l.length>3?" +"+(l.length-3)+" more":"")};
 const count=(rows,s)=>rows.filter(r=>String(r.status).toLowerCase()===s).length;
 
 const VIEWS={
  "dx-classes":()=>'<div class="dx-grid">'+(D.classes.map(c=>row('data-class="'+esc(c.id)+'"',{first_name:c.level||c.name,last_name:c.stream},c.name,inClass(c.id).length+" learners · "+(c.class_teacher_id?"Class teacher: "+name(teacher(c.class_teacher_id)):"No class teacher"))).join("")||empty("No classes yet. Ask your school administrator to add them."))+'</div>',
- "dx-staff":()=>'<div class="dx-grid">'+(D.teachers.map(t=>{const a=D.tatt.find(x=>x.teacher_id===t.id);return row('data-teacher="'+esc(t.id)+'"',t,name(t),(t.designation||t.subject||"Teacher")+" · "+D.slots.filter(s=>s.teacher_id===t.id).length+" lessons a week",tag(a?.status))}).join("")||empty("No teachers registered for this school."))+'</div>',
+ "dx-staff":()=>'<div class="dx-grid">'+(D.teachers.map(t=>{const a=D.tatt.find(x=>x.teacher_id===t.id),n=D.slots.filter(x=>x.teacher_id===t.id).length;return '<button type="button" class="dx-card dx-tcard" data-teacher="'+esc(t.id)+'">'+face(t)+'<span class="dx-main"><b>'+esc(name(t))+'</b><small>'+esc(subjects(t.subject)||subjects(t.designation)||"Teacher")+'</small></span>'+tag(a?.status)+'<span class="dx-foot">📅 '+n+' lessons a week</span></button>'}).join("")||empty("No teachers registered for this school."))+'</div>',
  "dx-time":()=>{if(!cls)cls=D.classes[0]?.id;return chips(D.classes.map(c=>[c.id,c.name]),cls,"pick")+chips(DAYS.slice(0,6).map(d=>[d,d.slice(0,3)]),day,"day")+lessons(D.slots.filter(s=>s.class_id===cls&&dayName(s.day_of_week)===day))},
  "dx-tatt":()=>{const list=D.teachers.map(t=>({t,a:D.tatt.find(x=>x.teacher_id===t.id)})),st=x=>x.a?String(x.a.status||"present").toLowerCase():"unmarked";
   return stats(["present","late","absent","unmarked"].map(s=>[s==="unmarked"?"Not marked":s[0].toUpperCase()+s.slice(1),list.filter(x=>st(x)===s).length]))+chips([["all","All"],["present","Present"],["late","Late"],["absent","Absent"],["unmarked","Not marked"]],filter,"filter")+'<div class="dx-grid">'+(list.filter(x=>filter==="all"||st(x)===filter).map(({t,a})=>row('data-teacher="'+esc(t.id)+'"',t,name(t),a?.clock_in?"In at "+clock(a.clock_in)+(a.location_verified?" · location verified":" · location not verified"):"No clock-in",tag(a?.status))).join("")||empty("Nobody in this group."))+'</div>'},
@@ -1585,7 +1586,7 @@ function act(e){
  if(d.pick){cls=d.pick;return paint(page)} if(d.day){day=d.day;return paint(page)} if(d.filter){filter=d.filter;return paint(page)}
  if(d.class){const c=D.classes.find(x=>x.id===d.class);return drawer('<h2>'+esc(c.name)+'</h2><p>'+inClass(c.id).length+' learners · attendance for '+date+'</p><div class="dx-grid">'+learnerRows(c.id)+'</div>')}
  if(d.teacher){const t=teacher(d.teacher),a=D.tatt.find(x=>x.teacher_id===t.id),mine=D.slots.filter(s=>s.teacher_id===t.id);
-  return drawer(head(t,t.designation||"Teacher")+contacts(t.phone,t.email)+dl([["Staff number",t.employee_number],["Subject",t.subject],["Gender",t.gender],["Phone",t.phone],["Email",t.email],["Status",t.status],["Attendance "+date,a?(a.status||"Present")+" "+clock(a.clock_in):"Not marked"]])+'<h3>Weekly lessons ('+mine.length+')</h3>'+DAYS.map(n=>{const l=mine.filter(s=>dayName(s.day_of_week)===n);return l.length?'<h4>'+n+'</h4>'+lessons(l,true):""}).join(""))}
+  return drawer(head(t,subjects(t.designation)||"Teacher")+contacts(t.phone,t.email)+dl([["Staff number",t.employee_number],["Subjects",subjects(t.subject)],["Gender",t.gender],["Phone",t.phone],["Email",t.email],["Status",t.status],["Attendance "+date,a?(a.status||"Present")+" "+clock(a.clock_in):"Not marked"]])+'<h3>Weekly lessons ('+mine.length+')</h3>'+DAYS.map(n=>{const l=mine.filter(s=>dayName(s.day_of_week)===n);return l.length?'<h4>'+n+'</h4>'+lessons(l,true):""}).join(""))}
  const s=D.students.find(x=>x.id===d.student),a=D.latt.find(x=>x.student_id===s.id);
  drawer(head(s,className(s.class_id))+contacts(s.parent_phone)+dl([["Student number",s.student_number],["Gender",s.gender],["Residency",s.residency_status],["Status",s.status],["Parent",s.parent_name],["Parent phone",s.parent_phone],["Attendance "+date,a?.status||"Not marked"],["Register note",a?.notes]]));
 }
@@ -1646,7 +1647,7 @@ const ICON='<span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" wi
 Object.entries(PAGES).reverse().forEach(([id,title])=>{
  const b=document.createElement("button");b.type="button";b.dataset.page=id;b.dataset.dx="1";b.innerHTML=ICON+esc(title);b.onclick=()=>{openTerm=null;open(id)};mine.unshift(b);
  const s=document.createElement("section");s.className="page";s.id=id;
- s.innerHTML='<div class="dx-hero"><h1>'+esc(title)+'</h1><p>'+esc({"dx-classes":"Tap a class to see its learners.","dx-staff":"Tap a teacher for the full profile.","dx-time":"Pick a class, then a day.","dx-tatt":"Daily clock-ins for your teachers.","dx-latt":"Daily registers by class.","dx-terms":"Manage school calendar and terms."}[id])+'</p></div><div class="dx-tools"><input type="search" placeholder="Search…" aria-label="Search"'+(id==="dx-time"?" hidden":"")+'><input type="date" aria-label="Date"'+(/att|staff|classes/.test(id)?"":" hidden")+'><button type="button" class="dx-chip">Refresh</button></div><div class="dx-body"></div>';
+ s.innerHTML='<div class="dx-hero"><h1>'+esc(title)+'</h1><p>'+esc({"dx-classes":"Tap a class to see its learners.","dx-staff":"Tap a teacher for the full profile.","dx-time":"Pick a class, then a day.","dx-tatt":"Daily clock-ins for your teachers.","dx-latt":"Daily registers by class.","dx-terms":"Manage school calendar and terms."}[id])+'</p></div><div class="dx-tools"><input type="search" placeholder="Search…" aria-label="Search"'+(id==="dx-time"?" hidden":"")+'><input type="date" aria-label="Date"'+(/att|staff|classes/.test(id)?"":" hidden")+'><button type="button" class="dx-chip" aria-label="Refresh">↻</button></div><div class="dx-body"></div>';
  content.appendChild(s);
  if(id==="dx-terms"){s.querySelector(".dx-tools").hidden=true;const n=document.createElement("button");n.type="button";n.className="dx-btn alt";n.textContent="+ New Term";n.onclick=()=>termForm();s.querySelector(".dx-hero").appendChild(n)}
  s.querySelector("[type=search]").oninput=e=>{query=e.target.value.trim().toLowerCase();if(D)paint(id)};
@@ -1693,6 +1694,10 @@ let tries=0;const wait=setInterval(()=>{const m=window.staffMember;if(m){av.inne
 .dx-modal .dx-acts .dx-btn.alt{color:#0f172a}
 .dx-modal hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .dx-modal [data-pass]{width:100%}
+.dx-tcard{flex-wrap:wrap}.dx-tcard .dx-tag{white-space:nowrap}
+.dx-foot{flex-basis:100%;border-top:1px solid var(--line);padding-top:11px;color:var(--muted)}
+.dx-tools input[type=search]{flex:1 1 0}.dx-tools input[type=date]{flex:0 0 158px;padding:12px 8px}.dx-tools input[hidden]{display:none}
+.dx-tools .dx-chip{flex:0 0 48px;padding:0;border-radius:var(--radius);font-size:22px}
 </style>
 </body>
 </html>
