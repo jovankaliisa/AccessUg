@@ -2427,6 +2427,635 @@ section.page[id^="ops-"] .table-wrap{max-width:100%;overflow-x:auto}
 </style>
 <style id="agFix">td[colspan]{display:block!important;width:100%!important;box-sizing:border-box;text-align:center!important;white-space:normal!important}td[colspan]::before{content:none!important}tr:has(>td[colspan]:only-child),tbody:has(>tr>td[colspan]:only-child){display:block;width:100%}table:has(td[colspan]:only-child){display:block;min-width:0!important;width:100%!important}table:has(td[colspan]:only-child) thead{display:none}</style>
 <style id="ag-nav-touch-fix">#sidebarNav [title]{-webkit-touch-callout:none} #sidebarNav [data-page]{-webkit-tap-highlight-color:transparent}</style><style id="agSmoothMenu">.sidebar{height:100vh;height:100dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sidebar .nav{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.sidebar .nav button{transition:background-color .15s,color .15s}@media(max-width:860px){body:has(.sidebar.open){overflow:hidden}}</style><script src="access-ai-config.js"></script>
+<style id="agExamV3Css">
+/* Access UG — Exam Setup, Visibility & Exam Timetable v3 */
+.agx-wrap {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #0f172a;
+  box-sizing: border-box;
+}
+.agx-wrap *, .agx-wrap *::before, .agx-wrap *::after { box-sizing: border-box; }
+.agx-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+
+/* Segmented Regular Lessons | Exam Timetable switcher */
+.agx-mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #e6ecf5;
+  border-radius: 999px;
+  margin: 0 0 16px 0;
+  border: 1px solid #d7e1ef;
+}
+.agx-mode-btn {
+  border: 0;
+  background: transparent;
+  color: #334155;
+  font: 700 13.5px/1 'Plus Jakarta Sans', sans-serif;
+  padding: 12px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.agx-mode-btn:hover { color: #061a38; }
+.agx-mode-btn.active {
+  background: #061a38;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(6, 26, 56, 0.22);
+}
+
+/* Manager toolbar strip inside Exam Timetable view */
+.agx-mgr-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+.agx-mgr-left, .agx-mgr-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.agx-select-sm {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font: 600 13px 'Plus Jakarta Sans', sans-serif;
+  min-width: 150px;
+}
+.agx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font: 700 13px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: transform .12s ease, background .14s ease, border-color .14s ease;
+}
+.agx-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+.agx-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.agx-btn-navy {
+  background: #061a38;
+  border-color: #061a38;
+  color: #fff;
+}
+.agx-btn-navy:hover { background: #0b3d82; border-color: #0b3d82; }
+.agx-btn-blue {
+  background: #1769d2;
+  border-color: #1769d2;
+  color: #fff;
+}
+.agx-btn-blue:hover { background: #0b3d82; border-color: #0b3d82; }
+.agx-btn-danger {
+  background: #fff5f5;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+.agx-btn-danger:hover { background: #fee2e2; }
+.agx-btn-full { width: 100%; height: 48px; border-radius: 13px; font-size: 14.5px; }
+
+/* Dark navy hero card (Exam Timetable View) */
+.agx-hero {
+  background: linear-gradient(135deg, #061a38 0%, #0b3d82 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 12px 28px rgba(6, 26, 56, 0.18);
+}
+.agx-hero h2 { margin: 0 0 6px 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+.agx-hero-sub { margin: 0 0 10px 0; font-size: 13.5px; color: #dbeafe; }
+.agx-hero-meta { font-size: 12.5px; color: #bfdbfe; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.agx-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #fcd34d;
+  color: #451a03;
+  font: 800 12.5px/1 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap;
+}
+.agx-countdown.ongoing { background: #6ee7b7; color: #064e3b; }
+.agx-countdown.draft { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+
+/* White schedule card */
+.agx-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  margin-bottom: 14px;
+}
+.agx-day-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.agx-day-pill {
+  flex: 0 0 auto;
+  min-width: 78px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font: 700 13px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: all .14s ease;
+  white-space: nowrap;
+}
+.agx-day-pill:hover { border-color: #1769d2; background: #edf4fd; }
+.agx-day-pill.active {
+  background: #061a38;
+  border-color: #061a38;
+  color: #fff;
+}
+.agx-day-pill.has-duty::after {
+  content: "";
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: #d97706;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.agx-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.agx-day-head h3 { margin: 0; font-size: 16px; font-weight: 800; color: #061a38; }
+.agx-day-count { font-size: 13px; color: #64748b; font-weight: 600; }
+
+/* Exam timeline rows */
+.agx-timeline { display: flex; flex-direction: column; gap: 12px; }
+.agx-slot-row {
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.agx-slot-time {
+  text-align: right;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.agx-slot-range { font: 700 13px/1.2 'JetBrains Mono', monospace; color: #0f172a; font-variant-numeric: tabular-nums; }
+.agx-slot-sess { font-size: 11.5px; color: #64748b; font-weight: 600; }
+.agx-slot-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-left: 4px solid var(--agx-accent, #1769d2);
+  background: var(--agx-tint, #edf4fd);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.agx-slot-card.is-duty {
+  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.32);
+}
+.agx-slot-title { font-size: 15.5px; font-weight: 800; color: #061a38; margin: 0 0 3px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.agx-slot-paper { font-size: 13px; color: #334155; margin: 0 0 6px 0; font-weight: 500; }
+.agx-slot-meta { font-size: 12.5px; color: #475569; line-height: 1.5; }
+.agx-slot-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.agx-dur-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  color: #061a38;
+  font: 700 12px/1 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap;
+}
+.agx-duty-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font: 800 11px/1.2 'Plus Jakarta Sans', sans-serif;
+}
+.agx-edit-mini {
+  padding: 5px 10px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0b3d82;
+  font: 700 11.5px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+.agx-edit-mini:hover { background: #edf4fd; border-color: #1769d2; }
+
+/* Amber bottom notice banner */
+.agx-notice {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.agx-green-info {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+  font-size: 12.8px;
+  font-weight: 600;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.agx-clash-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font: 700 12px/1.2 'Plus Jakarta Sans', sans-serif;
+}
+.agx-clash-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font: 700 12px/1.2 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Modal / Fullscreen Wizard & Bottom Sheets */
+.agx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  background: rgba(6, 26, 56, 0.56);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.agx-overlay.agx-sheet-mode {
+  align-items: flex-end;
+  padding: 16px 12px 0;
+}
+.agx-modal {
+  width: 100%;
+  max-width: 600px;
+  max-height: 92vh;
+  background: #f2f5fa;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 64px rgba(6, 26, 56, 0.32);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #0f172a;
+}
+.agx-overlay.agx-sheet-mode .agx-modal {
+  max-width: 560px;
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  max-height: 90vh;
+}
+.agx-sheet-handle {
+  width: 44px;
+  height: 5px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  margin: 10px auto 2px;
+}
+.agx-mhead {
+  background: #fff;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.agx-mhead-left { display: flex; align-items: center; gap: 12px; }
+.agx-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #061a38;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.agx-icon-btn:hover { background: #e2e8f0; }
+.agx-mhead h3 { margin: 0; font-size: 17px; font-weight: 800; color: #061a38; letter-spacing: -0.015em; }
+.agx-mhead p { margin: 2px 0 0; font-size: 12.5px; color: #64748b; font-weight: 500; }
+.agx-step-pill {
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font: 700 12px/1 'JetBrains Mono', monospace;
+  color: #061a38;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.agx-step-bar { width: 42px; height: 4px; border-radius: 999px; background: #cbd5e1; overflow: hidden; }
+.agx-step-bar > i { display: block; height: 100%; background: #061a38; border-radius: 999px; }
+
+.agx-mbody {
+  padding: 16px 18px 20px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.agx-mfoot {
+  padding: 12px 18px 16px;
+  background: #fff;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.agx-field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  margin-bottom: 7px;
+}
+.agx-input, .agx-select {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #0f172a;
+  font: 600 13.5px 'Plus Jakarta Sans', sans-serif;
+}
+.agx-input:focus, .agx-select:focus { outline: none; border-color: #1769d2; box-shadow: 0 0 0 3px rgba(23,105,210,0.14); }
+.agx-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Segmented chip pills */
+.agx-seg-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.agx-seg-pill {
+  padding: 9px 14px;
+  border-radius: 11px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  font: 700 13px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+  transition: all .14s ease;
+}
+.agx-seg-pill:hover { border-color: #1769d2; background: #edf4fd; }
+.agx-seg-pill.active {
+  background: #061a38;
+  border-color: #061a38;
+  color: #fff;
+}
+.agx-seg-pill.dashed { border-style: dashed; color: #334155; }
+
+/* Session selector cards (Morning / Afternoon) */
+.agx-sess-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.agx-sess-card {
+  border: 1.5px solid #cbd5e1;
+  background: #fff;
+  border-radius: 13px;
+  padding: 12px 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: all .14s ease;
+}
+.agx-sess-card.active {
+  border-color: #061a38;
+  background: #edf4fd;
+  box-shadow: 0 0 0 1px #061a38;
+}
+.agx-sess-card strong { display: block; font-size: 13px; font-weight: 800; color: #061a38; margin-bottom: 3px; }
+.agx-sess-card span { font-size: 12px; color: #475569; font-weight: 600; }
+
+/* Step 2 subject checklist cards */
+.agx-sub-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.agx-sub-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.agx-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  flex: 0 0 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+}
+.agx-dot.ok { background: #16a34a; color: #fff; }
+.agx-dot.todo { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+.agx-sub-name { font-size: 14.5px; font-weight: 800; color: #061a38; }
+.agx-sub-meta { font-size: 12.5px; color: #475569; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+
+/* Toggle Switch (Exam Mode & Visibility Sheet) */
+.agx-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+}
+.agx-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: 0 0 46px;
+}
+.agx-switch input { opacity: 0; width: 0; height: 0; }
+.agx-switch-track {
+  position: absolute;
+  inset: 0;
+  background: #cbd5e1;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .16s ease;
+}
+.agx-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(15,23,42,0.2);
+  transition: transform .16s ease;
+}
+.agx-switch input:checked + .agx-switch-track { background: #1769d2; }
+.agx-switch input:checked + .agx-switch-track::after { transform: translateX(20px); }
+.agx-period-box {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+.agx-period-box small { display: block; font-size: 11px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+.agx-period-box strong { font-size: 13px; color: #061a38; font-weight: 800; }
+
+/* Supervisor selector box */
+.agx-sup-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: #fff;
+}
+.agx-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #0b3d82;
+  color: #fff;
+  font: 800 12px/1 'Plus Jakarta Sans', sans-serif;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+}
+.agx-sup-box select {
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  font: 700 13.5px 'Plus Jakarta Sans', sans-serif;
+  color: #0f172a;
+  height: 34px;
+  outline: none;
+}
+
+/* Empty / Locked state */
+.agx-empty {
+  text-align: center;
+  padding: 36px 20px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 16px;
+  color: #475569;
+}
+.agx-empty h4 { margin: 8px 0 6px; font-size: 16px; font-weight: 800; color: #061a38; }
+.agx-empty p { margin: 0 auto 14px; font-size: 13px; max-width: 420px; line-height: 1.5; }
+
+/* Filter chips (Teacher duty filter) */
+.agx-filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.agx-filter-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+  font: 700 12.5px/1 'Plus Jakarta Sans', sans-serif;
+  cursor: pointer;
+}
+.agx-filter-pill.active { background: #0b3d82; border-color: #0b3d82; color: #fff; }
+
+/* Toast feedback */
+.agx-toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 13000;
+  background: #061a38;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font: 700 13px/1 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 12px 30px rgba(6,26,56,0.3);
+}
+.agx-toast.err { background: #b91c1c; }
+.agx-toast.ok { background: #0f766e; }
+
+@media (max-width: 640px) {
+  .agx-slot-row { grid-template-columns: 1fr; gap: 4px; }
+  .agx-slot-time { text-align: left; flex-direction: row; align-items: center; gap: 10px; padding-top: 0; }
+  .agx-grid-2, .agx-sess-grid, .agx-period-box { grid-template-columns: 1fr; }
+  .agx-mfoot { flex-wrap: wrap; }
+  .agx-mfoot .agx-btn { flex: 1 1 auto; }
+}
+
+</style>
 </head>
 <body>
 <button aria-label="Close navigation menu" class="scrim" id="mobileScrim" type="button"></button>
@@ -24153,7 +24782,7 @@ function enhance(p){
               '<div class="agp-field"><label>Payment Method</label><select id="pyMeth"><option value="Bank Transfer">Bank Transfer</option><option value="MTN MoMo">MTN MoMo</option><option value="Airtel Money">Airtel Money</option><option value="Cash / Cheque">Cash / Cheque</option></select></div>' +
               '<div class="agp-field"><label>Bank Name</label><input id="pyBank" value="' + E(c.bank_name || state.rec.bank_name || "") + '" placeholder="e.g. Stanbic"/></div>' +
             '</div>' +
-            '<div class="agp-field"><label>Bank Account / MoMo Number</label><input id="pyAcct" value="' + E(c.account_number || state.rec.bank_account || c.mobile_money_number || "") + '"/></div>' +
+            '<div class="agp-field"><label>Bank Account / MoMo Number</label><input id="pyAcct" value="' + E(c.account_number || c.payment_account || state.rec.bank_account || c.mobile_money_number || "") + '"/></div>' +
             '<div class="agp-grid2">' +
               '<div class="agp-field"><label>NSSF Number</label><input id="pyNssf" value="' + E(c.nssf_number || state.rec.nssf_number || "") + '"/></div>' +
               '<div class="agp-field"><label>URA TIN</label><input id="pyTin" value="' + E(c.tin_number || state.rec.tin_number || "") + '"/></div>' +
@@ -24161,7 +24790,7 @@ function enhance(p){
             '<div class="agp-muted" id="pyLivePrev"></div>',
           onMount: function (bg) {
             bg.querySelector("#pyEmp").value = c.employment_type || state.rec.employment_status || "Full-time";
-            bg.querySelector("#pyMeth").value = c.payment_method || state.rec.payment_method || "Bank Transfer";
+            var pm = c.payment_method || state.rec.payment_method || "Bank Transfer"; bg.querySelector("#pyMeth").value = ({ bank: "Bank Transfer", mtn_momo: "MTN MoMo", airtel_money: "Airtel Money", cash: "Cash / Cheque" })[pm] || pm;
             var prev = function () {
               var g = Number(bg.querySelector("#pyGross").value || 0);
               if (!g) { bg.querySelector("#pyLivePrev").textContent = "Enter gross pay to preview net deductions."; return; }
@@ -24370,6 +24999,1249 @@ function enhance(p){
     }
   };
 })();
+</script>
+<script id="agExamV3Js">
+window.__AG_EXAM_MODE__ = "school";
+(function () {
+  "use strict";
+  var MODE = (window.__AG_EXAM_MODE__ || "school").toLowerCase();
+  var IS_MANAGER = MODE === "dos" || MODE === "school" || MODE === "admin";
+  var ACCENTS = [
+    { bar: "#1769d2", tint: "#edf4fd" },
+    { bar: "#e11d48", tint: "#fff1f2" },
+    { bar: "#0f9f6e", tint: "#ecfdf5" },
+    { bar: "#d97706", tint: "#fffbeb" },
+    { bar: "#4f46e5", tint: "#eef2ff" }
+  ];
+  var DEFAULT_ROOMS = ["Main Hall", "Science Lab 1", "Room R-2"];
+
+  function sb() {
+    if (typeof window.supabaseClient !== "undefined" && window.supabaseClient) return window.supabaseClient;
+    if (typeof supabaseClient !== "undefined" && supabaseClient) return supabaseClient;
+    return null;
+  }
+  function getSid() {
+    if (window.AccessApp && window.AccessApp.state && window.AccessApp.state.schoolId) return window.AccessApp.state.schoolId;
+    if (typeof window.__agGetSchoolId === "function") return window.__agGetSchoolId() || "";
+    try {
+      if (typeof schoolId !== "undefined" && schoolId) return schoolId;
+    } catch (_) {}
+    var sel = document.getElementById("schoolSelect") || document.getElementById("teacherSchool");
+    if (sel && sel.value) return sel.value;
+    return "";
+  }
+  function getCurrentStudent() {
+    try {
+      if (typeof currentStudent !== "undefined" && currentStudent) return currentStudent;
+      if (typeof student !== "undefined" && student) return student;
+    } catch (_) {}
+    return window.currentStudent || null;
+  }
+  function getCurrentTeacher() {
+    try {
+      if (typeof teacher !== "undefined" && teacher) return teacher;
+    } catch (_) {}
+    return window.currentTeacher || null;
+  }
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function clsLabel(c) {
+    if (!c) return "Class";
+    return c.name || [c.level, c.stream].filter(Boolean).join(" ") || "Class";
+  }
+  function teacherName(t) {
+    if (!t) return "Unassigned";
+    return t.full_name || [t.first_name, t.last_name].filter(Boolean).join(" ") || t.username || t.email || "Teacher";
+  }
+  function initials(n) {
+    var parts = String(n || "?").trim().split(/\s+/);
+    return ((parts[0] || "?")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+  }
+  function toIso(d) {
+    if (!d) return "";
+    if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}/.test(d)) return d.slice(0, 10);
+    var x = new Date(d);
+    if (isNaN(x)) return "";
+    var m = String(x.getMonth() + 1).padStart(2, "0");
+    var day = String(x.getDate()).padStart(2, "0");
+    return x.getFullYear() + "-" + m + "-" + day;
+  }
+  function addDaysIso(iso, n) {
+    if (!iso) return "";
+    var x = new Date(iso + "T00:00:00");
+    if (isNaN(x)) return "";
+    x.setDate(x.getDate() + n);
+    return toIso(x);
+  }
+  function fmtDateShort(iso) {
+    if (!iso) return "—";
+    var x = new Date(iso + "T00:00:00");
+    return isNaN(x) ? iso : x.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  }
+  function fmtDateFull(iso) {
+    if (!iso) return "—";
+    var x = new Date(iso + "T00:00:00");
+    return isNaN(x) ? iso : x.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  }
+  function fmtDayPill(iso) {
+    if (!iso) return "";
+    var x = new Date(iso + "T00:00:00");
+    if (isNaN(x)) return iso;
+    return x.toLocaleDateString("en-US", { weekday: "short", day: "numeric" });
+  }
+  function fmtTime12(hhmm) {
+    var m = String(hhmm || "08:30").match(/(\d{1,2}):(\d{2})/);
+    if (!m) return hhmm || "";
+    var h = parseInt(m[1], 10);
+    var min = m[2];
+    var ap = h >= 12 ? "PM" : "AM";
+    var h12 = h % 12 || 12;
+    return String(h12).padStart(2, "0") + ":" + min + " " + ap;
+  }
+  function calcDurationLabel(st, et) {
+    var s = String(st || "08:30").split(":"), e = String(et || "11:00").split(":");
+    if (s.length < 2 || e.length < 2) return "2.5 Hrs";
+    var mins = (+e[0] * 60 + +e[1]) - (+s[0] * 60 + +s[1]);
+    if (mins <= 0) return "2 Hrs";
+    var hrs = Math.round((mins / 60) * 10) / 10;
+    return hrs + (hrs === 1 ? " Hr" : " Hrs");
+  }
+  function daysBetweenToday(iso) {
+    if (!iso) return null;
+    var now = new Date();
+    now.setHours(0, 0, 0, 0);
+    var target = new Date(iso + "T00:00:00");
+    if (isNaN(target)) return null;
+    return Math.round((target - now) / 86400000);
+  }
+  function dateRange(startIso, endIso) {
+    var out = [];
+    if (!startIso) return out;
+    var s = new Date(startIso + "T00:00:00");
+    var e = new Date((endIso || startIso) + "T00:00:00");
+    if (isNaN(s) || isNaN(e) || e < s) return [startIso];
+    var cur = new Date(s), guard = 0;
+    while (cur <= e && guard < 28) {
+      out.push(toIso(cur));
+      cur.setDate(cur.getDate() + 1);
+      guard++;
+    }
+    return out;
+  }
+  function accentFor(slot, idx) {
+    if (slot && slot.color_accent) {
+      var found = ACCENTS.find(function (a) { return a.bar.toLowerCase() === String(slot.color_accent).toLowerCase(); });
+      if (found) return found;
+    }
+    return ACCENTS[idx % ACCENTS.length];
+  }
+  function toast(msg, kind) {
+    var old = document.querySelector(".agx-toast");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.className = "agx-toast " + (kind || "");
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 3200);
+  }
+  function computeAutoOpenDate(startIso, rule) {
+    if (!startIso) return "";
+    if (rule === "2_weeks_before") return addDaysIso(startIso, -14);
+    if (rule === "1_week_before") return addDaysIso(startIso, -7);
+    if (rule === "published") return toIso(new Date());
+    return "";
+  }
+  function isVisibleToStudent(session, vis) {
+    if (!session) return { visible: false, reason: "No exam timetable has been published yet." };
+    var today = toIso(new Date());
+    var rule = (vis && vis.visibility_rule) || session.release_rule || "manual";
+    var releaseDate = (vis && vis.release_date) || session.auto_open_date || computeAutoOpenDate(session.start_date, rule);
+    if (rule === "published" || session.status === "published") {
+      if (rule === "hidden" || rule === "manual") {
+        return { visible: false, reason: "Your school has temporarily kept the exam timetable hidden.", releaseDate: "" };
+      }
+      if (rule === "published") return { visible: true, releaseDate: releaseDate };
+      if (releaseDate && today >= releaseDate) return { visible: true, releaseDate: releaseDate };
+      if (releaseDate) return { visible: false, reason: "Regular lessons are active. The " + (session.term_label || "Term") + " Exam Timetable opens automatically on " + fmtDateShort(releaseDate) + ".", releaseDate: releaseDate };
+      return { visible: true, releaseDate: releaseDate };
+    }
+    if (rule === "2_weeks_before" || rule === "1_week_before") {
+      if (releaseDate && today >= releaseDate) return { visible: true, releaseDate: releaseDate };
+      return { visible: false, reason: "Regular lessons are active. The " + (session.term_label || "Term") + " Exam Timetable opens automatically on " + (releaseDate ? fmtDateShort(releaseDate) : "the scheduled release date") + ".", releaseDate: releaseDate };
+    }
+    return { visible: false, reason: "Your school has not released the exam timetable yet. Regular lessons remain active.", releaseDate: "" };
+  }
+
+  var state = {
+    viewMode: MODE === "dos" ? "exam" : "regular",
+    loaded: false,
+    loading: false,
+    sqlMissing: false,
+    schoolId: "",
+    classes: [],
+    subjects: [],
+    teachers: [],
+    terms: [],
+    sessions: [],
+    activeSessionId: "",
+    slots: [],
+    visibilities: {},
+    selectedClassId: "",
+    selectedDate: "",
+    teacherFilter: "all", // all | duty
+    noticeEl: null
+  };
+
+  async function loadAll(force) {
+    var client = sb();
+    var sid = getSid();
+    if (!client || !sid) return false;
+    if (state.loading) return false;
+    if (state.loaded && !force && state.schoolId === sid) return true;
+    state.loading = true;
+    state.schoolId = sid;
+    state.sqlMissing = false;
+    try {
+      var [cr, ssr, tr, tmr] = await Promise.all([
+        client.from("classes").select("*").eq("school_id", sid).order("name"),
+        client.from("school_subjects").select("subject_id").eq("school_id", sid),
+        client.from("teachers").select("*").eq("school_id", sid),
+        client.from("academic_terms").select("*").eq("school_id", sid).order("start_date", { ascending: false })
+      ]);
+      state.classes = (cr && cr.data) || [];
+      state.teachers = (tr && tr.data) || [];
+      state.terms = (tmr && tmr.data) || [];
+      var subIds = Array.from(new Set(((ssr && ssr.data) || []).map(function (r) { return r.subject_id; }).filter(Boolean)));
+      if (subIds.length) {
+        var subRes = await client.from("subjects").select("*").in("id", subIds);
+        state.subjects = ((subRes && subRes.data) || []).sort(function (a, b) {
+          return String(a.name || a.subject_name || "").localeCompare(String(b.name || b.subject_name || ""));
+        });
+      } else {
+        state.subjects = [];
+      }
+
+      // Load exam sessions, slots, visibility
+      var sesRes = await client.from("exam_windows").select("*").eq("school_id", sid).order("start_date", { ascending: false });
+      if (sesRes.error) {
+        if (/relation .*exam_windows.* does not exist/i.test(sesRes.error.message || "") || sesRes.error.code === "42P01") {
+          state.sqlMissing = true;
+        }
+        state.sessions = [];
+      } else {
+        state.sessions = sesRes.data || [];
+      }
+
+      if (!state.activeSessionId && state.sessions.length) {
+        var pub = state.sessions.find(function (s) { return s.status === "published"; });
+        state.activeSessionId = (pub || state.sessions[0]).id;
+      }
+
+      if (state.activeSessionId && !state.sqlMissing) {
+        var [slRes, visRes] = await Promise.all([
+          client.from("exam_slots").select("*").eq("school_id", sid).eq("session_id", state.activeSessionId).order("exam_date").order("start_time"),
+          client.from("exam_class_visibility").select("*").eq("school_id", sid)
+        ]);
+        state.slots = (slRes && slRes.data) || [];
+        var visMap = {};
+        ((visRes && visRes.data) || []).forEach(function (v) { visMap[v.class_id] = v; });
+        state.visibilities = visMap;
+      } else {
+        state.slots = [];
+      }
+
+      // Select initial class based on role
+      if (!state.selectedClassId) {
+        if (MODE === "student") {
+          var stu = getCurrentStudent();
+          state.selectedClassId = (stu && stu.class_id) || (state.classes[0] && state.classes[0].id) || "";
+        } else if (state.classes.length) {
+          var ses = activeSession();
+          var inc = (ses && ses.included_class_ids) || [];
+          state.selectedClassId = (inc.length && state.classes.some(function (c) { return c.id === inc[0]; })) ? inc[0] : state.classes[0].id;
+        }
+      }
+
+      state.loaded = true;
+    } catch (e) {
+      console.warn("ExamV3 load error:", e);
+    } finally {
+      state.loading = false;
+    }
+    return true;
+  }
+
+  function activeSession() {
+    return state.sessions.find(function (s) { return s.id === state.activeSessionId; }) || state.sessions[0] || null;
+  }
+  function getClassById(id) {
+    return state.classes.find(function (c) { return c.id === id; }) || null;
+  }
+
+  function buildSlotClashChecks(draft, excludeSlotId) {
+    var roomClash = null, supClash = null;
+    if (!draft.exam_date || !draft.start_time || !draft.end_time) return { roomClash: null, supClash: null };
+    state.slots.forEach(function (s) {
+      if (!s.is_scheduled || s.id === excludeSlotId) return;
+      if (s.exam_date !== draft.exam_date) return;
+      var overlaps = s.start_time < draft.end_time && s.end_time > draft.start_time;
+      if (!overlaps) return;
+      if (draft.room && String(s.room || "").trim().toLowerCase() === String(draft.room).trim().toLowerCase()) {
+        roomClash = s.subject_name + " (" + clsLabel(getClassById(s.class_id)) + ")";
+      }
+      if (draft.supervisor_id && s.supervisor_id === draft.supervisor_id) {
+        supClash = s.subject_name + " in " + (s.room || "Hall");
+      }
+    });
+    return { roomClash: roomClash, supClash: supClash };
+  }
+
+  // --- Modal 1: Exam Setup Step 1 of 2 (image_82d9306b_e84147cd.jpg) ---
+  function openSetupWizardStep1(existingSession) {
+    var existing = existingSession || activeSession();
+    var today = toIso(new Date());
+    var defStart = (existing && existing.start_date) || addDaysIso(today, 14);
+    var defEnd = (existing && existing.end_date) || addDaysIso(defStart, 8);
+    var curTerm = (existing && existing.term_id) || (state.terms[0] && state.terms[0].id) || "";
+    var curTermLabel = (existing && existing.term_label) || (state.terms[0] && state.terms[0].name) || "Term 1 • " + new Date().getFullYear();
+    var rule = (existing && existing.release_rule) || "2_weeks_before";
+    var selectedIds = new Set((existing && Array.isArray(existing.included_class_ids) && existing.included_class_ids.length)
+      ? existing.included_class_ids
+      : state.classes.slice(0, 4).map(function (c) { return c.id; }));
+    var titleVal = (existing && existing.title) || "End of Term Exams";
+
+    var ov = document.createElement("div");
+    ov.className = "agx-overlay";
+    function render() {
+      var autoDate = computeAutoOpenDate(defStart, rule);
+      var subCount = Math.max(state.subjects.length, 1);
+      var totalSlots = selectedIds.size * subCount;
+      var infoText = rule === "manual"
+        ? "Manual mode: students only see regular lessons until you tap Publish."
+        : "Auto-opens for students on " + fmtDateShort(autoDate) + ". Until then, students only see regular lessons.";
+
+      ov.innerHTML =
+        '<div class="agx-modal">' +
+          '<div class="agx-mhead">' +
+            '<div class="agx-mhead-left">' +
+              '<button type="button" class="agx-icon-btn" data-act="close" aria-label="Close">←</button>' +
+              '<div><h3>Exam Setup</h3><p>Step 1 of 2</p></div>' +
+            '</div>' +
+            '<div class="agx-step-pill"><span>1 / 2</span><span class="agx-step-bar"><i style="width:50%"></i></span></div>' +
+          '</div>' +
+          '<div class="agx-mbody">' +
+            '<div class="agx-card" style="margin:0">' +
+              '<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">' +
+                '<span style="font-size:17px">📅</span>' +
+                '<strong style="font-size:15.5px;color:#061a38">1. Exam Session &amp; Visibility</strong>' +
+              '</div>' +
+              '<div style="margin-bottom:12px">' +
+                '<label class="agx-field-label">Academic Term</label>' +
+                '<select class="agx-select" id="agxTermSel">' +
+                  (state.terms.length
+                    ? state.terms.map(function (t) {
+                        var lbl = t.name || t.term_name || "Term";
+                        return '<option value="' + esc(t.id) + '" data-label="' + esc(lbl) + '"' + (t.id === curTerm ? " selected" : "") + '>' + esc(lbl) + '</option>';
+                      }).join("")
+                    : '<option value="" data-label="Term 1 • 2027">Term 1 • 2027</option>') +
+                '</select>' +
+              '</div>' +
+              '<div style="margin-bottom:12px">' +
+                '<label class="agx-field-label">Session Title</label>' +
+                '<input class="agx-input" id="agxTitle" type="text" value="' + esc(titleVal) + '" placeholder="e.g. Term 1 Final Exams" />' +
+              '</div>' +
+              '<div class="agx-grid-2" style="margin-bottom:14px">' +
+                '<div><label class="agx-field-label">Exams Start</label><input class="agx-input" id="agxStart" type="date" value="' + esc(defStart) + '" /></div>' +
+                '<div><label class="agx-field-label">Exams End</label><input class="agx-input" id="agxEnd" type="date" value="' + esc(defEnd) + '" /></div>' +
+              '</div>' +
+              '<div style="margin-bottom:12px">' +
+                '<label class="agx-field-label">Student Auto-Release Rule</label>' +
+                '<div class="agx-seg-row">' +
+                  '<button type="button" class="agx-seg-pill' + (rule === "manual" ? " active" : "") + '" data-rule="manual">' + (rule === "manual" ? "✓ " : "") + 'Manual</button>' +
+                  '<button type="button" class="agx-seg-pill' + (rule === "2_weeks_before" ? " active" : "") + '" data-rule="2_weeks_before">' + (rule === "2_weeks_before" ? "✓ " : "") + '2 Weeks Before</button>' +
+                  '<button type="button" class="agx-seg-pill' + (rule === "1_week_before" ? " active" : "") + '" data-rule="1_week_before">' + (rule === "1_week_before" ? "✓ " : "") + '1 Week Before</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="agx-green-info" style="margin-bottom:16px"><span>📅</span><span>' + esc(infoText) + '</span></div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">' +
+                '<label class="agx-field-label" style="margin:0">Include Classes</label>' +
+                '<button type="button" class="agx-btn" style="height:30px;padding:0 10px;font-size:12px" data-act="toggle-all">+ All Classes</button>' +
+              '</div>' +
+              '<div class="agx-seg-row" style="margin-bottom:10px">' +
+                (state.classes.length
+                  ? state.classes.map(function (c) {
+                      var on = selectedIds.has(c.id);
+                      return '<button type="button" class="agx-seg-pill' + (on ? " active" : "") + '" data-cid="' + esc(c.id) + '">' + esc(clsLabel(c)) + '</button>';
+                    }).join("")
+                  : '<div style="font-size:13px;color:#64748b">No classes found for this school yet.</div>') +
+              '</div>' +
+              '<div style="font-size:12.5px;color:#475569;font-weight:500">' +
+                '<strong>' + totalSlots + '</strong> subject timetable slots will be pre-filled automatically across <strong>' + selectedIds.size + '</strong> class' + (selectedIds.size === 1 ? "" : "es") + '.' +
+              '</div>' +
+            '</div>' +
+            '<button type="button" class="agx-btn agx-btn-navy agx-btn-full" data-act="generate" id="agxGenBtn"' + (selectedIds.size ? "" : " disabled") + '>Generate Subject Slots (' + totalSlots + ') →</button>' +
+          '</div>' +
+        '</div>';
+
+      ov.querySelector("[data-act='close']").onclick = function () { ov.remove(); };
+      ov.querySelector("#agxTermSel").onchange = function (e) {
+        curTerm = e.target.value;
+        var opt = e.target.options[e.target.selectedIndex];
+        curTermLabel = (opt && opt.getAttribute("data-label")) || curTermLabel;
+      };
+      ov.querySelector("#agxTitle").oninput = function (e) { titleVal = e.target.value; };
+      ov.querySelector("#agxStart").onchange = function (e) { defStart = e.target.value; if (defEnd < defStart) defEnd = addDaysIso(defStart, 7); render(); };
+      ov.querySelector("#agxEnd").onchange = function (e) { defEnd = e.target.value; render(); };
+      ov.querySelectorAll("[data-rule]").forEach(function (b) {
+        b.onclick = function () { rule = b.getAttribute("data-rule"); render(); };
+      });
+      ov.querySelectorAll("[data-cid]").forEach(function (b) {
+        b.onclick = function () {
+          var cid = b.getAttribute("data-cid");
+          if (selectedIds.has(cid)) selectedIds.delete(cid); else selectedIds.add(cid);
+          render();
+        };
+      });
+      ov.querySelector("[data-act='toggle-all']").onclick = function () {
+        if (selectedIds.size === state.classes.length) selectedIds.clear();
+        else state.classes.forEach(function (c) { selectedIds.add(c.id); });
+        render();
+      };
+      ov.querySelector("[data-act='generate']").onclick = async function () {
+        if (!selectedIds.size) return;
+        if (defEnd < defStart) { toast("Exams End must be on or after Exams Start.", "err"); return; }
+        var btn = ov.querySelector("#agxGenBtn");
+        btn.disabled = true;
+        btn.textContent = "Saving session & generating slots…";
+        try {
+          var client = sb(), sid = getSid();
+          var cids = Array.from(selectedIds);
+          var savedSes = null;
+          var rpcRes = await client.rpc("ag_upsert_exam_session", {
+            p_school_id: sid,
+            p_session_id: existing ? existing.id : null,
+            p_term_id: curTerm || null,
+            p_term_label: curTermLabel,
+            p_title: titleVal || "End of Term Exams",
+            p_start_date: defStart,
+            p_end_date: defEnd,
+            p_release_rule: rule,
+            p_included_class_ids: cids,
+            p_notice_text: (existing && existing.notice_text) || "Report to exam room 30 minutes before exam time. Bring candidate slip.",
+            p_status: (existing && existing.status) || "draft"
+          });
+          if (rpcRes.error) {
+            // Direct table fallback if RPC not deployed yet
+            var payload = {
+              school_id: sid,
+              term_id: curTerm || null,
+              term_label: curTermLabel,
+              title: titleVal || "End of Term Exams",
+              start_date: defStart,
+              end_date: defEnd,
+              release_rule: rule,
+              auto_open_date: computeAutoOpenDate(defStart, rule) || null,
+              included_class_ids: cids,
+              status: (existing && existing.status) || "draft"
+            };
+            var tblRes = existing
+              ? await client.from("exam_windows").update(payload).eq("id", existing.id).select().single()
+              : await client.from("exam_windows").insert(payload).select().single();
+            if (tblRes.error) throw tblRes.error;
+            savedSes = tblRes.data;
+          } else {
+            savedSes = rpcRes.data;
+          }
+
+          state.activeSessionId = savedSes.id;
+          // Generate slots
+          var genRes = await client.rpc("ag_generate_exam_slots", {
+            p_school_id: sid,
+            p_session_id: savedSes.id,
+            p_class_ids: cids
+          });
+          if (genRes.error && state.subjects.length) {
+            // Client fallback for generating slots
+            var exRes = await client.from("exam_slots").select("class_id,subject_name").eq("session_id", savedSes.id);
+            var existingKeys = new Set(((exRes && exRes.data) || []).map(function (r) { return r.class_id + "::" + String(r.subject_name || "").toLowerCase(); }));
+            var inserts = [];
+            cids.forEach(function (cid) {
+              state.subjects.forEach(function (sub, idx) {
+                var sname = sub.name || sub.subject_name || "Subject";
+                var key = cid + "::" + sname.toLowerCase();
+                if (!existingKeys.has(key)) {
+                  inserts.push({
+                    school_id: sid, session_id: savedSes.id, class_id: cid, subject_id: sub.id,
+                    subject_name: sname, paper_label: "Paper 1", session_kind: "morning",
+                    start_time: "08:30", end_time: "11:00", duration_label: "2.5 Hrs",
+                    room: "Main Hall", color_accent: ACCENTS[idx % ACCENTS.length].bar, is_scheduled: false
+                  });
+                }
+              });
+            });
+            if (inserts.length) await client.from("exam_slots").insert(inserts);
+          }
+
+          await loadAll(true);
+          state.selectedClassId = cids[0];
+          ov.remove();
+          toast("Subject exam slots ready!", "ok");
+          openSetupWizardStep2();
+          renderWorkspace();
+        } catch (err) {
+          toast((err && err.message) || "Run the updated SQL v3 script first to save exams.", "err");
+          btn.disabled = false;
+          btn.textContent = "Generate Subject Slots (" + totalSlots + ") →";
+        }
+      };
+    }
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+    render();
+  }
+
+  // --- Modal 2: Exam Setup Step 2 of 2 (image_47ab944e_b93de6d7.jpg) ---
+  function openSetupWizardStep2() {
+    var ses = activeSession();
+    if (!ses) { openSetupWizardStep1(); return; }
+    var incIds = (Array.isArray(ses.included_class_ids) && ses.included_class_ids.length)
+      ? ses.included_class_ids
+      : state.classes.map(function (c) { return c.id; });
+    var tabClassId = incIds.includes(state.selectedClassId) ? state.selectedClassId : incIds[0];
+
+    var ov = document.createElement("div");
+    ov.className = "agx-overlay";
+    function render() {
+      var classSlots = state.slots.filter(function (s) { return s.class_id === tabClassId; });
+      var schedCount = classSlots.filter(function (s) { return s.is_scheduled; }).length;
+      ov.innerHTML =
+        '<div class="agx-modal">' +
+          '<div class="agx-mhead">' +
+            '<div class="agx-mhead-left">' +
+              '<button type="button" class="agx-icon-btn" data-act="back" aria-label="Back">←</button>' +
+              '<div><h3>Exam Setup • Step 2 of 2</h3><p>' + esc(ses.title) + ' • ' + schedCount + '/' + classSlots.length + ' scheduled</p></div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px">' +
+              '<button type="button" class="agx-btn agx-btn-navy" style="height:34px;border-radius:999px;padding:0 16px" data-act="publish">' + (ses.status === "published" ? "Published ✓" : "Publish") + '</button>' +
+              '<button type="button" class="agx-icon-btn" data-act="close" aria-label="Close">×</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="agx-mbody">' +
+            '<div class="agx-day-strip" style="margin-bottom:4px">' +
+              incIds.map(function (cid) {
+                var c = getClassById(cid);
+                return '<button type="button" class="agx-day-pill' + (cid === tabClassId ? " active" : "") + '" data-tab="' + esc(cid) + '">' + esc(clsLabel(c)) + '</button>';
+              }).join("") +
+            '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center">' +
+              '<span style="font-size:12.5px;color:#475569;font-weight:600">Tap edit on any subject to assign date, hall &amp; supervisor</span>' +
+              '<button type="button" class="agx-btn" style="height:32px;font-size:12px" data-act="add-slot">+ Custom Paper</button>' +
+            '</div>' +
+            (classSlots.length
+              ? classSlots.map(function (s) {
+                  var meta = s.is_scheduled
+                    ? fmtDayPill(s.exam_date) + " • " + fmtTime12(s.start_time) + " • " + (s.room || "Main Hall") + " • " + (s.supervisor_name || "No supervisor")
+                    : "Not scheduled yet — click edit to assign date & room";
+                  return (
+                    '<div class="agx-sub-card">' +
+                      '<div class="agx-sub-left">' +
+                        '<span class="agx-dot ' + (s.is_scheduled ? "ok" : "todo") + '">' + (s.is_scheduled ? "✓" : "!") + '</span>' +
+                        '<div style="min-width:0">' +
+                          '<div class="agx-sub-name">' + esc(s.subject_name) + (s.paper_label && s.paper_label !== "Paper 1" ? " · " + esc(s.paper_label) : "") + '</div>' +
+                          '<div class="agx-sub-meta">' + esc(meta) + '</div>' +
+                        '</div>' +
+                      '</div>' +
+                      '<button type="button" class="agx-icon-btn" data-edit="' + esc(s.id) + '" title="Assign Exam Slot">✎</button>' +
+                    '</div>'
+                  );
+                }).join("")
+              : '<div class="agx-empty"><h4>No subject slots for this class</h4><p>Add a custom exam paper or return to Step 1 to generate slots from school subjects.</p></div>') +
+          '</div>' +
+        '</div>';
+
+      ov.querySelector("[data-act='close']").onclick = function () { ov.remove(); renderWorkspace(); };
+      ov.querySelector("[data-act='back']").onclick = function () { ov.remove(); openSetupWizardStep1(ses); };
+      ov.querySelectorAll("[data-tab]").forEach(function (b) {
+        b.onclick = function () { tabClassId = b.getAttribute("data-tab"); state.selectedClassId = tabClassId; render(); };
+      });
+      ov.querySelector("[data-act='add-slot']").onclick = function () {
+        openAssignSlotSheet({ class_id: tabClassId, subject_name: "", paper_label: "Paper 1", is_scheduled: false }, function () { render(); renderWorkspace(); });
+      };
+      ov.querySelectorAll("[data-edit]").forEach(function (b) {
+        b.onclick = function () {
+          var slot = state.slots.find(function (x) { return x.id === b.getAttribute("data-edit"); });
+          if (slot) openAssignSlotSheet(slot, function () { render(); renderWorkspace(); });
+        };
+      });
+      ov.querySelector("[data-act='publish']").onclick = async function () {
+        var nextStatus = ses.status === "published" ? "draft" : "published";
+        try {
+          var client = sb();
+          var rpc = await client.rpc("ag_publish_exam_session", { p_session_id: ses.id, p_status: nextStatus });
+          if (rpc.error) {
+            var up = await client.from("exam_windows").update({ status: nextStatus }).eq("id", ses.id);
+            if (up.error) throw up.error;
+          }
+          ses.status = nextStatus;
+          await loadAll(true);
+          toast(nextStatus === "published" ? "Exam timetable published!" : "Exam session moved back to draft.", "ok");
+          render();
+          renderWorkspace();
+        } catch (err) {
+          toast((err && err.message) || "Could not update publish status.", "err");
+        }
+      };
+    }
+    ov.onclick = function (e) { if (e.target === ov) { ov.remove(); renderWorkspace(); } };
+    document.body.appendChild(ov);
+    render();
+  }
+
+  // --- Modal 3: Assign [Subject] Exam Bottom Sheet (image_47ab944e + image_d2dee3bc) ---
+  function openAssignSlotSheet(slot, onSaved) {
+    var ses = activeSession();
+    if (!ses) return;
+    var dates = dateRange(ses.start_date, ses.end_date);
+    var draft = {
+      id: slot.id || null,
+      class_id: slot.class_id || state.selectedClassId,
+      subject_id: slot.subject_id || null,
+      subject_name: slot.subject_name || "Physics",
+      paper_label: slot.paper_label || "Paper 1",
+      exam_date: slot.exam_date || dates[0] || ses.start_date,
+      session_kind: slot.session_kind || "morning",
+      start_time: slot.start_time || "08:30",
+      end_time: slot.end_time || "11:00",
+      duration_label: slot.duration_label || "2.5 Hrs",
+      room: slot.room || "Main Hall",
+      seat_info: slot.seat_info || "",
+      supervisor_id: slot.supervisor_id || "",
+      supervisor_name: slot.supervisor_name || "",
+      color_accent: slot.color_accent || ACCENTS[0].bar
+    };
+    var customRoomOpen = draft.room && DEFAULT_ROOMS.indexOf(draft.room) === -1;
+
+    var ov = document.createElement("div");
+    ov.className = "agx-overlay agx-sheet-mode";
+    function render() {
+      var cls = getClassById(draft.class_id);
+      var clashes = buildSlotClashChecks(draft, draft.id);
+      var supObj = state.teachers.find(function (t) { return t.id === draft.supervisor_id; });
+      if (supObj) draft.supervisor_name = teacherName(supObj);
+      var roomList = DEFAULT_ROOMS.slice();
+      if (draft.room && roomList.indexOf(draft.room) === -1) roomList.push(draft.room);
+
+      ov.innerHTML =
+        '<div class="agx-modal">' +
+          '<div class="agx-sheet-handle"></div>' +
+          '<div class="agx-mhead" style="border-bottom:1px solid #eef2f6">' +
+            '<div><h3>Assign ' + esc(draft.subject_name || "Exam") + ' Exam</h3><p>' + esc(clsLabel(cls)) + ' • ' + esc(ses.term_label || ses.title) + '</p></div>' +
+            '<button type="button" class="agx-icon-btn" data-act="close" aria-label="Close">×</button>' +
+          '</div>' +
+          '<div class="agx-mbody">' +
+            (!slot.id ? '<div class="agx-grid-2"><div><label class="agx-field-label">Subject Name</label><input class="agx-input" id="agxSubInput" value="' + esc(draft.subject_name) + '" placeholder="e.g. Physics" /></div><div><label class="agx-field-label">Paper / Notes</label><input class="agx-input" id="agxPaperInput" value="' + esc(draft.paper_label) + '" placeholder="Paper 1 (Core)" /></div></div>'
+              : '<div class="agx-grid-2"><div><label class="agx-field-label">Paper / Subtitle</label><input class="agx-input" id="agxPaperInput" value="' + esc(draft.paper_label) + '" placeholder="Paper 1 (Composition)" /></div><div><label class="agx-field-label">Seat / Hall Note</label><input class="agx-input" id="agxSeatInput" value="' + esc(draft.seat_info) + '" placeholder="e.g. Seat A-14" /></div></div>') +
+            '<div>' +
+              '<label class="agx-field-label">Exam Date</label>' +
+              '<div class="agx-day-strip" style="margin:0">' +
+                dates.map(function (d) {
+                  var on = d === draft.exam_date;
+                  return '<button type="button" class="agx-day-pill' + (on ? " active" : "") + '" data-date="' + esc(d) + '">' + esc(fmtDayPill(d)) + (on ? " ✓" : "") + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px">' +
+                '<label class="agx-field-label" style="margin:0">Session &amp; Duration</label>' +
+                '<button type="button" class="agx-seg-pill' + (draft.session_kind === "custom" ? " active" : "") + '" style="padding:5px 10px;font-size:11.5px" data-sess="custom">Custom Time' + (draft.session_kind === "custom" ? " ✓" : "") + '</button>' +
+              '</div>' +
+              '<div class="agx-sess-grid">' +
+                '<button type="button" class="agx-sess-card' + (draft.session_kind === "morning" ? " active" : "") + '" data-sess="morning">' +
+                  '<strong>Morning (08:30 – 11:00)' + (draft.session_kind === "morning" ? " ✓" : "") + '</strong>' +
+                  '<span>Duration: 2.5 Hrs</span>' +
+                '</button>' +
+                '<button type="button" class="agx-sess-card' + (draft.session_kind === "afternoon" ? " active" : "") + '" data-sess="afternoon">' +
+                  '<strong>Afternoon (14:00 – 16:30)' + (draft.session_kind === "afternoon" ? " ✓" : "") + '</strong>' +
+                  '<span>Duration: 2.5 Hrs</span>' +
+                '</button>' +
+              '</div>' +
+              (draft.session_kind === "custom"
+                ? '<div class="agx-grid-2" style="margin-top:10px">' +
+                    '<div><label class="agx-field-label">Start Time</label><input class="agx-input agx-mono" id="agxStTime" type="time" value="' + esc(draft.start_time) + '" /></div>' +
+                    '<div><label class="agx-field-label">End Time (' + esc(calcDurationLabel(draft.start_time, draft.end_time)) + ')</label><input class="agx-input agx-mono" id="agxEtTime" type="time" value="' + esc(draft.end_time) + '" /></div>' +
+                  '</div>'
+                : '') +
+            '</div>' +
+            '<div>' +
+              '<label class="agx-field-label">Examination Room / Hall</label>' +
+              '<div class="agx-seg-row" style="margin-bottom:8px">' +
+                roomList.map(function (r) {
+                  return '<button type="button" class="agx-seg-pill' + (draft.room === r ? " active" : "") + '" data-room="' + esc(r) + '">' + esc(r) + '</button>';
+                }).join("") +
+                '<button type="button" class="agx-seg-pill dashed" data-act="custom-room">+ Custom</button>' +
+              '</div>' +
+              (customRoomOpen ? '<input class="agx-input" id="agxRoomInput" value="' + esc(draft.room) + '" placeholder="Type hall or room name..." style="margin-bottom:8px" />' : '') +
+              (clashes.roomClash
+                ? '<span class="agx-clash-warn">⚠ Booked: ' + esc(clashes.roomClash) + '</span>'
+                : '<span class="agx-clash-ok">✓ Hall Available</span>') +
+            '</div>' +
+            '<div>' +
+              '<label class="agx-field-label">Supervising Teacher</label>' +
+              '<div class="agx-sup-box">' +
+                '<span class="agx-avatar">' + esc(initials(draft.supervisor_name || "T")) + '</span>' +
+                '<select id="agxSupSel">' +
+                  '<option value="">— Select supervising teacher —</option>' +
+                  state.teachers.map(function (t) {
+                    return '<option value="' + esc(t.id) + '"' + (t.id === draft.supervisor_id ? " selected" : "") + '>' + esc(teacherName(t)) + '</option>';
+                  }).join("") +
+                '</select>' +
+                (clashes.supClash
+                  ? '<span class="agx-clash-warn">⚠ Busy</span>'
+                  : (draft.supervisor_id ? '<span class="agx-clash-ok">✓ Free at this time</span>' : '')) +
+              '</div>' +
+              (clashes.supClash ? '<div style="font-size:12px;color:#b45309;margin-top:5px;font-weight:600">Clash: ' + esc(clashes.supClash) + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="agx-mfoot">' +
+            (draft.id ? '<button type="button" class="agx-btn agx-btn-danger" style="margin-right:auto" data-act="remove">Remove</button>' : '') +
+            '<button type="button" class="agx-btn" data-act="cancel">Cancel</button>' +
+            '<button type="button" class="agx-btn agx-btn-navy" data-act="save">Save Exam Slot</button>' +
+          '</div>' +
+        '</div>';
+
+      ov.querySelector("[data-act='close']").onclick = function () { ov.remove(); };
+      ov.querySelector("[data-act='cancel']").onclick = function () { ov.remove(); };
+      var subIn = ov.querySelector("#agxSubInput");
+      if (subIn) subIn.oninput = function (e) { draft.subject_name = e.target.value; };
+      var papIn = ov.querySelector("#agxPaperInput");
+      if (papIn) papIn.oninput = function (e) { draft.paper_label = e.target.value; };
+      var seatIn = ov.querySelector("#agxSeatInput");
+      if (seatIn) seatIn.oninput = function (e) { draft.seat_info = e.target.value; };
+      ov.querySelectorAll("[data-date]").forEach(function (b) {
+        b.onclick = function () { draft.exam_date = b.getAttribute("data-date"); render(); };
+      });
+      ov.querySelectorAll("[data-sess]").forEach(function (b) {
+        b.onclick = function () {
+          var k = b.getAttribute("data-sess");
+          draft.session_kind = k;
+          if (k === "morning") { draft.start_time = "08:30"; draft.end_time = "11:00"; draft.duration_label = "2.5 Hrs"; }
+          else if (k === "afternoon") { draft.start_time = "14:00"; draft.end_time = "16:30"; draft.duration_label = "2.5 Hrs"; }
+          render();
+        };
+      });
+      var stIn = ov.querySelector("#agxStTime"), etIn = ov.querySelector("#agxEtTime");
+      if (stIn) stIn.onchange = function (e) { draft.start_time = e.target.value; draft.duration_label = calcDurationLabel(draft.start_time, draft.end_time); render(); };
+      if (etIn) etIn.onchange = function (e) { draft.end_time = e.target.value; draft.duration_label = calcDurationLabel(draft.start_time, draft.end_time); render(); };
+      ov.querySelectorAll("[data-room]").forEach(function (b) {
+        b.onclick = function () { draft.room = b.getAttribute("data-room"); customRoomOpen = false; render(); };
+      });
+      ov.querySelector("[data-act='custom-room']").onclick = function () { customRoomOpen = !customRoomOpen; render(); };
+      var rmIn = ov.querySelector("#agxRoomInput");
+      if (rmIn) rmIn.oninput = function (e) { draft.room = e.target.value; };
+      ov.querySelector("#agxSupSel").onchange = function (e) {
+        draft.supervisor_id = e.target.value;
+        var found = state.teachers.find(function (t) { return t.id === draft.supervisor_id; });
+        draft.supervisor_name = found ? teacherName(found) : "";
+        render();
+      };
+      var remBtn = ov.querySelector("[data-act='remove']");
+      if (remBtn) {
+        remBtn.onclick = async function () {
+          try {
+            await sb().from("exam_slots").delete().eq("id", draft.id);
+            await loadAll(true);
+            ov.remove();
+            toast("Exam slot removed.", "ok");
+            if (onSaved) onSaved();
+          } catch (err) { toast((err && err.message) || "Delete failed.", "err"); }
+        };
+      }
+      ov.querySelector("[data-act='save']").onclick = async function () {
+        if (!draft.subject_name.trim()) { toast("Enter a subject name.", "err"); return; }
+        draft.duration_label = calcDurationLabel(draft.start_time, draft.end_time);
+        var btn = ov.querySelector("[data-act='save']");
+        btn.disabled = true; btn.textContent = "Saving…";
+        try {
+          var client = sb(), sid = getSid();
+          var rpc = await client.rpc("ag_upsert_exam_slot", {
+            p_school_id: sid,
+            p_session_id: ses.id,
+            p_slot_id: draft.id,
+            p_class_id: draft.class_id,
+            p_subject_id: draft.subject_id,
+            p_subject_name: draft.subject_name.trim(),
+            p_paper_label: draft.paper_label.trim() || "Paper 1",
+            p_exam_date: draft.exam_date,
+            p_session_kind: draft.session_kind,
+            p_start_time: draft.start_time,
+            p_end_time: draft.end_time,
+            p_duration_label: draft.duration_label,
+            p_room: draft.room.trim() || "Main Hall",
+            p_seat_info: draft.seat_info.trim() || null,
+            p_supervisor_id: draft.supervisor_id || null,
+            p_supervisor_name: draft.supervisor_name || null,
+            p_color_accent: draft.color_accent,
+            p_force: false
+          });
+          if (rpc.error) {
+            if (/clash/i.test(rpc.error.message || "")) throw rpc.error;
+            var payload = {
+              school_id: sid, session_id: ses.id, class_id: draft.class_id,
+              subject_id: draft.subject_id, subject_name: draft.subject_name.trim(),
+              paper_label: draft.paper_label.trim() || "Paper 1",
+              exam_date: draft.exam_date, session_kind: draft.session_kind,
+              start_time: draft.start_time, end_time: draft.end_time,
+              duration_label: draft.duration_label, room: draft.room.trim() || "Main Hall",
+              seat_info: draft.seat_info.trim() || null,
+              supervisor_id: draft.supervisor_id || null, supervisor_name: draft.supervisor_name || null,
+              color_accent: draft.color_accent, is_scheduled: true
+            };
+            var res = draft.id
+              ? await client.from("exam_slots").update(payload).eq("id", draft.id)
+              : await client.from("exam_slots").insert(payload);
+            if (res.error) throw res.error;
+          }
+          await loadAll(true);
+          ov.remove();
+          toast("Exam slot saved!", "ok");
+          if (onSaved) onSaved();
+        } catch (err) {
+          toast((err && err.message) || "Could not save exam slot.", "err");
+          btn.disabled = false; btn.textContent = "Save Exam Slot";
+        }
+      };
+    }
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+    render();
+  }
+
+  // --- Modal 4: Exam Mode & Visibility Sheet (image_52ba33fe_b7fd38d0.jpg) ---
+  function openVisibilitySheet(classId) {
+    var cid = classId || state.selectedClassId;
+    var cls = getClassById(cid);
+    var ses = activeSession();
+    if (!ses) { openSetupWizardStep1(); return; }
+    var existing = state.visibilities[cid] || {};
+    var autoGen = existing.auto_generate !== false;
+    var rule = existing.visibility_rule || ses.release_rule || "2_weeks_before";
+    if (rule === "manual") rule = "hidden";
+
+    var ov = document.createElement("div");
+    ov.className = "agx-overlay agx-sheet-mode";
+    function render() {
+      var relDate = computeAutoOpenDate(ses.start_date, rule);
+      var msg = rule === "hidden"
+        ? "Students in " + clsLabel(cls) + " cannot see Exam Mode yet. Only regular lessons appear."
+        : rule === "published"
+          ? "Exam Mode is live right now for students in " + clsLabel(cls) + "."
+          : "Students in " + clsLabel(cls) + " will automatically see Exam Mode starting " + fmtDateShort(relDate) + " (" + (rule === "2_weeks_before" ? "2 weeks" : "1 week") + " before exams begin).";
+      ov.innerHTML =
+        '<div class="agx-modal">' +
+          '<div class="agx-sheet-handle"></div>' +
+          '<div class="agx-mhead">' +
+            '<div><h3>Exam Mode &amp; Visibility</h3><p>Configure auto-schedule release rules for ' + esc(clsLabel(cls)) + '</p></div>' +
+            '<button type="button" class="agx-icon-btn" data-act="close" aria-label="Close">×</button>' +
+          '</div>' +
+          '<div class="agx-mbody">' +
+            '<div class="agx-toggle-card">' +
+              '<div style="display:flex;align-items:center;gap:12px">' +
+                '<label class="agx-switch"><input type="checkbox" id="agxAutoGen"' + (autoGen ? " checked" : "") + ' /><span class="agx-switch-track"></span></label>' +
+                '<div><strong style="display:block;font-size:14px;color:#061a38">Auto-Generate from Class Subjects</strong><span style="font-size:12.5px;color:#475569">Automatically creates exam slots for all ' + esc(clsLabel(cls)) + ' subjects</span></div>' +
+              '</div>' +
+              '<span class="agx-dur-pill">' + state.subjects.length + ' Subjects</span>' +
+            '</div>' +
+            '<div>' +
+              '<label class="agx-field-label">Student Visibility Rule</label>' +
+              '<div class="agx-seg-row">' +
+                '<button type="button" class="agx-seg-pill' + (rule === "hidden" ? " active" : "") + '" data-vis="hidden">' + (rule === "hidden" ? "✓ " : "") + 'Hidden</button>' +
+                '<button type="button" class="agx-seg-pill' + (rule === "2_weeks_before" ? " active" : "") + '" data-vis="2_weeks_before">' + (rule === "2_weeks_before" ? "✓ " : "") + '2 Weeks Before</button>' +
+                '<button type="button" class="agx-seg-pill' + (rule === "1_week_before" ? " active" : "") + '" data-vis="1_week_before">' + (rule === "1_week_before" ? "✓ " : "") + '1 Week Before</button>' +
+                '<button type="button" class="agx-seg-pill' + (rule === "published" ? " active" : "") + '" data-vis="published">' + (rule === "published" ? "✓ " : "") + 'Publish Now</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="agx-green-info"><span>ⓘ</span><span>' + esc(msg) + '</span></div>' +
+            '<div class="agx-period-box">' +
+              '<div><small>Exam Period</small><strong>' + esc(ses.title) + '</strong></div>' +
+              '<div><small>Start Date</small><strong>📅 ' + esc(fmtDateShort(ses.start_date)) + '</strong></div>' +
+              '<div><small>End Date</small><strong>📅 ' + esc(fmtDateShort(ses.end_date)) + '</strong></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="agx-mfoot">' +
+            '<button type="button" class="agx-btn" data-act="cancel">Cancel</button>' +
+            '<button type="button" class="agx-btn agx-btn-navy" data-act="activate">Activate Exam Window</button>' +
+          '</div>' +
+        '</div>';
+
+      ov.querySelector("[data-act='close']").onclick = function () { ov.remove(); };
+      ov.querySelector("[data-act='cancel']").onclick = function () { ov.remove(); };
+      ov.querySelector("#agxAutoGen").onchange = function (e) { autoGen = e.target.checked; };
+      ov.querySelectorAll("[data-vis]").forEach(function (b) {
+        b.onclick = function () { rule = b.getAttribute("data-vis"); render(); };
+      });
+      ov.querySelector("[data-act='activate']").onclick = async function () {
+        var btn = ov.querySelector("[data-act='activate']");
+        btn.disabled = true; btn.textContent = "Activating…";
+        try {
+          var client = sb(), sid = getSid();
+          var relDate = computeAutoOpenDate(ses.start_date, rule) || null;
+          var rpc = await client.rpc("ag_set_exam_class_visibility", {
+            p_school_id: sid, p_class_id: cid, p_session_id: ses.id,
+            p_auto_generate: autoGen, p_visibility_rule: rule, p_release_date: relDate
+          });
+          if (rpc.error) {
+            var up = await client.from("exam_class_visibility").upsert({
+              school_id: sid, session_id: ses.id, class_id: cid,
+              auto_generate: autoGen, visibility_rule: rule, release_date: relDate
+            }, { onConflict: "school_id,class_id" });
+            if (up.error) throw up.error;
+          }
+          if (autoGen && state.subjects.length) {
+            await client.rpc("ag_generate_exam_slots", { p_school_id: sid, p_session_id: ses.id, p_class_ids: [cid] });
+          }
+          await loadAll(true);
+          ov.remove();
+          toast("Visibility rule saved for " + clsLabel(cls) + "!", "ok");
+          renderWorkspace();
+        } catch (err) {
+          toast((err && err.message) || "Could not save visibility rule.", "err");
+          btn.disabled = false; btn.textContent = "Activate Exam Window";
+        }
+      };
+    }
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+    render();
+  }
+
+  // --- Render Exam Timetable View (image_1e4bcbe5_8971c10e.jpg) ---
+  function renderExamViewHtml() {
+    if (state.sqlMissing) {
+      return '<div class="agx-empty">' +
+        '<div style="font-size:28px">🗄️</div>' +
+        '<h4>Run SQL Upgrade v3 to Enable Exams</h4>' +
+        '<p>The new <code>exam_windows</code>, <code>exam_slots</code>, and <code>exam_class_visibility</code> tables have not been installed in Supabase yet. Run <strong>accessug-teacher-profiles-upgrade.sql (v3)</strong> in your Supabase SQL Editor, then refresh.</p>' +
+        '<button type="button" class="agx-btn agx-btn-navy" data-agx="refresh">↻ Refresh</button>' +
+      '</div>';
+    }
+
+    var ses = activeSession();
+    var cls = getClassById(state.selectedClassId);
+    var curTeacher = MODE === "teacher" ? getCurrentTeacher() : null;
+
+    var mgrBar = "";
+    if (IS_MANAGER) {
+      mgrBar =
+        '<div class="agx-mgr-bar">' +
+          '<div class="agx-mgr-left">' +
+            (state.classes.length
+              ? '<select class="agx-select-sm" data-agx="class">' +
+                  state.classes.map(function (c) {
+                    return '<option value="' + esc(c.id) + '"' + (c.id === state.selectedClassId ? " selected" : "") + '>' + esc(clsLabel(c)) + '</option>';
+                  }).join("") +
+                '</select>'
+              : '') +
+            (state.sessions.length > 1
+              ? '<select class="agx-select-sm" data-agx="session">' +
+                  state.sessions.map(function (s) {
+                    return '<option value="' + esc(s.id) + '"' + (s.id === state.activeSessionId ? " selected" : "") + '>' + esc(s.title) + ' (' + esc(s.status) + ')</option>';
+                  }).join("") +
+                '</select>'
+              : '') +
+          '</div>' +
+          '<div class="agx-mgr-right">' +
+            '<button type="button" class="agx-btn" data-agx="visibility">Visibility Rule</button>' +
+            '<button type="button" class="agx-btn" data-agx="step2">Edit Slots</button>' +
+            '<button type="button" class="agx-btn agx-btn-navy" data-agx="setup">+ Exam Setup</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    if (!ses) {
+      return mgrBar +
+        '<div class="agx-empty">' +
+          '<div style="font-size:32px">📋</div>' +
+          '<h4>No Exam Session Configured Yet</h4>' +
+          '<p>' + (IS_MANAGER
+            ? "Create your term exam window, pick auto-release visibility rules, and pre-fill subject exam slots in two quick steps."
+            : "Your school has not scheduled an exam timetable for this term yet. Regular lessons remain active.") + '</p>' +
+          (IS_MANAGER ? '<button type="button" class="agx-btn agx-btn-navy" data-agx="setup">Start Exam Setup (Step 1 of 2) →</button>' : '') +
+        '</div>';
+    }
+
+    // Student visibility gate
+    if (MODE === "student") {
+      var gate = isVisibleToStudent(ses, state.visibilities[state.selectedClassId]);
+      if (!gate.visible) {
+        return '<div class="agx-hero">' +
+            '<div><h2>' + esc(ses.term_label || "Term") + ' Exam Timetable</h2>' +
+            '<p class="agx-hero-sub">' + esc(ses.title) + ' • ' + esc(clsLabel(cls)) + '</p>' +
+            '<div class="agx-hero-meta">Exam period: ' + esc(fmtDateShort(ses.start_date)) + ' – ' + esc(fmtDateShort(ses.end_date)) + '</div></div>' +
+            '<span class="agx-countdown draft">' + (gate.releaseDate ? "Opens " + esc(fmtDateShort(gate.releaseDate)) : "Hidden") + '</span>' +
+          '</div>' +
+          '<div class="agx-empty">' +
+            '<div style="font-size:28px">🔒</div>' +
+            '<h4>Exam Timetable Not Yet Open</h4>' +
+            '<p>' + esc(gate.reason) + '</p>' +
+          '</div>';
+      }
+    }
+
+    // Countdown badge
+    var diffStart = daysBetweenToday(ses.start_date);
+    var diffEnd = daysBetweenToday(ses.end_date);
+    var badgeText = "Draft", badgeCls = "draft";
+    if (ses.status === "published" || MODE !== "school") {
+      if (diffEnd !== null && diffEnd < 0) { badgeText = "Completed"; badgeCls = "draft"; }
+      else if (diffStart !== null && diffStart <= 0) { badgeText = "Ongoing Exams"; badgeCls = "ongoing"; }
+      else if (diffStart !== null) { badgeText = "Starts in " + diffStart + " Day" + (diffStart === 1 ? "" : "s"); badgeCls = ""; }
+      else { badgeText = "Scheduled"; badgeCls = ""; }
+    }
+
+    // Filter slots
+    var classSlots = state.slots.filter(function (s) {
+      if (!s.is_scheduled) return false;
+      if (MODE === "teacher" && state.teacherFilter === "duty") {
+        if (!curTeacher) return false;
+        return s.supervisor_id === curTeacher.id || (s.supervisor_name && s.supervisor_name.toLowerCase() === teacherName(curTeacher).toLowerCase());
+      }
+      return s.class_id === state.selectedClassId;
+    });
+
+    var dates = dateRange(ses.start_date, ses.end_date);
+    // Add any out-of-range scheduled dates just in case
+    classSlots.forEach(function (s) { if (s.exam_date && dates.indexOf(s.exam_date) === -1) dates.push(s.exam_date); });
+    dates.sort();
+    if (!state.selectedDate || dates.indexOf(state.selectedDate) === -1) {
+      var firstWithSlot = dates.find(function (d) { return classSlots.some(function (s) { return s.exam_date === d; }); });
+      state.selectedDate = firstWithSlot || dates[0] || ses.start_date;
+    }
+
+    var daySlots = classSlots.filter(function (s) { return s.exam_date === state.selectedDate; });
+    var teacherFilterBar = MODE === "teacher"
+      ? '<div class="agx-filter-pills">' +
+          '<button type="button" class="agx-filter-pill' + (state.teacherFilter === "all" ? " active" : "") + '" data-agx-tfilter="all">All Class Exams</button>' +
+          '<button type="button" class="agx-filter-pill' + (state.teacherFilter === "duty" ? " active" : "") + '" data-agx-tfilter="duty">★ My Invigilation Duties</button>' +
+          (state.classes.length && state.teacherFilter === "all"
+            ? '<select class="agx-select-sm" style="margin-left:auto" data-agx="class">' +
+                state.classes.map(function (c) {
+                  return '<option value="' + esc(c.id) + '"' + (c.id === state.selectedClassId ? " selected" : "") + '>' + esc(clsLabel(c)) + '</option>';
+                }).join("") +
+              '</select>'
+            : '') +
+        '</div>'
+      : "";
+
+    var rowsHtml = daySlots.length
+      ? '<div class="agx-timeline">' + daySlots.map(function (s, idx) {
+          var ac = accentFor(s, idx);
+          var isDuty = curTeacher && (s.supervisor_id === curTeacher.id || (s.supervisor_name && s.supervisor_name.toLowerCase() === teacherName(curTeacher).toLowerCase()));
+          var slotCls = getClassById(s.class_id);
+          return (
+            '<div class="agx-slot-row">' +
+              '<div class="agx-slot-time">' +
+                '<span class="agx-slot-range">' + esc(s.start_time) + ' – ' + esc(s.end_time) + '</span>' +
+                '<span class="agx-slot-sess">' + (s.session_kind === "afternoon" ? "Session 2" : (s.session_kind === "custom" ? "Custom" : "Session 1")) + '</span>' +
+              '</div>' +
+              '<div class="agx-slot-card' + (isDuty ? " is-duty" : "") + '" style="--agx-accent:' + esc(ac.bar) + ';--agx-tint:' + esc(ac.tint) + '">' +
+                '<div>' +
+                  '<div class="agx-slot-title">' + esc(s.subject_name) +
+                    (MODE === "teacher" && state.teacherFilter === "duty" && slotCls ? ' <span class="agx-dur-pill" style="font-size:11px">' + esc(clsLabel(slotCls)) + '</span>' : '') +
+                    (isDuty ? ' <span class="agx-duty-badge">★ Supervisor Duty</span>' : '') +
+                  '</div>' +
+                  '<div class="agx-slot-paper">' + esc(s.paper_label || "Paper 1") + '</div>' +
+                  '<div class="agx-slot-meta">Room: ' + esc(s.room || "Main Hall") + (s.seat_info ? ' • ' + esc(s.seat_info) : '') + '<br/>Supervisor: ' + esc(s.supervisor_name || "TBA") + '</div>' +
+                '</div>' +
+                '<div class="agx-slot-right">' +
+                  '<span class="agx-dur-pill">Duration: ' + esc(s.duration_label || calcDurationLabel(s.start_time, s.end_time)) + '</span>' +
+                  (IS_MANAGER ? '<button type="button" class="agx-edit-mini" data-agx-edit="' + esc(s.id) + '">✎ Edit Slot</button>' : '') +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("") + '</div>'
+      : '<div class="agx-empty" style="padding:26px 16px"><h4>No Exams Scheduled for ' + esc(fmtDayPill(state.selectedDate)) + '</h4><p>Pick another day pill above' + (IS_MANAGER ? ' or open Edit Slots to assign papers.' : '.') + '</p></div>';
+
+    var notice = ses.notice_text || "Report to exam room 30 minutes before exam time. Bring candidate slip.";
+
+    return mgrBar + teacherFilterBar +
+      '<div class="agx-hero">' +
+        '<div>' +
+          '<h2>' + esc(ses.term_label || "Term") + ' Exam Timetable</h2>' +
+          '<p class="agx-hero-sub">' + esc(ses.title) + (MODE === "teacher" && state.teacherFilter === "duty" ? " • Your Assigned Invigilation" : " for " + esc(clsLabel(cls))) + '</p>' +
+          '<div class="agx-hero-meta">Exam period: ' + esc(fmtDateShort(ses.start_date)) + ' – ' + esc(fmtDateShort(ses.end_date)) + ' • ' + (ses.status === "published" ? "Approved & Published" : "Draft Preview") + '</div>' +
+        '</div>' +
+        '<span class="agx-countdown ' + badgeCls + '">' + esc(badgeText) + '</span>' +
+      '</div>' +
+      '<div class="agx-card">' +
+        '<div class="agx-day-strip">' +
+          dates.map(function (d) {
+            var hasDuty = curTeacher && state.slots.some(function (s) {
+              return s.is_scheduled && s.exam_date === d && (s.supervisor_id === curTeacher.id || (s.supervisor_name && s.supervisor_name.toLowerCase() === teacherName(curTeacher).toLowerCase()));
+            });
+            return '<button type="button" class="agx-day-pill' + (d === state.selectedDate ? " active" : "") + (hasDuty ? " has-duty" : "") + '" data-agx-day="' + esc(d) + '">' + esc(fmtDayPill(d)) + '</button>';
+          }).join("") +
+        '</div>' +
+        '<div class="agx-day-head">' +
+          '<h3>' + esc(fmtDateFull(state.selectedDate)) + '</h3>' +
+          '<span class="agx-day-count">' + daySlots.length + ' Exam' + (daySlots.length === 1 ? "" : "s") + ' Scheduled</span>' +
+        '</div>' +
+        rowsHtml +
+        '<div class="agx-notice"><span>⚠</span><span><strong>Notice:</strong> ' + esc(notice) + '</span></div>' +
+      '</div>';
+  }
+
+  function wireViewEvents(root) {
+    if (!root) return;
+    var rBtn = root.querySelector("[data-agx='refresh']");
+    if (rBtn) rBtn.onclick = async function () { await loadAll(true); renderWorkspace(); };
+    var clsSel = root.querySelector("[data-agx='class']");
+    if (clsSel) clsSel.onchange = function (e) { state.selectedClassId = e.target.value; renderWorkspace(); };
+    var sesSel = root.querySelector("[data-agx='session']");
+    if (sesSel) sesSel.onchange = async function (e) { state.activeSessionId = e.target.value; await loadAll(true); renderWorkspace(); };
+    var setupBtn = root.querySelector("[data-agx='setup']");
+    if (setupBtn) setupBtn.onclick = function () { openSetupWizardStep1(null); };
+    var s2Btn = root.querySelector("[data-agx='step2']");
+    if (s2Btn) s2Btn.onclick = function () { openSetupWizardStep2(); };
+    var visBtn = root.querySelector("[data-agx='visibility']");
+    if (visBtn) visBtn.onclick = function () { openVisibilitySheet(state.selectedClassId); };
+    root.querySelectorAll("[data-agx-day]").forEach(function (b) {
+      b.onclick = function () { state.selectedDate = b.getAttribute("data-agx-day"); renderWorkspace(); };
+    });
+    root.querySelectorAll("[data-agx-tfilter]").forEach(function (b) {
+      b.onclick = function () { state.teacherFilter = b.getAttribute("data-agx-tfilter"); renderWorkspace(); };
+    });
+    root.querySelectorAll("[data-agx-edit]").forEach(function (b) {
+      b.onclick = function () {
+        var slot = state.slots.find(function (s) { return s.id === b.getAttribute("data-agx-edit"); });
+        if (slot) openAssignSlotSheet(slot, renderWorkspace);
+      };
+    });
+  }
+
+  // Mount into DOS (#examScheduleWorkspace) OR into #timetable (school/teacher/student/admin)
+  function getMount() {
+    if (MODE === "dos") return document.getElementById("examScheduleWorkspace");
+    return document.getElementById("timetable");
+  }
+
+  function renderWorkspace() {
+    var mount = getMount();
+    if (!mount) return;
+    if (MODE === "dos") {
+      mount.classList.add("agx-wrap");
+      mount.innerHTML = renderExamViewHtml();
+      wireViewEvents(mount);
+      return;
+    }
+
+    // For school / teacher / student / admin: mount segmented switcher + Exam container cleanly without breaking regular timetable!
+    var sw = mount.querySelector("#agxModeSwitch");
+    var box = mount.querySelector("#agxExamContainer");
+    if (!sw) {
+      sw = document.createElement("div");
+      sw.id = "agxModeSwitch";
+      sw.className = "agx-wrap agx-mode-switch";
+      sw.innerHTML =
+        '<button type="button" class="agx-mode-btn' + (state.viewMode === "regular" ? " active" : "") + '" data-mode="regular">Regular Lessons</button>' +
+        '<button type="button" class="agx-mode-btn' + (state.viewMode === "exam" ? " active" : "") + '" data-mode="exam">Exam Timetable</button>';
+      // Insert right after hero/pagecard header or at top
+      var firstCard = mount.querySelector(".card, .pagecard");
+      if (firstCard && firstCard.parentElement === mount) {
+        if (firstCard.classList.contains("pagecard")) firstCard.prepend(sw);
+        else mount.insertBefore(sw, firstCard);
+      } else {
+        mount.prepend(sw);
+      }
+      sw.querySelectorAll("[data-mode]").forEach(function (b) {
+        b.onclick = async function () {
+          state.viewMode = b.getAttribute("data-mode");
+          if (state.viewMode === "exam") await loadAll(false);
+          renderWorkspace();
+        };
+      });
+    }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "agxExamContainer";
+      box.className = "agx-wrap";
+      sw.insertAdjacentElement("afterend", box);
+    }
+
+    sw.querySelectorAll("[data-mode]").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-mode") === state.viewMode);
+    });
+
+    // Toggle visibility of sibling regular timetable cards
+    var parent = sw.parentElement;
+    Array.from(parent.children).forEach(function (ch) {
+      if (ch === sw || ch === box || ch.classList.contains("hero") || ch.classList.contains("title")) return;
+      if (state.viewMode === "exam") {
+        if (!ch.dataset.agxOrigDisplay) ch.dataset.agxOrigDisplay = ch.style.display || "__empty__";
+        ch.style.display = "none";
+      } else if (ch.dataset.agxOrigDisplay) {
+        ch.style.display = ch.dataset.agxOrigDisplay === "__empty__" ? "" : ch.dataset.agxOrigDisplay;
+        delete ch.dataset.agxOrigDisplay;
+      }
+    });
+
+    if (state.viewMode === "exam") {
+      box.style.display = "block";
+      box.innerHTML = renderExamViewHtml();
+      wireViewEvents(box);
+    } else {
+      box.style.display = "none";
+    }
+  }
+
+  // Expose public API so DOS refresh button / other hooks can open directly
+  window.agExamStudio = {
+    openSetup: function () { loadAll(true).then(function () { openSetupWizardStep1(null); }); },
+    openStep2: function () { loadAll(true).then(openSetupWizardStep2); },
+    openVisibility: function (cid) { loadAll(true).then(function () { openVisibilitySheet(cid); }); },
+    refresh: async function () { await loadAll(true); renderWorkspace(); },
+    switchMode: async function (m) { state.viewMode = m; if (m === "exam") await loadAll(true); renderWorkspace(); }
+  };
+
+  function boot() {
+    renderWorkspace();
+    var dosRef = document.getElementById("dosExamRefresh");
+    if (dosRef) dosRef.onclick = function () { window.agExamStudio.refresh(); };
+
+    // Auto-load when user navigates to exam-schedule or timetable
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("[data-page], [data-target], .nav-item, button");
+      if (!btn) return;
+      var p = btn.getAttribute("data-page") || btn.getAttribute("data-target") || "";
+      if (p === "exam-schedule" || p === "timetable") {
+        setTimeout(async function () {
+          await loadAll(false);
+          renderWorkspace();
+        }, 180);
+      }
+    });
+
+    // Periodic safe retry until schoolId is ready after auth
+    var tries = 0;
+    var timer = setInterval(async function () {
+      tries++;
+      if (getSid() && sb()) {
+        clearInterval(timer);
+        await loadAll(false);
+        renderWorkspace();
+      } else if (tries > 25) {
+        clearInterval(timer);
+      }
+    }, 600);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+
 </script>
 </body>
 </html>
