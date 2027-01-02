@@ -3287,8 +3287,8 @@ let tries=0;const wait=setInterval(()=>{const m=window.staffMember;if(m){av.inne
     if (!c || !sid) return;
     if (dir.loaded && !force) return;
     var [tr, str, sfr, cr, ssr] = await Promise.all([
-      c.from("teachers").select("*").eq("school_id", sid).order("full_name"),
-      c.from("students").select("*").eq("school_id", sid).order("full_name").limit(250),
+      c.from("teachers").select("*").eq("school_id", sid).order("first_name"),
+      c.from("students").select("*").eq("school_id", sid).order("first_name").limit(250),
       c.from("staff").select("*").eq("school_id", sid).order("full_name"),
       c.from("classes").select("*").eq("school_id", sid).order("name"),
       c.from("school_subjects").select("subject_id").eq("school_id", sid)
