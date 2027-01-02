@@ -22082,5 +22082,83 @@ new MutationObserver(function(){var p=document.querySelector(".ag-drawer-panel.a
 <script src="staff-requests.js?v=2"></script>
 <script src="exam-schedule.js?v=1"></script>
 <script src="campus-extras.js?v=2"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+#tpv,#teacherAssignments,#agTabs{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+#agTabs{display:flex;gap:8px;overflow-x:auto;margin-top:12px}
+#agTabs button,#tpv .chip{border:1px solid #d5dbe6;background:#fff;color:#243049;border-radius:10px;padding:10px 16px;font:600 14px inherit;white-space:nowrap}
+#agTabs button.on,#tpv .chip.on{background:#061a38;color:#fff;border-color:#061a38}
+#tpv{position:fixed;inset:0;z-index:99999;background:#f5f7fb;overflow-y:auto;color:#101a33}
+#tpv .hd{background:#061a38;color:#fff;padding:16px 20px 0}#tpv .bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#tpv .hd button{background:none;border:0;color:#fff;font:500 16px inherit}
+#tpv .who{display:flex;gap:16px;align-items:center;margin:20px 0}#tpv .av{width:76px;height:76px;border-radius:50%;background:#6f73e8;display:grid;place-items:center;font:800 28px inherit;object-fit:cover}
+#tpv .who h2{margin:0;font-size:28px;color:#fff}#tpv .acts{display:flex;gap:10px;padding-bottom:18px}#tpv .acts a{color:#fff;border:1px solid #ffffff45;border-radius:24px;padding:10px 16px;text-decoration:none}
+#tpv .tabs{display:flex;overflow-x:auto}#tpv .tabs button{padding:14px 18px;opacity:.65;border-bottom:3px solid transparent}#tpv .tabs .on{opacity:1;border-color:#fff}
+#tpv .bd{padding:16px;max-width:720px;margin:auto}#tpv .card{background:#fff;border:1px solid #e2e7f0;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px #0a1c3a0d}
+#tpv h3{margin:0 0 12px;font-size:17px;display:flex;justify-content:space-between}#tpv .lk{border:0;background:none;color:#0b3d82;font:700 14px inherit}
+#tpv .stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}#tpv .stats b{font-size:22px;display:block}#tpv small{color:#6b768c}
+#tpv .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}#tpv .grid div{overflow-wrap:anywhere}
+#tpv .row{display:flex;gap:8px;flex-wrap:wrap}#tpv input,#tpv select,#tpv textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d5dbe6;border-radius:10px;margin:4px 0 10px;font:500 14px inherit}
+#tpv .pri{background:#061a38;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:700 14px inherit}#tpv .line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #edf0f5}
+</style>
+<script>
+(function(){
+var box=document.getElementById('teacherAssignments'),cur=null;
+function tabs(){var rows=[...box.querySelectorAll('.teacher-assignment-row')];var bar=document.getElementById('agTabs');
+ if(!rows.length){bar&&bar.remove();return}
+ if(!bar){bar=document.createElement('div');bar.id='agTabs';box.before(bar)}
+ if(!rows.some(r=>r.dataset.classId===cur))cur=rows[0].dataset.classId;
+ bar.innerHTML='';rows.forEach(r=>{r.style.display=r.dataset.classId===cur?'':'none';var n=r.querySelectorAll('.teacher-subject-check:checked').length,b=document.createElement('button');b.type='button';b.className=r.dataset.classId===cur?'on':'';b.textContent=r.querySelector('.assignment-class-check span').textContent.split(' · ')[0]+(n?' ('+n+')':'');b.onclick=()=>{cur=r.dataset.classId;tabs()};bar.appendChild(b)})}
+if(box){new MutationObserver(tabs).observe(box,{childList:true});box.addEventListener('change',tabs);box.addEventListener('click',()=>setTimeout(tabs))}
+
+var db=()=>supabaseClient,E=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),D=['Monday','Tuesday','Wednesday','Thursday','Friday'];
+var T,A,S,day,tab,el,orig=window.agManage,today=()=>new Date().toLocaleDateString('en-CA');
+var cname=id=>{var c=classes.find(x=>String(x.id)===String(id));return c?classDisplayName(c):'—'};
+async function q(p){var r=await p;if(r.error)throw r.error;return r.data}
+async function load(id){
+ T=await q(db().from('teachers').select('*').eq('id',id).eq('school_id',schoolId).single());
+ var r=await Promise.all([q(db().from('teacher_class_assignments').select('*').eq('teacher_id',id)),q(db().from('teacher_attendance').select('*').eq('teacher_id',id).order('attendance_date',{ascending:false}).limit(120)),q(db().from('timetable_slots').select('*').eq('teacher_id',id).eq('school_id',schoolId).order('start_time')),q(db().from('staff_compensation').select('*').eq('school_id',schoolId).eq('person_kind','teacher').eq('person_id',id).maybeSingle()),q(db().from('payroll_run_items').select('*').eq('school_id',schoolId).eq('person_id',id))]);
+ A={as:r[0].filter(x=>!x.status||/active/i.test(x.status)),at:r[1],sl:r[2],pay:r[3]||{},items:r[4]}}
+window.agManage=async function(type,id){if(type!=='teacher')return orig.apply(this,arguments);
+ try{await load(id)}catch(e){return toast('Could not open teacher: '+e.message)}
+ tab='Overview';day='Monday';el?.remove();el=document.createElement('div');el.id='tpv';document.body.appendChild(el);draw()};
+var card=(h,b,btn)=>`<div class="card"><h3>${h}${btn||''}</h3>${b}</div>`;
+var info=a=>`<div class="grid">${a.map(x=>`<div><small>${x[0]}</small><br><b>${E(x[1]||'—')}</b></div>`).join('')}</div>`;
+var chips=a=>`<div class="row">${a.slice(0,6).map(x=>`<span class="chip">${E(x)}</span>`).join('')}${a.length>6?`<details><summary class="chip">+${a.length-6} More</summary>${a.slice(6).map(E).join(', ')}</details>`:''}</div>`;
+function draw(){
+ var n=nameOf(T),subs=parseTeacherSubjects(T),cl=[...new Set(A.as.map(x=>x.class_id))],pres=A.at.filter(x=>/present|late/i.test(x.status)).length,rate=A.at.length?Math.round(pres/A.at.length*100):0,td=A.at.find(x=>x.attendance_date===today()),off=/block|pause|inactive|suspend/i.test(T.status||''),h='';
+ var age=T.date_of_birth?Math.floor((Date.now()-new Date(T.date_of_birth))/31557600000):null,ph=String(T.phone||'').replace(/\D/g,'').replace(/^0/,'256');
+ if(tab==='Overview')h=card('Today',`<b>Attendance: ${E(td?td.status:'Not marked yet')}</b><br><small>${A.sl.filter(s=>s.day_of_week===new Date().toLocaleDateString('en',{weekday:'long'})).length} lessons scheduled today</small>`)
+  +card(`Qualified subjects (${subs.length})`,chips(subs),'<button class="lk" data-a="edit">Edit</button>')
+  +card('Personal details',info([['Gender',T.gender],['Date of birth',T.date_of_birth&&T.date_of_birth+' ('+age+' yrs)'],['Phone',T.phone],['Username',T.username],['Email',T.email],['Address',T.address]]),'<button class="lk" data-a="edit">Edit details</button>');
+ if(tab==='Teaching')h=card('Teaching load & subjects',`<small>${A.sl.length} periods / week • ${cl.length} classes (${cl.map(c=>E(cname(c))).join(', ')})</small><p></p>${chips(subs)}`,'<button class="lk" data-a="edit">Configure</button>')
+  +`<div class="row">${D.map(d=>`<button class="chip ${d===day?'on':''}" data-day="${d}">${d.slice(0,3)}</button>`).join('')}</div><p></p>`
+  +A.sl.filter(s=>s.day_of_week===day).map(s=>card(`${E(cname(s.class_id))} • ${E(s.subject_name)}`,`<small>${E(String(s.start_time).slice(0,5))}–${E(String(s.end_time).slice(0,5))} ${E(s.room||'')}</small>`,`<button class="lk" data-del="${s.id}">Remove</button>`)).join('')
+  +card('Assign lesson',`<select id="lc">${classes.map(c=>`<option value="${c.id}">${E(classDisplayName(c))}</option>`).join('')}</select><input id="ls" list="lsl" placeholder="Subject"><datalist id="lsl">${subs.map(s=>`<option>${E(s)}</option>`).join('')}</datalist><div class="grid"><input id="l1" type="time"><input id="l2" type="time"></div><input id="lr" placeholder="Room"><button class="pri" data-a="lesson">Save lesson</button>`);
+ if(tab==='Attendance')h=card(`${rate}% rate`,`<small>${pres} present or late of ${A.at.length} recorded days</small><div class="grid"><input id="ad" type="date" value="${today()}"><select id="as"><option value="present">Present</option><option value="late">Late</option><option value="excused">Authorised</option><option value="absent">Absent</option></select></div><button class="pri" data-a="mark">Mark / override</button>`)
+  +card('Recent logs',A.at.slice(0,20).map(x=>`<div class="line"><span>${E(x.attendance_date)}<br><small>${E(x.method||'')}</small></span><b>${E(x.status)}</b>${/absent/i.test(x.status)?`<button class="lk" data-ex="${x.attendance_date}">Excuse</button>`:''}</div>`).join('')||'<small>No records yet.</small>');
+ if(tab==='Payroll')h=card('Salary & payment',`<small>Monthly gross (UGX)</small><input id="pg" type="number" min="0" value="${E(A.pay.monthly_gross||'')}"><small>Payment method</small><select id="pm">${['mtn_momo','airtel_money','bank','cash'].map((m,i)=>`<option value="${m}" ${A.pay.payment_method===m?'selected':''}>${['MTN MoMo','Airtel Money','Bank','Cash'][i]}</option>`).join('')}</select><input id="pa" placeholder="Number or account" value="${E(A.pay.payment_account)}"><input id="pn" placeholder="NSSF number" value="${E(A.pay.nssf_number)}"><input id="pt" placeholder="TIN" value="${E(A.pay.tin_number)}"><button class="pri" data-a="pay">Save payroll details</button>`)
+  +card('Payslips',A.items.map(i=>`<div class="line"><span>Gross ${Number(i.gross).toLocaleString()}<br><small>PAYE ${Number(i.paye).toLocaleString()} • NSSF ${Number(i.nssf_employee).toLocaleString()}</small></span><b>Net ${Number(i.net).toLocaleString()}</b></div>`).join('')||'<small>No payroll runs yet.</small>');
+ if(tab==='Security')h=card('Login & account',info([['Login email',T.email],['Username',T.username],['Account created',String(T.created_at||'').slice(0,10)],['Login',T.auth_user_id?'Linked':'Not linked']]))+card('Security actions','<button class="pri" data-a="reset">Email a password reset link</button>');
+ if(tab==='Lifecycle')h=card('Account status',`<p>${E(T.status||'Active')}</p><div class="row">${off?'<button class="pri" data-st="Active">Reactivate</button>':'<button class="chip" data-st="Suspended">Suspend / leave</button><button class="chip" data-st="Blocked">Block</button>'}</div>`)+card('Danger zone','<button class="chip" data-a="edit">Open delete options</button>');
+ el.innerHTML=`<div class="hd"><div class="bar"><button data-a="close">← Staff</button><b>Teacher profile</b><button data-a="edit">⋮</button></div><div class="who">${T.profile_photo_url?`<img class="av" src="${E(T.profile_photo_url)}">`:`<div class="av">${E(n.split(/\s+/).map(w=>w[0]).join('').slice(0,2))}</div>`}<div><h2>${E(n)}</h2>Teacher • ${E(T.employee_number||'—')} • ${E(T.status||'Active')}</div></div><div class="acts"><a href="tel:${ph?'+'+ph:''}">Call</a><a href="https://wa.me/${ph}" target="_blank">WhatsApp</a><a href="mailto:${E(T.email)}">Email</a></div><div class="tabs">${['Overview','Teaching','Attendance','Payroll','Security','Lifecycle'].map(t=>`<button class="${t===tab?'on':''}" data-tab="${t}">${t}</button>`).join('')}</div></div><div class="bd">${tab==='Overview'?`<div class="card stats"><div><b>${rate}%</b><small>Attendance</small></div><div><b>${cl.length}</b><small>Classes</small></div><div><b>${A.sl.length}</b><small>Periods / week</small></div></div>`:''}${h}</div>`;
+ el.onclick=click}
+var v=i=>el.querySelector('#'+i).value.trim();
+var mark=(d,s)=>q(db().from('teacher_attendance').upsert({teacher_id:T.id,school_id:schoolId,attendance_date:d,status:s,method:'admin'},{onConflict:'teacher_id,attendance_date'}).select());
+async function click(ev){var b=ev.target.closest('button');if(!b)return;var d=b.dataset;
+ if(d.tab){tab=d.tab;return draw()}if(d.day){day=d.day;return draw()}
+ if(d.a==='close')return el.remove();if(d.a==='edit'){el.remove();return orig('teacher',T.id)}
+ b.disabled=true;try{
+  if(d.del){if(!confirm('Remove this lesson?'))return;await q(db().from('timetable_slots').delete().eq('id',d.del).eq('school_id',schoolId).select())}
+  else if(d.ex)await mark(d.ex,'excused');
+  else if(d.a==='mark')await mark(v('ad'),v('as'));
+  else if(d.a==='lesson'){var s=v('l1'),e=v('l2');if(!v('ls')||!s||!e||e<=s)throw Error('Enter a subject and valid times');var busy=await q(db().from('timetable_slots').select('id').eq('school_id',schoolId).eq('day_of_week',day).lt('start_time',e).gt('end_time',s).or(`teacher_id.eq.${T.id},class_id.eq.${v('lc')}`));if(busy.length)throw Error('Clash: teacher or class already booked');await q(db().from('timetable_slots').insert({school_id:schoolId,class_id:v('lc'),teacher_id:T.id,subject_name:v('ls'),day_of_week:day,start_time:s,end_time:e,room:v('lr')||null}).select())}
+  else if(d.a==='pay')await q(db().from('staff_compensation').upsert({school_id:schoolId,person_kind:'teacher',person_id:T.id,monthly_gross:Number(v('pg')||0),payment_method:v('pm'),payment_account:v('pa'),nssf_number:v('pn'),tin_number:v('pt'),updated_at:new Date().toISOString()},{onConflict:'school_id,person_kind,person_id'}).select());
+  else if(d.a==='reset'){if(!confirm('Send a reset link to '+T.email+'?'))return;var r=await db().auth.resetPasswordForEmail(T.email);if(r.error)throw r.error;return toast('Reset link sent.')}
+  else if(d.st){if(!confirm('Set status to '+d.st+'?'))return;var u=await q(db().from('teachers').update({status:d.st}).eq('id',T.id).eq('school_id',schoolId).select());if(!u.length)throw Error('Not permitted')}
+  await load(T.id);draw();toast('Saved.')
+ }catch(err){toast('Failed: '+err.message)}finally{b.disabled=false}}
+})();
+</script>
 </body>
 </html>
